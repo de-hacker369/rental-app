@@ -84,6 +84,16 @@ Rules:
 - Never build automatic door locking for late rent.
 - Label the contract as a sample until a lawyer has checked it.
 
+## Suggest ideas
+
+You are not limited to the plan. If you see a better way, a mistake, a risk or a good idea, tell Belmont, even if it goes against these files. For each one, say in simple words:
+
+- what you suggest and why
+- what it costs in time or money
+- whether to do it now or later, and which you recommend
+
+Do not build it until he says yes. If he says later, add it to the Later list in PROJECT.md.
+
 ## Ask first
 
 Before installing a package that is not in the stack, deleting files, spending money, publishing, creating a paid service, or adding a feature that is not in version 1. New ideas go in the Later list in PROJECT.md.
