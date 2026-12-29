@@ -2,6 +2,8 @@
 
 Short notes on what went wrong and how it was fixed. Newest first.
 
+- 29 December 2026: a tenant who moves in later and has not paid crashed the page. The code said "this is never empty" (paidUntil!) where it could be. We removed every such mark and test a tenant who starts in the future, with and without a waiting payment.
+- 29 December 2026: a page that must stay closed was decided while building and not on each visit, so it was closed for the tests too. Read something from the visit first (searchParams), then check the setting.
 - 29 December 2026: the grey loading shapes made the log in circle open on an empty page when the database was slow. The old tests only slowed the internet. NotDuringLogIn in components/ball-waits.tsx now keeps the ball turning, and a test slows the database.
 - 29 December 2026: browser tests that ran together disturbed each other. One changed Rehema's password while another logged in as Rehema, and one added a home while another counted homes. Tests that run at the same time now use different people, and tests that count run alone.
 - 29 December 2026: tests that looked for words at once failed, because grey shapes come first now. Wait for the words, then check.

@@ -23,7 +23,7 @@ async function open(browser, who, options = {}) {
   await page.waitForURL(/\/(owner|tenant)$/);
   return { context, page };
 }
-const text = (page) => page.locator("main").innerText();
+const text = async (page) => (await page.locator("main").innerText()).replaceAll("\u00a0", " ");
 const order = (words, list) => list.every((word, i) => words.includes(word) && (!i || words.indexOf(list[i - 1]) < words.indexOf(word)));
 const count = (table, where) => Number(sql(`select count(*) from ${table} where ${where}`));
 
@@ -80,6 +80,41 @@ async function rentList(browser) {
     ok("Rent list: a part payment stays at the top", order(part, ["Owes rent", "Juma", "Part paid, owes 650,000", "Baraka", "Rehema"]) && part.includes("0 days late"), part);
   } finally {
     sql("set session_replication_role = replica; delete from payments where reference = 'PART-TEST'");
+  }
+  await context.close();
+}
+
+/** Someone who moves in on 1 January. Practice copy only, at the second owner's home, and it goes away again. */
+async function movesInLater(browser) {
+  const id = "c0000000-0000-4000-8000-0000000000f1";
+  const listed = "update units set on_public_list = true where id = 'b0000000-0000-4000-8000-000000000050'";
+  const clear = `set session_replication_role = replica; delete from payments where tenancy_id = '${id}'; delete from tenancies where id = '${id}'`;
+  sql(`${clear}; set session_replication_role = origin; insert into tenancies (id, unit_id, tenant_id, start_on, end_on, monthly_rent, months_per_payment)
+    select '${id}', 'b0000000-0000-4000-8000-000000000050', id, '2027-01-01', '2027-12-31', 700000, 6 from auth.users where email = 'zawadi@example.com'`);
+  const { context, page } = await open(browser, "owner2");
+  const see = async (name, checks) => {
+    for (const [path, words, not] of checks) {
+      await page.goto(U + path, { waitUntil: "networkidle" });
+      const all = await text(page);
+      ok(`moves in later, ${name}, ${path}`, words.every((word) => all.includes(word)) && !not.some((word) => all.includes(word)), all);
+    }
+  };
+  try {
+    await see("nothing paid", [
+      ["/owner", ["Zawadi, moves in 1 January"], ["went wrong"]],
+      ["/owner/homes", ["Zawadi, moves in 1 January"], []],
+      [`/owner/homes/${home(5)}`, ["Moves in 1 January, nothing paid yet"], ["Paid"]],
+      ["/owner/rent", ["Nobody owes rent", "Moving in soon", "Moves in 1 January, nothing paid yet"], ["Paid,", "days late"]],
+    ]);
+    await page.screenshot({ path: `${OUT}/rent-moves-in.png` });
+    sql(`insert into payments (tenancy_id, amount, method, reference, paid_on, recorded_by) select id, 4200000, 'Bank', 'EARLY-TEST', '2026-12-28', tenant_id from tenancies where id = '${id}'`);
+    await see("a payment is waiting", [
+      ["/owner", ["Zawadi, 4,200,000 to confirm"], ["went wrong"]],
+      [`/owner/homes/${home(5)}`, ["4,200,000 to confirm", "moves in 1 January"], ["Paid"]],
+      ["/owner/rent", ["To confirm, nothing owed", "4,200,000 to confirm", "Moves in 1 January, nothing paid yet"], ["Moving in soon", "Paid,"]],
+    ]);
+  } finally {
+    sql(`${clear}; set session_replication_role = origin; ${listed}`);
   }
   await context.close();
 }
@@ -271,6 +306,20 @@ async function strangers() {
   ok("a visitor cannot send a photo", reply.status === 303 && reply.headers.get("location")?.endsWith("/log-in"), reply.status);
 }
 
+/** The front page shows only the logo, the theme switch and Log in. The page with every shared piece is for tests only. */
+async function frontPage(browser) {
+  const page = await browser.newPage();
+  const reply = await page.goto(U, { waitUntil: "networkidle" });
+  const words = (await page.locator("body").innerText()).trim().split(/\n+/).join("|");
+  ok("front page: only Log in and the theme switch", words === "Log in|Light or dark theme|Light|Dark|Same as my phone", words);
+  ok("front page: the logo has the name and the slogan", await page.getByRole("heading", { name: "Prime Rentals. Where Comfort Meets Home" }).isVisible());
+  ok("front page: no tenant names in its data", !/Rehema|Neema|Baraka|Juma|Asha/.test(await reply.text()));
+  const logo = await page.locator("h1 img:visible").evaluate((image) => [image.naturalWidth / image.naturalHeight, image.clientWidth / image.clientHeight]);
+  ok("front page: the logo is not stretched", Math.abs(logo[0] - logo[1]) < 0.02, logo);
+  ok("the test page is closed without its setting", (await fetch("http://localhost:3101/pieces")).status === 404);
+  await page.close();
+}
+
 async function pictures(browser) {
   await Promise.all(
     ["light", "dark"].map(async (colorScheme) => {
@@ -311,6 +360,7 @@ async function pictures(browser) {
 const money = async (browser) => {
   await figures(browser);
   await rentList(browser);
+  await movesInLater(browser);
 };
 
-await run([money, addProperty, pictures, strangers]);
+await run([money, addProperty, pictures, strangers, frontPage]);

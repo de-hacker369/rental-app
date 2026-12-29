@@ -4,10 +4,10 @@ import { Card, HomeCard, PhotoTop } from "@/components/cards";
 import { Icon } from "@/components/icons";
 import { RentCard } from "@/components/rent-card";
 import { homeWords, needsMeFirst, rentWords } from "@/lib/home-words";
-import { firstName, getHomes, totals } from "@/lib/homes";
+import { getHomes, totals } from "@/lib/homes";
 import { only } from "@/lib/person";
 import { today } from "@/lib/today";
-import { count, money, monthName, shortDate, visitDate } from "@/lib/words";
+import { count, firstName, money, monthName, shortDate, visitDate } from "@/lib/words";
 
 export const metadata: Metadata = { title: "Your homes" };
 

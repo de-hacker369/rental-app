@@ -1,0 +1,77 @@
+<svg width="280" height="280" viewBox="0 0 280 280" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Library / App icon">
+<rect width="280" height="280" rx="64" fill="url(#paint0_linear_0_1)"/>
+<g id="Mark">
+<path id="Vector" d="M130 55C136.667 49.3333 143.333 49.3333 150 55L218 112C224 117.333 227 124 227 132V202C227 216.667 219.667 224 205 224H75C60.3333 224 53 216.667 53 202V132C53 124 56 117.333 62 112L130 55Z" fill="url(#paint1_linear_0_1)"/>
+<path id="Vector_2" d="M92 224V136C92 123.27 97.0571 111.061 106.059 102.059C115.061 93.0571 127.27 88 140 88C152.73 88 164.939 93.0571 173.941 102.059C182.943 111.061 188 123.27 188 136V224H92Z" fill="url(#paint2_linear_0_1)"/>
+<g id="Group">
+<g id="Vector_3">
+<use xlink:href="#stroke0_0_1" fill="#7FE0D4"/>
+<mask id="stroke1_0_1" maskUnits="userSpaceOnUse" x="98" y="193" width="16" height="23" fill="black">
+<rect fill="white" x="98" y="193" width="16" height="23"/>
+<use xlink:href="#stroke0_0_1"/>
+</mask>
+<path d="M105 196H107C109.209 196 111 197.791 111 200V209C111 211.209 109.209 213 107 213H105C102.791 213 101 211.209 101 209V200C101 197.791 102.791 196 105 196Z" stroke-width="5" stroke-linejoin="round" stroke="#0B4F55" mask="url(#stroke1_0_1)"/>
+</g>
+<g id="Vector_4">
+<use xlink:href="#stroke2_0_1" fill="#7FE0D4"/>
+<mask id="stroke3_0_1" maskUnits="userSpaceOnUse" x="166" y="193" width="16" height="23" fill="black">
+<rect fill="white" x="166" y="193" width="16" height="23"/>
+<use xlink:href="#stroke2_0_1"/>
+</mask>
+<path d="M173 196H175C177.209 196 179 197.791 179 200V209C179 211.209 177.209 213 175 213H173C170.791 213 169 211.209 169 209V200C169 197.791 170.791 196 173 196Z" stroke-width="5" stroke-linejoin="round" stroke="#0B4F55" mask="url(#stroke3_0_1)"/>
+</g>
+<g id="Vector_5">
+<path d="M109 180V142C109 123.333 119.333 114 140 114C160.667 114 171 123.333 171 142V180H109Z" fill="url(#paint3_linear_0_1)"/>
+<mask id="stroke4_0_1" maskUnits="userSpaceOnUse" x="106" y="111" width="68" height="72" fill="black">
+<rect fill="white" x="106" y="111" width="68" height="72"/>
+<path d="M109 180V142C109 123.333 119.333 114 140 114C160.667 114 171 123.333 171 142V180H109Z"/>
+</mask>
+<path d="M109 180V142C109 123.333 119.333 114 140 114C160.667 114 171 123.333 171 142V180H109Z" stroke-width="5" stroke-linejoin="round" stroke="#0B4F55" mask="url(#stroke4_0_1)"/>
+</g>
+<g id="Vector_6">
+<use xlink:href="#stroke5_0_1" fill="url(#paint4_linear_0_1)"/>
+<mask id="stroke6_0_1" maskUnits="userSpaceOnUse" x="81" y="151" width="118" height="56" fill="black">
+<rect fill="white" x="81" y="151" width="118" height="56"/>
+<use xlink:href="#stroke5_0_1"/>
+</mask>
+<path d="M84 168C84 164.287 85.475 160.726 88.1005 158.101C90.726 155.475 94.287 154 98 154C101.713 154 105.274 155.475 107.899 158.101C110.525 160.726 112 164.287 112 168V182H168V168C168 164.287 169.475 160.726 172.101 158.101C174.726 155.475 178.287 154 182 154C185.713 154 189.274 155.475 191.899 158.101C194.525 160.726 196 164.287 196 168V192C196 200 192 204 184 204H96C88 204 84 200 84 192V168Z" stroke-width="5" stroke-linejoin="round" stroke="#0B4F55" mask="url(#stroke6_0_1)"/>
+</g>
+<g id="Vector_7">
+<use xlink:href="#stroke7_0_1" fill="#A5EFE5"/>
+<mask id="stroke8_0_1" maskUnits="userSpaceOnUse" x="109" y="159" width="62" height="27" fill="black">
+<rect fill="white" x="109" y="159" width="62" height="27"/>
+<use xlink:href="#stroke7_0_1"/>
+</mask>
+<path d="M121 162H159C163.971 162 168 166.029 168 171V174C168 178.971 163.971 183 159 183H121C116.029 183 112 178.971 112 174V171C112 166.029 116.029 162 121 162Z" stroke-width="5" stroke-linejoin="round" stroke="#0B4F55" mask="url(#stroke8_0_1)"/>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_1" x1="0" y1="0" x2="280" y2="280" gradientUnits="userSpaceOnUse">
+<stop stop-color="#15978B"/>
+<stop offset="1" stop-color="#0B3B46"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_1" x1="53" y1="50.75" x2="226.248" y2="224.748" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="#E3F6F3"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_1" x1="92" y1="88" x2="92" y2="224" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0F766E"/>
+<stop offset="1" stop-color="#0B5A58"/>
+</linearGradient>
+<linearGradient id="paint3_linear_0_1" x1="109" y1="114" x2="109" y2="180" gradientUnits="userSpaceOnUse">
+<stop stop-color="#A5EFE5"/>
+<stop offset="1" stop-color="#7FE0D4"/>
+</linearGradient>
+<linearGradient id="paint4_linear_0_1" x1="84" y1="154" x2="84" y2="204" gradientUnits="userSpaceOnUse">
+<stop stop-color="#A5EFE5"/>
+<stop offset="1" stop-color="#7FE0D4"/>
+</linearGradient>
+<path id="stroke0_0_1" d="M107 196H105C102.791 196 101 197.791 101 200V209C101 211.209 102.791 213 105 213H107C109.209 213 111 211.209 111 209V200C111 197.791 109.209 196 107 196Z"/>
+<path id="stroke2_0_1" d="M175 196H173C170.791 196 169 197.791 169 200V209C169 211.209 170.791 213 173 213H175C177.209 213 179 211.209 179 209V200C179 197.791 177.209 196 175 196Z"/>
+<path id="stroke5_0_1" d="M84 168C84 164.287 85.475 160.726 88.1005 158.101C90.726 155.475 94.287 154 98 154C101.713 154 105.274 155.475 107.899 158.101C110.525 160.726 112 164.287 112 168V182H168V168C168 164.287 169.475 160.726 172.101 158.101C174.726 155.475 178.287 154 182 154C185.713 154 189.274 155.475 191.899 158.101C194.525 160.726 196 164.287 196 168V192C196 200 192 204 184 204H96C88 204 84 200 84 192V168Z"/>
+<path id="stroke7_0_1" d="M159 162H121C116.029 162 112 166.029 112 171V174C112 178.971 116.029 183 121 183H159C163.971 183 168 178.971 168 174V171C168 166.029 163.971 162 159 162Z"/>
+</defs>
+</svg>

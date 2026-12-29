@@ -318,7 +318,7 @@ async function resetProblems(browser) {
   await send(mail("salim"));
   const reply = await fetch(await newestLink(mail("salim"), before), { redirect: "manual" });
   const hash = reply.headers.get("location").split("#")[1];
-  await page.goto(`${U}/?view=visitor#${hash}`);
+  await page.goto(`${U}/#${hash}`);
   await page.waitForURL(`${U}/new-password`);
   ok(
     "a link that lands on the wrong page still works, without tokens in the address",

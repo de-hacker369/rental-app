@@ -26,7 +26,7 @@ async function shots(b) {
           const er = [];
           g.on("console", (m) => ["error", "warning"].includes(m.type()) && er.push(m.text()));
           g.on("pageerror", (e) => er.push(String(e)));
-          await g.goto(`${U}/?view=${v}`, { waitUntil: "networkidle" });
+          await g.goto(`${U}/pieces?view=${v}`, { waitUntil: "networkidle" });
           await g.screenshot({ path: `${OUT}/${v}-${w}-${t}.png` });
           await g.evaluate(() => scrollTo(0, 1e6));
           await g.waitForTimeout(700);

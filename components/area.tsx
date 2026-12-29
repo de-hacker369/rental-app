@@ -29,7 +29,7 @@ const menus: Record<Role | "visitor", { look: "side" | "top"; items: MenuItem[] 
   visitor: {
     look: "top",
     items: [
-      { label: "Homes", icon: "home", href: "/?view=visitor" }, // the test page, until step 7
+      { label: "Homes", icon: "home", href: "/" }, // the short front page, until step 7
       { label: "My rent", icon: "rent", href: "/log-in" },
       { label: "Account", icon: "user", href: "/account" },
     ],

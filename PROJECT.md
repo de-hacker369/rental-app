@@ -1,6 +1,6 @@
-# Rental app
+# Prime Rentals
 
-Working title. Plan dated 29 December 2026. Version 1 is a demo that runs on fake data.
+Slogan: "Where Comfort Meets Home". Plan dated 29 December 2026. Version 1 is a demo that runs on fake data.
 
 ## Problem
 
@@ -16,7 +16,7 @@ Target: show the working demo to 5 owners. If 3 of them ask to put their own hou
 - Tenant: rents one unit. Joins through an invite link or by applying from the public list.
 - Visitor: browses the public list without logging in.
 
-There is one login page for everyone. After logging in, an owner sees the owner's pages and a tenant sees the tenant's pages. The app knows which from the account, so nobody chooses. Visitors see the public pages without logging in. The Owner, Tenant and Visitor buttons are only on the step 1 test page and are not part of the real app.
+There is one login page for everyone. After logging in, an owner sees the owner's pages and a tenant sees the tenant's pages. The app knows which from the account, so nobody chooses. Visitors see the public pages without logging in. The Owner, Tenant and Visitor buttons are only on a page for tests (/pieces), which does not open on the internet. Until step 7, the front page shows only the logo, the slogan, the theme switch and a Log in button.
 
 ## Research
 
@@ -52,6 +52,10 @@ Saved homes, asking to renew a contract, repairs, caretaker login, automatic rem
 
 Electronic doors must never lock a tenant out automatically over late rent. Sources read during planning say the Land Act needs a written notice of at least 30 days, and that a landlord who locks a tenant out himself can be sued or prosecuted. https://fbattorneys.co.tz/?p=12320 and https://globallawexperts.com/news/what-are-the-rights-of-tenants-in-tanzania
 
+## Name and logo
+
+The name is Prime Rentals and the slogan is "Where Comfort Meets Home". The files are in public/brand, taken from "Library / Logo" in Figma. Do not redraw or stretch them. "logo" has the name and the slogan, "mark" is the picture only. Use the light one in the light theme and the dark one in the dark theme.
+
 ## Screens
 
 Final design, approved 29 December 2026: https://www.figma.com/design/AUWLaR0qpoaUVs264ILRZe ("Rental app - final glass", 36 screens in five rows). The older file, "Rental app - premium redesign", is a backup. Do not build from it.
@@ -75,7 +79,7 @@ The welcome page (step 7), on a phone and a computer:
 
 - One plain line says what the app offers.
 - One small card shows a real listed home from the database: name, price, bedrooms and the date it is free. It is hidden if no home is listed.
-- The app's name in Cinzel is the logo, with no icon. Ask Belmont for the name before step 7.
+- It uses the Prime Rentals logo from public/brand: the light one in the light theme and the dark one in the dark theme. This replaces the older rule "no icon".
 - No "spots left" messages. "1 home free now" is allowed only if the number is real.
 - Belmont may send a picture with the title partly behind the house. Do not try that without the picture.
 
@@ -88,7 +92,7 @@ The welcome page on a computer (step 7):
 - The phone version stays as in Figma.
 - The Tegeta House photo is 580 pixels wide, which is too small. Ask Belmont for a wide photo before step 7, at least 2400 pixels wide.
 
-The owner's "Rent" button opens one list of all his tenants (step 5): anyone who owes money first, even with 0 days late, then to confirm, then paid. Each row shows paid until, days late and the amount owed. A part payment says so in words, such as "Part paid, owes 650,000".
+The owner's "Rent" button opens one list of all his tenants (step 5): anyone who owes money first, even with 0 days late, then to confirm, then paid. Last come tenants who move in later and have not paid a full month yet, with words such as "Moves in 1 January, nothing paid yet". They are never listed under Paid. Each row shows paid until, days late and the amount owed. A part payment says so in words, such as "Part paid, owes 650,000".
 
 Not drawn in Figma yet, so follow the same style when building: the owner's Rent list (step 5), the contract waiting for a signature with a "Sign" button (step 9), the moved out screens (step 9), the Money page and its cost form (step 10), and a "See receipt photo" link for the owner (step 6). The "Ask to renew" button on the tenant's contract is for Later, so leave it out.
 
@@ -143,7 +147,16 @@ Money page:
 
 Above the profit chart, the Money page shows total profit, the monthly average and the best month, for the chosen 3, 6 or 12 months.
 
+Tapping a property on the Money page lists its repairs and other costs: what, which room, date and amount, with a total for each type.
+
+On the dashboard, under the rent card, a "Profit" card shows this month's net profit, a small line graph of the last 6 months, the best property and the one that slowed down. Tapping it opens the Money page.
+
 The Money page has one simple line chart of profit, month by month, for each property. Tapping a month shows the exact amount. Numbers do not count up, and there is no animation package.
+
+Edit property (after step 10):
+
+- The owner can fix the details of a property, add a room or photos, and change the price of an empty home.
+- He can delete a property only if it has no tenancy, payment, contract or cost.
 
 ## Data
 
@@ -266,6 +279,5 @@ The free Supabase plan pauses a project after a week without use and has no auto
 
 ## Open questions
 
-- The app's name.
 - Which 5 owners will see the demo.
 - How new owners sign up. Version 1 has no owner sign-up screen, so we create the demo owner accounts ourselves.

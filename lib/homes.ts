@@ -76,9 +76,6 @@ export type Home = Omit<PropertyRow, "units" | "photos" | "property_locations"> 
   collectedThisMonth: number;
 };
 
-/** In sentences the first name is enough. Lists show the whole name. */
-export const firstName = (name: string) => name.trim().split(/\s+/)[0];
-
 function toPayments(rows: PaymentRow[]): Payment[] {
   return rows.map(({ id, amount, status, corrects, paid_on }) => ({ id, amount, status, corrects: corrects ?? undefined, paidOn: paid_on }));
 }
@@ -152,7 +149,7 @@ export function totals(homes: Home[]) {
 
 export type RentRow = Tenant & { homeId: string; place: string };
 
-/** The Rent list: who owes most first, then to confirm, then paid. */
+/** The Rent list: who owes most first, then to confirm, then paid, then who moves in later. */
 export function rentRows(homes: Home[]): Record<RentGroup, RentRow[]> {
   const rows = homes.flatMap((home) =>
     home.units.flatMap(({ name, tenant, past }) =>
@@ -169,5 +166,6 @@ export function rentRows(homes: Home[]): Record<RentGroup, RentRow[]> {
     owes: pick("owes").sort((a, b) => b.owed - a.owed || b.daysLate - a.daysLate || byName(a, b)),
     confirm: pick("confirm").sort((a, b) => b.toConfirm - a.toConfirm || byName(a, b)),
     paid: pick("paid").sort(byName),
+    soon: pick("soon").sort((a, b) => (a.movesIn ?? "").localeCompare(b.movesIn ?? "") || byName(a, b)),
   };
 }

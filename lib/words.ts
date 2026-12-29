@@ -19,3 +19,6 @@ export const money = (shillings: number) => shillings.toLocaleString("en-US");
 
 /** 1 room, 3 rooms */
 export const count = (number: number, one: string, many = `${one}s`) => `${number} ${number === 1 ? one : many}`;
+
+/** In sentences the first name is enough. Lists show the whole name. */
+export const firstName = (name: string) => name.trim().split(/\s+/)[0];

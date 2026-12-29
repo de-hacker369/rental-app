@@ -6,20 +6,23 @@ import { Card, PhotoTop } from "@/components/cards";
 import { ListSwitch } from "@/components/list-switch";
 import { MonthLegend, MonthStrip } from "@/components/month-strip";
 import { keepLastTwoTogether } from "@/components/page-title";
-import { lateWords, owesWords, rentWords, roomsWords } from "@/lib/home-words";
+import { lateWords, owesWords, paidToWords, rentWords, roomsWords } from "@/lib/home-words";
 import { getHomes, type Home, type Tenant, type Unit } from "@/lib/homes";
 import { only } from "@/lib/person";
 import { count, fullDate, money, shortDate, shortMonth, visitDate } from "@/lib/words";
 
 export const metadata: Metadata = { title: "Your home" };
 
+const lowerFirst = (words: string) => words[0].toLowerCase() + words.slice(1);
+
 function rentNews(tenant: Tenant) {
   if (tenant.group === "owes") {
     const more = [tenant.movedOut ? "moved out" : lateWords(tenant.daysLate), tenant.toConfirm && `${money(tenant.toConfirm)} to confirm`];
     return { colour: "text-late", words: owesWords(tenant), more: more.filter(Boolean).join(", ") };
   }
-  if (tenant.group === "confirm") return { colour: "", words: `${money(tenant.toConfirm)} to confirm`, more: `paid to ${shortDate(tenant.paidUntil!)}` };
-  return { colour: "text-accent", words: `Paid to ${shortDate(tenant.paidUntil!)}`, more: "" };
+  if (tenant.group === "confirm") return { colour: "", words: `${money(tenant.toConfirm)} to confirm`, more: lowerFirst(tenant.toConfirm && !tenant.paid && tenant.movesIn ? `Moves in ${shortDate(tenant.movesIn)}` : paidToWords(tenant)) };
+  if (tenant.group === "soon") return { colour: "", words: paidToWords(tenant), more: "" };
+  return { colour: "text-accent", words: paidToWords(tenant), more: "" };
 }
 
 function TenantCard({ tenant, unit }: { tenant: Tenant; unit: Unit }) {

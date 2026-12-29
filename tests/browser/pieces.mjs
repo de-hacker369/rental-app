@@ -27,7 +27,7 @@ async function looks(b) {
         const errs = [];
         g.on("console", (m) => ["error", "warning"].includes(m.type()) && errs.push(m.text()));
         g.on("pageerror", (e) => errs.push(String(e)));
-        await g.goto(`${U}/?view=${view}`, { waitUntil: "networkidle" });
+        await g.goto(`${U}/pieces?view=${view}`, { waitUntil: "networkidle" });
         await g.screenshot({ path: `${OUT}/${view}-${w}.png` });
         await g.evaluate(() => scrollTo(0, 1e6));
         await g.waitForTimeout(600);
@@ -84,7 +84,7 @@ async function sizes(b) {
       const c = await b.newContext({ viewport: { width: w, height: 800 } });
       const g = await c.newPage();
       for (const view of ["owner", "visitor"]) {
-        await g.goto(`${U}/?view=${view}`, { waitUntil: "networkidle" });
+        await g.goto(`${U}/pieces?view=${view}`, { waitUntil: "networkidle" });
         const o = await g.evaluate(() => document.documentElement.scrollWidth - innerWidth);
         ok(`${view} ${w} no sideways scroll`, o <= 0, o);
         const s = await g.evaluate(() =>
@@ -107,7 +107,7 @@ async function motion(b) {
       const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: mo });
       const g = await c.newPage();
       await g.addInitScript(count);
-      await g.goto(U, { waitUntil: "networkidle" });
+      await g.goto(`${U}/pieces`, { waitUntil: "networkidle" });
       const btn = (name) => g.getByRole("button", { name, exact: true }),
         sends = () => g.evaluate(() => window.__sends),
         tick = g.locator(".tick"),

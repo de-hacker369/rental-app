@@ -15,6 +15,7 @@ const groups = [
   { key: "owes", title: "Owes rent" },
   { key: "confirm", title: "To confirm, nothing owed" },
   { key: "paid", title: "Paid, nothing owed" },
+  { key: "soon", title: "Moving in soon" },
 ] as const;
 
 function Row({ row }: { row: RentRow }) {
@@ -53,11 +54,11 @@ export default async function Rent() {
   const homes = await getHomes(person.id);
   const rows = rentRows(homes);
   const { owed } = totals(homes);
-  const all = rows.owes.length + rows.confirm.length + rows.paid.length;
+  const all = rows.owes.length + rows.confirm.length + rows.paid.length + rows.soon.length;
 
   return (
     <>
-      <PageTitle title={rows.owes.length ? "Who still owes rent" : "All rent is paid"}>
+      <PageTitle title={rows.owes.length ? "Who still owes rent" : "Nobody owes rent"}>
         {!all ? "You have no tenants yet" : owed ? `${count(rows.owes.length, "tenant")} of ${all}, TZS ${money(owed)} in all` : `${count(all, "tenant")}, nothing owed`}
       </PageTitle>
       {groups.map(

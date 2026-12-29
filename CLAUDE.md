@@ -1,6 +1,6 @@
 # Rules for this project
 
-A rental app for a property owner and his tenants. Read PROJECT.md for what it does and PLAN.md for the next step. Belmont is learning, so explain each step in simple words and define a technical term the first time it appears. He has only a phone, so never ask him to use a PC. Give him a link he can open on his phone after each step.
+Prime Rentals ("Where Comfort Meets Home"), a rental app for a property owner and his tenants. Read PROJECT.md for what it does and PLAN.md for the next step. Belmont is learning, so explain each step in simple words and define a technical term the first time it appears. He has only a phone, so never ask him to use a PC. Give him a link he can open on his phone after each step.
 
 At the end of each step, update HANDOFF.md (what is done, what is next, known problems) and LESSONS.md (what went wrong and how it was fixed). Read both at the start of a new session.
 
@@ -20,6 +20,8 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (login, Postgres, file 
 - supabase/seed.sql: the fake data
 - tests: rent calculation and permission tests
 - public/photos: sample house photos
+- public/brand: the logo and app icons from Figma. Never redraw or stretch them. Use components/logo.tsx, which shows the light or dark one
+- app/pieces: every shared piece on one page, only for the browser checks
 
 Create a folder only when a step needs it.
 
@@ -122,7 +124,7 @@ Rules:
 ## Must follow
 
 - Write the code ourselves. Do not use website generators (WeInc, B12) while building.
-- Do one step of PLAN.md at a time. Test it and show Belmont before starting the next.
+- Do one step of PLAN.md at a time, in the order written at the top of PLAN.md (step 10 comes before 7). Test it and show Belmont before starting the next.
 - Commit to Git before each step.
 - Build each step on a separate branch. Merge it into main only after Belmont approves the step.
 - This repository is public for now, so everything committed can be read by anyone. Belmont will make it private before production.
@@ -143,6 +145,7 @@ Rules:
 - Never end a tenancy automatically. Only the owner does it, with a date and a reason that the tenant can see.
 - Costs and profit are for the owner only. Block tenants and visitors in the database, not only on the screen.
 - The owner never sees or sets a tenant's password.
+- Do not build step 10 before Belmont sends a picture of it.
 - The moved out screens and the Money page are not in Figma. Show Belmont a picture of each and wait for his yes before building it.
 - "Not received" always needs a reason, and the tenant must see it.
 - Store only hashes of invite links and private viewing links. A private link opens one request and nothing else.

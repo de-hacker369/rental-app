@@ -37,7 +37,8 @@ for port in 3100 3101; do
   if curl -s -o /dev/null -m 2 "http://localhost:$port"; then echo "Port $port is in use. Stop the old server first."; exit 1; fi
 done
 npm run build >"$out/build.log" 2>&1 || { tail -40 "$out/build.log"; exit 1; }
-node node_modules/next/dist/bin/next start -p 3100 >"$SERVER_LOG" 2>&1 &
+# TEST_PAGES opens /pieces, the page with every shared piece. The second server shows that it is closed without it.
+TEST_PAGES=yes node node_modules/next/dist/bin/next start -p 3100 >"$SERVER_LOG" 2>&1 &
 server=$!
 env -u SUPABASE_SECRET_KEY node node_modules/next/dist/bin/next start -p 3101 >"$out/server-no-key.log" 2>&1 &
 second=$!

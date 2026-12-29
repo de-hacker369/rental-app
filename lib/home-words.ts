@@ -1,5 +1,5 @@
-import { firstName, type Home, type Tenant } from "./homes";
-import { count, fullDate, money, monthName, shortDate } from "./words";
+import type { Home, Tenant } from "./homes";
+import { count, firstName, fullDate, money, monthName, shortDate } from "./words";
 
 /** Owes 150,000 for December. Part paid, owes 650,000. */
 export function owesWords({ owed, rent, partPaid, months }: Tenant) {
@@ -8,7 +8,18 @@ export function owesWords({ owed, rent, partPaid, months }: Tenant) {
   return `Owes ${money(owed)}${owed === rent && owedMonths.length ? ` for ${monthName(owedMonths[0].start)}` : ""}`;
 }
 
-export const paidUntilWords = ({ paidUntil }: Tenant) => (paidUntil ? `Paid until ${fullDate(paidUntil)}` : "Nothing paid yet");
+type Paid = Pick<Tenant, "paidUntil" | "paid" | "movesIn">;
+
+/** For someone without one full month paid. When the tenancy has not started, it also says when it does. */
+function notPaidWords({ paid, movesIn }: Paid) {
+  const words = paid ? `${money(paid)} paid so far` : "nothing paid yet";
+  return movesIn ? `Moves in ${shortDate(movesIn)}, ${words}` : words[0].toUpperCase() + words.slice(1);
+}
+
+/** Paid until 31 May 2027. Moves in 1 January, nothing paid yet. */
+export const paidUntilWords = (tenant: Paid) => (tenant.paidUntil ? `Paid until ${fullDate(tenant.paidUntil)}` : notPaidWords(tenant));
+/** The same, shorter: Paid to 31 May. */
+export const paidToWords = (tenant: Paid) => (tenant.paidUntil ? `Paid to ${shortDate(tenant.paidUntil)}` : notPaidWords(tenant));
 export const lateWords = (days: number) => `${count(days, "day")} late`;
 
 export function rentWords(home: Home) {
@@ -31,10 +42,13 @@ export function homeWords(home: Home) {
     const name = firstName(tenant.name);
     if (tenant.group === "owes") return tenant.partPaid || !tenant.daysLate ? `${name}, owes ${money(tenant.owed)}` : `${name}, ${lateWords(tenant.daysLate)}`;
     if (tenant.group === "confirm") return `${name}, ${money(tenant.toConfirm)} to confirm`;
-    return `${name}, paid to ${shortDate(tenant.paidUntil!)}`;
+    if (tenant.group === "soon" && tenant.movesIn) return `${name}, moves in ${shortDate(tenant.movesIn)}`;
+    const words = paidToWords(tenant);
+    return `${name}, ${words[0].toLowerCase()}${words.slice(1)}`;
   }
   const owing = tenants.filter(({ group }) => group === "owes").length;
   const confirm = tenants.filter(({ group }) => group === "confirm").length;
+  const soon = tenants.filter(({ group }) => group === "soon").length;
   const empty = home.units.length - tenants.length;
   const news = owing
     ? `${count(owing, "tenant")} ${owing === 1 ? "owes" : "owe"} rent`
@@ -42,7 +56,9 @@ export function homeWords(home: Home) {
       ? `${count(confirm, "payment")} to confirm`
       : empty
         ? `${empty} empty`
-        : "all paid";
+        : soon
+          ? `${soon} moving in soon`
+          : "all paid";
   return `${roomsWords(home)}, ${news}`;
 }
 

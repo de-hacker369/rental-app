@@ -145,6 +145,10 @@ export type RentMonth = {
 };
 
 export type RentDetails = RentStatus & {
+  /** Confirmed money for the whole tenancy, in whole shillings. */
+  paid: number;
+  /** The first day of a tenancy that has not started yet. */
+  movesIn: CalendarDate | null;
   /** Sent by the tenant, and not answered by the owner yet. */
   toConfirm: number;
   /** True when a payment covers only a part of a payment period that is due. */
@@ -164,6 +168,8 @@ export function rentDetails(tenancy: Tenancy, payments: Payment[], today: Calend
 
   return {
     ...status,
+    paid,
+    movesIn: toDayNumber(start) > now ? start : null,
     toConfirm,
     partPaid: status.owed > 0 && paid % (rent * monthsPerPayment) !== 0,
     months: Array.from({ length: 6 }, (_, i) => {
@@ -176,9 +182,12 @@ export function rentDetails(tenancy: Tenancy, payments: Payment[], today: Calend
   };
 }
 
-export type RentGroup = "owes" | "confirm" | "paid";
+export type RentGroup = "owes" | "confirm" | "paid" | "soon";
 
-/** The order of the Rent list: anyone who owes money first, even with 0 days late, then to confirm, then paid. */
-export function rentGroup({ owed, toConfirm }: Pick<RentDetails, "owed" | "toConfirm">): RentGroup {
-  return owed > 0 ? "owes" : toConfirm > 0 ? "confirm" : "paid";
+/**
+ * The order of the Rent list: anyone who owes money first, even with 0 days late, then to confirm, then paid.
+ * Last comes "soon": someone who moves in later and has not paid a full month, so nothing is owed or paid yet.
+ */
+export function rentGroup({ owed, toConfirm, paidUntil }: Pick<RentDetails, "owed" | "toConfirm" | "paidUntil">): RentGroup {
+  return owed > 0 ? "owes" : toConfirm > 0 ? "confirm" : paidUntil ? "paid" : "soon";
 }

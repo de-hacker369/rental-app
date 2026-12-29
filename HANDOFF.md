@@ -9,7 +9,7 @@ Updated 29 December 2026.
 - Belmont's design changes and the owner's Rent list are written in CLAUDE.md, PROJECT.md and PLAN.md.
 - Step 1 is done and merged into main. It was tested in Chromium, and Belmont tested it on his phone and approved it on 29 December 2026.
   - Colours are in app/globals.css, fonts in app/layout.tsx, shared pieces in components.
-  - The test page is app/page.tsx. Its form only pretends to send (app/demo-form.tsx).
+  - The page with every shared piece is app/pieces. It opens only in the browser checks (TEST_PAGES=yes). Its form only pretends to send.
 
 - Moved out (step 9) and the Money page (step 10) are in the plan. The full check is now step 11 and going public is step 12.
 - Step 2 is done, approved and merged into main. The calculation is lib/rent.ts and its tests are tests/rent.test.ts (npm test).
@@ -30,7 +30,9 @@ Updated 29 December 2026.
   - Forgot password answers first and sends the email afterwards, so the answer is the same whatever Supabase says. The server's log gets only an error code.
   - Limits: 5 wrong tries in 15 minutes (same email and connection), 20 in 1 hour (same email), 30 in 15 minutes (same connection). lib/login-limits.ts is the only file that uses the secret key. Without the key, nobody can log in.
   - Shared form pieces: components/use-checks.ts, components/password-field.tsx and lib/checks.ts.
-- Step 5 is built and tested on the branch claude/step-5-owner. It waits for Belmont's approval and is not merged.
+- Step 5 is done, approved and merged into main on 29 December 2026.
+  - The front page (app/page.tsx) shows only the logo, the theme switch and Log in, until step 7.
+  - A tenant who moves in later has the group "soon" in lib/rent.ts. "paidUntil" can be empty: always use the words in lib/home-words.ts.
   - Pages: app/owner (dashboard), app/owner/homes (all homes), homes/[id] (one home), homes/new (add a property), app/owner/rent (Rent list).
   - lib/homes.ts reads everything for these pages and gets every rent figure from lib/rent.ts.
   - lib/today.ts gives the date. DEMO_TODAY can change it, and without it the date is 29 December 2026.
@@ -76,4 +78,3 @@ Updated 29 December 2026.
 - An owner who skips our app and sends a photo straight to Supabase's storage with their own log in can still store hidden data in their own photo. Our app never does this.
 - The owner cannot change a saved property or add a room or photo to it yet. Belmont decides when to build it.
 - Not tested in Safari (iPhone) yet, and not with photos in Apple's HEIC format. The form asks for JPG, PNG or WebP, and an iPhone normally changes HEIC to JPG when it sends a photo to a website.
-- The back and plus buttons on the test page do nothing. The real screens use them later.
