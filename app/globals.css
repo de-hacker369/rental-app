@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #12363c;
+  --color-soft: #43626a;
+  --color-teal: #0f766e;
+  --color-bar: #0b3b46;
+  --color-page: #eef5f6;
+  --color-late: #c2255c; /* rent that is owed, and errors, only */
+  --color-aqua: #7fe0d4; /* "to confirm" */
+  --color-line: #d9e6e8;
+  --color-edge: #bcd3d6; /* button borders */
+  --color-field: #688c91; /* form field borders, darker than Figma on purpose */
+  --color-glass: rgb(8 46 58 / 65%);
+
+  --font-title: var(--font-cinzel), serif;
+  --font-sans: var(--font-josefin), sans-serif;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-teal);
+  outline-offset: 3px;
+}
+
+.on-dark :focus-visible {
+  outline-color: var(--color-aqua);
+}
+
+/* Press down: the button moves down slightly while it is held. */
+.press {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 100ms ease-out, filter 100ms ease-out;
+}
+
+.press:active:not([aria-disabled="true"]) {
+  transform: translateY(3px);
+  filter: brightness(0.9);
+}
+
+/* Load to check: a spinner while sending, then a tick. */
+.spinner {
+  animation: spin 800ms linear infinite;
+}
+
+.tick {
+  animation: tick 200ms ease-out;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tick {
+  from {
+    transform: scale(0.4);
+  }
+}
+
+/* Error shake. Two copies of one shake: switching from one name to the other
+   makes the browser play it again on every new error. */
+[data-shake="a"] {
+  animation: shake-a 280ms ease-in-out;
+}
+
+[data-shake="b"] {
+  animation: shake-b 280ms ease-in-out;
+}
+
+@keyframes shake-a {
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+@keyframes shake-b {
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+/* Reduce motion: no movement. Words, ticks, colours and messages stay. */
+@media (prefers-reduced-motion: reduce) {
+  .press,
+  .spinner,
+  .tick,
+  [data-shake] {
+    animation: none;
+    transition: none;
+  }
+
+  .press:active:not([aria-disabled="true"]) {
+    transform: none;
+  }
+}

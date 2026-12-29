@@ -2,4 +2,7 @@
 
 Short notes on what went wrong and how it was fixed. Newest first.
 
+- 29 December 2026: Vercel guesses the type of app from the main branch, and main had only notes, so previews could have failed. vercel.json now says it is a Next.js app.
+- 29 December 2026: icons from Figma could not be downloaded because www.figma.com was blocked. Belmont allowed it in the environment settings.
+- 29 December 2026: Playwright, the browser test tool, works here from JavaScript but not from Python. Write browser checks in JavaScript.
 - 29 December 2026: the first plan kept the Google Maps link in the same table as the public house details, so a visitor could have read it. Private details now have their own table.

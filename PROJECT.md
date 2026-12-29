@@ -16,6 +16,8 @@ Target: show the working demo to 5 owners. If 3 of them ask to put their own hou
 - Tenant: rents one unit. Joins through an invite link or by applying from the public list.
 - Visitor: browses the public list without logging in.
 
+There is one login page for everyone. After logging in, an owner sees the owner's pages and a tenant sees the tenant's pages. The app knows which from the account, so nobody chooses. Visitors see the public pages without logging in. The Owner, Tenant and Visitor buttons are only on the step 1 test page and are not part of the real app.
+
 ## Research
 
 Checked on 29 December 2026.
@@ -32,7 +34,7 @@ Other apps already track rent. Ours has to win on being simple and good to look 
 
 ## Version 1
 
-1. Owner dashboard: rent collected, who is late, empty homes, payments and requests waiting for an answer.
+1. Owner dashboard: rent collected, who is late, empty homes, payments and requests waiting for an answer. The "Rent" button in his menu opens one list of all his tenants.
 2. Joining: a private invite link, or a viewing request from the public list followed by an application. The owner accepts or declines each one.
 3. Rent records both sides can see: the tenant records a payment, the owner confirms it or marks it "Not received" with a reason, and a receipt appears when it is confirmed.
 4. Public list of empty homes with photos, facts and a Google Maps link.
@@ -59,7 +61,16 @@ Final design, approved 29 December 2026: https://www.figma.com/design/AUWLaR0qpo
 
 The house photos are in public/photos, taken from the "Library" row in the Figma file. They are AI-made samples. The Tegeta House gallery uses tegeta-house, living-room, bedroom and kitchen. There is no photo of Mbezi House, so show a plain teal card for it.
 
-Not drawn in Figma yet, so follow the same style when building: the contract waiting for a signature with a "Sign" button (step 9), and a "See receipt photo" link for the owner (step 6). The "Ask to renew" button on the tenant's contract is for Later, so leave it out.
+Belmont approved these changes from Figma on 29 December 2026, so do not change them back:
+
+- Dark glass is 65%, not 62%, so white text stays readable over a bright photo.
+- Form field borders are darker (#688C91).
+- "To confirm" on the month strip has a thin teal outline.
+- Figma has no computer screens. On a computer the owner and tenant get a menu at the side, and visitors get a menu at the top.
+
+The owner's "Rent" button opens one list of all his tenants (step 5): late first, then to confirm, then paid. Each row shows paid until, days late and the amount owed.
+
+Not drawn in Figma yet, so follow the same style when building: the owner's Rent list (step 5), the contract waiting for a signature with a "Sign" button (step 9), and a "See receipt photo" link for the owner (step 6). The "Ask to renew" button on the tenant's contract is for Later, so leave it out.
 
 ## Rules
 

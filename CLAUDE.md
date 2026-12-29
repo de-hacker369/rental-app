@@ -36,12 +36,16 @@ Match the Figma file "Rental app - final glass": https://www.figma.com/design/AU
 - Cinzel for big titles and house names only. Josefin Sans for everything else, including prices and dates.
 - Main buttons #0F766E, dark menu bar #0B3B46, page #EEF5F6 with white cards, text #12363C, softer text #43626A.
 - Pink #C2255C only for rent that is owed and for errors. Light teal #7FE0D4 for "to confirm". Always show words with the colour.
-- Dark see-through glass, #082E3A at about 62%, with blur and a thin white border. Use it only over photos: house cards, title cards and the welcome card. Light glass is for the menu on the listing page.
+- Dark see-through glass, #082E3A at 65%, with blur and a thin white border. Use it only over photos: house cards, title cards and the welcome card. Light glass is for the visitor menu.
 - Payments, contracts, forms and receipts stay plain white.
 - One warm title per screen, with exact details in small text below it.
 - Do not use: seamless, effortless, unlock, next-level, em dashes, emojis or fake reviews.
 - Buttons are at least 44 px high. White text on glass must stay readable over the brightest photo.
 - It must also look good on a computer screen. Do not stretch the phone layout.
+- Figma has phone screens only. On a computer the owner and tenant get a dark menu at the side, visitors get a light menu at the top, and cards sit in columns.
+- Form field borders are #688C91, darker than Figma, so they can be seen in sunlight.
+- On the month strip, "to confirm" is light teal with a thin teal outline, so it does not look like "not due yet".
+- Belmont approved these changes from Figma on 29 December 2026 (65% glass, darker field borders, the outline and the computer menus). Do not change them back to match Figma.
 
 ## Button animations
 
@@ -65,6 +69,7 @@ Rules:
 - Write the code ourselves. Do not use website generators (WeInc, B12) while building.
 - Do one step of PLAN.md at a time. Test it and show Belmont before starting the next.
 - Commit to Git before each step.
+- Build each step on a separate branch. Merge it into main only after Belmont approves the step.
 - This repository is public for now, so everything committed can be read by anyone. Belmont will make it private before production.
 - Fake data only. No real names, phone numbers, TINs or ID numbers.
 - Turn on row level security for every table, and test it with the second owner.
