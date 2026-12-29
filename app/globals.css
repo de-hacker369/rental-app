@@ -70,6 +70,30 @@ body {
   color: var(--ink);
 }
 
+/* Never one word alone on the last line of a title. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* Photos that fade softly into the page colour, in both themes. */
+.fade-down {
+  mask-image: linear-gradient(black 45%, transparent);
+}
+
+@media (min-width: 480px) {
+  .fade-down {
+    mask-image: linear-gradient(black 45%, transparent), linear-gradient(to right, transparent, black 22%, black 78%, transparent);
+    mask-composite: intersect;
+  }
+}
+
+.fade-side {
+  mask-image: linear-gradient(to right, transparent, black 34%, black 86%, transparent), linear-gradient(transparent, black 9%, black 84%, transparent);
+  mask-composite: intersect;
+}
+
 .paper {
   background: var(--card);
   color: var(--ink);
@@ -191,6 +215,83 @@ body {
   }
 }
 
+/* Log in: the button shrinks into a ball while the server checks. A wrong password turns it back. */
+.log-in-ball {
+  clip-path: inset(0 round 15px);
+  transition: clip-path 200ms ease-in-out;
+}
+
+.log-in-words,
+.log-in-spinner {
+  transition: opacity 120ms ease-out;
+}
+
+.log-in-spinner {
+  opacity: 0;
+}
+
+[aria-disabled="true"] > .log-in-ball {
+  clip-path: inset(0 calc(50% - 27px) round 27px);
+}
+
+[aria-disabled="true"] .log-in-words {
+  opacity: 0;
+}
+
+[aria-disabled="true"] .log-in-spinner {
+  opacity: 1;
+  animation: spin 800ms linear infinite;
+}
+
+/* When the next page is ready, the ball grows and the page opens inside it.
+   React starts this only then, so it never makes a ready page wait. */
+@property --hole {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+:root:active-view-transition-type(log-in)::view-transition-old(root) {
+  animation: none;
+}
+
+:root:active-view-transition-type(log-in)::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: spread 320ms 80ms ease-in both;
+}
+
+::view-transition-old(.log-in-ball) {
+  display: none;
+}
+
+::view-transition-group(.log-in-ball) {
+  inset: 0;
+  width: auto;
+  height: auto;
+  transform: none;
+  background: #0f766e;
+  mask-image: radial-gradient(circle at var(--spread-x) var(--spread-y), transparent calc(var(--hole) - 1px), black var(--hole));
+  animation: ball-grows 320ms ease-in both, ball-opens 320ms 80ms ease-in both;
+}
+
+@keyframes ball-grows {
+  from {
+    clip-path: circle(27px at var(--spread-x) var(--spread-y));
+  }
+  to {
+    clip-path: circle(var(--spread-size) at var(--spread-x) var(--spread-y));
+  }
+}
+
+@keyframes ball-opens {
+  from {
+    --hole: 0px;
+  }
+  to {
+    --hole: var(--spread-size);
+  }
+}
+
 /* Reduce motion: no movement. Words, ticks, colours and messages stay. */
 @media (prefers-reduced-motion: reduce) {
   .press,
@@ -198,9 +299,36 @@ body {
   .eye-closed,
   .spinner,
   .tick,
-  [data-shake] {
+  [data-shake],
+  .log-in-ball,
+  .log-in-words,
+  .log-in-spinner {
     animation: none;
     transition: none;
+  }
+
+  /* The button keeps its shape and says "Logging in". The page opens at once. */
+  [aria-disabled="true"] > .log-in-ball {
+    clip-path: inset(0 round 15px);
+  }
+
+  [aria-disabled="true"] .log-in-words {
+    opacity: 1;
+  }
+
+  [aria-disabled="true"] .log-in-spinner {
+    opacity: 0;
+    animation: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  ::view-transition-group(.log-in-ball) {
+    display: none;
   }
 
   .press:active:not([aria-disabled="true"]) {

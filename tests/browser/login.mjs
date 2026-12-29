@@ -202,7 +202,8 @@ async function resetLink(browser) {
   await asking.page.getByRole("button", { name: "Send the link" }).click();
   await asking.page.getByRole("heading", { name: "We sent a link if the account exists" }).waitFor();
   ok("the email address is not in the address bar", !asking.page.url().includes("rehema"), asking.page.url());
-  ok("the title gets the focus", (await asking.page.evaluate(() => document.activeElement?.textContent)) === "Check your email");
+  await asking.page.waitForFunction(() => document.activeElement?.tagName === "H1", null, { timeout: 3000 }).catch(() => {});
+  ok("the title gets the focus", (await asking.page.evaluate(() => document.activeElement?.textContent.replace(/\s/g, " "))) === "Check your email");
   ok("Send it again waits", /Send it again in \d+ s/.test(await asking.page.getByRole("button", { name: /Send it again/ }).innerText()));
   const link = await newestLink(mail("rehema"));
 
@@ -309,7 +310,7 @@ async function resetProblems(browser) {
   ok("the server notes why, as a code", /Reset email not sent: over_email_send_rate_limit 429/.test(serverLog()), serverLog().slice(-400));
 
   // Supabase sends people to the main address when it does not know the page. The tokens must not stay there.
-  await pause(3200);
+  await pause(8200);
   const before = (await emailsTo(mail("salim"))).length;
   await send(mail("salim"));
   const reply = await fetch(await newestLink(mail("salim"), before), { redirect: "manual" });

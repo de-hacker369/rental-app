@@ -4,6 +4,7 @@ const config: NextConfig = {
   // Next writes what a form sends to its log while developing. Ours can hold passwords.
   logging: { serverFunctions: false },
   poweredByHeader: false,
+  images: { qualities: [75, 90] },
   async headers() {
     return [
       {

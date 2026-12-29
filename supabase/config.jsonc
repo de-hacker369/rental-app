@@ -20,7 +20,7 @@
     "enable_signup": false,
     "minimum_password_length": 10,
     "rate_limit": { "email_sent": 1000, "sign_in_sign_ups": 1000, "token_verifications": 1000, "token_refresh": 1000 },
-    "email": { "enabled": true, "max_frequency": "3s", "otp_expiry": 3600 }
+    "email": { "enabled": true, "max_frequency": "8s", "otp_expiry": 3600 }
   },
   "edge_runtime": { "enabled": false },
   "analytics": { "enabled": false }

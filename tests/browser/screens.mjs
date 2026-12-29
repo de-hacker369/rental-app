@@ -19,6 +19,25 @@ async function look(page, name) {
       .map((e) => e.outerHTML.slice(0, 90)),
   );
   ok(`${name}: everything to tap is at least 44 px`, !small.length, small);
+  const alone = await page.evaluate(() =>
+    [...document.querySelectorAll("h1, h2, h3")]
+      .filter((title) => {
+        const words = title.textContent.trim().split(/\s+/);
+        if (words.length < 3 || !title.firstChild) return false;
+        const text = title.firstChild;
+        const last = document.createRange();
+        const start = text.textContent.trimEnd().search(/\s\S+$/);
+        if (text.nodeType !== 3 || start < 0) return false;
+        last.setStart(text, start + 1);
+        last.setEnd(text, start + 2);
+        const before = document.createRange();
+        before.setStart(text, start - 1);
+        before.setEnd(text, start);
+        return last.getBoundingClientRect().top > before.getBoundingClientRect().top + 4;
+      })
+      .map((title) => title.textContent),
+  );
+  ok(`${name}: no title ends with one word alone`, !alone.length, alone);
   const { out } = await page.evaluate(contrast);
   ok(`${name}: every word is easy to read`, !out.length, out);
 }

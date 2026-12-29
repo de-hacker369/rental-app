@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import type { Role } from "@/lib/person";
+import { BallLandsHere } from "./log-in-button";
 import { Menu, type MenuItem } from "./menu";
 
 const menus: Record<Role | "visitor", { look: "side" | "top"; items: MenuItem[] }> = {
@@ -42,6 +43,7 @@ export function Area({ who, children }: { who: Role | "visitor"; children: React
 
   return (
     <div className={look === "side" ? "lg:pl-[228px]" : "lg:pt-[82px]"}>
+      {who !== "visitor" && <BallLandsHere />}
       <Menu look={look} items={items} active={active} />
       <main className="mx-auto flex max-w-[560px] flex-col gap-4 px-4 pt-8 pb-28 lg:max-w-[1072px] lg:pt-10 lg:pb-12">{children}</main>
     </div>

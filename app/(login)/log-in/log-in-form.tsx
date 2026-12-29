@@ -2,11 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { startTransition, useRef, useState, type FormEvent } from "react";
-import { Card } from "@/components/cards";
+import { addTransitionType, startTransition, useRef, useState, type FormEvent } from "react";
 import { ErrorMessage } from "@/components/error-message";
+import { aimBall, LogInButton } from "@/components/log-in-button";
 import { PasswordField } from "@/components/password-field";
-import { SendButton } from "@/components/send-button";
 import { TextField } from "@/components/text-field";
 import { useChecks } from "@/components/use-checks";
 import { checkEmail, checkOldPassword } from "@/lib/checks";
@@ -49,7 +48,13 @@ export function LogInForm() {
         result = "internet";
       }
       if (result !== "internet" && "role" in result) {
-        router.replace(`/${result.role}`); // the button keeps its spinner until the next page opens
+        const page = `/${result.role}`;
+        aimBall(form);
+        // The ball keeps turning until the page is ready, then grows to open it.
+        startTransition(() => {
+          addTransitionType("log-in");
+          router.replace(page);
+        });
         return;
       }
       sending.current = false;
@@ -63,16 +68,14 @@ export function LogInForm() {
   const { valid: _, shakeCount, ...password } = field("password"); // no tick: we cannot know if it is right
 
   return (
-    <Card>
-      <form method="post" onSubmit={send} noValidate className="flex flex-col gap-3.5">
-        {problem && <ErrorMessage>{words(problem)}</ErrorMessage>}
-        <TextField label="Email" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" placeholder="name@example.com" {...field("email")} />
-        <PasswordField label="Password" autoComplete="current-password" {...password} shakeCount={shakeCount + wrongTries} />
-        <Link href="/forgot-password" className="press flex min-h-11 w-fit items-center pt-1 text-[17px] leading-[23px] font-semibold text-accent">
-          Forgot password?
-        </Link>
-        <SendButton state={busy ? "sending" : "ready"} label="Log in" sendingLabel="Logging in" sentLabel="Logged in" />
-      </form>
-    </Card>
+    <form method="post" onSubmit={send} noValidate className="flex flex-col gap-3">
+      {problem && <ErrorMessage>{words(problem)}</ErrorMessage>}
+      <TextField label="Email" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" placeholder="name@example.com" {...field("email")} />
+      <PasswordField label="Password" autoComplete="current-password" {...password} shakeCount={shakeCount + wrongTries} />
+      <Link href="/forgot-password" className="press -my-1 flex min-h-11 w-fit items-center pt-1 text-[17px] leading-[23px] font-semibold text-accent">
+        Forgot password?
+      </Link>
+      <LogInButton busy={busy} />
+    </form>
   );
 }

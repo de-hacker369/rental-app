@@ -2,6 +2,8 @@
 
 Short notes on what went wrong and how it was fixed. Newest first.
 
+- 29 December 2026: the log in circle did not play at first. React only moves an item inside a button if the next page has a partner with the same name, and it leaves the page itself out unless it has its own transition name. We read React's code instead of guessing.
+- 29 December 2026: with five test browsers at once, movements were missed or too slow. Checks of movement now run alone.
 - 29 December 2026: after log in, the page opened twice, because Next.js and our own code both moved to it. A browser test that failed only sometimes showed it. Now there is one move.
 - 29 December 2026: a server redirect ended the form's code early, so the reset tokens stayed in the browser's memory after saving. The server now sends an answer, and the page forgets the tokens before it moves on.
 - 29 December 2026: Supabase's normal reset link only opens in the browser that asked for it. The implicit flow, for the reset email only, works anywhere.

@@ -44,13 +44,23 @@ second=$!
 trap 'kill $server $second 2>/dev/null || true' EXIT
 for _ in $(seq 40); do curl -s -o /dev/null http://localhost:3100 && break; sleep 0.25; done
 
+parts=${PARTS:-login screens pieces theme opening timing}
+# These measure movement or time, so they run alone, one after another, when the computer is quiet.
+quiet=" pieces theme opening timing "
+failed=0
 pids=()
-for part in ${PARTS:-pieces theme login screens}; do
+for part in $parts; do
+  [[ $quiet == *" $part "* ]] && continue
   timeout 100 node "tests/browser/$part.mjs" "$out" >"$out/$part.log" 2>&1 &
   pids+=("$!")
 done
-failed=0
 for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
-timeout 60 node tests/browser/timing.mjs "$out" >"$out/timing.log" 2>&1 || failed=1
-for part in ${PARTS:-pieces theme login screens} timing; do echo "== $part: $(tail -1 "$out/$part.log")"; grep -E "^(FAIL|CRASH)" -A6 "$out/$part.log" | cut -c1-400 || true; done
+for part in $parts; do
+  [[ $quiet == *" $part "* ]] || continue
+  timeout 100 node "tests/browser/$part.mjs" "$out" >"$out/$part.log" 2>&1 || failed=1
+done
+for part in $parts; do
+  echo "== $part: $(tail -1 "$out/$part.log")"
+  grep -E "^(FAIL|CRASH)" -A6 "$out/$part.log" | cut -c1-400 || true
+done
 exit $failed

@@ -48,7 +48,7 @@ Belmont added 6, 7 and 9 on 29 December 2026. This list is closed again. New ide
 
 ## Later
 
-Saved homes, asking to renew a contract, repairs, caretaker login, automatic reminders, online payments, chat, SMS login, electronic doors.
+Saved homes, asking to renew a contract, repairs, caretaker login, automatic reminders, online payments, chat, SMS login, electronic doors, exporting the figures, a short opening animation with our houses, Google and Apple log in.
 
 Electronic doors must never lock a tenant out automatically over late rent. Sources read during planning say the Land Act needs a written notice of at least 30 days, and that a landlord who locks a tenant out himself can be sued or prosecuted. https://fbattorneys.co.tz/?p=12320 and https://globallawexperts.com/news/what-are-the-rights-of-tenants-in-tanzania
 
@@ -70,6 +70,14 @@ Belmont approved these changes from Figma on 29 December 2026, so do not change 
 - Form field borders are darker (#688C91).
 - "To confirm" on the month strip has a thin teal outline.
 - Figma has no computer screens. On a computer the owner and tenant get a menu at the side, and visitors get a menu at the top.
+
+The welcome page (step 7), on a phone and a computer:
+
+- One plain line says what the app offers.
+- One small card shows a real listed home from the database: name, price, bedrooms and the date it is free. It is hidden if no home is listed.
+- The app's name in Cinzel is the logo, with no icon. Ask Belmont for the name before step 7.
+- No "spots left" messages. "1 home free now" is allowed only if the number is real.
+- Belmont may send a picture with the title partly behind the house. Do not try that without the picture.
 
 The welcome page on a computer (step 7):
 
@@ -132,6 +140,8 @@ Money page:
 - Properties are compared side by side. Each one shows whether profit went up or down against the same length of time just before.
 - For comparing, rent is spread over the months it covers. Rent that starts in the middle of a month, such as Juma's on the 19th, is split by days. Money actually received is shown separately. Only confirmed payments count.
 - Results are explained in plain words, such as "Repairs took 30% of the rent".
+
+Above the profit chart, the Money page shows total profit, the monthly average and the best month, for the chosen 3, 6 or 12 months.
 
 The Money page has one simple line chart of profit, month by month, for each property. Tapping a month shows the exact amount. Numbers do not count up, and there is no animation package.
 

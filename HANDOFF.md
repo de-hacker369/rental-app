@@ -22,7 +22,8 @@ Updated 29 December 2026.
 - Step 4, part 1 (light and dark theme) is built, tested and approved by Belmont.
   - Colours are in app/globals.css, the no-flash script in lib/theme.ts and the switch in components/theme-switch.tsx.
   - Use the colour names (bg-card, text-accent, text-soft) and not bg-white, so a screen works in both themes. Use Paper for contracts: it stays white.
-- Step 4, part 2 (log in, forgot password, new password, account pages, separate areas) is built and tested on the branch claude/step-4-login. It waits for Belmont's yes and is not merged.
+- Step 4, part 2 (log in, forgot password, new password, account pages, separate areas) is built and tested on the branch claude/step-4-login. It waits for Belmont's yes and is not merged. Belmont is also having it checked by someone else.
+  - The log in page and its button have Belmont's new design. The button is components/log-in-button.tsx and the movement is in app/globals.css. BallLandsHere in components/area.tsx must stay in the owner's and tenant's pages, or the circle does not play.
   - proxy.ts sends visitors away from /owner and /tenant. Every page also checks the role on the server with only() in lib/person.ts. Every new owner or tenant page must do the same.
   - Log in uses Supabase's normal flow. Only the reset email uses the implicit flow, so the link opens in any browser, also the one inside Gmail. lib/reset-link.ts takes the tokens out of the address before the page loads.
   - Forgot password answers first and sends the email afterwards, so the answer is the same whatever Supabase says. The server's log gets only an error code.
@@ -32,7 +33,7 @@ Updated 29 December 2026.
 ## Running the tests
 
 - npm test: the rent calculation and the connection address.
-- npm run test:browser: every browser check, in about 30 seconds. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts. Pictures and logs go in test-results.
+- npm run test:browser: every browser check, in about 1 minute. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, theme, opening, timing). Pictures and logs go in test-results.
 - tests/rules.sql and tests/privacy.test.ts: the database rules, as described in step 3.
 
 ## Next
@@ -52,6 +53,8 @@ Updated 29 December 2026.
 
 ## Known problems
 
+- While the log in circle grows (0.4 seconds), the browser does not take taps. The page underneath is already loaded.
+- Our house photos are small (810 and 580 points wide), so on very sharp phone screens the log in photo is a little soft. Bigger photos would fix it.
 - Not drawn in Figma: the owner's Rent list, the "Sign" button, the "See receipt photo" link and every computer layout. See PROJECT.md.
 - Vercel is connected (free plan). The main address shows the main branch and is public. Each other branch gets its own preview link.
 - New sign-ups are turned off in Supabase. Turn them on again in step 8.
