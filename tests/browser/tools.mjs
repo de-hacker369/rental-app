@@ -35,14 +35,14 @@ export async function run(parts, last) {
 }
 
 export function sql(query) {
-  const database = "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+  const database = "postgresql://postgres:postgres@127.0.0.1:24322/postgres";
   return execFileSync("psql", [database, "-XAtq", "-v", "ON_ERROR_STOP=1", "-c", query], { encoding: "utf8" }).trim();
 }
 
 /** The practice inbox catches every email. Nothing leaves this computer. */
 export async function emailsTo(address) {
   const query = encodeURIComponent(`to:"${address}"`);
-  const found = await (await fetch(`http://127.0.0.1:54324/api/v1/search?query=${query}`)).json();
+  const found = await (await fetch(`http://127.0.0.1:24324/api/v1/search?query=${query}`)).json();
   return found.messages;
 }
 
@@ -50,7 +50,7 @@ export async function newestLink(address, after = 0) {
   for (let i = 0; i < 50; i++) {
     const emails = await emailsTo(address);
     if (emails.length > after) {
-      const { Text } = await (await fetch(`http://127.0.0.1:54324/api/v1/message/${emails[0].ID}`)).json();
+      const { Text } = await (await fetch(`http://127.0.0.1:24324/api/v1/message/${emails[0].ID}`)).json();
       return Text.match(/https?:\S+\/verify\?\S+/)[0];
     }
     await new Promise((resolve) => setTimeout(resolve, 100));
@@ -114,3 +114,39 @@ export const contrast = () => {
   if (f) parts.field = +R(rgba(getComputedStyle(f).borderTopColor), bg(f)).toFixed(2);
   return { out, parts };
 };
+
+/** The checks for every screen at every size: errors, sideways scroll, small buttons, lonely words and hard to read words. */
+export async function look(page, name) {
+  const errors = page.errors.splice(0);
+  ok(`${name}: no errors in the browser`, !errors.length, errors);
+  // Compare with the size we asked for: on a phone, innerWidth grows when a page is too wide, and hides the problem.
+  const wide = await page.evaluate((width) => Math.max(document.documentElement.scrollWidth, innerWidth) - width, page.viewportSize().width);
+  ok(`${name}: no sideways scroll`, wide <= 0, wide);
+  const small = await page.evaluate(() =>
+    [...document.querySelectorAll("button, a, input:not([type=hidden]):not([type=radio]):not([type=checkbox])")]
+      .filter((e) => e.getClientRects().length && (e.getBoundingClientRect().height < 44 || e.getBoundingClientRect().width < 44))
+      .map((e) => e.outerHTML.slice(0, 90)),
+  );
+  ok(`${name}: everything to tap is at least 44 px`, !small.length, small);
+  const alone = await page.evaluate(() =>
+    [...document.querySelectorAll("h1, h2, h3")]
+      .filter((title) => {
+        const words = title.textContent.trim().split(/\s+/);
+        if (words.length < 3 || !title.firstChild) return false;
+        const text = title.firstChild;
+        const last = document.createRange();
+        const start = text.textContent.trimEnd().search(/\s\S+$/);
+        if (text.nodeType !== 3 || start < 0) return false;
+        last.setStart(text, start + 1);
+        last.setEnd(text, start + 2);
+        const before = document.createRange();
+        before.setStart(text, start - 1);
+        before.setEnd(text, start);
+        return last.getBoundingClientRect().top > before.getBoundingClientRect().top + 4;
+      })
+      .map((title) => title.textContent),
+  );
+  ok(`${name}: no title ends with one word alone`, !alone.length, alone);
+  const { out } = await page.evaluate(contrast);
+  ok(`${name}: every word is easy to read`, !out.length, out);
+}

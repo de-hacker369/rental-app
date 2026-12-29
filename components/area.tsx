@@ -45,7 +45,7 @@ export function Area({ who, children }: { who: Role | "visitor"; children: React
     <div className={look === "side" ? "lg:pl-[228px]" : "lg:pt-[82px]"}>
       {who !== "visitor" && <BallLandsHere />}
       <Menu look={look} items={items} active={active} />
-      <main className="mx-auto flex max-w-[560px] flex-col gap-4 px-4 pt-8 pb-28 lg:max-w-[1072px] lg:pt-10 lg:pb-12">{children}</main>
+      <main className="mx-auto flex max-w-[560px] flex-col gap-4 px-4 pt-8 pb-28 sm:max-w-[820px] sm:px-6 lg:max-w-[1072px] lg:px-4 lg:pt-10 lg:pb-12">{children}</main>
     </div>
   );
 }

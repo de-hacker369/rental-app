@@ -16,7 +16,7 @@ export default async function VisitorAccount() {
   return (
     <Area who="visitor">
       <PageTitle title="Account">You are not logged in</PageTitle>
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-4 sm:grid-cols-2">
         <Card className="flex flex-col gap-4">
           <p className="text-[17px] leading-[23px]">Owners and tenants log in here. You can look at homes without an account.</p>
           <ButtonLink href="/log-in">Log in</ButtonLink>

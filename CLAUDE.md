@@ -46,6 +46,8 @@ Match the Figma file "Rental app - final glass": https://www.figma.com/design/AU
 - Do not use: seamless, effortless, unlock, next-level, em dashes, emojis or fake reviews.
 - Buttons are at least 44 px high. White text on glass must stay readable over the brightest photo.
 - It must also look good on a computer screen. Do not stretch the phone layout.
+- Three layouts: phone, tablet from 600 px (cards in two columns where they fit, a wider bottom menu with the words next to the icons) and computer from 900 px. In Tailwind these are sm: and lg:.
+- Test every page, also each new one, at 390, 600, 768, 900, 980, 1024, 1280 and 1440 px, in light and dark, with no sideways scrolling. Add new pages to tests/browser/widths.mjs.
 - Figma has phone screens only. On a computer the owner and tenant get a dark menu at the side, visitors get a light menu at the top, and cards sit in columns.
 - Form field borders are #688C91, darker than Figma, so they can be seen in sunlight.
 - On the month strip, "to confirm" is light teal with a thin teal outline, so it does not look like "not due yet".

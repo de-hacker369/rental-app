@@ -2,6 +2,9 @@
 
 Short notes on what went wrong and how it was fixed. Newest first.
 
+- 29 December 2026: our "no sideways scroll" check could not fail on a phone, because the browser makes its own width grow when a page is too wide. The check now compares with the width we asked for.
+- 29 December 2026: the practice database could not start, because another program was using its port. Its ports are now 24321 to 24324, outside the range a computer hands out by chance.
+- 29 December 2026: tablets and Chrome's "Desktop site" got a stretched phone page, because we tested phones and big computers but not the sizes between them.
 - 29 December 2026: the preview said Ready but every page showed Vercel's 404. Adding the region to vercel.json had removed "framework": "nextjs", so Vercel did not serve our pages. tests/vercel.test.ts now fails if that line goes. "Ready" only means the build finished, not that the pages open. After each push, someone must open the preview link, and we never say it works before that.
 - 29 December 2026: the log in circle did not play at first. React only moves an item inside a button if the next page has a partner with the same name, and it leaves the page itself out unless it has its own transition name. We read React's code instead of guessing.
 - 29 December 2026: with five test browsers at once, movements were missed or too slow. Checks of movement now run alone.

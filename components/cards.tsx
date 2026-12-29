@@ -35,7 +35,7 @@ type HouseCardProps = {
 export function HouseCard({ name, facts, price, freeFrom, photo, photoPosition }: HouseCardProps) {
   return (
     <article className="relative flex h-[262px] items-end overflow-hidden rounded-[26px] bg-teal p-3">
-      <Image src={photo} alt="" fill sizes="(min-width: 1024px) 480px, 100vw" className="object-cover" style={{ objectPosition: photoPosition }} />
+      <Image src={photo} alt="" fill sizes="(min-width: 900px) 480px, 100vw" className="object-cover" style={{ objectPosition: photoPosition }} />
       <GlassCard className="relative flex w-full flex-col gap-1 rounded-[18px] px-4 pt-4 pb-3">
         <h3 className="font-title text-[19px] leading-[23px] font-bold">{name}</h3>
         <p className="text-base leading-[22px]">{facts}</p>

@@ -68,21 +68,21 @@ export default async function TestPage({ searchParams }: PageProps) {
     <div className={side ? "lg:pl-[228px]" : "lg:pt-[82px]"}>
       <Menu look={view.look} items={items} active={active} keepPlace />
 
-      <main className="mx-auto flex max-w-[560px] flex-col gap-7 px-4 pt-4 pb-28 lg:max-w-[1072px] lg:pb-12">
+      <main className="mx-auto flex max-w-[560px] flex-col gap-7 px-4 pt-4 pb-28 sm:max-w-[820px] sm:px-6 lg:max-w-[1072px] lg:px-4 lg:pb-12">
         <header className="relative flex h-[236px] flex-col justify-between overflow-hidden rounded-[26px] p-4 lg:h-[300px]">
-          <Image src="/photos/sinza-rooms.jpg" alt="" fill priority sizes="(min-width: 1024px) 1040px, 100vw" className="object-cover" />
+          <Image src="/photos/sinza-rooms.jpg" alt="" fill priority sizes="(min-width: 900px) 1040px, 100vw" className="object-cover" />
           <div className="relative flex justify-between">
             <IconButton icon="back" label="Back" />
             <IconButton icon="plus" label="Add a room" />
           </div>
-          <GlassCard className="relative flex flex-col gap-1.5 rounded-[22px] px-5 pt-[18px] pb-3.5 lg:max-w-[440px]">
+          <GlassCard className="relative flex flex-col gap-1.5 rounded-[22px] px-5 pt-[18px] pb-3.5 sm:max-w-[440px]">
             <h1 className="font-title text-[21px] leading-[25px] font-bold">Every piece in one place</h1>
             <p className="text-base leading-[22px]">Test page. Fake data, nothing is saved.</p>
           </GlassCard>
         </header>
 
         <Section title="Try the real screens">
-          <div className="grid gap-2.5 lg:grid-cols-2">
+          <div className="grid gap-2.5 sm:grid-cols-2">
             <ButtonLink href="/log-in">Log in</ButtonLink>
             <ButtonLink href="/account" look="second">Account, for a visitor</ButtonLink>
           </div>
@@ -116,7 +116,7 @@ export default async function TestPage({ searchParams }: PageProps) {
           <p className="px-1 text-[15px] leading-5 text-soft">This phone or computer remembers your choice.</p>
         </Section>
 
-        <div className="grid gap-7 lg:grid-cols-2 lg:gap-6">
+        <div className="grid gap-7 sm:grid-cols-2 lg:gap-6">
           <Section title="Send a payment">
             <Card>
               <DemoForm />
@@ -133,7 +133,7 @@ export default async function TestPage({ searchParams }: PageProps) {
         </div>
 
         <Section title="Month strip">
-          <div className="grid gap-2.5 lg:grid-cols-3 lg:gap-4">
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:gap-4 xl:grid-cols-3">
             {rooms.map((room) => (
               <Card key={room.tenant} className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center justify-between gap-x-3">
@@ -153,7 +153,7 @@ export default async function TestPage({ searchParams }: PageProps) {
         </Section>
 
         <Section title="Glass cards">
-          <div className="grid gap-3.5 lg:grid-cols-2 lg:gap-6">
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:gap-6">
             <HouseCard name="Tegeta house" facts="3 bedrooms, 2 bathrooms, parking" price="TZS 500,000 a month" freeFrom="Free 1 Jan" photo="/photos/tegeta-house.jpg" photoPosition="50% 64%" />
             <HouseCard name="Mikocheni apartment" facts="2 bedrooms" price="TZS 700,000 a month" photo="/photos/mikocheni-apartment.jpg" />
           </div>

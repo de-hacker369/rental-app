@@ -3,15 +3,15 @@
   // The log in settings match the ones Belmont sets in Supabase, except the email limits, which are higher for testing.
   "$schema": "https://supabase.com/schemas/config/v1.json",
   "project_id": "rental-app-practice",
-  "api": { "enabled": true, "port": 54321, "schemas": ["public"], "max_rows": 1000 },
+  "api": { "enabled": true, "port": 24321, "schemas": ["public"], "max_rows": 1000 },
   "db": {
-    "port": 54322,
+    "port": 24322,
     "major_version": 17,
     "seed": { "enabled": true, "sql_paths": ["./seed.sql"] }
   },
   "realtime": { "enabled": false },
   "studio": { "enabled": false },
-  "local_smtp": { "enabled": true, "port": 54324 },
+  "local_smtp": { "enabled": true, "port": 24324 },
   "storage": { "enabled": true },
   "auth": {
     "enabled": true,

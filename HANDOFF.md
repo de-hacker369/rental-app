@@ -19,10 +19,11 @@ Updated 29 December 2026.
   - tests/privacy.test.ts logs in to the real project. It is skipped unless .env.local has the names in .env.example. In a Claude cloud session, run it with NODE_USE_ENV_PROXY=1.
   - The fake people have no passwords now. For a test, set a temporary one, then remove it and end the sessions.
 
-- Step 4, part 1 (light and dark theme) is built, tested and approved by Belmont.
+- Step 4, part 1 (light and dark theme) is done.
   - Colours are in app/globals.css, the no-flash script in lib/theme.ts and the switch in components/theme-switch.tsx.
   - Use the colour names (bg-card, text-accent, text-soft) and not bg-white, so a screen works in both themes. Use Paper for contracts: it stays white.
-- Step 4, part 2 (log in, forgot password, new password, account pages, separate areas) is built and tested on the branch claude/step-4-login. It waits for Belmont's yes and is not merged. Belmont is also having it checked by someone else.
+- Step 4 is done, approved and merged into main on 29 December 2026. Belmont tested log in, the ball and the reset link inside the Gmail app on the live preview.
+  - Part 2 is log in, forgot password, new password, the account pages and separate areas.
   - The log in page and its button have Belmont's new design. The button is components/log-in-button.tsx and the movement is in app/globals.css. BallLandsHere in components/area.tsx must stay in the owner's and tenant's pages, or the circle does not play.
   - proxy.ts sends visitors away from /owner and /tenant. Every page also checks the role on the server with only() in lib/person.ts. Every new owner or tenant page must do the same.
   - Log in uses Supabase's normal flow. Only the reset email uses the implicit flow, so the link opens in any browser, also the one inside Gmail. lib/reset-link.ts takes the tokens out of the address before the page loads.
@@ -33,13 +34,13 @@ Updated 29 December 2026.
 ## Running the tests
 
 - npm test: the rent calculation and the connection address.
-- npm run test:browser: every browser check, in about 1 minute. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, theme, opening, timing). Pictures and logs go in test-results.
+- npm run test:browser: every browser check, in about 1 minute. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, theme, opening, timing). widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. Pictures and logs go in test-results.
 - tests/rules.sql and tests/privacy.test.ts: the database rules, as described in step 3.
 
 ## Next
 
-1. Belmont opens the preview after the 404 fix (see LESSONS.md). The 3 Vercel variables are in, for Production and Preview. Belmont adds the settings in Supabase, sets the owner's and Rehema's passwords, tries the preview and says yes to step 4.
-2. Then mark step 4 as done and merge it. Before testing on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
+1. Step 5, on the branch claude/step-5-owner.
+2. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 3. Before showing the demo to anyone, change the sample owner's email in Supabase back to owner@example.com. It is a real address only while the reset email is tested.
 
 ## Before real users

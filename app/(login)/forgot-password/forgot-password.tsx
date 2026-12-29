@@ -66,7 +66,7 @@ export function ForgotPassword() {
 
   if (isSent) {
     return (
-      <div ref={page} className="flex min-h-[calc(100dvh-3rem)] flex-col gap-4 lg:min-h-0">
+      <div ref={page} className="flex min-h-[calc(100dvh-3rem)] flex-col gap-4 sm:min-h-0">
         <IconButton icon="back" label="Back" onClick={() => { setSent(0); setSeconds(0); }} />
         <PageTitle title="Check your email">A link is on its way</PageTitle>
         <Card className="flex flex-col items-center gap-3.5 pt-7 pb-6 text-center">
@@ -78,7 +78,7 @@ export function ForgotPassword() {
             Open it within 1 hour to set a new password. It works once. Look in spam if you cannot find it.
           </p>
         </Card>
-        <div className="mt-auto flex flex-col gap-3 lg:mt-0">
+        <div className="mt-auto flex flex-col gap-3 sm:mt-0">
           {problem}
           <p role="status" className="px-1 text-center text-base leading-[22px] text-soft">
             {sent > 1 ? "We sent it again. Use the newest email." : ""}

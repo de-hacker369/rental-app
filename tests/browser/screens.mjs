@@ -1,5 +1,5 @@
 // Opens the log in and account screens at many sizes, in light and dark, checks them and takes pictures.
-import { OUT, U, contrast, ok, run } from "./tools.mjs";
+import { OUT, U, look, ok, run } from "./tools.mjs";
 
 const password = process.env.TEST_PASSWORD;
 const themes = ["light", "dark"];
@@ -7,40 +7,6 @@ const sizes = [
   [390, 844, "phone"],
   [1440, 900, "computer"],
 ];
-
-async function look(page, name) {
-  const errors = page.errors.splice(0);
-  ok(`${name}: no errors in the browser`, !errors.length, errors);
-  const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-  ok(`${name}: no sideways scroll`, wide <= 0, wide);
-  const small = await page.evaluate(() =>
-    [...document.querySelectorAll("button, a, input:not([type=hidden]):not([type=radio]):not([type=checkbox])")]
-      .filter((e) => e.getClientRects().length && (e.getBoundingClientRect().height < 44 || e.getBoundingClientRect().width < 44))
-      .map((e) => e.outerHTML.slice(0, 90)),
-  );
-  ok(`${name}: everything to tap is at least 44 px`, !small.length, small);
-  const alone = await page.evaluate(() =>
-    [...document.querySelectorAll("h1, h2, h3")]
-      .filter((title) => {
-        const words = title.textContent.trim().split(/\s+/);
-        if (words.length < 3 || !title.firstChild) return false;
-        const text = title.firstChild;
-        const last = document.createRange();
-        const start = text.textContent.trimEnd().search(/\s\S+$/);
-        if (text.nodeType !== 3 || start < 0) return false;
-        last.setStart(text, start + 1);
-        last.setEnd(text, start + 2);
-        const before = document.createRange();
-        before.setStart(text, start - 1);
-        before.setEnd(text, start);
-        return last.getBoundingClientRect().top > before.getBoundingClientRect().top + 4;
-      })
-      .map((title) => title.textContent),
-  );
-  ok(`${name}: no title ends with one word alone`, !alone.length, alone);
-  const { out } = await page.evaluate(contrast);
-  ok(`${name}: every word is easy to read`, !out.length, out);
-}
 
 async function open(browser, address, theme, [width, height]) {
   const phone = width < 500;
@@ -134,4 +100,39 @@ async function otherSizes(browser) {
   );
 }
 
-await run([pictures, otherSizes]);
+/** Chrome paints fields that it fills in. We make it do that here, and check that our colours stay. */
+async function filledByChrome(browser) {
+  for (const theme of themes) {
+    const { context, page } = await open(browser, "10.9.0.1", theme, sizes[0]);
+    await page.goto(`${U}/log-in`, { waitUntil: "networkidle" });
+    const read = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("input")].map((field) => {
+          const { boxShadow, webkitTextFillColor } = getComputedStyle(field);
+          const style = getComputedStyle(document.documentElement);
+          const paint = document.createElement("i");
+          document.body.append(paint);
+          paint.style.color = style.getPropertyValue("--card");
+          const card = getComputedStyle(paint).color;
+          paint.style.color = style.getPropertyValue("--ink");
+          const ink = getComputedStyle(paint).color;
+          paint.remove();
+          return { filled: field.matches(":autofill"), ours: boxShadow.startsWith(card) && boxShadow.includes("100px inset") && webkitTextFillColor === ink };
+        }),
+      );
+    await page.getByLabel("Email").fill("asha@example.com");
+    await page.getByLabel("Password", { exact: true }).fill("only for a picture");
+    const chrome = await context.newCDPSession(page);
+    await chrome.send("DOM.enable");
+    await chrome.send("CSS.enable");
+    const { root } = await chrome.send("DOM.getDocument");
+    const { nodeIds } = await chrome.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector: "input" });
+    for (const nodeId of nodeIds) await chrome.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: ["autofill"] });
+    const fields = await read();
+    ok(`filled by Chrome, ${theme}: the fields keep our colours`, fields.length === 2 && fields.every((field) => field.filled && field.ours), fields);
+    await page.screenshot({ path: `${OUT}/filled-${theme}.png` });
+    await context.close();
+  }
+}
+
+await run([pictures, otherSizes, filledByChrome]);

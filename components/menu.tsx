@@ -3,7 +3,7 @@ import { Icon, type IconName } from "./icons";
 
 export type MenuItem = { label: string; icon: IconName; href: string };
 
-// On a phone both menus float at the bottom. On a computer the dark one becomes
+// On a phone both menus float at the bottom. On a tablet they are wider, with the words next to the icons. On a computer the dark one becomes
 // a side menu and the light one a top menu.
 const looks = {
   side: {
@@ -37,7 +37,7 @@ export function Menu({ look, items, active, keepPlace = false }: MenuProps) {
   return (
     <nav
       aria-label="Main menu"
-      className={`fixed inset-x-4 bottom-4 z-10 mx-auto flex h-[66px] max-w-[480px] items-center justify-between rounded-[22px] px-2 ${style.nav}`}
+      className={`fixed inset-x-4 bottom-4 z-10 mx-auto flex h-[66px] max-w-[480px] sm:max-w-[640px] items-center justify-between rounded-[22px] px-2 ${style.nav}`}
     >
       {items.map(({ label, icon, href }) => {
         const on = label === active;
@@ -47,12 +47,12 @@ export function Menu({ look, items, active, keepPlace = false }: MenuProps) {
             href={href}
             scroll={!keepPlace}
             aria-current={on ? "page" : undefined}
-            className={`press flex h-[58px] flex-1 flex-col items-center justify-center gap-1 text-sm leading-4 lg:h-12 lg:flex-row lg:text-[17px] ${style.link} ${on ? style.on : style.off}`}
+            className={`press flex h-[58px] flex-1 flex-col items-center justify-center gap-1 text-sm leading-4 sm:flex-row sm:gap-2.5 sm:text-[17px] lg:h-12 ${style.link} ${on ? style.on : style.off}`}
           >
             <span className={on ? style.iconOn : ""}>
               <Icon name={icon} />
             </span>
-            <span className="lg:pt-1">{label}</span>
+            <span className="sm:pt-1">{label}</span>
           </Link>
         );
       })}

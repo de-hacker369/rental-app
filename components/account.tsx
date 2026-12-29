@@ -21,7 +21,7 @@ export function Account({ about, name, phone }: AccountProps) {
   return (
     <>
       <PageTitle title="Your account">{about}</PageTitle>
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-4 sm:grid-cols-2">
         <Card>
           <DetailsForm name={name} phone={phone} />
         </Card>
