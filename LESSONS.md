@@ -2,6 +2,7 @@
 
 Short notes on what went wrong and how it was fixed. Newest first.
 
+- 29 December 2026: a phone's time zone can move a date by one day. Rent dates are plain text such as 2026-12-29 and are counted in UTC. The tests run in four time zones to prove it.
 - 29 December 2026: Vercel guesses the type of app from the main branch, and main had only notes, so previews could have failed. vercel.json now says it is a Next.js app.
 - 29 December 2026: icons from Figma could not be downloaded because www.figma.com was blocked. Belmont allowed it in the environment settings.
 - 29 December 2026: Playwright, the browser test tool, works here from JavaScript but not from Python. Write browser checks in JavaScript.

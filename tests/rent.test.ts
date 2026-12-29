@@ -1,0 +1,173 @@
+import { afterEach, describe, expect, test } from "vitest";
+import { rentStatus, type Payment, type Tenancy } from "../lib/rent";
+
+const today = "2026-12-29";
+
+function confirmed(...amounts: number[]): Payment[] {
+  return amounts.map((amount) => ({ amount, status: "confirmed" }));
+}
+
+// "end" is the contract's end date. The calculation must ignore it.
+const asha = { start: "2026-12-01", end: "2027-11-30", rent: 600_000, monthsPerPayment: 6 };
+const juma = { start: "2026-03-19", end: "2027-03-18", rent: 350_000, monthsPerPayment: 3 };
+const neema = { start: "2026-11-01", end: "2027-10-31", rent: 150_000, monthsPerPayment: 3 };
+const baraka = { start: "2026-09-01", end: "2027-08-31", rent: 150_000, monthsPerPayment: 1 };
+const rehema = { start: "2026-10-01", end: "2027-09-30", rent: 150_000, monthsPerPayment: 3 };
+const joyce = { start: "2025-01-01", end: "2026-09-30", rent: 500_000, monthsPerPayment: 3, movedOutOn: "2026-09-30" };
+
+const jumaPaid = confirmed(1_050_000, 1_050_000, 1_050_000);
+const barakaPaid = confirmed(150_000, 150_000, 150_000);
+const rehemaPaid: Payment[] = [...confirmed(450_000), { amount: 450_000, status: "waiting" }];
+
+type Case = [name: string, tenancy: Tenancy, payments: Payment[], paidUntil: string, daysLate: number, owed: number];
+
+const tenants: Case[] = [
+  ["Asha", asha, confirmed(3_600_000), "2027-05-31", 0, 0],
+  ["Juma", juma, jumaPaid, "2026-12-18", 10, 1_050_000],
+  ["Neema", neema, confirmed(450_000), "2027-01-31", 0, 0],
+  ["Baraka", baraka, barakaPaid, "2026-11-30", 28, 150_000],
+  ["Rehema", rehema, rehemaPaid, "2026-12-31", 0, 0],
+  ["Joyce, moved out", joyce, confirmed(...Array(7).fill(1_500_000)), "2026-09-30", 0, 0],
+];
+
+describe("the tenants in PROJECT.md", () => {
+  test.each(tenants)("%s", (_name, tenancy, payments, paidUntil, daysLate, owed) => {
+    expect(rentStatus(tenancy, payments, today)).toEqual({ paidUntil, daysLate, owed });
+  });
+
+  test("still owed on the dashboard is 1,200,000", () => {
+    const total = tenants.reduce((sum, [, tenancy, payments]) => sum + rentStatus(tenancy, payments, today).owed, 0);
+    expect(total).toBe(1_200_000);
+  });
+});
+
+describe("payments", () => {
+  test("a confirmed payment moves Rehema to 31 March", () => {
+    expect(rentStatus(rehema, confirmed(450_000, 450_000), today).paidUntil).toBe("2027-03-31");
+  });
+
+  test("a payment that was not received does not count", () => {
+    const payments: Payment[] = [...jumaPaid, { amount: 1_050_000, status: "not received" }];
+    expect(rentStatus(juma, payments, today)).toEqual(rentStatus(juma, jumaPaid, today));
+  });
+
+  test("a part payment lowers what is owed, and only full months move paid until", () => {
+    expect(rentStatus(juma, [...jumaPaid, ...confirmed(100_000)], today)).toEqual({
+      paidUntil: "2026-12-18", daysLate: 10, owed: 950_000,
+    });
+    expect(rentStatus(juma, [...jumaPaid, ...confirmed(400_000)], today)).toEqual({
+      paidUntil: "2027-01-18", daysLate: 0, owed: 650_000,
+    });
+  });
+
+  test("paying ahead owes 0, never a minus number", () => {
+    expect(rentStatus(neema, confirmed(450_000, 1_800_000), today)).toEqual({
+      paidUntil: "2028-01-31", daysLate: 0, owed: 0,
+    });
+  });
+
+  test("a tenant who has paid nothing", () => {
+    expect(rentStatus(neema, [], today)).toEqual({ paidUntil: null, daysLate: 58, owed: 450_000 });
+  });
+});
+
+describe("when rent becomes due", () => {
+  test("nothing is owed before the tenancy starts", () => {
+    expect(rentStatus(neema, [], "2026-10-31")).toEqual({ paidUntil: null, daysLate: 0, owed: 0 });
+  });
+
+  test("the whole payment period is owed from its first day, and is late the day after", () => {
+    expect(rentStatus(juma, jumaPaid, "2026-12-18")).toMatchObject({ daysLate: 0, owed: 0 });
+    expect(rentStatus(juma, jumaPaid, "2026-12-19")).toMatchObject({ daysLate: 0, owed: 1_050_000 });
+    expect(rentStatus(juma, jumaPaid, "2026-12-20")).toMatchObject({ daysLate: 1, owed: 1_050_000 });
+  });
+
+  test("rent keeps counting after the contract's end date", () => {
+    // Juma's contract ends on 18 March 2027 and he has not moved out.
+    expect(rentStatus(juma, jumaPaid, "2027-03-18")).toMatchObject({ daysLate: 89, owed: 1_050_000 });
+    expect(rentStatus(juma, jumaPaid, "2027-03-19")).toMatchObject({ daysLate: 90, owed: 2_100_000 });
+    expect(rentStatus(juma, jumaPaid, "2027-07-01")).toMatchObject({ daysLate: 194, owed: 3_150_000 });
+  });
+});
+
+describe("moving out", () => {
+  test("a tenant who leaves early owes only the months he started", () => {
+    const left = { ...juma, movedOutOn: "2026-12-29" };
+    expect(rentStatus(left, jumaPaid, today)).toEqual({ paidUntil: "2026-12-18", daysLate: 0, owed: 350_000 });
+  });
+
+  test("a second month counts from the day it starts", () => {
+    expect(rentStatus({ ...juma, movedOutOn: "2027-01-18" }, jumaPaid, "2027-02-01").owed).toBe(350_000);
+    expect(rentStatus({ ...juma, movedOutOn: "2027-01-19" }, jumaPaid, "2027-02-01").owed).toBe(700_000);
+  });
+
+  test("a year later, days late is still 0 and the unpaid amount has not changed", () => {
+    const left = { ...juma, movedOutOn: "2026-12-29" };
+    expect(rentStatus(left, jumaPaid, "2027-12-29")).toMatchObject({ daysLate: 0, owed: 350_000 });
+  });
+
+  test("leaving after the contract's end date owes every month started", () => {
+    // Unpaid months start on 19 Dec, 19 Jan, 19 Feb, 19 Mar and 19 Apr.
+    expect(rentStatus({ ...juma, movedOutOn: "2027-05-10" }, jumaPaid, "2027-06-01").owed).toBe(1_750_000);
+  });
+
+  test("a tenant who paid ahead and left owes 0", () => {
+    const left = { ...asha, movedOutOn: "2026-12-29" };
+    expect(rentStatus(left, confirmed(3_600_000), today)).toMatchObject({ daysLate: 0, owed: 0 });
+  });
+
+  test("a move-out date that has not come yet does not stop days late", () => {
+    expect(rentStatus({ ...baraka, movedOutOn: "2027-01-10" }, barakaPaid, today)).toMatchObject({
+      daysLate: 28, owed: 150_000,
+    });
+  });
+});
+
+describe("the calendar", () => {
+  const monthly = (start: string): Tenancy => ({ start, rent: 1_000, monthsPerPayment: 1 });
+
+  test("a tenancy that starts on the 31st", () => {
+    const paidUntil = (months: number) => rentStatus(monthly("2027-01-31"), confirmed(1_000 * months), today).paidUntil;
+    expect(paidUntil(1)).toBe("2027-02-27"); // the next month starts on 28 February
+    expect(paidUntil(2)).toBe("2027-03-30"); // and then on 31 March again
+    expect(paidUntil(3)).toBe("2027-04-29");
+  });
+
+  test("29 February in a leap year", () => {
+    expect(rentStatus(monthly("2028-02-01"), confirmed(1_000), today).paidUntil).toBe("2028-02-29");
+    expect(rentStatus(monthly("2028-02-29"), confirmed(12_000), today).paidUntil).toBe("2029-02-27");
+  });
+
+  describe("time zones", () => {
+    const before = process.env.TZ;
+    afterEach(() => {
+      if (before === undefined) delete process.env.TZ;
+      else process.env.TZ = before;
+    });
+
+    // Hours ahead of UTC. New York also changes its clocks twice a year.
+    test.each([
+      ["Africa/Dar_es_Salaam", 3],
+      ["Pacific/Kiritimati", 14],
+      ["Pacific/Pago_Pago", -11],
+      ["America/New_York", -5],
+    ])("the answers are the same in %s", (zone, hoursAhead) => {
+      process.env.TZ = zone;
+      expect(new Date(2026, 11, 29).getTimezoneOffset()).toBe(-60 * hoursAhead); // the zone really changed
+      for (const [, tenancy, payments, paidUntil, daysLate, owed] of tenants) {
+        expect(rentStatus(tenancy, payments, today)).toEqual({ paidUntil, daysLate, owed });
+      }
+    });
+  });
+});
+
+describe("wrong input is refused", () => {
+  test.each(["2026-02-30", "2026-13-01", "29-12-2026", "2026-12-29T00:00:00Z", ""])("the date %j", (date) => {
+    expect(() => rentStatus(neema, [], date)).toThrow("Not a calendar date");
+  });
+
+  test("money that is not a whole number of shillings", () => {
+    expect(() => rentStatus(neema, confirmed(100.5), today)).toThrow("whole number");
+    expect(() => rentStatus({ ...neema, rent: 0 }, [], today)).toThrow("whole number");
+  });
+});

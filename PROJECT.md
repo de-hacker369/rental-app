@@ -229,6 +229,7 @@ The free Supabase plan pauses a project after a week without use and has no auto
 
 ## Open questions
 
+- A part payment can bring days late to 0 while money is still owed. For example, if Juma pays 400,000 of his 1,050,000, he is 0 days late and owes 650,000. Decide before step 5 how the Rent list shows this.
 - The app's name.
 - Which 5 owners will see the demo.
 - How new owners sign up. Version 1 has no owner sign-up screen, so we create the demo owner accounts ourselves.

@@ -12,10 +12,12 @@ Updated 29 December 2026.
   - The test page is app/page.tsx. Its form only pretends to send (app/demo-form.tsx).
 
 - Moved out (step 9) and the Money page (step 10) are in the plan. The full check is now step 11 and going public is step 12.
+- Step 2 is built on the branch claude/step-2-rent-calculation and is waiting for Belmont's approval. The calculation is lib/rent.ts and its tests are tests/rent.test.ts (npm test).
 
 ## Next
 
-1. Step 2: tell Belmont the plan and the test package first, and wait for his yes.
+1. When Belmont approves step 2, mark it as done in PLAN.md and merge the branch into main.
+2. Step 3, only after he says to start. Ask before creating the Supabase project.
 
 ## Known problems
 
