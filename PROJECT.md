@@ -42,8 +42,9 @@ Other apps already track rent. Ours has to win on being simple and good to look 
 6. Moved out: the owner ends a tenancy with a move-out date and a reason, and the home can be listed again.
 7. Money page, for the owner only: costs, rent and profit for each property, side by side.
 8. The basics these need: log in, forgot password, add a property, and an account page with name, phone and log out.
+9. A light and a dark theme, or the same as the phone.
 
-Belmont added 6 and 7 on 29 December 2026. This list is closed again. New ideas go in Later.
+Belmont added 6, 7 and 9 on 29 December 2026. This list is closed again. New ideas go in Later.
 
 ## Later
 
@@ -83,6 +84,13 @@ Show Belmont a picture of each moved out screen and each Money screen, and wait 
 - While a payment is waiting, the tenant sees "Payment sent, waiting for the owner" and cannot send another one for the same months.
 - Confirmed payments are never deleted. A correction is a new record that both sides can see. It replaces the payment it corrects and is not added to it: 450,000 corrected to 400,000 counts as 400,000. The old record stays visible to both sides.
 - A payment can be corrected again later. The new correction replaces the newest record. If the money never came at all, the correction is 0.
+- Only the owner can make a correction. He must write a reason, and the tenant sees it. It belongs to the same tenancy, and each record can be corrected only once.
+- A tenant cannot edit a payment after sending it. The owner can only confirm it or mark it "Not received". He cannot change its amount, date or reference.
+- After a tenancy starts, nobody can change its rent, start date or months per payment.
+- Deleting an account, property or unit never deletes payments, contracts or tenancies. A property or unit that has any cannot be deleted.
+- The role (owner or tenant) is set only by the server.
+- A current tenant can see the owner's phone number and the map link. A tenant who has moved out cannot, but still sees the home and room name on old receipts and the contract.
+- If only one room is on the public list, visitors cannot see the other rooms or their tenants.
 - Each tenant has their own payment period: every 1, 3, 6 or 12 months.
 - An invite link works once, for one unit, and expires after 7 days.
 - A visitor gets a private link when they ask for a viewing. It opens the answer without an account. It is long and random, and it shows only that one request.
@@ -118,7 +126,8 @@ Money page:
 
 | Table | Holds |
 |---|---|
-| profiles | name, phone, role (owner or tenant) |
+| profiles | name, role (owner or tenant) |
+| phone_numbers | person, phone. Kept apart so seeing a name never shows a phone number |
 | properties | owner, name, type, area, water, electricity meter, security |
 | property_locations | property, Google Maps link. Kept apart so the public list can never read it |
 | units | property, name, bedrooms, bathrooms, parking, monthly rent, months per payment, free from, on the public list or not |
@@ -142,6 +151,8 @@ Owed = rent for every payment period that has already started, minus confirmed p
 If the tenant has moved out: owed = rent for the months started on or before the move-out date, minus confirmed payments, and days late is 0.
 The contract's end date does not stop the count. Only "Moved out" does.
 Dates are plain calendar dates (2026-12-29) with no clock time, so a time zone cannot move them.
+
+Dark theme, dashboard and form rules are in CLAUDE.md.
 
 ## Fake data
 
