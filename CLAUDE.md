@@ -27,6 +27,7 @@ Create a folder only when a step needs it.
 
 - npm run dev starts the app
 - npm test runs the tests
+- npm run test:browser runs the browser checks (after every step). It starts a practice copy of Supabase and never touches the real project
 - npm run build checks that it builds
 
 ## Design

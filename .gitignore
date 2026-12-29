@@ -9,3 +9,8 @@ coverage/
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+
+# Practice Supabase
+supabase/.branches/
+supabase/.temp/
+test-results/

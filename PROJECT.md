@@ -154,7 +154,7 @@ The Money page has one simple line chart of profit, month by month, for each pro
 | signatures | contract, who signed, when |
 | costs | property, unit (optional), type, amount, date, note. Only the property's owner can read or change it, and the unit must belong to that property |
 
-Email and password belong to Supabase's own login system, not to these tables.
+Email and password belong to Supabase's own login system, not to these tables. The private table login_tries counts wrong log in tries with scrambled emails and connection addresses, deleted after a day: 5 in 15 minutes for the same email and connection, 20 in 1 hour for the same email, and 30 in 15 minutes for the same connection. A password reset link works once, for 1 hour, in any browser, and saving a new password logs out other devices.
 
 Rent is copied into the tenancy so that changing a unit's rent does not change old records.
 
@@ -244,6 +244,7 @@ The free Supabase plan pauses a project after a week without use and has no auto
 
 ## Before real users
 
+- Choose an email service for password emails, add an "are you human" check, and send each visitor's real connection address to Supabase. HANDOFF.md has the details and costs.
 - Register with the Personal Data Protection Commission. A 2024 guide lists TZS 100,000 for small organisations.
 - Check the rules on storing tenants' data outside Tanzania.
 - Have a Tanzanian lawyer check the contract text and signing inside the app, and that the contract matches our rule for leaving early (the tenant owes only the months he started).
@@ -257,4 +258,3 @@ The free Supabase plan pauses a project after a week without use and has no auto
 - The app's name.
 - Which 5 owners will see the demo.
 - How new owners sign up. Version 1 has no owner sign-up screen, so we create the demo owner accounts ourselves.
-- Which service sends the password emails. Check Supabase's email limits at step 4.

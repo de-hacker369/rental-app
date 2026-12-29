@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Button, IconButton } from "@/components/button";
+import { Button, ButtonLink, IconButton } from "@/components/button";
 import { Card, GlassCard, HouseCard, Paper } from "@/components/cards";
 import { Menu, type MenuItem } from "@/components/menu";
 import { MonthLegend, MonthStrip, type MonthStatus } from "@/components/month-strip";
@@ -66,7 +66,7 @@ export default async function TestPage({ searchParams }: PageProps) {
 
   return (
     <div className={side ? "lg:pl-[228px]" : "lg:pt-[82px]"}>
-      <Menu look={view.look} items={items} active={active} />
+      <Menu look={view.look} items={items} active={active} keepPlace />
 
       <main className="mx-auto flex max-w-[560px] flex-col gap-7 px-4 pt-4 pb-28 lg:max-w-[1072px] lg:pb-12">
         <header className="relative flex h-[236px] flex-col justify-between overflow-hidden rounded-[26px] p-4 lg:h-[300px]">
@@ -80,6 +80,13 @@ export default async function TestPage({ searchParams }: PageProps) {
             <p className="text-base leading-[22px]">Test page. Fake data, nothing is saved.</p>
           </GlassCard>
         </header>
+
+        <Section title="Try the real screens">
+          <div className="grid gap-2.5 lg:grid-cols-2">
+            <ButtonLink href="/log-in">Log in</ButtonLink>
+            <ButtonLink href="/account" look="second">Account, for a visitor</ButtonLink>
+          </div>
+        </Section>
 
         <Section title="Menu">
           <div className="flex gap-1.5">

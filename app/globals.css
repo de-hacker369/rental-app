@@ -131,6 +131,23 @@ body {
   }
 }
 
+/* Show or hide a password: the eye opens and closes. */
+.eye-open,
+.eye-closed {
+  transform-origin: 11px 11px;
+  transition: transform 200ms ease-out, opacity 120ms ease-out;
+}
+
+[data-eye="closed"] .eye-open {
+  transform: scaleY(0.1);
+  opacity: 0;
+}
+
+[data-eye="open"] .eye-closed {
+  transform: scaleY(0.3);
+  opacity: 0;
+}
+
 /* Error shake. Two copies of one shake: switching from one name to the other
    makes the browser play it again on every new error. */
 [data-shake="a"] {
@@ -177,6 +194,8 @@ body {
 /* Reduce motion: no movement. Words, ticks, colours and messages stay. */
 @media (prefers-reduced-motion: reduce) {
   .press,
+  .eye-open,
+  .eye-closed,
   .spinner,
   .tick,
   [data-shake] {

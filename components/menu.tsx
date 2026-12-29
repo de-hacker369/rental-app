@@ -27,9 +27,11 @@ type MenuProps = {
   look: keyof typeof looks;
   items: MenuItem[];
   active: string;
+  /** Stay at the same place on the page after a tap. Only the test page needs it. */
+  keepPlace?: boolean;
 };
 
-export function Menu({ look, items, active }: MenuProps) {
+export function Menu({ look, items, active, keepPlace = false }: MenuProps) {
   const style = looks[look];
 
   return (
@@ -43,7 +45,7 @@ export function Menu({ look, items, active }: MenuProps) {
           <Link
             key={label}
             href={href}
-            scroll={false}
+            scroll={!keepPlace}
             aria-current={on ? "page" : undefined}
             className={`press flex h-[58px] flex-1 flex-col items-center justify-center gap-1 text-sm leading-4 lg:h-12 lg:flex-row lg:text-[17px] ${style.link} ${on ? style.on : style.off}`}
           >

@@ -2,6 +2,10 @@
 
 Short notes on what went wrong and how it was fixed. Newest first.
 
+- 29 December 2026: after log in, the page opened twice, because Next.js and our own code both moved to it. A browser test that failed only sometimes showed it. Now there is one move.
+- 29 December 2026: a server redirect ended the form's code early, so the reset tokens stayed in the browser's memory after saving. The server now sends an answer, and the page forgets the tokens before it moves on.
+- 29 December 2026: Supabase's normal reset link only opens in the browser that asked for it. The implicit flow, for the reset email only, works anywhere.
+- 29 December 2026: timing tests are wrong while other tests keep the computer busy. They now run alone, at the end.
 - 29 December 2026: browser checks failed after a new build because an old test server was still running and mixed old pages with new files. Start the server with node, keep its process id, and check that the port is free before testing.
 - 29 December 2026: one teal cannot do every job in the dark theme. Buttons, words, menu highlights and the month strip now have their own colour names, so each one stays readable.
 - 29 December 2026: the browser's own tick box turns brownish grey in the dark theme. We draw our own.
