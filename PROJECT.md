@@ -135,7 +135,7 @@ Money page:
 | invites | unit, token hash, expiry, used at |
 | viewings | unit, visitor's name and phone, day, time, status, private link hash |
 | applications | unit, applicant, viewing or invite, move-in date, people, status |
-| tenancies | unit, tenant, start, end, rent, months per payment, moved out on, move-out reason, date the owner last said "Still living here" |
+| tenancies | unit, tenant, home and room name (copied, for old receipts), start, end, rent, months per payment, moved out on, move-out reason, date the owner last said "Still living here" |
 | payments | tenancy, amount, method, reference, date paid, receipt photo (optional), status (waiting, confirmed, not received), reason, corrects, who recorded it (the tenant, or the owner after move-out) |
 | contracts | tenancy, the terms as agreed, status |
 | signatures | contract, who signed, when |

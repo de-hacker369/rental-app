@@ -2,6 +2,9 @@
 
 Short notes on what went wrong and how it was fixed. Newest first.
 
+- 29 December 2026: Supabase's old habit is to open every new table to visitors. The first migration turns that off, so a new table stays closed until we open it on purpose.
+- 29 December 2026: hiding a home from a tenant who moved out would also hide its name on old receipts. The home and room names are now copied into the tenancy when it starts.
+- 29 December 2026: the rules were tried on a practice database first, then compared with the real one to check that both are the same. The tests were also checked by breaking 9 rules on purpose.
 - 29 December 2026: the rent calculation first added a correction to the old payment, so 450,000 corrected to 400,000 would have counted as 850,000. A correction now replaces the old payment, and tests check it.
 - 29 December 2026: a phone's time zone can move a date by one day. Rent dates are plain text such as 2026-12-29 and are counted in UTC. The tests run in four time zones to prove it.
 - 29 December 2026: Vercel guesses the type of app from the main branch, and main had only notes, so previews could have failed. vercel.json now says it is a Next.js app.
