@@ -16,6 +16,8 @@ Target: show the working demo to 5 owners. If 3 of them ask to put their own hou
 - Tenant: rents one unit. Joins through an invite link or by applying from the public list.
 - Visitor: browses the public list without logging in.
 
+There is one login page for everyone. After logging in, an owner sees the owner's pages and a tenant sees the tenant's pages. The app knows which from the account, so nobody chooses. Visitors see the public pages without logging in. The Owner, Tenant and Visitor buttons are only on the step 1 test page and are not part of the real app.
+
 ## Research
 
 Checked on 29 December 2026.
