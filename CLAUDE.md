@@ -1,0 +1,91 @@
+# Rules for this project
+
+A rental app for a property owner and his tenants. Read PROJECT.md for what it does and PLAN.md for the next step. Belmont is learning, so explain each step in simple words and define a technical term the first time it appears. He has only a phone, so never ask him to use a PC. Give him a link he can open on his phone after each step.
+
+At the end of each step, update HANDOFF.md (what is done, what is next, known problems) and LESSONS.md (what went wrong and how it was fixed). Read both at the start of a new session.
+
+## Stack
+
+Next.js (App Router, TypeScript), Tailwind CSS, Supabase (login, Postgres, file storage). Use current stable versions and read their current docs before setting up login. Use @supabase/ssr, not the old auth-helpers package.
+
+## Folders
+
+- app/(public): welcome, homes to rent, home details, photos, viewing requests, apply, join by invite
+- app/(login): log in, forgot password, new password
+- app/owner: the owner's screens
+- app/tenant: the tenant's screens
+- components: shared pieces such as buttons, cards, the menu and the month strip
+- lib: rent calculations, Supabase clients, input checks
+- supabase/migrations: database changes, in order
+- supabase/seed.sql: the fake data
+- tests: rent calculation and permission tests
+- public/photos: sample house photos
+
+Create a folder only when a step needs it.
+
+## Commands
+
+- npm run dev starts the app
+- npm test runs the tests
+- npm run build checks that it builds
+
+## Design
+
+Match the Figma file "Rental app - final glass": https://www.figma.com/design/AUWLaR0qpoaUVs264ILRZe
+
+- Cinzel for big titles and house names only. Josefin Sans for everything else, including prices and dates.
+- Main buttons #0F766E, dark menu bar #0B3B46, page #EEF5F6 with white cards, text #12363C, softer text #43626A.
+- Pink #C2255C only for rent that is owed and for errors. Light teal #7FE0D4 for "to confirm". Always show words with the colour.
+- Dark see-through glass, #082E3A at about 62%, with blur and a thin white border. Use it only over photos: house cards, title cards and the welcome card. Light glass is for the menu on the listing page.
+- Payments, contracts, forms and receipts stay plain white.
+- One warm title per screen, with exact details in small text below it.
+- Do not use: seamless, effortless, unlock, next-level, em dashes, emojis or fake reviews.
+- Buttons are at least 44 px high. White text on glass must stay readable over the brightest photo.
+- It must also look good on a computer screen. Do not stretch the phone layout.
+
+## Button animations
+
+Use only these five. Each one tells the user something.
+
+- Press down: every main button moves down slightly when tapped.
+- Load to check: "Send to the owner", "Send request" and "Save property" show a spinner, then a tick. Show the tick only after the server says it saved. Block a second tap while it loads.
+- Hold to confirm: the owner holds "Confirm" on a payment for about 1 second while the button fills. Letting go early cancels it. A normal tap, a keyboard press or a screen reader opens an "Are you sure?" box with Confirm and Cancel instead.
+- Copied: "Copy" on a private link changes to a tick and "Copied" for 2 seconds.
+- Error shake: a short shake for a wrong password or a missing payment reference, always with a written message.
+
+Rules:
+
+- Keep press down, copied and error shake under 300 ms. Use CSS, with no animation package.
+- When the phone is set to reduce motion, remove the movement and keep the words, ticks and messages.
+- Keep the teal style. Write our own versions, do not copy code from the video that gave us the idea.
+- No hover-only effects, confetti, jelly or peel effects.
+
+## Must follow
+
+- Write the code ourselves. Do not use website generators (WeInc, B12) while building.
+- Do one step of PLAN.md at a time. Test it and show Belmont before starting the next.
+- Commit to Git before each step.
+- This repository is public for now, so everything committed can be read by anyone. Belmont will make it private before production.
+- Fake data only. No real names, phone numbers, TINs or ID numbers.
+- Turn on row level security for every table, and test it with the second owner.
+- Row level security hides whole rows, not single columns. Keep private details in their own table, as PROJECT.md shows.
+- Files need access rules too. Receipt photos go in a private storage bucket that only that tenant and owner can open. House photos can be public.
+- Limit how often a visitor can send a viewing request, an application or a log in attempt.
+- Check permissions on the server and in the database, not only by hiding buttons.
+- Keep keys in .env.local, or in Vercel's settings for the online preview, and never commit them or ask Belmont to paste a secret key in chat. Never use the Supabase secret key in browser code.
+- Store money as whole shillings. Use DEMO_TODAY=2026-12-29 for the demo date.
+- Never delete a confirmed payment or edit a signed contract.
+- "Not received" always needs a reason, and the tenant must see it.
+- Store only hashes of invite links and private viewing links. A private link opens one request and nothing else.
+- Never send the Google Maps link or the owner's phone number to a visitor whose viewing has not been accepted. Leave them out of the data, not only off the screen.
+- The app is in English. Only the contract text is in Swahili.
+- No saved homes, hearts or favourites. They are for version 2.
+- Maps are plain Google Maps links. Do not add a paid maps API.
+- Never build automatic door locking for late rent.
+- Label the contract as a sample until a lawyer has checked it.
+
+## Ask first
+
+Before installing a package that is not in the stack, deleting files, spending money, publishing, creating a paid service, or adding a feature that is not in version 1. New ideas go in the Later list in PROJECT.md.
+
+When a decision changes, update PROJECT.md.

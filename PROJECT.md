@@ -1,0 +1,164 @@
+# Rental app
+
+Working title. Plan dated 29 December 2026. Version 1 is a demo that runs on fake data.
+
+## Problem
+
+This helps a property owner see how all his houses are doing without calling or visiting each one. Tenants see their own rent, receipts and contract, so there is less to argue about.
+
+Demand is unproven. No owner has been interviewed yet.
+
+Target: show the working demo to 5 owners. If 3 of them ask to put their own houses in it, continue to real use. If not, change the idea before spending money.
+
+## Users
+
+- Owner: has one or more properties, each with one or more units (a room, an apartment or a whole house).
+- Tenant: rents one unit. Joins through an invite link or by applying from the public list.
+- Visitor: browses the public list without logging in.
+
+## Research
+
+Checked on 29 December 2026.
+
+- Jengo (Tanzania) records rent from mobile money, bank and cash, supports 6-month rent cycles and sends receipts. It charges per unit; the amount is not published on its Google Play page. https://play.google.com/store/apps/details?id=com.jengo.app
+- PowerPropManager (Tanzania) is free for up to 5 units, then TZS 49,000 a month for up to 20. https://powerpropmanager.com/sw/pricing
+- LandlordPro (Tanzania) covers leases, deposits and repairs in English and Swahili. https://apps.apple.com/app/id6791606799
+- Tenants in Dar es Salaam have usually paid six months of rent in advance, and some landlords now ask for eight. https://thecitizen.co.tz/tanzania/news/national/tanzania-rental-woes-tenants-express-frustrations-as-landlords-increasingly-extend-lease-terms-in-dar-es-salaam-4580898
+- Public reviews of the local apps are too few to show what owners dislike about them.
+
+## The gap
+
+Other apps already track rent. Ours has to win on being simple and good to look at, on showing "paid until when" at a glance, and on owner and tenant seeing the same records. Rivals can copy all of this.
+
+## Version 1
+
+1. Owner dashboard: rent collected, who is late, empty homes, payments and requests waiting for an answer.
+2. Joining: a private invite link, or a viewing request from the public list followed by an application. The owner accepts or declines each one.
+3. Rent records both sides can see: the tenant records a payment, the owner confirms it or marks it "Not received" with a reason, and a receipt appears when it is confirmed.
+4. Public list of empty homes with photos, facts and a Google Maps link.
+5. Contracts: the owner sees all of his, each tenant sees only their own.
+6. The basics these need: log in, forgot password, add a property, and an account page with name, phone and log out.
+
+This list is closed. New ideas go in Later.
+
+## Later
+
+Saved homes, asking to renew a contract, repairs, profit per house, caretaker login, automatic reminders, online payments, chat, SMS login, electronic doors.
+
+Electronic doors must never lock a tenant out automatically over late rent. Sources read during planning say the Land Act needs a written notice of at least 30 days, and that a landlord who locks a tenant out himself can be sued or prosecuted. https://fbattorneys.co.tz/?p=12320 and https://globallawexperts.com/news/what-are-the-rights-of-tenants-in-tanzania
+
+## Screens
+
+Final design, approved 29 December 2026: https://www.figma.com/design/AUWLaR0qpoaUVs264ILRZe ("Rental app - final glass", 36 screens in five rows). The older file, "Rental app - premium redesign", is a backup. Do not build from it.
+
+- Public (9): welcome, homes to rent, home details, photos full screen, request a viewing, request sent, viewing accepted, viewing declined, apply.
+- Owner (12): dashboard, Sinza Rooms, payment not received, payment confirmed, empty home and invite, viewing request, application, contracts, contract, add a property (2 steps), account.
+- Tenant (7): my rent, record a payment, my rent with a payment sent, my rent with a payment not received, receipt, my contract, account.
+- Log in (4): log in, forgot password, email sent, new password.
+- State (4): no homes found, homes could not load, no payments yet, payment not sent.
+
+The house photos are in public/photos, taken from the "Library" row in the Figma file. They are AI-made samples. The Tegeta House gallery uses tegeta-house, living-room, bedroom and kitchen. There is no photo of Mbezi House, so show a plain teal card for it.
+
+Not drawn in Figma yet, so follow the same style when building: the contract waiting for a signature with a "Sign" button (step 9), and a "See receipt photo" link for the owner (step 6). The "Ask to renew" button on the tenant's contract is for Later, so leave it out.
+
+## Rules
+
+- A payment counts only after the owner confirms it. He holds the button for about 1 second, or taps it and answers "Are you sure?", because a confirmed payment cannot be deleted.
+- When the owner chooses "Not received", he must give a reason. The tenant sees the reason and can send the payment again. The first attempt stays on record.
+- While a payment is waiting, the tenant sees "Payment sent, waiting for the owner" and cannot send another one for the same months.
+- Confirmed payments are never deleted. A correction is a new record that both sides can see.
+- Each tenant has their own payment period: every 1, 3, 6 or 12 months.
+- An invite link works once, for one unit, and expires after 7 days.
+- A visitor gets a private link when they ask for a viewing. It opens the answer without an account. It is long and random, and it shows only that one request.
+- The exact location and the Apply button appear only after the owner accepts the viewing. If he declines, the visitor can choose another time. Someone with an invite link can apply without a viewing.
+- The public list shows the area, rent, photos and facts. It never shows the owner's phone number or the Google Maps link.
+- Each owner sees only his own properties and tenants. Each tenant sees only their own tenancy.
+- A unit can have only one current tenancy. When the owner accepts an application, the home leaves the public list and the other applications are declined.
+- A signed contract cannot be edited. New terms mean a new contract.
+- The app is in English. Only the contract itself is in Swahili.
+
+## Data
+
+| Table | Holds |
+|---|---|
+| profiles | name, phone, role (owner or tenant) |
+| properties | owner, name, type, area, water, electricity meter, security |
+| property_locations | property, Google Maps link. Kept apart so the public list can never read it |
+| units | property, name, bedrooms, bathrooms, parking, monthly rent, months per payment, free from, on the public list or not |
+| photos | property or unit, file, order |
+| invites | unit, token hash, expiry, used at |
+| viewings | unit, visitor's name and phone, day, time, status, private link hash |
+| applications | unit, applicant, viewing or invite, move-in date, people, status |
+| tenancies | unit, tenant, start, end, rent, months per payment |
+| payments | tenancy, amount, method, reference, date paid, receipt photo (optional), status (waiting, confirmed, not received), reason, corrects |
+| contracts | tenancy, the terms as agreed, status |
+| signatures | contract, who signed, when |
+
+Email and password belong to Supabase's own login system, not to these tables.
+
+Rent is copied into the tenancy so that changing a unit's rent does not change old records.
+
+Paid until = tenancy start plus the number of full months covered by confirmed payments, minus one day.
+Days late = the demo date minus the first unpaid day. The first unpaid day is the day after "paid until", so Juma's is 19 December and he is 10 days late.
+Owed = rent for every payment period that has already started, minus confirmed payments.
+
+## Fake data
+
+The demo date is fixed at 29 December 2026 so the app matches the design.
+
+| Tenant | Unit | Rent a month | Pays every | Tenancy | Confirmed payments | Expected result |
+|---|---|---|---|---|---|---|
+| Asha | Mbezi House | 600,000 | 6 months | 1 Dec 2026 to 30 Nov 2027 | 3,600,000 on 1 Dec | Paid until 31 May 2027 |
+| Juma | Kigamboni House | 350,000 | 3 months | 19 Mar 2026 to 18 Mar 2027 | 3,150,000 before December | Paid until 18 Dec 2026, 10 days late, owes 1,050,000 |
+| Neema | Sinza Room 1 | 150,000 | 3 months | 1 Nov 2026 to 31 Oct 2027 | 450,000 on 1 Nov | Paid until 31 Jan 2027 |
+| Baraka | Sinza Room 2 | 150,000 | 1 month | 1 Sep 2026 to 31 Aug 2027 | 150,000 each for Sep, Oct and Nov | Paid until 30 Nov 2026, 28 days late, owes 150,000 for December |
+| Rehema | Sinza Room 3 | 150,000 | 3 months | 1 Oct 2026 to 30 Sep 2027 | 450,000 on 1 Oct | Paid until 31 Dec 2026, another 450,000 to confirm |
+
+Tegeta House is empty at 500,000 a month, free from 1 January 2027 and on the public list. It has one application from Daudi, whose viewing on 27 December 2026 was accepted, and one viewing request from Grace for Saturday 9 January 2027 at 10:00.
+
+All five tenants have a contract signed by both sides.
+
+Dashboard totals: collected in December 3,600,000, still owed 1,200,000 (Juma 1,050,000 and Baraka 150,000), to confirm 450,000.
+
+A second fake owner has a Mikocheni apartment at 700,000. He exists to test that owners cannot see each other's data.
+
+## Technology
+
+| Part | Choice | Reason |
+|---|---|---|
+| App | Next.js with TypeScript | Pages and server code live in one project |
+| Styling | Tailwind CSS | Makes it practical to match the Figma design closely |
+| Login, database, files | Supabase | One service for all three, and access rules sit in the database |
+| Demo hosting | Vercel Hobby | Free and made for Next.js |
+| Maps | Google Maps links | A link needs no API key and costs nothing |
+| PDF | The browser's print to PDF | No extra service |
+
+Moving to Replit later: keep settings in environment variables, avoid Vercel-only features, and keep using the same Supabase project.
+
+## Costs
+
+Prices checked on 29 December 2026.
+
+| Stage | Supabase | Hosting | Total a month |
+|---|---|---|---|
+| Demo | Free | Vercel Hobby, free | $0 |
+| Real users | Pro, from $25 | Vercel Pro, $20, or Replit Core, $20 | from $45 |
+
+The free Supabase plan pauses a project after a week without use and has no automatic backups. That is fine for a demo and not for real tenants. Real use would go over the $20 limit, so that decision waits until owners have seen the demo.
+
+## Before real users
+
+- Register with the Personal Data Protection Commission. A 2024 guide lists TZS 100,000 for small organisations.
+- Check the rules on storing tenants' data outside Tanzania.
+- Have a Tanzanian lawyer check the contract text and signing inside the app.
+- Compare our contract with the form in Government Notice 427 of 2024. https://media.tanzlii.org/media/legislation/320015/source_file/fcc8fd49f31c73d0/tz-act-gn-2024-427-publication-document.pdf
+- Ask TRA who sends the 10% rent tax for homes. The sources conflict.
+- Replace the AI-made house photos with the owners' own photos.
+- Check that an owner really owns a house before it goes on the public list.
+
+## Open questions
+
+- The app's name.
+- Which 5 owners will see the demo.
+- How new owners sign up. Version 1 has no owner sign-up screen, so we create the demo owner accounts ourselves.
+- Which service sends the password emails. Check Supabase's email limits at step 4.
