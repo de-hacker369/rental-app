@@ -116,10 +116,39 @@ begin
     (903, 'rehema', 'select forget_login_try(1, true)', 'permission denied'),
     (904, 'owner', 'select from private.login_tries', 'permission denied'),
     (905, 'visitor', 'delete from private.login_tries', 'permission denied'),
-    (906, 'server', 'select start_login_try(''x'', ''x'')', '1')
+    (906, 'server', 'select start_login_try(''x'', ''x'')', '1'),
+    -- Adding a property, and the photos that come before it
+    (1030, 'owner', 'select add_property({new}, {rooms}, ''{}'')', '1'),
+    (1002, 'rehema', 'select add_property({new}, {rooms}, ''{}'')', 'row-level security'),
+    (1003, 'visitor', 'select add_property({new}, {rooms}, ''{}'')', 'permission denied'),
+    (1004, 'owner', 'select add_property({new}, {rooms} || {rooms}, ''{}'')', 'duplicate key'),
+    (1005, 'owner', 'select add_property({new}, ''[]'', ''{}'')', '1 to 50 rooms'),
+    (1006, 'owner', 'select add_property({new} || ''{"google_maps_link": "https://evil.example"}'', {rooms}, ''{}'')', 'violates check constraint'),
+    (1007, 'owner', 'select add_property({new}, {rooms}, array[''eeeeeeee-0000-4000-8000-000000000001/11111111-1111-4111-8111-111111111111.jpg''])', 'A photo is missing'),
+    (1008, 'owner2', 'select add_property({new} || jsonb_build_object(''id'', {sinza}::text), {rooms}, ''{}'')', 'duplicate key'),
+    (1009, 'owner2', 'insert into photo_folders (id) values ({sinza})', 'row-level security'),
+    (1010, 'rehema', 'insert into photo_folders (id) values (gen_random_uuid())', 'row-level security'),
+    (1011, 'visitor', 'insert into photo_folders (id) values (gen_random_uuid())', 'permission denied'),
+    (1012, 'owner', 'insert into photo_folders (id) values (''eeeeeeee-0000-4000-8000-000000000002'')', '1'),
+    (1013, 'owner2', 'select from photo_folders where id = ''eeeeeeee-0000-4000-8000-000000000002''', '0'),
+    (1014, 'owner2', 'delete from photo_folders where id = ''eeeeeeee-0000-4000-8000-000000000002''', '0'),
+    (1015, 'owner2', 'insert into properties (id, name, type, area) values (''eeeeeeee-0000-4000-8000-000000000002'', ''Taken'', ''house'', ''x'')', 'row-level security'),
+    (1016, 'owner', 'insert into photo_folders (id, owner_id) values (gen_random_uuid(), {rehema})', 'permission denied'),
+    (1017, 'owner2', 'insert into storage.objects (bucket_id, name, owner_id) values (''house-photos'', ''eeeeeeee-0000-4000-8000-000000000002/x.jpg'', ''x'')', 'row-level security'),
+    (1018, 'owner2', 'insert into storage.objects (bucket_id, name, owner_id) values (''house-photos'', ''a0000000-0000-4000-8000-000000000003/x.jpg'', ''x'')', 'row-level security'),
+    (1019, 'owner', 'insert into photos (property_id, path) values ({sinza}, ''https://evil.example/x.jpg'')', 'violates check constraint'),
+    (1020, 'owner', 'insert into photos (property_id, path) values ({sinza}, ''a0000000-0000-4000-8000-000000000001/11111111-1111-4111-8111-111111111111.jpg'')', 'violates check constraint'),
+    (1021, 'owner2', 'insert into photos (property_id, path) values ({sinza}, ''/photos/sinza-rooms.jpg'')', 'row-level security'),
+    (1022, 'owner2', 'delete from photos where property_id = {sinza}', '0'),
+    (1023, 'owner2', 'update units set on_public_list = true where property_id = {sinza}', '0'),
+    (1024, 'owner2', 'update properties set name = ''Mine'' where id = {sinza}', '0'),
+    (1025, 'rehema', 'update units set monthly_rent = 1 where property_id = {sinza}', '0'),
+    (1026, 'rehema', 'delete from photos where property_id = {sinza}', '0')
   ) as v (nr, who, sql, wanted) order by nr loop
     total := total + 1;
     q := c.sql;
+    q := replace(q, '{new}', '''{"id": "eeeeeeee-0000-4000-8000-000000000001", "name": "New Rooms", "type": "rooms", "area": "Sinza", "google_maps_link": "https://maps.app.goo.gl/x"}''::jsonb');
+    q := replace(q, '{rooms}', '''[{"name": "Room 1", "bedrooms": 1, "bathrooms": 1, "parking": false, "monthly_rent": 150000, "months_per_payment": 3, "on_public_list": false}]''::jsonb');
     q := replace(q, '{newest}', 'id = (select p.id from payments p where p.tenancy_id = {t04} and p.corrects is null order by p.paid_on desc limit 1)');
     q := regexp_replace(q, '\{t(\d\d)\}', '''c0000000-0000-4000-8000-0000000000\1''', 'g');
     q := regexp_replace(q, '\{u(\d\d)\}', '''b0000000-0000-4000-8000-0000000000\1''', 'g');

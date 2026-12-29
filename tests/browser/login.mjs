@@ -39,8 +39,11 @@ async function ask(path, cookie = "", headers = {}) {
 }
 const cookieText = async (context) => (await context.cookies()).map(({ name, value }) => `${name}=${value}`).join("; ");
 
+/** Waits a moment, because grey shapes can come before the words. */
+const appears = (page, words) => page.getByText(words).first().waitFor({ timeout: 5000 }).then(() => true, () => false);
+
 const pages = {
-  owner: ["/owner", "/owner/rent", "/owner/contracts", "/owner/account"],
+  owner: ["/owner", "/owner/homes", "/owner/homes/new", "/owner/homes/a0000000-0000-4000-8000-000000000005", "/owner/rent", "/owner/contracts", "/owner/account"],
   tenant: ["/tenant", "/tenant/contract", "/tenant/homes", "/tenant/account"],
 };
 
@@ -48,8 +51,8 @@ async function areas(browser) {
   const owner = await open(browser, "10.1.0.1");
   const tenant = await open(browser, "10.1.0.2");
   await Promise.all([logIn(owner.page, "owner2"), logIn(tenant.page, "baraka")]);
-  ok("owner lands on the owner's page", owner.page.url() === `${U}/owner` && (await owner.page.getByText("Second Owner").isVisible()));
-  ok("tenant lands on the tenant's page", tenant.page.url() === `${U}/tenant` && (await tenant.page.getByText("Baraka (sample)").isVisible()));
+  ok("owner lands on the owner's page", owner.page.url() === `${U}/owner` && (await appears(owner.page, "Mikocheni")));
+  ok("tenant lands on the tenant's page", tenant.page.url() === `${U}/tenant` && (await appears(tenant.page, "Baraka (sample)")));
 
   const cookies = await owner.context.cookies();
   ok(
@@ -448,7 +451,7 @@ async function account(browser) {
   await logIn(page, "neema");
   await page.getByRole("link", { name: "Account" }).click();
   await page.waitForURL("**/tenant/account");
-  ok("a tenant sees their home", await page.getByText("Tenant, Room 1, Sinza Rooms").isVisible());
+  ok("a tenant sees their home", await appears(page, "Tenant, Room 1, Sinza Rooms"));
   const name = page.getByLabel("Name");
   const phone = page.getByLabel("Phone number");
   const save = page.getByRole("button", { name: "Save changes" });

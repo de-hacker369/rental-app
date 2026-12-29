@@ -155,6 +155,7 @@ The Money page has one simple line chart of profit, month by month, for each pro
 | property_locations | property, Google Maps link. Kept apart so the public list can never read it |
 | units | property, name, bedrooms, bathrooms, parking, monthly rent, months per payment, free from, on the public list or not |
 | photos | property or unit, file, order |
+| photo_folders | the owner and folder of photos sent before their property is saved. Cleared when it is saved, or after 2 days |
 | invites | unit, token hash, expiry, used at |
 | viewings | unit, visitor's name and phone, day, time, status, private link hash |
 | applications | unit, applicant, viewing or invite, move-in date, people, status |

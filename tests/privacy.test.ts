@@ -216,4 +216,26 @@ describe.skipIf(!url || !password)("the real database", { timeout: 20_000 }, () 
     const photo = new Uint8Array(readFileSync("tests/sample-receipt.jpg"));
     expect((await ask("rehema", "POST", `/storage/v1/object/house-photos/${sinza}/x.jpg`, photo)).ok).toBe(false);
   });
+
+  test("nobody can put photos in the first owner's home, or take them away", async () => {
+    const photo = new Uint8Array(readFileSync("public/photos/kitchen.jpg"));
+    for (const who of ["owner2", "baraka", "visitor"] as Person[]) {
+      expect((await ask(who, "POST", `/storage/v1/object/house-photos/${sinza}/${who}.jpg`, photo)).ok).toBe(false);
+      expect(await change(who, "POST", "photos", { property_id: sinza, path: "/photos/kitchen.jpg" })).toMatch(/row-level security|permission denied/);
+      expect(await change(who, "DELETE", `photos?property_id=eq.${sinza}`)).toMatch(/no rows|permission denied/);
+      expect(await change(who, "PATCH", `units?property_id=eq.${sinza}`, { on_public_list: true })).toMatch(/no rows|permission denied/);
+    }
+  });
+
+  test("a tenant or visitor cannot add a property, and an owner cannot take the id of someone else's home", async () => {
+    const values = (id: string) => ({
+      property: { id, name: "Not Allowed", type: "house", area: "Nowhere", google_maps_link: "https://maps.app.goo.gl/x" },
+      rooms: [{ name: "Whole house", bedrooms: 1, bathrooms: 1, parking: false, monthly_rent: 1, months_per_payment: 1, on_public_list: false }],
+      photo_paths: [],
+    });
+    for (const who of ["rehema", "visitor"] as Person[])
+      expect((await ask(who, "POST", "/rest/v1/rpc/add_property", values("eeeeeeee-0000-4000-8000-0000000000ff"))).text).toMatch(/row-level security|permission denied/);
+    expect((await ask("owner2", "POST", "/rest/v1/rpc/add_property", values(sinza))).ok).toBe(false);
+    expect((await ask("owner2", "POST", "/rest/v1/photo_folders", { id: sinza })).ok).toBe(false);
+  });
 });

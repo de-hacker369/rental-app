@@ -2,6 +2,9 @@
 
 Short notes on what went wrong and how it was fixed. Newest first.
 
+- 29 December 2026: the grey loading shapes made the log in circle open on an empty page when the database was slow. The old tests only slowed the internet. NotDuringLogIn in components/ball-waits.tsx now keeps the ball turning, and a test slows the database.
+- 29 December 2026: browser tests that ran together disturbed each other. One changed Rehema's password while another logged in as Rehema, and one added a home while another counted homes. Tests that run at the same time now use different people, and tests that count run alone.
+- 29 December 2026: tests that looked for words at once failed, because grey shapes come first now. Wait for the words, then check.
 - 29 December 2026: our "no sideways scroll" check could not fail on a phone, because the browser makes its own width grow when a page is too wide. The check now compares with the width we asked for.
 - 29 December 2026: the practice database could not start, because another program was using its port. Its ports are now 24321 to 24324, outside the range a computer hands out by chance.
 - 29 December 2026: tablets and Chrome's "Desktop site" got a stretched phone page, because we tested phones and big computers but not the sizes between them.

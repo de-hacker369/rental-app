@@ -1,0 +1,155 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import { BackLink } from "@/components/button";
+import { Card, PhotoTop } from "@/components/cards";
+import { ListSwitch } from "@/components/list-switch";
+import { MonthLegend, MonthStrip } from "@/components/month-strip";
+import { keepLastTwoTogether } from "@/components/page-title";
+import { lateWords, owesWords, rentWords, roomsWords } from "@/lib/home-words";
+import { getHomes, type Home, type Tenant, type Unit } from "@/lib/homes";
+import { only } from "@/lib/person";
+import { count, fullDate, money, shortDate, shortMonth, visitDate } from "@/lib/words";
+
+export const metadata: Metadata = { title: "Your home" };
+
+function rentNews(tenant: Tenant) {
+  if (tenant.group === "owes") {
+    const more = [tenant.movedOut ? "moved out" : lateWords(tenant.daysLate), tenant.toConfirm && `${money(tenant.toConfirm)} to confirm`];
+    return { colour: "text-late", words: owesWords(tenant), more: more.filter(Boolean).join(", ") };
+  }
+  if (tenant.group === "confirm") return { colour: "", words: `${money(tenant.toConfirm)} to confirm`, more: `paid to ${shortDate(tenant.paidUntil!)}` };
+  return { colour: "text-accent", words: `Paid to ${shortDate(tenant.paidUntil!)}`, more: "" };
+}
+
+function TenantCard({ tenant, unit }: { tenant: Tenant; unit: Unit }) {
+  const { colour, words, more } = rentNews(tenant);
+  return (
+    <Card className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-x-4">
+        <div>
+          <h2 className="text-[19px] leading-[26px] font-semibold">{tenant.name}</h2>
+          <p className="text-[15px] leading-5 text-soft">{[unit.name, more].filter(Boolean).join(", ")}</p>
+        </div>
+        <p className={`text-base leading-[26px] font-semibold ${colour}`}>{words}</p>
+      </div>
+      {!tenant.movedOut && <MonthStrip months={tenant.months.map(({ start, status }) => ({ name: shortMonth(start), status }))} />}
+    </Card>
+  );
+}
+
+function EmptyCard({ unit }: { unit: Unit }) {
+  const { viewings, applications } = unit;
+  const waiting = [
+    viewings.length && { title: count(viewings.length, "viewing request"), words: viewings.map(({ name, visitOn }) => `${name}, ${visitDate(visitOn)}`) },
+    applications.length && { title: count(applications.length, "application"), words: applications.map(({ name, moveInOn }) => `${name}, moving in ${shortDate(moveInOn)}`) },
+  ].filter((item) => item !== 0);
+
+  return (
+    <Card className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-x-4">
+        <h2 className="text-[19px] leading-[26px] font-semibold">{unit.name}</h2>
+        <p className="text-base leading-[26px] font-semibold">{unit.free_from ? `Empty, free from ${fullDate(unit.free_from)}` : "Empty"}</p>
+      </div>
+      <ListSwitch unitId={unit.id} listed={unit.on_public_list} />
+      {waiting.map(({ title, words }) => (
+        <div key={title} className="border-t border-line pt-3">
+          <h3 className="text-[17px] leading-[23px] font-semibold">{title}</h3>
+          {words.map((line) => (
+            <p key={line} className="text-[15px] leading-5 text-soft">
+              {line}
+            </p>
+          ))}
+        </div>
+      ))}
+    </Card>
+  );
+}
+
+const range = (numbers: number[]) => {
+  const [least, most] = [Math.min(...numbers), Math.max(...numbers)];
+  return least === most ? String(least) : `${least} to ${most}`;
+};
+
+function Facts({ home }: { home: Home }) {
+  const { units } = home;
+  const each = units.length > 1 ? " in each" : "";
+  const parking = units.filter((unit) => unit.parking).length;
+  const facts: [string, string | null][] = [
+    ["Area", home.area],
+    ["Bedrooms", units.length ? range(units.map((unit) => unit.bedrooms)) + each : null],
+    ["Bathrooms", units.length ? range(units.map((unit) => unit.bathrooms)) + each : null],
+    ["Parking", parking === 0 ? "No" : parking === units.length ? "Yes" : `For ${parking} of ${units.length}`],
+    ["Water", home.water],
+    ["Electricity", home.electricity_meter && (home.electricity_meter === "own" ? "Its own LUKU" : "Shared meter")],
+    ["Security", home.security],
+  ];
+
+  return (
+    <Card className="flex flex-col gap-3">
+      <h2 className="text-[19px] leading-[26px] font-semibold">About this home</h2>
+      <dl className="flex flex-col gap-2 text-base leading-[22px]">
+        {facts.map(
+          ([label, value]) =>
+            value && (
+              <div key={label} className="grid grid-cols-[110px_1fr] gap-3">
+                <dt className="text-soft">{label}</dt>
+                <dd className="break-words">{value}</dd>
+              </div>
+            ),
+        )}
+      </dl>
+      {home.mapLink && (
+        <a href={home.mapLink} target="_blank" rel="noopener noreferrer" className="press flex min-h-11 w-fit items-center text-[17px] font-semibold text-accent">
+          Open in Google Maps
+        </a>
+      )}
+    </Card>
+  );
+}
+
+export default async function HomePage({ params }: { params: Promise<{ id: string }> }) {
+  const person = await only("owner");
+  const { id } = await params;
+  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id)) notFound();
+  const [home] = await getHomes(person.id, id);
+  if (!home) notFound(); // the same answer for a home that does not exist and one of another owner
+
+  const { units, photos } = home;
+  const allEmpty = units.every(({ tenant }) => !tenant);
+  const title = allEmpty ? "Find the right tenant" : `Welcome to ${home.name}`;
+  const words = units.length === 1 ? rentWords(home) : `${roomsWords(home)}, ${rentWords(home)}${rentWords(home).endsWith("each") ? " a month" : ""}`;
+
+  return (
+    <>
+      <PhotoTop photo={photos[0]} buttons={<BackLink href="/owner" />}>
+        <div className="flex flex-col gap-1.5 pt-4 pb-3">
+          <h1 className="font-title text-[21px] leading-[26px] font-bold break-words">{keepLastTwoTogether(title)}</h1>
+          <p className="text-base leading-[22px]">{allEmpty ? `${home.name}, ${words}` : words}</p>
+        </div>
+      </PhotoTop>
+      <div className="grid items-start gap-4 sm:grid-cols-2">
+        {units.map((unit) => (unit.tenant ? <TenantCard key={unit.id} tenant={unit.tenant} unit={unit} /> : <EmptyCard key={unit.id} unit={unit} />))}
+        {units.flatMap((unit) => unit.past.map((tenant) => <TenantCard key={tenant.id} tenant={tenant} unit={unit} />))}
+        <Facts home={home} />
+        {photos.length > 1 && (
+          <Card className="flex flex-col gap-3">
+            <h2 className="text-[19px] leading-[26px] font-semibold">{count(photos.length, "photo")}</h2>
+            <ul className="grid grid-cols-3 gap-2">
+              {photos.map((photo, i) => (
+                <li key={photo} className="relative aspect-square overflow-hidden rounded-[14px] bg-line">
+                  <Image src={photo} alt={`Photo ${i + 1} of ${home.name}`} fill sizes="160px" className="object-cover" />
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
+      </div>
+      {!allEmpty && (
+        <div className="px-1">
+          <MonthLegend />
+        </div>
+      )}
+    </>
+  );
+}

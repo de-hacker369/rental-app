@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /** So one word never stands alone on the last line. */
-const keepLastTwoTogether = (title: string) => (title.split(" ").length > 2 ? title.replace(/ (\S+)$/, "\u00a0$1") : title);
+export const keepLastTwoTogether = (title: string) => (title.split(" ").length > 2 ? title.replace(/ (\S+)$/, "\u00a0$1") : title);
 
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (

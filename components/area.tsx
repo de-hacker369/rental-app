@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import type { Role } from "@/lib/person";
+import { useBallLanded } from "./ball-waits";
 import { BallLandsHere } from "./log-in-button";
 import { Menu, type MenuItem } from "./menu";
 
@@ -38,6 +39,7 @@ const menus: Record<Role | "visitor", { look: "side" | "top"; items: MenuItem[] 
 /** The menu and the space around a page. It hides nothing: each page checks the person itself. */
 export function Area({ who, children }: { who: Role | "visitor"; children: ReactNode }) {
   const path = usePathname();
+  useBallLanded();
   const { look, items } = menus[who];
   const active = items.find((item) => item.href === path)?.label ?? items[0].label;
 
