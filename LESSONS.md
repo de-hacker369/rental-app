@@ -2,6 +2,7 @@
 
 Short notes on what went wrong and how it was fixed. Newest first.
 
+- 29 December 2026: the preview said Ready but every page showed Vercel's 404. Adding the region to vercel.json had removed "framework": "nextjs", so Vercel did not serve our pages. tests/vercel.test.ts now fails if that line goes. "Ready" only means the build finished, not that the pages open. After each push, someone must open the preview link, and we never say it works before that.
 - 29 December 2026: the log in circle did not play at first. React only moves an item inside a button if the next page has a partner with the same name, and it leaves the page itself out unless it has its own transition name. We read React's code instead of guessing.
 - 29 December 2026: with five test browsers at once, movements were missed or too slow. Checks of movement now run alone.
 - 29 December 2026: after log in, the page opened twice, because Next.js and our own code both moved to it. A browser test that failed only sometimes showed it. Now there is one move.

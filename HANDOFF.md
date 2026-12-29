@@ -38,7 +38,7 @@ Updated 29 December 2026.
 
 ## Next
 
-1. Belmont adds the settings in Supabase and Vercel, sets the owner's and Rehema's passwords, tries the preview and says yes to step 4.
+1. Belmont opens the preview after the 404 fix (see LESSONS.md). The 3 Vercel variables are in, for Production and Preview. Belmont adds the settings in Supabase, sets the owner's and Rehema's passwords, tries the preview and says yes to step 4.
 2. Then mark step 4 as done and merge it. Before testing on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 3. Before showing the demo to anyone, change the sample owner's email in Supabase back to owner@example.com. It is a real address only while the reset email is tested.
 
