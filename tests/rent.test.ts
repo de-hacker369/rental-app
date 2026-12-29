@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, test } from "vitest";
-import { rentStatus, type Payment, type Tenancy } from "../lib/rent";
+import { homeWords, paidToWords, paidUntilWords } from "../lib/home-words";
+import type { Home } from "../lib/homes";
+import { collectedIn, rentDetails, rentGroup, rentStatus, type Payment, type Tenancy } from "../lib/rent";
 
 const today = "2026-12-29";
 
@@ -217,5 +219,83 @@ describe("wrong input is refused", () => {
   test("money that is not a whole number of shillings", () => {
     expect(() => rentStatus(neema, confirmed(100.5), today)).toThrow("whole number");
     expect(() => rentStatus({ ...neema, rent: 0 }, [], today)).toThrow("whole number");
+  });
+});
+
+describe("the figures on the owner's screens", () => {
+  const strip = (tenancy: Tenancy, payments: Payment[], day = today) =>
+    rentDetails(tenancy, payments, day).months.map(({ start, status }) => `${start.slice(0, 7)} ${status}`);
+
+  test("the month strips match the design", () => {
+    expect(strip(neema, confirmed(450_000))).toEqual(["2026-12 paid", "2027-01 paid", "2027-02 later", "2027-03 later", "2027-04 later", "2027-05 later"]);
+    expect(strip(baraka, barakaPaid)).toEqual(["2026-12 owed", "2027-01 later", "2027-02 later", "2027-03 later", "2027-04 later", "2027-05 later"]);
+    expect(strip(rehema, rehemaPaid)).toEqual(["2026-12 paid", "2027-01 confirm", "2027-02 confirm", "2027-03 confirm", "2027-04 later", "2027-05 later"]);
+    expect(strip(juma, jumaPaid)).toEqual(["2026-12 owed", "2027-01 owed", "2027-02 owed", "2027-03 later", "2027-04 later", "2027-05 later"]);
+  });
+
+  test("the strip starts at the first month that is owed", () => {
+    expect(strip(baraka, barakaPaid, "2027-02-10").slice(0, 4)).toEqual(["2026-12 owed", "2027-01 owed", "2027-02 owed", "2027-03 later"]);
+  });
+
+  test("a part payment is still owed, also with 0 days late", () => {
+    const part = rentDetails(juma, [...jumaPaid, payment(400_000)], today);
+    expect(part).toMatchObject({ owed: 650_000, daysLate: 0, partPaid: true });
+    expect(rentGroup(part)).toBe("owes");
+    expect(rentDetails(juma, jumaPaid, today).partPaid).toBe(false);
+  });
+
+  test("the groups of the Rent list", () => {
+    const groups = tenants.slice(0, 5).map(([name, tenancy, payments]) => [name, rentGroup(rentDetails(tenancy, payments, today))]);
+    expect(groups).toEqual([["Asha", "paid"], ["Juma", "owes"], ["Neema", "paid"], ["Baraka", "owes"], ["Rehema", "confirm"]]);
+  });
+
+  describe("someone who moves in later", () => {
+    const later = { start: "2027-01-01", rent: 150_000, monthsPerPayment: 3 };
+    const see = (payments: Payment[]) => {
+      const details = rentDetails(later, payments, today);
+      return { group: rentGroup(details), paidUntil: details.paidUntil, owed: details.owed, words: paidUntilWords(details), short: paidToWords(details) };
+    };
+
+    test("nothing paid: not in the group Paid, and the words say when", () => {
+      expect(see([])).toEqual({ group: "soon", paidUntil: null, owed: 0, words: "Moves in 1 January, nothing paid yet", short: "Moves in 1 January, nothing paid yet" });
+    });
+
+    test("a waiting payment is to confirm, and nothing is paid yet", () => {
+      expect(see([payment(450_000, "waiting")])).toMatchObject({ group: "confirm", paidUntil: null, words: "Moves in 1 January, nothing paid yet" });
+      expect(see([payment(450_000, "not received")])).toMatchObject({ group: "soon", words: "Moves in 1 January, nothing paid yet" });
+    });
+
+    test("less than a month paid, and a whole period paid", () => {
+      expect(see([payment(100_000)])).toMatchObject({ group: "soon", paidUntil: null, words: "Moves in 1 January, 100,000 paid so far" });
+      expect(see([payment(450_000)])).toMatchObject({ group: "paid", words: "Paid until 31 March 2027", short: "Paid to 31 March" });
+    });
+
+    test("on the first day rent is owed", () => {
+      const first = rentDetails(later, [], "2027-01-01");
+      expect([rentGroup(first), first.movesIn, first.owed, paidUntilWords(first)]).toEqual(["owes", null, 450_000, "Nothing paid yet"]);
+    });
+
+    test("the house card", () => {
+      const card = (...all: Payment[][]) => {
+        const units = all.map((payments) => {
+          const details = rentDetails(later, payments, today);
+          return { tenant: { name: "Zawadi (sample)", movedOut: false, rent: later.rent, group: rentGroup(details), ...details } };
+        });
+        return homeWords({ type: "rooms", units } as unknown as Home);
+      };
+      expect(card([])).toBe("Zawadi, moves in 1 January");
+      expect(card([payment(450_000, "waiting")])).toBe("Zawadi, 450,000 to confirm");
+      expect(card([payment(450_000)])).toBe("Zawadi, paid to 31 March");
+      expect(card([], [payment(450_000)])).toBe("2 rooms, 1 moving in soon");
+    });
+  });
+
+  test("collected in a month counts confirmed money by the day it was paid, and a correction replaces the old amount", () => {
+    const wrong = { ...payment(450_000), paidOn: "2026-12-05" };
+    const right = { ...payment(400_000, "confirmed", wrong), paidOn: "2026-12-05" };
+    const others = [{ ...payment(150_000, "waiting"), paidOn: "2026-12-06" }, { ...payment(150_000), paidOn: "2026-11-30" }];
+    expect(collectedIn("2026-12", [wrong, ...others])).toBe(450_000);
+    expect(collectedIn("2026-12", [wrong, right, ...others])).toBe(400_000);
+    expect(collectedIn("2026-11", [wrong, right, ...others])).toBe(150_000);
   });
 });

@@ -1,4 +1,5 @@
 // Checks the log in page's size and photo, and the log in button: shrink, spinner, grow, wrong password, slow internet and reduce motion.
+import { spawn } from "node:child_process";
 import { OUT, U, ok, run } from "./tools.mjs";
 
 const password = process.env.TEST_PASSWORD;
@@ -127,6 +128,23 @@ async function slowInternet(browser) {
   const [one] = await opened(page);
   ok("slow internet: the page opens as soon as it is ready", one && one.ready - one.asked < 250, one);
   await context.close();
+}
+
+/** The dashboard's figures come late. The ball must wait for them, and not open on grey shapes. */
+async function slowFigures(browser) {
+  const { context, page } = await open(browser);
+  const lock = spawn("psql", ["postgresql://postgres:postgres@127.0.0.1:24322/postgres", "-Xq", "-c", "begin; lock table payments in access exclusive mode; select pg_sleep(2.5)"], { stdio: "ignore" });
+  await new Promise((done) => setTimeout(done, 300));
+  await page.evaluate(() => {
+    window.shapes = 0;
+    new MutationObserver(() => document.querySelector("[data-loading]") && window.shapes++).observe(document.body, { childList: true, subtree: true });
+  });
+  await send(page, "owner");
+  await page.getByText("Collected in December").waitFor();
+  const [one] = await opened(page);
+  ok("slow figures: the ball waits and never opens on grey shapes", (await page.evaluate(() => window.shapes)) === 0 && Boolean(one), [await page.evaluate(() => window.shapes), one]);
+  await context.close();
+  lock.kill();
 }
 
 /** Stops the movement in the middle for pictures. The new page is already there, but the browser takes taps only when the circle ends. */
@@ -280,6 +298,6 @@ async function fits(browser) {
 // One after another, because a busy computer would spoil the times.
 await run([
   async function inOrder(browser) {
-    for (const part of [works, slowInternet, middle, wrong, still, fits]) await part(browser);
+    for (const part of [works, slowInternet, slowFigures, middle, wrong, still, fits]) await part(browser);
   },
 ]);

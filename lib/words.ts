@@ -1,0 +1,24 @@
+// Dates and money in words. Dates are plain calendar dates, so they are read in UTC and never move by a day.
+
+const date = (value: string, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`));
+
+/** 31 May 2027 */
+export const fullDate = (value: string) => date(value, { day: "numeric", month: "long", year: "numeric" });
+/** 31 May */
+export const shortDate = (value: string) => date(value, { day: "numeric", month: "long" });
+/** Sat 9 January */
+export const visitDate = (value: string) => `${date(value, { weekday: "short" })} ${shortDate(value)}`;
+/** December */
+export const monthName = (value: string) => date(value, { month: "long" });
+/** Dec */
+export const shortMonth = (value: string) => date(value, { month: "short" });
+
+/** 1,050,000 */
+export const money = (shillings: number) => shillings.toLocaleString("en-US");
+
+/** 1 room, 3 rooms */
+export const count = (number: number, one: string, many = `${one}s`) => `${number} ${number === 1 ? one : many}`;
+
+/** In sentences the first name is enough. Lists show the whole name. */
+export const firstName = (name: string) => name.trim().split(/\s+/)[0];

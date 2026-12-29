@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { addTransitionType, startTransition, useRef, useState, type FormEvent } from "react";
+import { startBall } from "@/components/ball-waits";
 import { ErrorMessage } from "@/components/error-message";
 import { aimBall, LogInButton } from "@/components/log-in-button";
 import { PasswordField } from "@/components/password-field";
@@ -50,6 +51,7 @@ export function LogInForm() {
       if (result !== "internet" && "role" in result) {
         const page = `/${result.role}`;
         aimBall(form);
+        startBall();
         // The ball keeps turning until the page is ready, then grows to open it.
         startTransition(() => {
           addTransitionType("log-in");

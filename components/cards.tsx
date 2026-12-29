@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 type CardProps = { children: ReactNode; className?: string };
@@ -45,5 +46,41 @@ export function HouseCard({ name, facts, price, freeFrom, photo, photoPosition }
         </p>
       </GlassCard>
     </article>
+  );
+}
+
+type PhotoTopProps = {
+  photo?: string;
+  photoPosition?: string;
+  /** Buttons at the top of the photo, such as Back. */
+  buttons?: ReactNode;
+  children: ReactNode;
+  className?: string;
+};
+
+/** A photo across the top of a page, with a glass card on it. On a phone it reaches the edges of the screen. Without a photo it is plain teal. */
+export function PhotoTop({ photo, photoPosition, buttons, children, className = "h-[222px]" }: PhotoTopProps) {
+  return (
+    <header className={`relative -mx-4 -mt-8 flex flex-col justify-between overflow-hidden bg-bar p-4 sm:mx-0 sm:mt-0 sm:h-[280px] sm:rounded-[26px] ${className}`}>
+      {photo && <Image src={photo} alt="" fill preload sizes="(min-width: 900px) 1040px, 100vw" className="object-cover" style={{ objectPosition: photoPosition }} />}
+      <div className="relative flex justify-between">{buttons}</div>
+      <GlassCard className="relative rounded-[22px] px-5 sm:max-w-[420px]">{children}</GlassCard>
+    </header>
+  );
+}
+
+type HomeCardProps = { href: string; name: string; news: string; rent: string; photo?: string; className?: string };
+
+/** A small house card for the owner. The whole card opens the home. */
+export function HomeCard({ href, name, news, rent, photo, className = "" }: HomeCardProps) {
+  return (
+    <Link href={href} className={`press relative flex h-[190px] items-end overflow-hidden rounded-[24px] bg-bar p-2.5 ${className}`}>
+      {photo && <Image src={photo} alt="" fill sizes="(min-width: 600px) 400px, 80vw" className="object-cover" />}
+      <GlassCard className="relative flex w-full flex-col gap-[3px] rounded-[17px] px-3.5 pt-3.5 pb-2.5">
+        <h3 className="font-title text-[17px] leading-5 font-bold">{name}</h3>
+        <p className="text-base leading-[22px] font-semibold">{news}</p>
+        <p className="text-[15px] leading-5">{rent}</p>
+      </GlassCard>
+    </Link>
   );
 }

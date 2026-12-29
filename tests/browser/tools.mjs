@@ -150,3 +150,15 @@ export async function look(page, name) {
   const { out } = await page.evaluate(contrast);
   ok(`${name}: every word is easy to read`, !out.length, out);
 }
+
+/** Opens the form for a new property already filled in, like a phone that closed the page and opened it again. */
+export async function sampleDraft(context) {
+  const owner = sql("select id from auth.users where email = 'owner@example.com'");
+  const draft = {
+    id: "eeeeeeee-0000-4000-8000-00000000000a", name: "Sample Rooms", type: "rooms", area: "Sinza, Dar es Salaam", mapLink: "https://maps.app.goo.gl/sample",
+    rooms: [{ key: 1, name: "Room 1", rent: "150,000" }, { key: 2, name: "Room 2", rent: "150,000" }],
+    months: "3", photos: ["/photos/living-room.jpg", "/photos/kitchen.jpg"], bedrooms: "1", bathrooms: "1", parking: "yes",
+    water: "DAWASA and a tank", meter: "own", security: "Wall, gate and guard", freeFrom: "2027-01-01", listed: true,
+  };
+  await context.addInitScript(([place, text]) => sessionStorage.setItem(place, text), [`add-property-${owner}`, JSON.stringify(draft)]);
+}

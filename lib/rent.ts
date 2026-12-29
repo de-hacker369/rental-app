@@ -10,6 +10,8 @@ export type Payment = {
   status: "waiting" | "confirmed" | "not received";
   /** The id of the payment that this record replaces, when it is a correction. */
   corrects?: string;
+  /** The day the money was paid. A correction keeps the day of the payment it corrects. */
+  paidOn?: CalendarDate;
 };
 
 export type Tenancy = {
@@ -75,8 +77,8 @@ function checkWholeNumber(name: string, value: number, least: number) {
   }
 }
 
-/** Adds up confirmed payments. A confirmed correction replaces the payment it corrects. */
-function confirmedTotal(payments: Payment[]) {
+/** The confirmed payments that count. A confirmed correction replaces the payment it corrects. */
+function countedPayments(payments: Payment[]) {
   const confirmed = payments.filter((payment) => payment.status === "confirmed");
   const ids = new Set(payments.map((payment) => payment.id));
   const replaced = new Set<string>();
@@ -90,10 +92,17 @@ function confirmedTotal(payments: Payment[]) {
     replaced.add(corrects);
   }
 
-  return confirmed.reduce((total, { id, amount }) => (replaced.has(id) ? total : total + amount), 0);
+  return confirmed.filter(({ id }) => !replaced.has(id));
 }
 
-export function rentStatus(tenancy: Tenancy, payments: Payment[], today: CalendarDate): RentStatus {
+const sum = (payments: Payment[]) => payments.reduce((total, { amount }) => total + amount, 0);
+
+/** Money received in one calendar month, such as "2026-12". */
+export function collectedIn(month: string, payments: Payment[]) {
+  return sum(countedPayments(payments).filter(({ paidOn }) => paidOn?.startsWith(`${month}-`)));
+}
+
+function work(tenancy: Tenancy, payments: Payment[], today: CalendarDate) {
   const { start, rent, monthsPerPayment, movedOutOn } = tenancy;
   checkWholeNumber("Rent", rent, 1);
   checkWholeNumber("Months per payment", monthsPerPayment, 1);
@@ -103,7 +112,7 @@ export function rentStatus(tenancy: Tenancy, payments: Payment[], today: Calenda
   for (const { amount, corrects } of payments) {
     checkWholeNumber("Payment amount", amount, corrects === undefined ? 1 : 0);
   }
-  const paid = confirmedTotal(payments);
+  const paid = sum(countedPayments(payments));
   const monthsPaid = Math.floor(paid / rent);
   const firstUnpaidDay = monthStart(start, monthsPaid);
 
@@ -117,9 +126,68 @@ export function rentStatus(tenancy: Tenancy, payments: Payment[], today: Calenda
     monthsDue = Math.min(monthsDue, monthsStarted(start, lastDay));
   }
 
-  return {
+  const status: RentStatus = {
     paidUntil: monthsPaid > 0 ? toDate(firstUnpaidDay - 1) : null,
     daysLate: movedOut ? 0 : Math.max(0, now - firstUnpaidDay),
     owed: Math.max(0, monthsDue * rent - paid),
   };
+  return { status, now, paid, monthsPaid, monthsDue };
+}
+
+export function rentStatus(tenancy: Tenancy, payments: Payment[], today: CalendarDate): RentStatus {
+  return work(tenancy, payments, today).status;
+}
+
+export type RentMonth = {
+  /** The day on which this rent month starts. */
+  start: CalendarDate;
+  status: "paid" | "owed" | "confirm" | "later";
+};
+
+export type RentDetails = RentStatus & {
+  /** Confirmed money for the whole tenancy, in whole shillings. */
+  paid: number;
+  /** The first day of a tenancy that has not started yet. */
+  movesIn: CalendarDate | null;
+  /** Sent by the tenant, and not answered by the owner yet. */
+  toConfirm: number;
+  /** True when a payment covers only a part of a payment period that is due. */
+  partPaid: boolean;
+  /** Six rent months for the month strip. It starts at this month, or at the first one that is owed. */
+  months: RentMonth[];
+};
+
+/** Everything a screen shows about one tenant's rent. */
+export function rentDetails(tenancy: Tenancy, payments: Payment[], today: CalendarDate): RentDetails {
+  const { status, now, paid, monthsPaid, monthsDue } = work(tenancy, payments, today);
+  const { start, rent, monthsPerPayment } = tenancy;
+  const toConfirm = sum(payments.filter((payment) => payment.status === "waiting"));
+  const monthsSent = Math.floor((paid + toConfirm) / rent);
+  const thisMonth = Math.max(0, monthsStarted(start, now) - 1);
+  const first = status.owed > 0 ? Math.min(thisMonth, monthsPaid) : thisMonth;
+
+  return {
+    ...status,
+    paid,
+    movesIn: toDayNumber(start) > now ? start : null,
+    toConfirm,
+    partPaid: status.owed > 0 && paid % (rent * monthsPerPayment) !== 0,
+    months: Array.from({ length: 6 }, (_, i) => {
+      const month = first + i;
+      return {
+        start: toDate(monthStart(start, month)),
+        status: month < monthsPaid ? "paid" : month < monthsSent ? "confirm" : month < monthsDue ? "owed" : "later",
+      };
+    }),
+  };
+}
+
+export type RentGroup = "owes" | "confirm" | "paid" | "soon";
+
+/**
+ * The order of the Rent list: anyone who owes money first, even with 0 days late, then to confirm, then paid.
+ * Last comes "soon": someone who moves in later and has not paid a full month, so nothing is owed or paid yet.
+ */
+export function rentGroup({ owed, toConfirm, paidUntil }: Pick<RentDetails, "owed" | "toConfirm" | "paidUntil">): RentGroup {
+  return owed > 0 ? "owes" : toConfirm > 0 ? "confirm" : paidUntil ? "paid" : "soon";
 }

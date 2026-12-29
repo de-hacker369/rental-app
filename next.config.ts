@@ -1,10 +1,18 @@
 import type { NextConfig } from "next";
 
+// Uploaded house photos come from our Supabase project, and from no other website.
+const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL) : null;
+
 const config: NextConfig = {
   // Next writes what a form sends to its log while developing. Ours can hold passwords.
   logging: { serverFunctions: false },
   poweredByHeader: false,
-  images: { qualities: [75, 90] },
+  images: {
+    qualities: [75, 90],
+    remotePatterns: supabase ? [new URL("/storage/v1/object/public/house-photos/**", supabase)] : [],
+    // Only for the practice copy of Supabase on this computer.
+    dangerouslyAllowLocalIP: supabase?.hostname === "127.0.0.1",
+  },
   async headers() {
     return [
       {

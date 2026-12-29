@@ -1,0 +1,171 @@
+import "server-only";
+import { photoUrl } from "./photo-url";
+import { collectedIn, rentDetails, rentGroup, type Payment, type RentDetails, type RentGroup } from "./rent";
+import { supabaseForVisitor } from "./supabase";
+import { today } from "./today";
+
+type PaymentRow = {
+  id: string;
+  amount: number;
+  method: string;
+  reference: string | null;
+  paid_on: string;
+  status: Payment["status"];
+  corrects: string | null;
+};
+type TenancyRow = {
+  id: string;
+  start_on: string;
+  monthly_rent: number;
+  months_per_payment: number;
+  moved_out_on: string | null;
+  tenant: { name: string } | null;
+  payments: PaymentRow[];
+};
+type UnitRow = {
+  id: string;
+  name: string;
+  bedrooms: number;
+  bathrooms: number;
+  parking: boolean;
+  monthly_rent: number;
+  months_per_payment: number;
+  free_from: string | null;
+  on_public_list: boolean;
+  tenancies: TenancyRow[];
+  viewings: { id: string; visitor_name: string; visit_on: string; status: string }[];
+  applications: { id: string; move_in_on: string; status: string; applicant: { name: string } | null }[];
+};
+type PropertyRow = {
+  id: string;
+  name: string;
+  type: "house" | "apartment" | "rooms";
+  area: string;
+  water: string | null;
+  electricity_meter: "own" | "shared" | null;
+  security: string | null;
+  property_locations: { google_maps_link: string } | null;
+  photos: { path: string; position: number }[];
+  units: UnitRow[];
+};
+
+const columns = `id, name, type, area, water, electricity_meter, security,
+  property_locations (google_maps_link), photos (path, position),
+  units (id, name, bedrooms, bathrooms, parking, monthly_rent, months_per_payment, free_from, on_public_list,
+    tenancies (id, start_on, monthly_rent, months_per_payment, moved_out_on, tenant:profiles (name),
+      payments (id, amount, method, reference, paid_on, status, corrects)),
+    viewings (id, visitor_name, visit_on, status),
+    applications (id, move_in_on, status, applicant:profiles (name)))`;
+
+export type Tenant = { id: string; name: string; rent: number; movedOut: boolean; group: RentGroup } & RentDetails;
+export type Unit = Omit<UnitRow, "tenancies" | "viewings" | "applications" | "monthly_rent"> & {
+  /** What the tenant pays now, or the price when it is empty. */
+  rent: number;
+  tenant: Tenant | null;
+  /** People who left and still owe rent. */
+  past: Tenant[];
+  viewings: { id: string; name: string; visitOn: string }[];
+  applications: { id: string; name: string; moveInOn: string }[];
+};
+export type Waiting = { id: string; tenant: string; amount: number; method: string; reference: string | null };
+export type Home = Omit<PropertyRow, "units" | "photos" | "property_locations"> & {
+  mapLink: string | null;
+  photos: string[];
+  units: Unit[];
+  waiting: Waiting[];
+  collectedThisMonth: number;
+};
+
+function toPayments(rows: PaymentRow[]): Payment[] {
+  return rows.map(({ id, amount, status, corrects, paid_on }) => ({ id, amount, status, corrects: corrects ?? undefined, paidOn: paid_on }));
+}
+
+function toTenant(row: TenancyRow, now: string): Tenant {
+  const details = rentDetails(
+    { start: row.start_on, rent: row.monthly_rent, monthsPerPayment: row.months_per_payment, movedOutOn: row.moved_out_on ?? undefined },
+    toPayments(row.payments),
+    now,
+  );
+  return { id: row.id, name: row.tenant?.name ?? "Tenant", rent: row.monthly_rent, movedOut: row.moved_out_on !== null, group: rentGroup(details), ...details };
+}
+
+function toUnit({ tenancies, viewings, applications, monthly_rent, ...unit }: UnitRow, now: string): Unit {
+  const people = tenancies.map((row) => toTenant(row, now));
+  const tenant = people.find((person) => !person.movedOut) ?? null;
+  return {
+    ...unit,
+    rent: tenant?.rent ?? monthly_rent,
+    tenant,
+    past: people.filter((person) => person.movedOut && person.owed > 0),
+    viewings: viewings
+      .filter(({ status }) => status === "waiting")
+      .sort((a, b) => a.visit_on.localeCompare(b.visit_on))
+      .map(({ id, visitor_name, visit_on }) => ({ id, name: visitor_name, visitOn: visit_on })),
+    applications: applications
+      .filter(({ status }) => status === "waiting")
+      .map(({ id, applicant, move_in_on }) => ({ id, name: applicant?.name ?? "Someone", moveInOn: move_in_on })),
+  };
+}
+
+function toHome({ units, photos, property_locations, ...property }: PropertyRow, now: string): Home {
+  const tenancies = units.flatMap((unit) => unit.tenancies);
+  return {
+    ...property,
+    mapLink: property_locations?.google_maps_link ?? null,
+    photos: photos.sort((a, b) => a.position - b.position).map(({ path }) => photoUrl(path)),
+    units: units.map((unit) => toUnit(unit, now)).sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true })),
+    waiting: tenancies.flatMap(({ tenant, payments }) =>
+      payments
+        .filter(({ status }) => status === "waiting")
+        .map(({ id, amount, method, reference }) => ({ id, tenant: tenant?.name ?? "Tenant", amount, method, reference })),
+    ),
+    collectedThisMonth: tenancies.reduce((total, { payments }) => total + collectedIn(now.slice(0, 7), toPayments(payments)), 0),
+  };
+}
+
+/** The homes of one owner. The database gives only what this person may read, and "owner_id" also leaves out other owners' listed homes. */
+export async function getHomes(ownerId: string, propertyId?: string): Promise<Home[]> {
+  const supabase = await supabaseForVisitor();
+  let query = supabase.from("properties").select(columns).eq("owner_id", ownerId).order("name");
+  if (propertyId) query = query.eq("id", propertyId);
+  const { data, error } = await query.returns<PropertyRow[]>();
+  if (error) throw new Error(`Could not read the homes (${error.code})`);
+  return data.map((row) => toHome(row, today()));
+}
+
+/** The figures on the dashboard. */
+export function totals(homes: Home[]) {
+  const units = homes.flatMap((home) => home.units);
+  const people = units.flatMap(({ tenant, past }) => (tenant ? [tenant, ...past] : past));
+  const add = (numbers: number[]) => numbers.reduce((total, number) => total + number, 0);
+  return {
+    collected: add(homes.map((home) => home.collectedThisMonth)),
+    owed: add(people.map((person) => person.owed)),
+    toConfirm: add(homes.flatMap((home) => home.waiting.map(({ amount }) => amount))),
+    units: units.length,
+    rented: units.filter((unit) => unit.tenant).length,
+  };
+}
+
+export type RentRow = Tenant & { homeId: string; place: string };
+
+/** The Rent list: who owes most first, then to confirm, then paid, then who moves in later. */
+export function rentRows(homes: Home[]): Record<RentGroup, RentRow[]> {
+  const rows = homes.flatMap((home) =>
+    home.units.flatMap(({ name, tenant, past }) =>
+      [...(tenant ? [tenant] : []), ...past].map((person) => ({
+        ...person,
+        homeId: home.id,
+        place: home.type === "rooms" ? `${home.name}, ${name}` : home.name,
+      })),
+    ),
+  );
+  const pick = (group: RentGroup) => rows.filter((row) => row.group === group);
+  const byName = (a: RentRow, b: RentRow) => a.name.localeCompare(b.name, "en");
+  return {
+    owes: pick("owes").sort((a, b) => b.owed - a.owed || b.daysLate - a.daysLate || byName(a, b)),
+    confirm: pick("confirm").sort((a, b) => b.toConfirm - a.toConfirm || byName(a, b)),
+    paid: pick("paid").sort(byName),
+    soon: pick("soon").sort((a, b) => (a.movesIn ?? "").localeCompare(b.movesIn ?? "") || byName(a, b)),
+  };
+}
