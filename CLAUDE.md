@@ -47,9 +47,39 @@ Match the Figma file "Rental app - final glass": https://www.figma.com/design/AU
 - On the month strip, "to confirm" is light teal with a thin teal outline, so it does not look like "not due yet".
 - Belmont approved these changes from Figma on 29 December 2026 (65% glass, darker field borders, the outline and the computer menus). Do not change them back to match Figma.
 
+## Light and dark theme
+
+Version 1, built at the start of step 4, before the real screens.
+
+- Choices: Light, Dark, Same as my phone. Start with Same as my phone, and remember the choice on that device.
+- The switch is on the account page, and somewhere easy to find for visitors.
+- Dark means deep teal backgrounds, not pure black. Same fonts, glass and layout. Text stays easy to read, and paid, owed and to confirm stay easy to tell apart.
+- No flash of the wrong theme when a page opens.
+- Contracts, printed pages and PDFs stay white.
+- Show Belmont the test page in both themes and wait for his yes. After that, test every new screen in both.
+
+## Dashboards
+
+- Same spacing between all cards on a page.
+- Most important number first and biggest: rent collected this month, then what is still owed.
+- Buttons go next to the thing they act on.
+- Do not repeat a status that is the same on every row.
+- Group payment lists by month.
+- Always show words with the menu icons.
+
+## Feedback in forms
+
+From step 4:
+
+- Check a field when the person leaves it, not on every letter. Clear an error as soon as it is fixed.
+- Show a small teal tick when the format is right, or a short message that says how to fix it.
+- Keep the main button active. If something is missing, tapping it shows what to fix.
+- On log in and forgot password, never reveal whether an email has an account.
+- The server checks everything again.
+
 ## Button animations
 
-Use only these five and the icon and loading rules below. Each one tells the user something.
+Use only these five, the icons and loading below, and the theme change. Each one tells the user something.
 
 - Press down: every main button moves down slightly when tapped.
 - Load to check: "Send to the owner", "Send request" and "Save property" show a spinner, then a tick. Show the tick only after the server says it saved. Block a second tap while it loads.
@@ -63,6 +93,8 @@ Icons that move:
 - Receipt photo upload (step 6): the arrow moves up while it uploads, and stops when it finishes.
 - Exact location (step 8): the pin drops once when it first appears.
 - Draw our own in teal with CSS or SVG. Icons keep their written labels.
+
+Theme change (step 4): the new theme spreads in a circle from the button, in about half a second. Use the browser's own View Transitions, with no package. If it is not supported, or reduce motion is on, switch at once.
 
 Page loading (from step 5): show soft grey shapes where the photos, cards and text will be. No full-screen spinner and no hourglass.
 
@@ -89,6 +121,9 @@ Rules:
 - Keep keys in .env.local, or in Vercel's settings for the online preview, and never commit them or ask Belmont to paste a secret key in chat. Never use the Supabase secret key in browser code.
 - Store money as whole shillings. Use DEMO_TODAY=2026-12-29 for the demo date.
 - Never delete a confirmed payment or edit a signed contract.
+- Keep these in the database, not only on the screen: a tenancy's rent, start date and months per payment never change; a sent payment's amount, date and reference never change; each payment record is corrected at most once, by the owner, with a reason.
+- Never delete a payment, contract or tenancy because an account, property or unit is deleted. Refuse the delete.
+- The role (owner or tenant) is set only by the server. Never trust a role sent by the person signing up.
 - Never end a tenancy automatically. Only the owner does it, with a date and a reason that the tenant can see.
 - Costs and profit are for the owner only. Block tenants and visitors in the database, not only on the screen.
 - The owner never sees or sets a tenant's password.

@@ -1,0 +1,139 @@
+-- Tries to break every rule in the database, as each person.
+-- It always ends with an error on purpose: the error is the report, and it undoes everything the test did.
+-- "wanted" is the number of rows, or a part of the refusal message.
+do $test$
+declare
+  c record;
+  id uuid;
+  q text;
+  got text;
+  n int;
+  total int := 0;
+  failed text := '';
+begin
+  for c in select * from (values
+    -- 1. The terms of a tenancy never change
+    (101, 'owner', 'update tenancies set monthly_rent = 1 where id = {t05}', 'permission denied'),
+    (102, 'server', 'update tenancies set monthly_rent = 1 where id = {t05}', 'Only "Moved out"'),
+    (103, 'server', 'update tenancies set start_on = ''2026-10-02'' where id = {t05}', 'Only "Moved out"'),
+    (104, 'server', 'update tenancies set months_per_payment = 1 where id = {t05}', 'Only "Moved out"'),
+    (105, 'owner', 'update tenancies set still_living_on = ''2026-12-29'' where id = {t02}', '1'),
+    (106, 'owner', 'update tenancies set moved_out_on = ''2026-12-29'' where id = {t02}', 'violates check constraint'),
+    (107, 'rehema', 'update tenancies set moved_out_on = ''2026-12-29'', move_out_reason = ''x'' where id = {t05}', '0'),
+    (108, 'owner2', 'update tenancies set moved_out_on = ''2026-12-29'', move_out_reason = ''x'' where id = {t05}', '0'),
+    (109, 'owner', 'update tenancies set moved_out_on = ''2099-01-01'', move_out_reason = ''x'' where id = {t02}', 'future'),
+    (110, 'owner', 'update tenancies set moved_out_on = null, move_out_reason = null where id = {t11}', 'has ended'),
+    -- 2. A sent payment
+    (201, 'rehema', 'update payments set amount = 1 where id = {pay}', 'permission denied'),
+    (202, 'rehema', 'update payments set status = ''confirmed'' where id = {pay}', '0'),
+    (203, 'owner', 'update payments set amount = 1 where id = {pay}', 'permission denied'),
+    (204, 'server', 'update payments set amount = 1 where id = {pay}', 'cannot be changed'),
+    (205, 'server', 'update payments set paid_on = ''2026-12-28'' where id = {pay}', 'cannot be changed'),
+    (206, 'server', 'update payments set reference = ''X'' where id = {pay}', 'cannot be changed'),
+    (207, 'owner', 'update payments set status = ''not received'' where id = {pay}', 'payment_needs_reason'),
+    (208, 'owner2', 'update payments set status = ''confirmed'' where id = {pay}', '0'),
+    (209, 'rehema', 'insert into payments (tenancy_id, amount, method, reference, paid_on) values ({t05}, 5, ''Bank'', ''X'', ''2026-12-29'')', 'one_waiting_payment'),
+    (210, 'owner', 'update payments set status = ''not received'', reason = ''Not in my account'' where id = {pay}', '1'),
+    (211, 'owner', 'update payments set status = ''confirmed'', reason = null where id = {pay}', 'answered once'),
+    (212, 'rehema', 'select from payments where id = {pay} and reason = ''Not in my account''', '1'),
+    (213, 'rehema', 'insert into payments (tenancy_id, amount, method, reference, paid_on) values ({t05}, 5, ''Bank'', ''X'', ''2026-12-29'')', '1'),
+    (214, 'rehema', 'select from payments where tenancy_id = {t05} and amount = 5 and status = ''waiting''', '1'),
+    (215, 'owner', 'update payments set status = ''confirmed'' where tenancy_id = {t05} and amount = 5', '1'),
+    (216, 'rehema', 'insert into payments (tenancy_id, amount, method, reference, paid_on, status) values ({t05}, 5, ''Bank'', ''X'', ''2026-12-29'', ''confirmed'')', 'permission denied'),
+    (217, 'rehema', 'insert into payments (tenancy_id, amount, method, reference, paid_on) values ({t04}, 5, ''Bank'', ''X'', ''2026-12-29'')', 'row-level security'),
+    (218, 'owner', 'insert into payments (tenancy_id, amount, method, reference, paid_on) values ({t04}, 5, ''Bank'', ''X'', ''2026-12-29'')', 'row-level security'),
+    (219, 'asha', 'insert into payments (tenancy_id, amount, method, paid_on) values ({t01}, 5, ''Bank'', ''2026-12-29'')', 'payment_needs_reference'),
+    -- 3. Corrections
+    (301, 'owner', 'insert into payments (tenancy_id, amount, method, paid_on, corrects) select tenancy_id, 100000, method, paid_on, id from payments where {newest}', 'payment_needs_reason'),
+    (302, 'owner', 'insert into payments (tenancy_id, amount, method, paid_on, corrects, reason) select {t05}, 100000, method, paid_on, id, ''x'' from payments where {newest}', 'same tenancy'),
+    (303, 'server', 'insert into payments (tenancy_id, amount, method, paid_on, corrects, reason, recorded_by) select {t05}, 100000, method, paid_on, id, ''x'', recorded_by from payments where {newest}', 'same tenancy'),
+    (304, 'baraka', 'insert into payments (tenancy_id, amount, method, paid_on, corrects, reason) select tenancy_id, 100000, method, paid_on, id, ''x'' from payments where {newest}', 'row-level security'),
+    (305, 'owner', 'insert into payments (tenancy_id, amount, method, paid_on, corrects, reason) select tenancy_id, 100000, method, paid_on, id, ''Typed wrongly'' from payments where {newest}', '1'),
+    (306, 'owner', 'insert into payments (tenancy_id, amount, method, paid_on, corrects, reason) select tenancy_id, 90000, method, paid_on, id, ''x'' from payments where {newest}', 'Already corrected'),
+    (307, 'owner', 'insert into payments (tenancy_id, amount, method, paid_on, corrects, reason) select tenancy_id, 0, method, paid_on, id, ''Never came'' from payments where corrects is not null', '1'),
+    (308, 'baraka', 'select from payments where corrects is not null', '2'),
+    (309, 'baraka', 'select from payments where tenancy_id = {t04}', '5'),
+    -- 4. Nothing disappears
+    (401, 'owner', 'delete from properties where id = {mbezi}', 'violates foreign key'),
+    (402, 'owner', 'delete from units where id = {u33}', 'violates foreign key'),
+    (403, 'admin', 'delete from auth.users where id = {rehema}', 'violates foreign key'),
+    (404, 'admin', 'delete from auth.users where id = {owner}', 'violates foreign key'),
+    (405, 'owner', 'delete from payments where id = {pay}', 'permission denied'),
+    (406, 'server', 'delete from payments where id = {pay}', 'never deleted'),
+    (407, 'server', 'delete from contracts where tenancy_id = {t05}', 'never deleted'),
+    (408, 'server', 'delete from tenancies where id = {t05}', 'never deleted'),
+    (409, 'owner', 'update contracts set terms = ''{}'' where tenancy_id = {t05}', 'signed contract'),
+    (410, 'server', 'update signatures set signed_at = now() where signer_id = {rehema}', 'cannot be changed'),
+    (411, 'owner', 'with h as (insert into properties (name, type, area) values (''New'', ''house'', ''x'') returning id) select from h', '1'),
+    (412, 'owner', 'delete from properties where name = ''New''', '1'),
+    -- 5. After moving out
+    (501, 'joyce', 'select from tenancies where home_name = ''Tegeta House'' and unit_name = ''Whole house''', '1'),
+    (502, 'joyce', 'select from payments', '7'),
+    (503, 'joyce', 'select from contracts', '1'),
+    (504, 'joyce', 'select from property_locations', '0'),
+    (505, 'joyce', 'select from phone_numbers where person_id <> {joyce}', '0'),
+    (506, 'joyce', 'insert into payments (tenancy_id, amount, method, reference, paid_on) values ({t11}, 5, ''Bank'', ''X'', ''2026-12-29'')', 'row-level security'),
+    (507, 'owner', 'insert into payments (tenancy_id, amount, method, reference, paid_on) values ({t11}, 5, ''Bank'', ''X'', ''2026-12-29'')', '1'),
+    (508, 'musa', 'select from properties where name = ''Sinza Rooms''', '0'),
+    (509, 'musa', 'select from tenancies where home_name = ''Sinza Rooms'' and unit_name = ''Room 3''', '1'),
+    (510, 'rehema', 'select from phone_numbers where person_id = {owner}', '1'),
+    (511, 'owner', 'update tenancies set moved_out_on = ''2026-12-29'', move_out_reason = ''Test'' where id = {t05}', '1'),
+    (512, 'rehema', 'select from phone_numbers where person_id = {owner}', '0'),
+    (513, 'rehema', 'select from property_locations', '0'),
+    (514, 'rehema', 'select from tenancies where home_name = ''Sinza Rooms'' and move_out_reason = ''Test''', '1'),
+    -- 6. The role
+    (601, 'admin', 'insert into auth.users (id, email, raw_user_meta_data, raw_app_meta_data) values (''f0000000-0000-4000-8000-000000000001'', ''cheat@example.com'', ''{"role":"owner","name":"Cheat"}'', ''{}'')', '1'),
+    (602, 'server', 'select from profiles where name = ''Cheat'' and role = ''tenant''', '1'),
+    (603, 'rehema', 'update profiles set role = ''owner'' where id = {rehema}', 'permission denied'),
+    (604, 'rehema', 'update profiles set name = ''New name'' where id = {rehema}', '1'),
+    (605, 'rehema', 'update profiles set name = ''x'' where id = {owner}', '0'),
+    (606, 'rehema', 'insert into properties (name, type, area) values (''Mine'', ''house'', ''x'')', 'row-level security'),
+    -- 7. One listed room does not show the others
+    (701, 'visitor', 'select id from units where property_id = {sinza}', '0'),
+    (702, 'owner', 'update units set on_public_list = true where id = {u32}', 'Someone lives here'),
+    (703, 'owner', 'update units set on_public_list = true where id = {u33}', '1'),
+    (704, 'visitor', 'select id from properties where id = {sinza}', '1'),
+    (705, 'visitor', 'select id from units where property_id = {sinza}', '1'),
+    (706, 'visitor', 'select id from units where id = {u33}', '1'),
+    (707, 'juma', 'select id from units where property_id = {sinza}', '1'),
+    (708, 'visitor', 'select from tenancies', 'permission denied'),
+    (709, 'neema', 'select from tenancies', '1'),
+    -- Costs, and other people's money
+    (801, 'owner', 'select from costs', '34'),
+    (802, 'owner2', 'select from costs', '1'),
+    (803, 'rehema', 'select from costs', '0'),
+    (804, 'visitor', 'select from costs', 'permission denied'),
+    (805, 'rehema', 'insert into costs (property_id, type, amount, spent_on) values ({sinza}, ''repairs'', 1, ''2026-12-01'')', 'row-level security'),
+    (806, 'owner2', 'insert into costs (property_id, type, amount, spent_on) values ({sinza}, ''repairs'', 1, ''2026-12-01'')', 'row-level security'),
+    (807, 'owner', 'insert into costs (property_id, unit_id, type, amount, spent_on) values ({mbezi}, {u33}, ''repairs'', 1, ''2026-12-01'')', 'violates foreign key'),
+    (808, 'owner', 'update costs set amount = 2 where note = ''Roof''', '1'),
+    (809, 'owner', 'delete from costs where note = ''Roof''', '1'),
+    (810, 'owner2', 'select from payments', '0'),
+    (811, 'owner2', 'update units set property_id = {sinza}', 'permission denied')
+  ) as v (nr, who, sql, wanted) order by nr loop
+    total := total + 1;
+    q := c.sql;
+    q := replace(q, '{newest}', 'id = (select p.id from payments p where p.tenancy_id = {t04} and p.corrects is null order by p.paid_on desc limit 1)');
+    q := regexp_replace(q, '\{t(\d\d)\}', '''c0000000-0000-4000-8000-0000000000\1''', 'g');
+    q := regexp_replace(q, '\{u(\d\d)\}', '''b0000000-0000-4000-8000-0000000000\1''', 'g');
+    q := replace(replace(q, '{mbezi}', '''a0000000-0000-4000-8000-000000000001'''), '{sinza}', '''a0000000-0000-4000-8000-000000000003''');
+    q := replace(q, '{pay}', '''d0000000-0000-4000-8000-000000000001''');
+    select replace(replace(replace(q, '{rehema}', max(quote_literal(u.id)) filter (where email like 'rehema@%')),
+      '{owner}', max(quote_literal(u.id)) filter (where email like 'owner@%')),
+      '{joyce}', max(quote_literal(u.id)) filter (where email like 'joyce@%')) into q from auth.users u;
+    select u.id into id from auth.users u where email = c.who || '@example.com';
+    begin
+      perform set_config('request.jwt.claims', case when id is null then '{}' else json_build_object('sub', id, 'role', 'authenticated')::text end, true);
+      perform set_config('role', case c.who when 'admin' then 'none' when 'server' then 'service_role' when 'visitor' then 'anon' else 'authenticated' end, true);
+      execute q;
+      get diagnostics n = row_count;
+      got := n::text;
+    exception when others then got := sqlerrm;
+    end;
+    perform set_config('role', 'none', true);
+    if not (case when c.wanted ~ '^\d+$' then got = c.wanted else position(c.wanted in got) > 0 end) then
+      failed := failed || format(E'\n%s %s: wanted "%s", got "%s"', c.nr, c.who, c.wanted, got);
+    end if;
+  end loop;
+  raise exception 'REPORT: % checks, % failed%', total, (length(failed) - length(replace(failed, E'\n', ''))), failed;
+end $test$;

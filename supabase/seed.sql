@@ -1,0 +1,160 @@
+-- Fake data only, as listed in PROJECT.md. Running it again starts the data afresh and keeps the logins.
+-- No passwords here: people made by this file cannot log in until someone sets one.
+
+do $$
+begin
+  if exists (select from auth.users where email not like '%@example.com') then
+    raise exception 'There are real people in this database, so the fake data was not loaded';
+  end if;
+end $$;
+
+truncate public.costs, public.signatures, public.contracts, public.payments, public.tenancies, public.applications,
+  public.viewings, public.invites, public.photos, public.units, public.property_locations, public.properties,
+  public.phone_numbers, public.profiles;
+
+create temporary table people (key text primary key, name text, phone text, role text);
+insert into people values
+  ('owner', 'Sample Owner', '0700 000 001', 'owner'),
+  ('owner2', 'Second Owner', '0700 000 002', 'owner'),
+  ('rehema', 'Rehema (sample)', '0700 000 003', 'tenant'),
+  ('asha', 'Asha (sample)', '0700 000 004', 'tenant'),
+  ('daudi', 'Daudi (sample)', '0700 000 005', 'tenant'),
+  ('juma', 'Juma (sample)', '0700 000 007', 'tenant'),
+  ('neema', 'Neema (sample)', '0700 000 008', 'tenant'),
+  ('baraka', 'Baraka (sample)', '0700 000 009', 'tenant'),
+  ('halima', 'Halima (sample)', '0700 000 010', 'tenant'),
+  ('salim', 'Salim (sample)', '0700 000 011', 'tenant'),
+  ('pendo', 'Pendo (sample)', '0700 000 012', 'tenant'),
+  ('zawadi', 'Zawadi (sample)', '0700 000 013', 'tenant'),
+  ('musa', 'Musa (sample)', '0700 000 014', 'tenant'),
+  ('joyce', 'Joyce (sample)', '0700 000 015', 'tenant');
+
+insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at, created_at, updated_at,
+  raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change)
+select gen_random_uuid(), '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+  key || '@example.com', now(), now(), now(), '{"provider":"email","providers":["email"]}', '{}', '', '', '', ''
+from people where not exists (select from auth.users where email = key || '@example.com');
+
+insert into auth.identities (id, provider_id, user_id, provider, identity_data, created_at, updated_at)
+select gen_random_uuid(), u.id::text, u.id, 'email', jsonb_build_object('sub', u.id, 'email', u.email, 'email_verified', true), now(), now()
+from auth.users u join people p on u.email = p.key || '@example.com'
+where not exists (select from auth.identities i where i.user_id = u.id);
+
+create temporary view person as
+select p.key, u.id from people p join auth.users u on u.email = p.key || '@example.com';
+
+insert into public.profiles (id, name, role)
+select id, name, role from people join person using (key)
+on conflict (id) do update set name = excluded.name, role = excluded.role;
+insert into public.phone_numbers select id, phone from people join person using (key);
+
+insert into public.properties (id, owner_id, name, type, area, water, electricity_meter, security)
+select v.id::uuid, person.id, v.name, v.type, v.area, v.water, v.meter, v.security
+from (values
+  ('a0000000-0000-4000-8000-000000000001', 'owner', 'Mbezi House', 'house', 'Mbezi, Dar es Salaam', 'DAWASA', 'own', 'Wall and gate'),
+  ('a0000000-0000-4000-8000-000000000002', 'owner', 'Kigamboni House', 'house', 'Kigamboni, Dar es Salaam', 'DAWASA and a tank', 'own', 'Wall and gate'),
+  ('a0000000-0000-4000-8000-000000000003', 'owner', 'Sinza Rooms', 'rooms', 'Sinza, Dar es Salaam', 'DAWASA and a tank', 'shared', 'Wall, gate and guard'),
+  ('a0000000-0000-4000-8000-000000000004', 'owner', 'Tegeta House', 'house', 'Tegeta, Dar es Salaam', 'DAWASA and a tank', 'own', 'Wall, gate and guard'),
+  ('a0000000-0000-4000-8000-000000000005', 'owner2', 'Mikocheni Apartment', 'apartment', 'Mikocheni, Dar es Salaam', 'DAWASA', 'own', 'Gate and guard')
+) as v (id, owner, name, type, area, water, meter, security) join person on person.key = v.owner;
+
+insert into public.property_locations
+select id, 'https://www.google.com/maps?q=' || case name
+  when 'Mbezi House' then '-6.72,39.21' when 'Kigamboni House' then '-6.86,39.32' when 'Sinza Rooms' then '-6.78,39.23'
+  when 'Tegeta House' then '-6.66,39.17' else '-6.76,39.25' end
+from public.properties;
+
+insert into public.units (id, property_id, name, bedrooms, bathrooms, parking, monthly_rent, months_per_payment, free_from, on_public_list)
+select ('b0000000-0000-4000-8000-0000000000' || v.n)::uuid, p.id, v.unit, v.bedrooms, v.bathrooms, v.parking, v.rent, v.months, v.free_from::date, v.listed
+from (values
+  ('10', 'Mbezi House', 'Whole house', 3, 2, true, 600000, 6, null, false),
+  ('20', 'Kigamboni House', 'Whole house', 2, 1, true, 350000, 3, null, false),
+  ('31', 'Sinza Rooms', 'Room 1', 1, 1, false, 150000, 3, null, false),
+  ('32', 'Sinza Rooms', 'Room 2', 1, 1, false, 150000, 1, null, false),
+  ('33', 'Sinza Rooms', 'Room 3', 1, 1, false, 150000, 3, null, false),
+  ('40', 'Tegeta House', 'Whole house', 3, 2, true, 500000, 3, '2027-01-01', true),
+  ('50', 'Mikocheni Apartment', 'Whole apartment', 2, 1, false, 700000, 6, null, true)
+) as v (n, property, unit, bedrooms, bathrooms, parking, rent, months, free_from, listed)
+join public.properties p on p.name = v.property;
+
+insert into public.photos (property_id, path, caption, position)
+select p.id, '/photos/' || v.file || '.jpg', v.caption, v.position
+from (values
+  ('Tegeta House', 'tegeta-house', 'Outside', 1), ('Tegeta House', 'living-room', 'Living room', 2),
+  ('Tegeta House', 'bedroom', 'Bedroom', 3), ('Tegeta House', 'kitchen', 'Kitchen', 4),
+  ('Kigamboni House', 'kigamboni-house', 'Outside', 1), ('Sinza Rooms', 'sinza-rooms', 'Outside', 1),
+  ('Mikocheni Apartment', 'mikocheni-apartment', 'Outside', 1)
+) as v (property, file, caption, position) join public.properties p on p.name = v.property;
+
+create temporary table stays (n text, tenant text, unit text, start_on date, end_on date, rent int, months int, paid_months int, moved_out_on date, reason text);
+insert into stays values
+  ('01', 'asha', '10', '2026-12-01', '2027-11-30', 600000, 6, 6, null, null),
+  ('02', 'juma', '20', '2026-03-19', '2027-03-18', 350000, 3, 9, null, null),
+  ('03', 'neema', '31', '2026-11-01', '2027-10-31', 150000, 3, 3, null, null),
+  ('04', 'baraka', '32', '2026-09-01', '2027-08-31', 150000, 1, 3, null, null),
+  ('05', 'rehema', '33', '2026-10-01', '2027-09-30', 150000, 3, 3, null, null),
+  ('06', 'halima', '10', '2025-04-01', '2026-09-30', 600000, 6, 18, '2026-09-30', 'Moved to another city'),
+  ('07', 'salim', '20', '2025-03-19', '2026-03-18', 350000, 3, 12, '2026-03-18', 'Contract ended'),
+  ('08', 'pendo', '31', '2025-01-01', '2026-06-30', 150000, 3, 18, '2026-06-30', 'Contract ended'),
+  ('09', 'zawadi', '32', '2025-02-01', '2026-07-31', 150000, 3, 18, '2026-07-31', 'Moved closer to work'),
+  ('10', 'musa', '33', '2025-01-01', '2026-09-30', 150000, 3, 21, '2026-09-30', 'Contract ended'),
+  ('11', 'joyce', '40', '2025-01-01', '2026-09-30', 500000, 3, 21, '2026-09-30', 'Bought a house');
+
+insert into public.tenancies (id, unit_id, tenant_id, start_on, end_on, monthly_rent, months_per_payment, moved_out_on, move_out_reason)
+select ('c0000000-0000-4000-8000-0000000000' || n)::uuid, ('b0000000-0000-4000-8000-0000000000' || unit)::uuid, person.id,
+  start_on, end_on, rent, months, moved_out_on, reason
+from stays join person on person.key = tenant;
+
+-- One confirmed payment on the first day of each paid period.
+insert into public.payments (tenancy_id, amount, method, reference, paid_on, status, recorded_by, created_at, answered_at)
+select t.id, t.monthly_rent * t.months_per_payment, 'M-Pesa',
+  'SAMPLE-' || lpad((row_number() over (order by t.start_on, t.id, month))::text, 4, '0'),
+  (t.start_on + make_interval(months => month))::date, 'confirmed', t.tenant_id,
+  t.start_on + make_interval(months => month), t.start_on + make_interval(months => month)
+from stays s join public.tenancies t on right(t.id::text, 2) = s.n
+cross join lateral generate_series(0, s.paid_months - 1, s.months) as month;
+
+-- Rehema's payment that is waiting for the owner.
+insert into public.payments (id, tenancy_id, amount, method, reference, paid_on, receipt_path, recorded_by)
+select 'd0000000-0000-4000-8000-000000000001', id, 450000, 'M-Pesa', 'SAMPLE-1107', '2026-12-29', id || '/sample-receipt.jpg', tenant_id
+from public.tenancies where id = 'c0000000-0000-4000-8000-000000000005';
+
+-- The Swahili text comes in step 9.
+insert into public.contracts (tenancy_id, terms)
+select id, jsonb_build_object('sample', true, 'home', home_name, 'unit', unit_name, 'start', start_on, 'end', end_on,
+  'monthly_rent', monthly_rent, 'months_per_payment', months_per_payment)
+from public.tenancies;
+insert into public.signatures (contract_id, signer_id, signed_at)
+select c.id, signer, t.start_on - interval '3 days'
+from public.contracts c join public.tenancies t on t.id = c.tenancy_id
+cross join lateral (values (t.tenant_id), ((select id from person where key = 'owner'))) as s (signer);
+
+-- The hashes belong to random links that nobody has.
+insert into public.viewings (id, unit_id, visitor_name, visitor_phone, visit_on, visit_at, status, link_hash) values
+  ('e0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000040', 'Daudi (sample)', '0700 000 005', '2026-12-27', '10:00', 'accepted', encode(extensions.gen_random_bytes(32), 'hex')),
+  ('e0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000040', 'Grace (sample)', '0700 000 006', '2027-01-09', '10:00', 'waiting', encode(extensions.gen_random_bytes(32), 'hex'));
+insert into public.applications (unit_id, applicant_id, viewing_id, move_in_on, people)
+select 'b0000000-0000-4000-8000-000000000040', id, 'e0000000-0000-4000-8000-000000000001', '2027-01-15', 3 from person where key = 'daudi';
+
+insert into public.costs (property_id, unit_id, type, amount, spent_on, note)
+select p.id, u.id, v.type, v.amount, v.spent_on::date, v.note
+from (values
+  ('Sinza Rooms', null, 'repairs', 200000, '2025-09-17', 'Water pipes'),
+  ('Sinza Rooms', 'Room 1', 'repairs', 180000, '2026-07-08', 'New door and lock'),
+  ('Sinza Rooms', null, 'repairs', 350000, '2026-11-18', 'Electric wiring'),
+  ('Mbezi House', null, 'repairs', 900000, '2025-08-12', 'Roof'),
+  ('Mbezi House', null, 'repairs', 250000, '2026-10-14', 'Paint before the new tenant'),
+  ('Kigamboni House', null, 'water', 400000, '2025-06-09', 'Water tank'),
+  ('Kigamboni House', null, 'water', 300000, '2026-05-20', 'Water pump'),
+  ('Kigamboni House', null, 'repairs', 150000, '2026-11-05', 'Gate'),
+  ('Tegeta House', null, 'repairs', 600000, '2025-05-06', 'Kitchen'),
+  ('Tegeta House', null, 'repairs', 750000, '2026-11-10', 'Paint and floors before the next tenant'),
+  ('Mikocheni Apartment', null, 'repairs', 100000, '2026-10-02', 'Kitchen tap')
+) as v (property, unit, type, amount, spent_on, note)
+join public.properties p on p.name = v.property left join public.units u on u.property_id = p.id and u.name = v.unit
+union all
+select 'a0000000-0000-4000-8000-000000000003', null, 'security', 30000, day::date, 'Night guard'
+from generate_series(timestamp '2025-01-28', timestamp '2026-12-28', interval '1 month') as day;
+
+drop view person;
+drop table people, stays;

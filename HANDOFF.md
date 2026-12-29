@@ -13,16 +13,24 @@ Updated 29 December 2026.
 
 - Moved out (step 9) and the Money page (step 10) are in the plan. The full check is now step 11 and going public is step 12.
 - Step 2 is done, approved and merged into main. The calculation is lib/rent.ts and its tests are tests/rent.test.ts (npm test).
+- Step 3 is done, approved and merged into main.
+  - The Supabase project is "rental-app" in Frankfurt, on the free plan. Its tables and rules are in supabase/migrations and the fake data is in supabase/seed.sql. Running the seed again starts the fake data afresh.
+  - tests/rules.sql tries to break every rule. It ends with an error on purpose: the error is the report, and it undoes everything. Run it on a practice Postgres or in Supabase's SQL editor.
+  - tests/privacy.test.ts logs in to the real project. It is skipped unless .env.local has the names in .env.example. In a Claude cloud session, run it with NODE_USE_ENV_PROXY=1.
+  - The fake people have no passwords now. For a test, set a temporary one, then remove it and end the sessions.
 
 ## Next
 
-1. Step 3: tell Belmont the plan first and wait for his yes. Ask before creating the Supabase project.
+1. Step 4 starts with the light and dark theme. Tell Belmont the plan first and wait for his yes.
 
 ## Known problems
 
 - Not drawn in Figma: the owner's Rent list, the "Sign" button, the "See receipt photo" link and every computer layout. See PROJECT.md.
 - Vercel is connected (free plan). The main address shows the main branch and is public. Each other branch gets its own preview link.
-- The Supabase project does not exist yet. Ask Belmont before creating it.
+- New sign-ups are turned off in Supabase. Turn them on again in step 8.
+- The owner cannot make a new tenancy yet, and visitors cannot send a viewing or an application. The server does this in steps 8 and 9.
+- The first signature locks a contract. If the other side then wants a change, step 9 needs a way to start a new contract.
+- Supabase's security check gives one warning: leaked password protection is off. It needs the paid plan. In step 4, ask for longer passwords instead.
 - Preview links on Vercel ask for a Vercel log in by default, so for now only Belmont can open them.
 - Not tested in Safari (iPhone) yet.
 - The back and plus buttons on the test page do nothing. The real screens use them later.
