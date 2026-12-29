@@ -12,7 +12,7 @@ const josefin = Josefin_Sans({
 export const metadata: Metadata = {
   title: "Rental app",
   description: "A demo rental app that runs on fake data",
-  // Keep the demo out of search engines until it is made public in step 11.
+  // Keep the demo out of search engines until it is made public in step 12.
   robots: { index: false, follow: false },
 };
 

@@ -49,7 +49,7 @@ Match the Figma file "Rental app - final glass": https://www.figma.com/design/AU
 
 ## Button animations
 
-Use only these five. Each one tells the user something.
+Use only these five and the icon and loading rules below. Each one tells the user something.
 
 - Press down: every main button moves down slightly when tapped.
 - Load to check: "Send to the owner", "Send request" and "Save property" show a spinner, then a tick. Show the tick only after the server says it saved. Block a second tap while it loads.
@@ -57,10 +57,19 @@ Use only these five. Each one tells the user something.
 - Copied: "Copy" on a private link changes to a tick and "Copied" for 2 seconds.
 - Error shake: a short shake for a wrong password or a missing payment reference, always with a written message.
 
+Icons that move:
+
+- Show / hide password (step 4): the eye opens and closes.
+- Receipt photo upload (step 6): the arrow moves up while it uploads, and stops when it finishes.
+- Exact location (step 8): the pin drops once when it first appears.
+- Draw our own in teal with CSS or SVG. Icons keep their written labels.
+
+Page loading (from step 5): show soft grey shapes where the photos, cards and text will be. No full-screen spinner and no hourglass.
+
 Rules:
 
-- Keep press down, copied and error shake under 300 ms. Use CSS, with no animation package.
-- When the phone is set to reduce motion, remove the movement and keep the words, ticks and messages.
+- Keep press down, copied, error shake, the eye and the pin under 300 ms. Use CSS, with no animation package.
+- When the phone is set to reduce motion, nothing moves. The words, icons, ticks and messages still change.
 - Keep the teal style. Write our own versions, do not copy code from the video that gave us the idea.
 - No hover-only effects, confetti, jelly or peel effects.
 
@@ -80,6 +89,10 @@ Rules:
 - Keep keys in .env.local, or in Vercel's settings for the online preview, and never commit them or ask Belmont to paste a secret key in chat. Never use the Supabase secret key in browser code.
 - Store money as whole shillings. Use DEMO_TODAY=2026-12-29 for the demo date.
 - Never delete a confirmed payment or edit a signed contract.
+- Never end a tenancy automatically. Only the owner does it, with a date and a reason that the tenant can see.
+- Costs and profit are for the owner only. Block tenants and visitors in the database, not only on the screen.
+- The owner never sees or sets a tenant's password.
+- The moved out screens and the Money page are not in Figma. Show Belmont a picture of each and wait for his yes before building it.
 - "Not received" always needs a reason, and the tenant must see it.
 - Store only hashes of invite links and private viewing links. A private link opens one request and nothing else.
 - Never send the Google Maps link or the owner's phone number to a visitor whose viewing has not been accepted. Leave them out of the data, not only off the screen.

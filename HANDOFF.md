@@ -11,9 +11,12 @@ Updated 29 December 2026.
   - Colours are in app/globals.css, fonts in app/layout.tsx, shared pieces in components.
   - The test page is app/page.tsx. Its form only pretends to send (app/demo-form.tsx).
 
+- Moved out (step 9) and the Money page (step 10) are in the plan. The full check is now step 11 and going public is step 12.
+- Step 2 is done, approved and merged into main. The calculation is lib/rent.ts and its tests are tests/rent.test.ts (npm test).
+
 ## Next
 
-1. Step 2: tell Belmont the plan and the test package first, and wait for his yes.
+1. Step 3: tell Belmont the plan first and wait for his yes. Ask before creating the Supabase project.
 
 ## Known problems
 

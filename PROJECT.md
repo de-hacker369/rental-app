@@ -39,13 +39,15 @@ Other apps already track rent. Ours has to win on being simple and good to look 
 3. Rent records both sides can see: the tenant records a payment, the owner confirms it or marks it "Not received" with a reason, and a receipt appears when it is confirmed.
 4. Public list of empty homes with photos, facts and a Google Maps link.
 5. Contracts: the owner sees all of his, each tenant sees only their own.
-6. The basics these need: log in, forgot password, add a property, and an account page with name, phone and log out.
+6. Moved out: the owner ends a tenancy with a move-out date and a reason, and the home can be listed again.
+7. Money page, for the owner only: costs, rent and profit for each property, side by side.
+8. The basics these need: log in, forgot password, add a property, and an account page with name, phone and log out.
 
-This list is closed. New ideas go in Later.
+Belmont added 6 and 7 on 29 December 2026. This list is closed again. New ideas go in Later.
 
 ## Later
 
-Saved homes, asking to renew a contract, repairs, profit per house, caretaker login, automatic reminders, online payments, chat, SMS login, electronic doors.
+Saved homes, asking to renew a contract, repairs, caretaker login, automatic reminders, online payments, chat, SMS login, electronic doors.
 
 Electronic doors must never lock a tenant out automatically over late rent. Sources read during planning say the Land Act needs a written notice of at least 30 days, and that a landlord who locks a tenant out himself can be sued or prosecuted. https://fbattorneys.co.tz/?p=12320 and https://globallawexperts.com/news/what-are-the-rights-of-tenants-in-tanzania
 
@@ -68,16 +70,19 @@ Belmont approved these changes from Figma on 29 December 2026, so do not change 
 - "To confirm" on the month strip has a thin teal outline.
 - Figma has no computer screens. On a computer the owner and tenant get a menu at the side, and visitors get a menu at the top.
 
-The owner's "Rent" button opens one list of all his tenants (step 5): late first, then to confirm, then paid. Each row shows paid until, days late and the amount owed.
+The owner's "Rent" button opens one list of all his tenants (step 5): anyone who owes money first, even with 0 days late, then to confirm, then paid. Each row shows paid until, days late and the amount owed. A part payment says so in words, such as "Part paid, owes 650,000".
 
-Not drawn in Figma yet, so follow the same style when building: the owner's Rent list (step 5), the contract waiting for a signature with a "Sign" button (step 9), and a "See receipt photo" link for the owner (step 6). The "Ask to renew" button on the tenant's contract is for Later, so leave it out.
+Not drawn in Figma yet, so follow the same style when building: the owner's Rent list (step 5), the contract waiting for a signature with a "Sign" button (step 9), the moved out screens (step 9), the Money page and its cost form (step 10), and a "See receipt photo" link for the owner (step 6). The "Ask to renew" button on the tenant's contract is for Later, so leave it out.
+
+Show Belmont a picture of each moved out screen and each Money screen, and wait for his yes, before building it.
 
 ## Rules
 
 - A payment counts only after the owner confirms it. He holds the button for about 1 second, or taps it and answers "Are you sure?", because a confirmed payment cannot be deleted.
 - When the owner chooses "Not received", he must give a reason. The tenant sees the reason and can send the payment again. The first attempt stays on record.
 - While a payment is waiting, the tenant sees "Payment sent, waiting for the owner" and cannot send another one for the same months.
-- Confirmed payments are never deleted. A correction is a new record that both sides can see.
+- Confirmed payments are never deleted. A correction is a new record that both sides can see. It replaces the payment it corrects and is not added to it: 450,000 corrected to 400,000 counts as 400,000. The old record stays visible to both sides.
+- A payment can be corrected again later. The new correction replaces the newest record. If the money never came at all, the correction is 0.
 - Each tenant has their own payment period: every 1, 3, 6 or 12 months.
 - An invite link works once, for one unit, and expires after 7 days.
 - A visitor gets a private link when they ask for a viewing. It opens the answer without an account. It is long and random, and it shows only that one request.
@@ -87,6 +92,27 @@ Not drawn in Figma yet, so follow the same style when building: the owner's Rent
 - A unit can have only one current tenancy. When the owner accepts an application, the home leaves the public list and the other applications are declined.
 - A signed contract cannot be edited. New terms mean a new contract.
 - The app is in English. Only the contract itself is in Swahili.
+
+Moved out:
+
+- The owner ends a tenancy with a move-out date and a reason. The tenant sees both.
+- If a tenant leaves early, he owes only the months he started, up to the move-out date.
+- After move-out, days late stop counting. The unpaid amount stays.
+- The home becomes empty and can go on the public list again.
+- The tenant can still read old receipts and the contract, but cannot add payments. Unpaid rent stays on record. If he pays old rent later, the owner records it and the tenant can see it.
+- If he paid ahead, the app shows the unused amount. The two of them settle it outside the app.
+- Payments and contracts are never deleted. The owner never sees or sets a tenant's password.
+- When a contract's end date has passed, the dashboard asks "Has [name] moved out?" with "Moved out" and "Still living here". Nothing closes by itself. Rent keeps counting after the end date until the owner marks "Moved out".
+- "Still living here" means rent continues on the same terms. The app asks again after 30 days.
+
+Money page:
+
+- Only the owner sees it. It opens from the dashboard. Tenants can never see costs or profit.
+- The owner records a cost with a property, a unit if it is for one unit, a type, an amount, a date and a note. He can correct or delete his own costs.
+- Each property shows rent, costs, profit and empty months for the last 3, 6 or 12 months. Profit is rent minus the costs recorded here.
+- Properties are compared side by side. Each one shows whether profit went up or down against the same length of time just before.
+- For comparing, rent is spread over the months it covers. Rent that starts in the middle of a month, such as Juma's on the 19th, is split by days. Money actually received is shown separately. Only confirmed payments count.
+- Results are explained in plain words, such as "Repairs took 30% of the rent".
 
 ## Data
 
@@ -100,10 +126,11 @@ Not drawn in Figma yet, so follow the same style when building: the owner's Rent
 | invites | unit, token hash, expiry, used at |
 | viewings | unit, visitor's name and phone, day, time, status, private link hash |
 | applications | unit, applicant, viewing or invite, move-in date, people, status |
-| tenancies | unit, tenant, start, end, rent, months per payment |
-| payments | tenancy, amount, method, reference, date paid, receipt photo (optional), status (waiting, confirmed, not received), reason, corrects |
+| tenancies | unit, tenant, start, end, rent, months per payment, moved out on, move-out reason, date the owner last said "Still living here" |
+| payments | tenancy, amount, method, reference, date paid, receipt photo (optional), status (waiting, confirmed, not received), reason, corrects, who recorded it (the tenant, or the owner after move-out) |
 | contracts | tenancy, the terms as agreed, status |
 | signatures | contract, who signed, when |
+| costs | property, unit (optional), type, amount, date, note. Only the property's owner can read or change it, and the unit must belong to that property |
 
 Email and password belong to Supabase's own login system, not to these tables.
 
@@ -111,7 +138,10 @@ Rent is copied into the tenancy so that changing a unit's rent does not change o
 
 Paid until = tenancy start plus the number of full months covered by confirmed payments, minus one day.
 Days late = the demo date minus the first unpaid day. The first unpaid day is the day after "paid until", so Juma's is 19 December and he is 10 days late.
-Owed = rent for every payment period that has already started, minus confirmed payments.
+Owed = rent for every payment period that has already started, minus confirmed payments. It is never below 0. A corrected payment counts with its newest amount only.
+If the tenant has moved out: owed = rent for the months started on or before the move-out date, minus confirmed payments, and days late is 0.
+The contract's end date does not stop the count. Only "Moved out" does.
+Dates are plain calendar dates (2026-12-29) with no clock time, so a time zone cannot move them.
 
 ## Fake data
 
@@ -131,7 +161,38 @@ All five tenants have a contract signed by both sides.
 
 Dashboard totals: collected in December 3,600,000, still owed 1,200,000 (Juma 1,050,000 and Baraka 150,000), to confirm 450,000.
 
-A second fake owner has a Mikocheni apartment at 700,000. He exists to test that owners cannot see each other's data.
+A second fake owner has a Mikocheni apartment at 700,000 and one cost of 100,000 for repairs. He exists to test that owners cannot see each other's data, including costs.
+
+### Past tenants, for the Money page
+
+All of them have moved out and paid everything, so the dashboard totals above do not change. Each payment was made on the first day of the months it covers, and each contract was signed by both sides and has ended.
+
+| Tenant | Unit | Rent a month | Pays every | Tenancy | Reason for moving out |
+|---|---|---|---|---|---|
+| Halima | Mbezi House | 600,000 | 6 months | 1 Apr 2025 to 30 Sep 2026 | Moved to another city |
+| Salim | Kigamboni House | 350,000 | 3 months | 19 Mar 2025 to 18 Mar 2026 | Contract ended |
+| Pendo | Sinza Room 1 | 150,000 | 3 months | 1 Jan 2025 to 30 Jun 2026 | Contract ended |
+| Zawadi | Sinza Room 2 | 150,000 | 3 months | 1 Feb 2025 to 31 Jul 2026 | Moved closer to work |
+| Musa | Sinza Room 3 | 150,000 | 3 months | 1 Jan 2025 to 30 Sep 2026 | Contract ended |
+| Joyce | Tegeta House | 500,000 | 3 months | 1 Jan 2025 to 30 Sep 2026 | Bought a house |
+
+### Fake costs
+
+Two years of costs, so that 12 months can be compared with the 12 months before.
+
+| Property | Unit | Type | Amount | Date | Note |
+|---|---|---|---|---|---|
+| Sinza Rooms | | Security | 30,000 | The 28th of each month, Jan 2025 to Dec 2026 | Night guard |
+| Sinza Rooms | | Repairs | 200,000 | 17 Sep 2025 | Water pipes |
+| Sinza Rooms | Room 1 | Repairs | 180,000 | 8 Jul 2026 | New door and lock |
+| Sinza Rooms | | Repairs | 350,000 | 18 Nov 2026 | Electric wiring |
+| Mbezi House | | Repairs | 900,000 | 12 Aug 2025 | Roof |
+| Mbezi House | | Repairs | 250,000 | 14 Oct 2026 | Paint before the new tenant |
+| Kigamboni House | | Water | 400,000 | 9 Jun 2025 | Water tank |
+| Kigamboni House | | Water | 300,000 | 20 May 2026 | Water pump |
+| Kigamboni House | | Repairs | 150,000 | 5 Nov 2026 | Gate |
+| Tegeta House | | Repairs | 600,000 | 6 May 2025 | Kitchen |
+| Tegeta House | | Repairs | 750,000 | 10 Nov 2026 | Paint and floors before the next tenant |
 
 ## Technology
 
@@ -161,7 +222,7 @@ The free Supabase plan pauses a project after a week without use and has no auto
 
 - Register with the Personal Data Protection Commission. A 2024 guide lists TZS 100,000 for small organisations.
 - Check the rules on storing tenants' data outside Tanzania.
-- Have a Tanzanian lawyer check the contract text and signing inside the app.
+- Have a Tanzanian lawyer check the contract text and signing inside the app, and that the contract matches our rule for leaving early (the tenant owes only the months he started).
 - Compare our contract with the form in Government Notice 427 of 2024. https://media.tanzlii.org/media/legislation/320015/source_file/fcc8fd49f31c73d0/tz-act-gn-2024-427-publication-document.pdf
 - Ask TRA who sends the 10% rent tax for homes. The sources conflict.
 - Replace the AI-made house photos with the owners' own photos.
