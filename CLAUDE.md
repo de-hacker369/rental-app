@@ -76,6 +76,7 @@ From step 4:
 - Keep the main button active. If something is missing, tapping it shows what to fix.
 - On log in and forgot password, never reveal whether an email has an account.
 - The server checks everything again.
+- A password has at least 10 characters.
 
 ## Button animations
 
@@ -124,6 +125,8 @@ Rules:
 - Keep these in the database, not only on the screen: a tenancy's rent, start date and months per payment never change; a sent payment's amount, date and reference never change; each payment record is corrected at most once, by the owner, with a reason.
 - Never delete a payment, contract or tenancy because an account, property or unit is deleted. Refuse the delete.
 - The role (owner or tenant) is set only by the server. Never trust a role sent by the person signing up.
+- "Moved out" always asks "Are you sure?". The owner can undo it for 7 days, only if the home has no new tenant, and both sides can see that it was undone.
+- The rent, dates and names in a contract always match the tenancy.
 - Never end a tenancy automatically. Only the owner does it, with a date and a reason that the tenant can see.
 - Costs and profit are for the owner only. Block tenants and visitors in the database, not only on the screen.
 - The owner never sees or sets a tenant's password.

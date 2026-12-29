@@ -2,9 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button, IconButton } from "@/components/button";
-import { GlassCard, HouseCard, WhiteCard } from "@/components/cards";
+import { Card, GlassCard, HouseCard, Paper } from "@/components/cards";
 import { Menu, type MenuItem } from "@/components/menu";
 import { MonthLegend, MonthStrip, type MonthStatus } from "@/components/month-strip";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { TextField } from "@/components/text-field";
 import { DemoForm } from "./demo-form";
 
@@ -35,7 +36,7 @@ function months(...known: MonthStatus[]) {
 }
 
 const rooms = [
-  { tenant: "Neema", room: "Room 1", words: "Paid to 31 January", colour: "text-teal", months: months("paid", "paid") },
+  { tenant: "Neema", room: "Room 1", words: "Paid to 31 January", colour: "text-accent", months: months("paid", "paid") },
   { tenant: "Baraka", room: "Room 2", words: "Owes 150,000 for December", colour: "text-late", months: months("owed") },
   { tenant: "Rehema", room: "Room 3", words: "450,000 to confirm", colour: "text-ink", months: months("paid", "confirm", "confirm", "confirm") },
 ];
@@ -76,7 +77,7 @@ export default async function TestPage({ searchParams }: PageProps) {
           </div>
           <GlassCard className="relative flex flex-col gap-1.5 rounded-[22px] px-5 pt-[18px] pb-3.5 lg:max-w-[440px]">
             <h1 className="font-title text-[21px] leading-[25px] font-bold">Every piece in one place</h1>
-            <p className="text-base leading-[22px]">Step 1 test page. Fake data, nothing is saved.</p>
+            <p className="text-base leading-[22px]">Test page. Fake data, nothing is saved.</p>
           </GlassCard>
         </header>
 
@@ -90,7 +91,7 @@ export default async function TestPage({ searchParams }: PageProps) {
                   href={`/?view=${name}`}
                   scroll={false}
                   aria-current={on ? "true" : undefined}
-                  className={`press flex h-11 items-center rounded-[13px] px-3.5 pt-1 text-base ${on ? "bg-teal font-semibold text-white" : "border border-edge bg-white font-medium"}`}
+                  className={`press flex h-11 items-center rounded-[13px] px-3.5 pt-1 text-base ${on ? "bg-teal font-semibold text-white" : "border border-edge bg-card font-medium"}`}
                 >
                   {label}
                 </Link>
@@ -103,26 +104,31 @@ export default async function TestPage({ searchParams }: PageProps) {
           </p>
         </Section>
 
+        <Section title="Light or dark">
+          <ThemeSwitch />
+          <p className="px-1 text-[15px] leading-5 text-soft">This phone or computer remembers your choice.</p>
+        </Section>
+
         <div className="grid gap-7 lg:grid-cols-2 lg:gap-6">
           <Section title="Send a payment">
-            <WhiteCard>
+            <Card>
               <DemoForm />
-            </WhiteCard>
+            </Card>
           </Section>
 
           <Section title="Buttons and form field">
-            <WhiteCard className="flex flex-col gap-4">
+            <Card className="flex flex-col gap-4">
               <Button>Main button</Button>
               <Button look="second">Second button</Button>
               <TextField label="Date paid" defaultValue="29 December 2026" hint="The day you sent the money" />
-            </WhiteCard>
+            </Card>
           </Section>
         </div>
 
         <Section title="Month strip">
           <div className="grid gap-2.5 lg:grid-cols-3 lg:gap-4">
             {rooms.map((room) => (
-              <WhiteCard key={room.tenant} className="flex flex-col gap-3">
+              <Card key={room.tenant} className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center justify-between gap-x-3">
                   <div>
                     <h3 className="text-[19px] leading-[26px] font-semibold">{room.tenant}</h3>
@@ -131,7 +137,7 @@ export default async function TestPage({ searchParams }: PageProps) {
                   <p className={`text-[15px] leading-[22px] font-semibold ${room.colour}`}>{room.words}</p>
                 </div>
                 <MonthStrip months={room.months} />
-              </WhiteCard>
+              </Card>
             ))}
           </div>
           <div className="px-1">
@@ -144,6 +150,16 @@ export default async function TestPage({ searchParams }: PageProps) {
             <HouseCard name="Tegeta house" facts="3 bedrooms, 2 bathrooms, parking" price="TZS 500,000 a month" freeFrom="Free 1 Jan" photo="/photos/tegeta-house.jpg" photoPosition="50% 64%" />
             <HouseCard name="Mikocheni apartment" facts="2 bedrooms" price="TZS 700,000 a month" photo="/photos/mikocheni-apartment.jpg" />
           </div>
+        </Section>
+
+        <Section title="Contract paper">
+          <Paper className="flex flex-col gap-1.5">
+            <h3 className="text-[19px] leading-[26px] font-semibold">Sample contract</h3>
+            <p className="text-base leading-[22px]">Rehema (sample), Room 3, Sinza Rooms. TZS 150,000 a month.</p>
+            <p className="text-[15px] leading-5 text-soft">
+              Contracts, printed pages and PDFs stay white in both themes.
+            </p>
+          </Paper>
         </Section>
       </main>
     </div>

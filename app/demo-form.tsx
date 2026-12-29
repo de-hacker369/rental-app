@@ -73,7 +73,7 @@ export function DemoForm() {
       <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base leading-[22px]">
         <input
           type="checkbox"
-          className="size-[22px] shrink-0 accent-teal"
+          className="tick-box size-[22px] shrink-0"
           checked={noInternet}
           disabled={state !== "ready"}
           onChange={(event) => setNoInternet(event.target.checked)}

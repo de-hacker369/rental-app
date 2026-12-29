@@ -7,18 +7,18 @@ export type MenuItem = { label: string; icon: IconName; href: string };
 // a side menu and the light one a top menu.
 const looks = {
   side: {
-    nav: "on-dark bg-bar lg:inset-y-4 lg:right-auto lg:left-4 lg:mx-0 lg:h-auto lg:w-[212px] lg:flex-col lg:justify-start lg:gap-1.5 lg:px-3 lg:py-5",
+    nav: "on-dark border border-bar-edge bg-bar lg:inset-y-4 lg:right-auto lg:left-4 lg:mx-0 lg:h-auto lg:w-[212px] lg:flex-col lg:justify-start lg:gap-1.5 lg:px-3 lg:py-5",
     link: "lg:w-full lg:flex-none lg:justify-start lg:gap-3 lg:rounded-[13px] lg:px-4",
     on: "font-semibold text-white lg:bg-white/10",
-    off: "text-line",
+    off: "text-white/85",
     iconOn: "text-aqua",
   },
   top: {
-    nav: "border border-white/75 bg-page/86 backdrop-blur-[10px] lg:top-4 lg:bottom-auto lg:max-w-[1040px] lg:justify-end lg:gap-2 lg:px-3",
+    nav: "border border-white/75 bg-page/86 dark:border-white/15 backdrop-blur-[10px] lg:top-4 lg:bottom-auto lg:max-w-[1040px] lg:justify-end lg:gap-2 lg:px-3",
     link: "lg:flex-none lg:gap-2.5 lg:px-5",
-    on: "font-semibold text-teal",
+    on: "font-semibold text-accent",
     off: "text-ink",
-    iconOn: "text-teal",
+    iconOn: "text-accent",
   },
 };
 

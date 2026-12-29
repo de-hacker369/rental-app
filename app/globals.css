@@ -1,16 +1,64 @@
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"] *));
 
-@theme {
-  --color-ink: #12363c;
-  --color-soft: #43626a;
-  --color-teal: #0f766e;
+/* Light colours. "paper" keeps them in the dark theme too: contracts and printed pages stay white. */
+:root,
+.paper {
+  color-scheme: light;
+  --ink: #12363c;
+  --soft: #43626a;
+  --accent: #0f766e; /* teal words, icons and outlines */
+  --page: #eef5f6;
+  --card: #ffffff;
+  --late: #c2255c;
+  --paid: #0f766e;
+  --confirm: #7fe0d4;
+  --confirm-edge: #0f766e;
+  --line: #d9e6e8;
+  --edge: #bcd3d6;
+  --field: #688c91; /* darker than Figma on purpose */
+  --bar-edge: transparent;
+}
+
+/* Dark colours: deep teal, never pure black. The script in lib/theme.ts sets data-theme. */
+@media screen {
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --ink: #e8f2f3;
+    --soft: #a9c4c9;
+    --accent: #6fd3c6;
+    --page: #08242c;
+    --card: #11343e;
+    --late: #ff85ab;
+    --paid: #1f9c8d;
+    --confirm: #8becdf;
+    --confirm-edge: #ffffff;
+    --line: #3a626c;
+    --edge: #4a7580;
+    --field: #7ba3aa;
+    --bar-edge: rgb(255 255 255 / 14%);
+  }
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-accent: var(--accent);
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-late: var(--late); /* rent that is owed, and errors, only */
+  --color-paid: var(--paid);
+  --color-confirm: var(--confirm);
+  --color-confirm-edge: var(--confirm-edge);
+  --color-line: var(--line);
+  --color-edge: var(--edge); /* button borders */
+  --color-field: var(--field); /* form field borders */
+  --color-bar-edge: var(--bar-edge);
+
+  /* The same in both themes */
+  --color-teal: #0f766e; /* main buttons, always with white words */
   --color-bar: #0b3b46;
-  --color-page: #eef5f6;
-  --color-late: #c2255c; /* rent that is owed, and errors, only */
-  --color-aqua: #7fe0d4; /* "to confirm" */
-  --color-line: #d9e6e8;
-  --color-edge: #bcd3d6; /* button borders */
-  --color-field: #688c91; /* form field borders, darker than Figma on purpose */
+  --color-aqua: #7fe0d4; /* highlights on the dark menu bar */
   --color-glass: rgb(8 46 58 / 65%);
 
   --font-title: var(--font-cinzel), serif;
@@ -18,17 +66,36 @@
 }
 
 body {
-  background: var(--color-page);
-  color: var(--color-ink);
+  background: var(--page);
+  color: var(--ink);
+}
+
+.paper {
+  background: var(--card);
+  color: var(--ink);
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-teal);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
 .on-dark :focus-visible {
-  outline-color: var(--color-aqua);
+  outline-color: #7fe0d4;
+}
+
+/* Tick box: our own, because the browser's one is grey in the dark theme. */
+.tick-box {
+  appearance: none;
+  border: 1.5px solid var(--field);
+  border-radius: 6px;
+  background: var(--card) center / 16px no-repeat;
+}
+
+.tick-box:checked {
+  border-color: transparent;
+  background-color: #0f766e;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 11.5L9 16L17.5 6.5'/%3E%3C/svg%3E");
 }
 
 /* Press down: the button moves down slightly while it is held. */
@@ -82,6 +149,29 @@ body {
 @keyframes shake-b {
   20%, 60% { transform: translateX(-6px); }
   40%, 80% { transform: translateX(6px); }
+}
+
+/* Theme change: the new theme spreads in a circle from the button. */
+::view-transition {
+  pointer-events: none;
+}
+
+[data-spreading]::view-transition-old(root) {
+  animation: none;
+}
+
+[data-spreading]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: spread 500ms ease-in-out;
+}
+
+@keyframes spread {
+  from {
+    clip-path: circle(0 at var(--spread-x) var(--spread-y));
+  }
+  to {
+    clip-path: circle(var(--spread-size) at var(--spread-x) var(--spread-y));
+  }
 }
 
 /* Reduce motion: no movement. Words, ticks, colours and messages stay. */

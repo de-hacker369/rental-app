@@ -23,7 +23,7 @@ export function TextField({ label, hint, error, shakeCount = 0, className = "", 
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={note ? `${id}-note` : undefined}
-          className={`h-[52px] w-full rounded-[15px] border-[1.5px] bg-white px-4 pt-1 text-lg leading-6 placeholder:text-soft placeholder:opacity-100 ${error ? "border-late" : "border-field"}`}
+          className={`h-[52px] w-full rounded-[15px] border-[1.5px] bg-card px-4 pt-1 text-lg leading-6 placeholder:text-soft placeholder:opacity-100 ${error ? "border-late" : "border-field"}`}
           {...props}
         />
       </Shake>

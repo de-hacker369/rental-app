@@ -3,7 +3,7 @@ import { Icon, type IconName } from "./icons";
 
 const looks = {
   main: "bg-teal text-white",
-  second: "border border-edge bg-white text-teal",
+  second: "border border-edge bg-card text-accent",
 };
 
 type ButtonProps = ComponentProps<"button"> & { look?: keyof typeof looks };
@@ -26,7 +26,7 @@ export function IconButton({ icon, label, className = "", ...props }: IconButton
     <button
       type="button"
       aria-label={label}
-      className={`press flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-[15px] bg-white text-ink ${className}`}
+      className={`press flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-[15px] bg-card text-ink ${className}`}
       {...props}
     >
       <Icon name={icon} />

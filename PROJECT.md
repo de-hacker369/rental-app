@@ -71,6 +71,15 @@ Belmont approved these changes from Figma on 29 December 2026, so do not change 
 - "To confirm" on the month strip has a thin teal outline.
 - Figma has no computer screens. On a computer the owner and tenant get a menu at the side, and visitors get a menu at the top.
 
+The welcome page on a computer (step 7):
+
+- One wide house photo fills the screen, with the light glass menu on top of it.
+- The title, one short line, the search and one main button, "Find a home", line up on the left inside the dark glass card. The house stays visible.
+- "I own property" and "I have an invite link" stay smaller.
+- No statistics, reviews or decoration lines.
+- The phone version stays as in Figma.
+- The Tegeta House photo is 580 pixels wide, which is too small. Ask Belmont for a wide photo before step 7, at least 2400 pixels wide.
+
 The owner's "Rent" button opens one list of all his tenants (step 5): anyone who owes money first, even with 0 days late, then to confirm, then paid. Each row shows paid until, days late and the amount owed. A part payment says so in words, such as "Part paid, owes 650,000".
 
 Not drawn in Figma yet, so follow the same style when building: the owner's Rent list (step 5), the contract waiting for a signature with a "Sign" button (step 9), the moved out screens (step 9), the Money page and its cost form (step 10), and a "See receipt photo" link for the owner (step 6). The "Ask to renew" button on the tenant's contract is for Later, so leave it out.
@@ -110,6 +119,8 @@ Moved out:
 - The tenant can still read old receipts and the contract, but cannot add payments. Unpaid rent stays on record. If he pays old rent later, the owner records it and the tenant can see it.
 - If he paid ahead, the app shows the unused amount. The two of them settle it outside the app.
 - Payments and contracts are never deleted. The owner never sees or sets a tenant's password.
+- "Moved out" always asks "Are you sure?". The owner can undo it for 7 days, but only if the home has no new tenant. Both sides can see that it was undone, and when. The database refuses this now, so step 9 needs a careful change to its rules and a place to keep the undo.
+- The rent, dates and names in a contract must always match the tenancy. In step 9 the database fills them in from the tenancy, so nobody can type different ones.
 - When a contract's end date has passed, the dashboard asks "Has [name] moved out?" with "Moved out" and "Still living here". Nothing closes by itself. Rent keeps counting after the end date until the owner marks "Moved out".
 - "Still living here" means rent continues on the same terms. The app asks again after 30 days.
 
@@ -121,6 +132,8 @@ Money page:
 - Properties are compared side by side. Each one shows whether profit went up or down against the same length of time just before.
 - For comparing, rent is spread over the months it covers. Rent that starts in the middle of a month, such as Juma's on the 19th, is split by days. Money actually received is shown separately. Only confirmed payments count.
 - Results are explained in plain words, such as "Repairs took 30% of the rent".
+
+The Money page has one simple line chart of profit, month by month, for each property. Tapping a month shows the exact amount. Numbers do not count up, and there is no animation package.
 
 ## Data
 
