@@ -4,9 +4,12 @@
 export type CalendarDate = string;
 
 export type Payment = {
-  /** Whole shillings. */
+  id: string;
+  /** Whole shillings. A correction can be 0, when the money never came at all. */
   amount: number;
   status: "waiting" | "confirmed" | "not received";
+  /** The id of the payment that this record replaces, when it is a correction. */
+  corrects?: string;
 };
 
 export type Tenancy = {
@@ -72,6 +75,24 @@ function checkWholeNumber(name: string, value: number, least: number) {
   }
 }
 
+/** Adds up confirmed payments. A confirmed correction replaces the payment it corrects. */
+function confirmedTotal(payments: Payment[]) {
+  const confirmed = payments.filter((payment) => payment.status === "confirmed");
+  const ids = new Set(payments.map((payment) => payment.id));
+  const replaced = new Set<string>();
+  if (ids.size !== payments.length) throw new Error("Two payments have the same id");
+
+  for (const { corrects } of confirmed) {
+    if (corrects === undefined) continue;
+    if (!ids.has(corrects)) throw new Error(`The corrected payment is missing: ${corrects}`);
+    // To correct a payment again, correct its newest record. Otherwise both corrections would count.
+    if (replaced.has(corrects)) throw new Error(`Corrected twice: ${corrects}`);
+    replaced.add(corrects);
+  }
+
+  return confirmed.reduce((total, { id, amount }) => (replaced.has(id) ? total : total + amount), 0);
+}
+
 export function rentStatus(tenancy: Tenancy, payments: Payment[], today: CalendarDate): RentStatus {
   const { start, rent, monthsPerPayment, movedOutOn } = tenancy;
   checkWholeNumber("Rent", rent, 1);
@@ -79,12 +100,10 @@ export function rentStatus(tenancy: Tenancy, payments: Payment[], today: Calenda
   toDayNumber(start);
   const now = toDayNumber(today);
 
-  let paid = 0;
-  for (const { amount, status } of payments) {
-    checkWholeNumber("Payment amount", amount, 1);
-    if (status === "confirmed") paid += amount;
+  for (const { amount, corrects } of payments) {
+    checkWholeNumber("Payment amount", amount, corrects === undefined ? 1 : 0);
   }
-
+  const paid = confirmedTotal(payments);
   const monthsPaid = Math.floor(paid / rent);
   const firstUnpaidDay = monthStart(start, monthsPaid);
 

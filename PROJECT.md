@@ -70,7 +70,7 @@ Belmont approved these changes from Figma on 29 December 2026, so do not change 
 - "To confirm" on the month strip has a thin teal outline.
 - Figma has no computer screens. On a computer the owner and tenant get a menu at the side, and visitors get a menu at the top.
 
-The owner's "Rent" button opens one list of all his tenants (step 5): late first, then to confirm, then paid. Each row shows paid until, days late and the amount owed.
+The owner's "Rent" button opens one list of all his tenants (step 5): anyone who owes money first, even with 0 days late, then to confirm, then paid. Each row shows paid until, days late and the amount owed. A part payment says so in words, such as "Part paid, owes 650,000".
 
 Not drawn in Figma yet, so follow the same style when building: the owner's Rent list (step 5), the contract waiting for a signature with a "Sign" button (step 9), the moved out screens (step 9), the Money page and its cost form (step 10), and a "See receipt photo" link for the owner (step 6). The "Ask to renew" button on the tenant's contract is for Later, so leave it out.
 
@@ -81,7 +81,8 @@ Show Belmont a picture of each moved out screen and each Money screen, and wait 
 - A payment counts only after the owner confirms it. He holds the button for about 1 second, or taps it and answers "Are you sure?", because a confirmed payment cannot be deleted.
 - When the owner chooses "Not received", he must give a reason. The tenant sees the reason and can send the payment again. The first attempt stays on record.
 - While a payment is waiting, the tenant sees "Payment sent, waiting for the owner" and cannot send another one for the same months.
-- Confirmed payments are never deleted. A correction is a new record that both sides can see.
+- Confirmed payments are never deleted. A correction is a new record that both sides can see. It replaces the payment it corrects and is not added to it: 450,000 corrected to 400,000 counts as 400,000. The old record stays visible to both sides.
+- A payment can be corrected again later. The new correction replaces the newest record. If the money never came at all, the correction is 0.
 - Each tenant has their own payment period: every 1, 3, 6 or 12 months.
 - An invite link works once, for one unit, and expires after 7 days.
 - A visitor gets a private link when they ask for a viewing. It opens the answer without an account. It is long and random, and it shows only that one request.
@@ -137,7 +138,7 @@ Rent is copied into the tenancy so that changing a unit's rent does not change o
 
 Paid until = tenancy start plus the number of full months covered by confirmed payments, minus one day.
 Days late = the demo date minus the first unpaid day. The first unpaid day is the day after "paid until", so Juma's is 19 December and he is 10 days late.
-Owed = rent for every payment period that has already started, minus confirmed payments. It is never below 0.
+Owed = rent for every payment period that has already started, minus confirmed payments. It is never below 0. A corrected payment counts with its newest amount only.
 If the tenant has moved out: owed = rent for the months started on or before the move-out date, minus confirmed payments, and days late is 0.
 The contract's end date does not stop the count. Only "Moved out" does.
 Dates are plain calendar dates (2026-12-29) with no clock time, so a time zone cannot move them.
@@ -229,7 +230,6 @@ The free Supabase plan pauses a project after a week without use and has no auto
 
 ## Open questions
 
-- A part payment can bring days late to 0 while money is still owed. For example, if Juma pays 400,000 of his 1,050,000, he is 0 days late and owes 650,000. Decide before step 5 how the Rent list shows this.
 - The app's name.
 - Which 5 owners will see the demo.
 - How new owners sign up. Version 1 has no owner sign-up screen, so we create the demo owner accounts ourselves.

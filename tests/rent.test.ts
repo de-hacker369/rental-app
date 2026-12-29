@@ -3,8 +3,14 @@ import { rentStatus, type Payment, type Tenancy } from "../lib/rent";
 
 const today = "2026-12-29";
 
+let nextId = 1;
+
+function payment(amount: number, status: Payment["status"] = "confirmed", corrects?: Payment): Payment {
+  return { id: `payment-${nextId++}`, amount, status, corrects: corrects?.id };
+}
+
 function confirmed(...amounts: number[]): Payment[] {
-  return amounts.map((amount) => ({ amount, status: "confirmed" }));
+  return amounts.map((amount) => payment(amount));
 }
 
 // "end" is the contract's end date. The calculation must ignore it.
@@ -17,7 +23,7 @@ const joyce = { start: "2025-01-01", end: "2026-09-30", rent: 500_000, monthsPer
 
 const jumaPaid = confirmed(1_050_000, 1_050_000, 1_050_000);
 const barakaPaid = confirmed(150_000, 150_000, 150_000);
-const rehemaPaid: Payment[] = [...confirmed(450_000), { amount: 450_000, status: "waiting" }];
+const rehemaPaid = [payment(450_000), payment(450_000, "waiting")];
 
 type Case = [name: string, tenancy: Tenancy, payments: Payment[], paidUntil: string, daysLate: number, owed: number];
 
@@ -47,7 +53,7 @@ describe("payments", () => {
   });
 
   test("a payment that was not received does not count", () => {
-    const payments: Payment[] = [...jumaPaid, { amount: 1_050_000, status: "not received" }];
+    const payments = [...jumaPaid, payment(1_050_000, "not received")];
     expect(rentStatus(juma, payments, today)).toEqual(rentStatus(juma, jumaPaid, today));
   });
 
@@ -68,6 +74,48 @@ describe("payments", () => {
 
   test("a tenant who has paid nothing", () => {
     expect(rentStatus(neema, [], today)).toEqual({ paidUntil: null, daysLate: 58, owed: 450_000 });
+  });
+});
+
+describe("corrections", () => {
+  // Neema owes 450,000 for November to January.
+  const wrong = payment(450_000);
+  const corrected = payment(400_000, "confirmed", wrong);
+
+  test("a correction replaces the payment, it does not add to it", () => {
+    expect(rentStatus(neema, [wrong], today)).toEqual({ paidUntil: "2027-01-31", daysLate: 0, owed: 0 });
+    expect(rentStatus(neema, [wrong, corrected], today)).toEqual({ paidUntil: "2026-12-31", daysLate: 0, owed: 50_000 });
+  });
+
+  test("a payment can be corrected again, and only the newest amount counts", () => {
+    const again = payment(300_000, "confirmed", corrected);
+    const payments = [wrong, corrected, again];
+    expect(rentStatus(neema, payments, today).owed).toBe(150_000);
+    expect(rentStatus(neema, payments.toReversed(), today).owed).toBe(150_000); // the order does not matter
+  });
+
+  test("a correction can be 0 when the money never came", () => {
+    expect(rentStatus(neema, [wrong, payment(0, "confirmed", wrong)], today)).toEqual(rentStatus(neema, [], today));
+  });
+
+  test("a correction can raise the amount", () => {
+    expect(rentStatus(neema, [wrong, payment(600_000, "confirmed", wrong)], today).paidUntil).toBe("2027-02-28");
+  });
+
+  test("other payments still count", () => {
+    expect(rentStatus(juma, [...jumaPaid, payment(0, "confirmed", jumaPaid[2])], today).owed).toBe(2_100_000);
+  });
+
+  test("a correction that is not confirmed changes nothing", () => {
+    expect(rentStatus(neema, [wrong, payment(0, "waiting", wrong)], today).owed).toBe(0);
+    expect(rentStatus(neema, [wrong, payment(0, "not received", wrong)], today).owed).toBe(0);
+  });
+
+  test("records that would give a wrong total are refused", () => {
+    expect(() => rentStatus(neema, [wrong, corrected, payment(300_000, "confirmed", wrong)], today)).toThrow("Corrected twice");
+    expect(() => rentStatus(neema, [corrected], today)).toThrow("missing");
+    expect(() => rentStatus(neema, [wrong, wrong], today)).toThrow("same id");
+    expect(() => rentStatus(neema, [payment(0)], today)).toThrow("whole number");
   });
 });
 
