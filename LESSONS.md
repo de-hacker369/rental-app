@@ -2,6 +2,7 @@
 
 Short notes on what went wrong and how it was fixed. Newest first.
 
+- 29 December 2026: browser checks failed after a new build because an old test server was still running and mixed old pages with new files. Start the server with node, keep its process id, and check that the port is free before testing.
 - 29 December 2026: one teal cannot do every job in the dark theme. Buttons, words, menu highlights and the month strip now have their own colour names, so each one stays readable.
 - 29 December 2026: the browser's own tick box turns brownish grey in the dark theme. We draw our own.
 - 29 December 2026: Supabase's old habit is to open every new table to visitors. The first migration turns that off, so a new table stays closed until we open it on purpose.
