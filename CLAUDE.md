@@ -80,6 +80,10 @@ Rules:
 - Keep keys in .env.local, or in Vercel's settings for the online preview, and never commit them or ask Belmont to paste a secret key in chat. Never use the Supabase secret key in browser code.
 - Store money as whole shillings. Use DEMO_TODAY=2026-12-29 for the demo date.
 - Never delete a confirmed payment or edit a signed contract.
+- Never end a tenancy automatically. Only the owner does it, with a date and a reason that the tenant can see.
+- Costs and profit are for the owner only. Block tenants and visitors in the database, not only on the screen.
+- The owner never sees or sets a tenant's password.
+- The moved out screens and the Money page are not in Figma. Show Belmont a picture of each and wait for his yes before building it.
 - "Not received" always needs a reason, and the tenant must see it.
 - Store only hashes of invite links and private viewing links. A private link opens one request and nothing else.
 - Never send the Google Maps link or the owner's phone number to a visitor whose viewing has not been accepted. Leave them out of the data, not only off the screen.
