@@ -95,18 +95,22 @@ Show Belmont a picture of each moved out screen and each Money screen, and wait 
 Moved out:
 
 - The owner ends a tenancy with a move-out date and a reason. The tenant sees both.
+- If a tenant leaves early, he owes only the months he started, up to the move-out date.
+- After move-out, days late stop counting. The unpaid amount stays.
 - The home becomes empty and can go on the public list again.
-- The tenant can still read old receipts and the contract, but cannot add payments. Unpaid rent stays on record.
+- The tenant can still read old receipts and the contract, but cannot add payments. Unpaid rent stays on record. If he pays old rent later, the owner records it and the tenant can see it.
+- If he paid ahead, the app shows the unused amount. The two of them settle it outside the app.
 - Payments and contracts are never deleted. The owner never sees or sets a tenant's password.
-- When a contract's end date has passed, the dashboard asks "Has [name] moved out?" with "Moved out" and "Still living here". Nothing closes by itself.
+- When a contract's end date has passed, the dashboard asks "Has [name] moved out?" with "Moved out" and "Still living here". Nothing closes by itself. Rent keeps counting after the end date until the owner marks "Moved out".
+- "Still living here" means rent continues on the same terms. The app asks again after 30 days.
 
 Money page:
 
-- Only the owner sees it. Tenants can never see costs or profit.
-- The owner records a cost with a property, a unit if it is for one unit, a type, an amount, a date and a note.
+- Only the owner sees it. It opens from the dashboard. Tenants can never see costs or profit.
+- The owner records a cost with a property, a unit if it is for one unit, a type, an amount, a date and a note. He can correct or delete his own costs.
 - Each property shows rent, costs, profit and empty months for the last 3, 6 or 12 months. Profit is rent minus the costs recorded here.
 - Properties are compared side by side. Each one shows whether profit went up or down against the same length of time just before.
-- For comparing, rent is spread over the months it covers. Money actually received is shown separately. Only confirmed payments count.
+- For comparing, rent is spread over the months it covers. Rent that starts in the middle of a month, such as Juma's on the 19th, is split by days. Money actually received is shown separately. Only confirmed payments count.
 - Results are explained in plain words, such as "Repairs took 30% of the rent".
 
 ## Data
@@ -122,7 +126,7 @@ Money page:
 | viewings | unit, visitor's name and phone, day, time, status, private link hash |
 | applications | unit, applicant, viewing or invite, move-in date, people, status |
 | tenancies | unit, tenant, start, end, rent, months per payment, moved out on, move-out reason, date the owner last said "Still living here" |
-| payments | tenancy, amount, method, reference, date paid, receipt photo (optional), status (waiting, confirmed, not received), reason, corrects |
+| payments | tenancy, amount, method, reference, date paid, receipt photo (optional), status (waiting, confirmed, not received), reason, corrects, who recorded it (the tenant, or the owner after move-out) |
 | contracts | tenancy, the terms as agreed, status |
 | signatures | contract, who signed, when |
 | costs | property, unit (optional), type, amount, date, note. Only the property's owner can read or change it, and the unit must belong to that property |
@@ -133,7 +137,10 @@ Rent is copied into the tenancy so that changing a unit's rent does not change o
 
 Paid until = tenancy start plus the number of full months covered by confirmed payments, minus one day.
 Days late = the demo date minus the first unpaid day. The first unpaid day is the day after "paid until", so Juma's is 19 December and he is 10 days late.
-Owed = rent for every payment period that has already started, minus confirmed payments.
+Owed = rent for every payment period that has already started, minus confirmed payments. It is never below 0.
+If the tenant has moved out: owed = rent for the months started on or before the move-out date, minus confirmed payments, and days late is 0.
+The contract's end date does not stop the count. Only "Moved out" does.
+Dates are plain calendar dates (2026-12-29) with no clock time, so a time zone cannot move them.
 
 ## Fake data
 
@@ -214,25 +221,13 @@ The free Supabase plan pauses a project after a week without use and has no auto
 
 - Register with the Personal Data Protection Commission. A 2024 guide lists TZS 100,000 for small organisations.
 - Check the rules on storing tenants' data outside Tanzania.
-- Have a Tanzanian lawyer check the contract text and signing inside the app.
+- Have a Tanzanian lawyer check the contract text and signing inside the app, and that the contract matches our rule for leaving early (the tenant owes only the months he started).
 - Compare our contract with the form in Government Notice 427 of 2024. https://media.tanzlii.org/media/legislation/320015/source_file/fcc8fd49f31c73d0/tz-act-gn-2024-427-publication-document.pdf
 - Ask TRA who sends the 10% rent tax for homes. The sources conflict.
 - Replace the AI-made house photos with the owners' own photos.
 - Check that an owner really owns a house before it goes on the public list.
 
 ## Open questions
-
-Found while planning moved out and the Money page. Belmont has not decided these yet.
-
-- When a tenant leaves in the middle of a payment period, how much of that period is owed (needed in step 2).
-- What happens to rent already paid for the time after the move-out date (step 9).
-- How a tenant who has moved out can pay old rent, because they can no longer add payments (step 9).
-- What "Still living here" does to the rent and the contract, and when to ask again (step 9).
-- How to spread rent that starts in the middle of a month, such as Juma's on the 19th (step 10).
-- Whether the owner can correct or delete a cost he typed wrongly (step 10).
-- Where the Money page opens from, because it is not in the Figma menu (step 10).
-
-General:
 
 - The app's name.
 - Which 5 owners will see the demo.

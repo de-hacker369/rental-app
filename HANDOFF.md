@@ -19,8 +19,6 @@ Updated 29 December 2026.
 
 ## Known problems
 
-- Belmont wants icon and page loading rules in CLAUDE.md and PLAN.md. The message with those rules never arrived, so ask him to send them again.
-- Open questions about moved out and the Money page are listed in PROJECT.md. The first one is needed in step 2.
 - Not drawn in Figma: the owner's Rent list, the "Sign" button, the "See receipt photo" link and every computer layout. See PROJECT.md.
 - Vercel is connected (free plan). The main address shows the main branch and is public. Each other branch gets its own preview link.
 - The Supabase project does not exist yet. Ask Belmont before creating it.
