@@ -13,14 +13,14 @@ Updated 29 December 2026.
 
 ## Next
 
-1. Connect the repository to Belmont's free Vercel account and give him the preview link.
-2. Belmont tries it on his phone and approves step 1. Then merge the branch into main and mark step 1 as done in PLAN.md.
-3. Step 2, only after he says to start.
+1. Belmont tries the Vercel preview link on his phone and approves step 1. Then merge the branch into main and mark step 1 as done in PLAN.md.
+2. Step 2, only after he says to start.
 
 ## Known problems
 
 - Not drawn in Figma: the owner's Rent list, the "Sign" button, the "See receipt photo" link and every computer layout. See PROJECT.md.
-- The Vercel and Supabase projects do not exist yet. Ask Belmont before creating Supabase.
+- Vercel is connected (free plan). Its main address shows "This page doesn't exist" until step 1 is merged into main. Use the preview link of the branch.
+- The Supabase project does not exist yet. Ask Belmont before creating it.
 - Preview links on Vercel ask for a Vercel log in by default, so for now only Belmont can open them.
 - Not tested in Safari or on a real phone yet.
 - The back and plus buttons on the test page do nothing. The real screens use them later.
