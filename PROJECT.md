@@ -48,7 +48,7 @@ Belmont added 6, 7 and 9 on 29 December 2026. This list is closed again. New ide
 
 ## Later
 
-Saved homes, asking to renew a contract, repairs, caretaker login, automatic reminders, online payments, chat, SMS login, electronic doors.
+Saved homes, asking to renew a contract, repairs, caretaker login, automatic reminders, online payments, chat, SMS login, electronic doors, exporting the figures, a short opening animation with our houses, Google and Apple log in.
 
 Electronic doors must never lock a tenant out automatically over late rent. Sources read during planning say the Land Act needs a written notice of at least 30 days, and that a landlord who locks a tenant out himself can be sued or prosecuted. https://fbattorneys.co.tz/?p=12320 and https://globallawexperts.com/news/what-are-the-rights-of-tenants-in-tanzania
 
@@ -70,6 +70,23 @@ Belmont approved these changes from Figma on 29 December 2026, so do not change 
 - Form field borders are darker (#688C91).
 - "To confirm" on the month strip has a thin teal outline.
 - Figma has no computer screens. On a computer the owner and tenant get a menu at the side, and visitors get a menu at the top.
+
+The welcome page (step 7), on a phone and a computer:
+
+- One plain line says what the app offers.
+- One small card shows a real listed home from the database: name, price, bedrooms and the date it is free. It is hidden if no home is listed.
+- The app's name in Cinzel is the logo, with no icon. Ask Belmont for the name before step 7.
+- No "spots left" messages. "1 home free now" is allowed only if the number is real.
+- Belmont may send a picture with the title partly behind the house. Do not try that without the picture.
+
+The welcome page on a computer (step 7):
+
+- One wide house photo fills the screen, with the light glass menu on top of it.
+- The title, one short line, the search and one main button, "Find a home", line up on the left inside the dark glass card. The house stays visible.
+- "I own property" and "I have an invite link" stay smaller.
+- No statistics, reviews or decoration lines.
+- The phone version stays as in Figma.
+- The Tegeta House photo is 580 pixels wide, which is too small. Ask Belmont for a wide photo before step 7, at least 2400 pixels wide.
 
 The owner's "Rent" button opens one list of all his tenants (step 5): anyone who owes money first, even with 0 days late, then to confirm, then paid. Each row shows paid until, days late and the amount owed. A part payment says so in words, such as "Part paid, owes 650,000".
 
@@ -110,6 +127,8 @@ Moved out:
 - The tenant can still read old receipts and the contract, but cannot add payments. Unpaid rent stays on record. If he pays old rent later, the owner records it and the tenant can see it.
 - If he paid ahead, the app shows the unused amount. The two of them settle it outside the app.
 - Payments and contracts are never deleted. The owner never sees or sets a tenant's password.
+- "Moved out" always asks "Are you sure?". The owner can undo it for 7 days, but only if the home has no new tenant. Both sides can see that it was undone, and when. The database refuses this now, so step 9 needs a careful change to its rules and a place to keep the undo.
+- The rent, dates and names in a contract must always match the tenancy. In step 9 the database fills them in from the tenancy, so nobody can type different ones.
 - When a contract's end date has passed, the dashboard asks "Has [name] moved out?" with "Moved out" and "Still living here". Nothing closes by itself. Rent keeps counting after the end date until the owner marks "Moved out".
 - "Still living here" means rent continues on the same terms. The app asks again after 30 days.
 
@@ -121,6 +140,10 @@ Money page:
 - Properties are compared side by side. Each one shows whether profit went up or down against the same length of time just before.
 - For comparing, rent is spread over the months it covers. Rent that starts in the middle of a month, such as Juma's on the 19th, is split by days. Money actually received is shown separately. Only confirmed payments count.
 - Results are explained in plain words, such as "Repairs took 30% of the rent".
+
+Above the profit chart, the Money page shows total profit, the monthly average and the best month, for the chosen 3, 6 or 12 months.
+
+The Money page has one simple line chart of profit, month by month, for each property. Tapping a month shows the exact amount. Numbers do not count up, and there is no animation package.
 
 ## Data
 
@@ -141,7 +164,7 @@ Money page:
 | signatures | contract, who signed, when |
 | costs | property, unit (optional), type, amount, date, note. Only the property's owner can read or change it, and the unit must belong to that property |
 
-Email and password belong to Supabase's own login system, not to these tables.
+Email and password belong to Supabase's own login system, not to these tables. The private table login_tries counts wrong log in tries with scrambled emails and connection addresses, deleted after a day: 5 in 15 minutes for the same email and connection, 20 in 1 hour for the same email, and 30 in 15 minutes for the same connection. A password reset link works once, for 1 hour, in any browser, and saving a new password logs out other devices.
 
 Rent is copied into the tenancy so that changing a unit's rent does not change old records.
 
@@ -231,6 +254,7 @@ The free Supabase plan pauses a project after a week without use and has no auto
 
 ## Before real users
 
+- Choose an email service for password emails, add an "are you human" check, and send each visitor's real connection address to Supabase. HANDOFF.md has the details and costs.
 - Register with the Personal Data Protection Commission. A 2024 guide lists TZS 100,000 for small organisations.
 - Check the rules on storing tenants' data outside Tanzania.
 - Have a Tanzanian lawyer check the contract text and signing inside the app, and that the contract matches our rule for leaving early (the tenant owes only the months he started).
@@ -244,4 +268,3 @@ The free Supabase plan pauses a project after a week without use and has no auto
 - The app's name.
 - Which 5 owners will see the demo.
 - How new owners sign up. Version 1 has no owner sign-up screen, so we create the demo owner accounts ourselves.
-- Which service sends the password emails. Check Supabase's email limits at step 4.

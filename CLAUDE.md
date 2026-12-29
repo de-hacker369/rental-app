@@ -27,6 +27,7 @@ Create a folder only when a step needs it.
 
 - npm run dev starts the app
 - npm test runs the tests
+- npm run test:browser runs the browser checks (after every step). It starts a practice copy of Supabase and never touches the real project
 - npm run build checks that it builds
 
 ## Design
@@ -37,11 +38,16 @@ Match the Figma file "Rental app - final glass": https://www.figma.com/design/AU
 - Main buttons #0F766E, dark menu bar #0B3B46, page #EEF5F6 with white cards, text #12363C, softer text #43626A.
 - Pink #C2255C only for rent that is owed and for errors. Light teal #7FE0D4 for "to confirm". Always show words with the colour.
 - Dark see-through glass, #082E3A at 65%, with blur and a thin white border. Use it only over photos: house cards, title cards and the welcome card. Light glass is for the visitor menu.
+- Colour balance, about 60-30-10: 60% page and cards, 30% dark teal (menu and glass), 10% bright teal for main buttons, links and what is selected. At most one filled teal button in each card. Never use bright teal as a big background (the log in circle, under half a second, is the only exception). Pink is only for rent owed and errors.
+- Never leave one word alone on the last line of a title. PageTitle does this, and npm run test:browser checks it.
+- Log in page (Belmont's design, not Figma): one house photo fades into the page colour, then "Welcome back", one line, email, password, "Forgot password?" and Log in, without a card. It fits on a phone without scrolling. Never show a photo bigger than its real size on a computer.
 - Payments, contracts, forms and receipts stay plain white.
 - One warm title per screen, with exact details in small text below it.
 - Do not use: seamless, effortless, unlock, next-level, em dashes, emojis or fake reviews.
 - Buttons are at least 44 px high. White text on glass must stay readable over the brightest photo.
 - It must also look good on a computer screen. Do not stretch the phone layout.
+- Three layouts: phone, tablet from 600 px (cards in two columns where they fit, a wider bottom menu with the words next to the icons) and computer from 900 px. In Tailwind these are sm: and lg:.
+- Test every page, also each new one, at 390, 600, 768, 900, 980, 1024, 1280 and 1440 px, in light and dark, with no sideways scrolling. Add new pages to tests/browser/widths.mjs.
 - Figma has phone screens only. On a computer the owner and tenant get a dark menu at the side, visitors get a light menu at the top, and cards sit in columns.
 - Form field borders are #688C91, darker than Figma, so they can be seen in sunlight.
 - On the month strip, "to confirm" is light teal with a thin teal outline, so it does not look like "not due yet".
@@ -76,10 +82,11 @@ From step 4:
 - Keep the main button active. If something is missing, tapping it shows what to fix.
 - On log in and forgot password, never reveal whether an email has an account.
 - The server checks everything again.
+- A password has at least 10 characters.
 
 ## Button animations
 
-Use only these five, the icons and loading below, and the theme change. Each one tells the user something.
+Use only these five, the icons and loading below, the theme change and the log in button. Each one tells the user something.
 
 - Press down: every main button moves down slightly when tapped.
 - Load to check: "Send to the owner", "Send request" and "Save property" show a spinner, then a tick. Show the tick only after the server says it saved. Block a second tap while it loads.
@@ -95,6 +102,13 @@ Icons that move:
 - Draw our own in teal with CSS or SVG. Icons keep their written labels.
 
 Theme change (step 4): the new theme spreads in a circle from the button, in about half a second. Use the browser's own View Transitions, with no package. If it is not supported, or reduce motion is on, switch at once.
+
+Log in button (step 4), only on log in, with CSS and View Transitions and no package:
+
+- On tap it shrinks into a teal ball with our spinner while the server checks.
+- If it works, the ball grows into a circle that fills the screen and opens the owner's or tenant's page, in under half a second. It starts only when that page is ready, and never makes a ready page wait for anything else.
+- If it fails, the ball turns back into the button, with our error shake and message.
+- With reduce motion on, the button says "Logging in" and the page opens at once. If the browser does not support it, the page opens normally.
 
 Page loading (from step 5): show soft grey shapes where the photos, cards and text will be. No full-screen spinner and no hourglass.
 
@@ -124,6 +138,8 @@ Rules:
 - Keep these in the database, not only on the screen: a tenancy's rent, start date and months per payment never change; a sent payment's amount, date and reference never change; each payment record is corrected at most once, by the owner, with a reason.
 - Never delete a payment, contract or tenancy because an account, property or unit is deleted. Refuse the delete.
 - The role (owner or tenant) is set only by the server. Never trust a role sent by the person signing up.
+- "Moved out" always asks "Are you sure?". The owner can undo it for 7 days, only if the home has no new tenant, and both sides can see that it was undone.
+- The rent, dates and names in a contract always match the tenancy.
 - Never end a tenancy automatically. Only the owner does it, with a date and a reason that the tenant can see.
 - Costs and profit are for the owner only. Block tenants and visitors in the database, not only on the screen.
 - The owner never sees or sets a tenant's password.

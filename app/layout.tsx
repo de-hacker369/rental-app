@@ -1,5 +1,7 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import { Cinzel, Josefin_Sans } from "next/font/google";
+import { resetLinkScript } from "@/lib/reset-link";
+import { themeScript } from "@/lib/theme";
 import "./globals.css";
 
 const cinzel = Cinzel({ subsets: ["latin"], weight: "700", variable: "--font-cinzel" });
@@ -16,11 +18,15 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { themeColor: "#eef5f6" };
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${cinzel.variable} ${josefin.variable}`}>
+    <html lang="en" className={`${cinzel.variable} ${josefin.variable}`} suppressHydrationWarning>
+      <head>
+        {/* First of all: takes the secret part of a password reset link out of the address bar. */}
+        <script dangerouslySetInnerHTML={{ __html: resetLinkScript }} />
+        {/* Runs before anything is drawn, so no page flashes the wrong theme. */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="font-sans antialiased">{children}</body>
     </html>
   );

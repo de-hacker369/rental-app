@@ -2,6 +2,19 @@
 
 Short notes on what went wrong and how it was fixed. Newest first.
 
+- 29 December 2026: our "no sideways scroll" check could not fail on a phone, because the browser makes its own width grow when a page is too wide. The check now compares with the width we asked for.
+- 29 December 2026: the practice database could not start, because another program was using its port. Its ports are now 24321 to 24324, outside the range a computer hands out by chance.
+- 29 December 2026: tablets and Chrome's "Desktop site" got a stretched phone page, because we tested phones and big computers but not the sizes between them.
+- 29 December 2026: the preview said Ready but every page showed Vercel's 404. Adding the region to vercel.json had removed "framework": "nextjs", so Vercel did not serve our pages. tests/vercel.test.ts now fails if that line goes. "Ready" only means the build finished, not that the pages open. After each push, someone must open the preview link, and we never say it works before that.
+- 29 December 2026: the log in circle did not play at first. React only moves an item inside a button if the next page has a partner with the same name, and it leaves the page itself out unless it has its own transition name. We read React's code instead of guessing.
+- 29 December 2026: with five test browsers at once, movements were missed or too slow. Checks of movement now run alone.
+- 29 December 2026: after log in, the page opened twice, because Next.js and our own code both moved to it. A browser test that failed only sometimes showed it. Now there is one move.
+- 29 December 2026: a server redirect ended the form's code early, so the reset tokens stayed in the browser's memory after saving. The server now sends an answer, and the page forgets the tokens before it moves on.
+- 29 December 2026: Supabase's normal reset link only opens in the browser that asked for it. The implicit flow, for the reset email only, works anywhere.
+- 29 December 2026: timing tests are wrong while other tests keep the computer busy. They now run alone, at the end.
+- 29 December 2026: browser checks failed after a new build because an old test server was still running and mixed old pages with new files. Start the server with node, keep its process id, and check that the port is free before testing.
+- 29 December 2026: one teal cannot do every job in the dark theme. Buttons, words, menu highlights and the month strip now have their own colour names, so each one stays readable.
+- 29 December 2026: the browser's own tick box turns brownish grey in the dark theme. We draw our own.
 - 29 December 2026: Supabase's old habit is to open every new table to visitors. The first migration turns that off, so a new table stays closed until we open it on purpose.
 - 29 December 2026: hiding a home from a tenant who moved out would also hide its name on old receipts. The home and room names are now copied into the tenancy when it starts.
 - 29 December 2026: the rules were tried on a practice database first, then compared with the real one to check that both are the same. The tests were also checked by breaking 9 rules on purpose.

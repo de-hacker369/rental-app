@@ -1,7 +1,7 @@
 const looks = {
-  paid: { bar: "bg-teal", words: "paid" },
+  paid: { bar: "bg-paid", words: "paid" },
   owed: { bar: "bg-late", words: "owed" },
-  confirm: { bar: "border-[1.5px] border-teal bg-aqua", words: "to confirm" },
+  confirm: { bar: "border-[1.5px] border-confirm-edge bg-confirm", words: "to confirm" },
   later: { bar: "bg-line", words: "not due yet" },
 };
 

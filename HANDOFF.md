@@ -19,18 +19,52 @@ Updated 29 December 2026.
   - tests/privacy.test.ts logs in to the real project. It is skipped unless .env.local has the names in .env.example. In a Claude cloud session, run it with NODE_USE_ENV_PROXY=1.
   - The fake people have no passwords now. For a test, set a temporary one, then remove it and end the sessions.
 
+- Step 4, part 1 (light and dark theme) is done.
+  - Colours are in app/globals.css, the no-flash script in lib/theme.ts and the switch in components/theme-switch.tsx.
+  - Use the colour names (bg-card, text-accent, text-soft) and not bg-white, so a screen works in both themes. Use Paper for contracts: it stays white.
+- Step 4 is done, approved and merged into main on 29 December 2026. Belmont tested log in, the ball and the reset link inside the Gmail app on the live preview.
+  - Part 2 is log in, forgot password, new password, the account pages and separate areas.
+  - The log in page and its button have Belmont's new design. The button is components/log-in-button.tsx and the movement is in app/globals.css. BallLandsHere in components/area.tsx must stay in the owner's and tenant's pages, or the circle does not play.
+  - proxy.ts sends visitors away from /owner and /tenant. Every page also checks the role on the server with only() in lib/person.ts. Every new owner or tenant page must do the same.
+  - Log in uses Supabase's normal flow. Only the reset email uses the implicit flow, so the link opens in any browser, also the one inside Gmail. lib/reset-link.ts takes the tokens out of the address before the page loads.
+  - Forgot password answers first and sends the email afterwards, so the answer is the same whatever Supabase says. The server's log gets only an error code.
+  - Limits: 5 wrong tries in 15 minutes (same email and connection), 20 in 1 hour (same email), 30 in 15 minutes (same connection). lib/login-limits.ts is the only file that uses the secret key. Without the key, nobody can log in.
+  - Shared form pieces: components/use-checks.ts, components/password-field.tsx and lib/checks.ts.
+
+## Running the tests
+
+- npm test: the rent calculation and the connection address.
+- npm run test:browser: every browser check, in about 1 minute. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, theme, opening, timing). widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. Pictures and logs go in test-results.
+- tests/rules.sql and tests/privacy.test.ts: the database rules, as described in step 3.
+
 ## Next
 
-1. Step 4 starts with the light and dark theme. Tell Belmont the plan first and wait for his yes.
+1. Step 5, on the branch claude/step-5-owner.
+2. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
+3. Before showing the demo to anyone, change the sample owner's email in Supabase back to owner@example.com. It is a real address only while the reset email is tested.
+
+## Before real users
+
+- Choose an email service, because Supabase's free one only reaches Belmont. Figures checked on 29 December 2026, check them again before choosing:
+  - Resend: free for 3,000 emails a month and 100 a day. It needs our own domain (a web address we own) before it can write to other people.
+  - Brevo: free for 300 emails a day, with a "Sent with Brevo" mark. Our own domain is recommended.
+  - A domain is a yearly cost, often about $10 to $15. Suggestion: buy one domain and use Resend.
+- Add an "are you human" check to log in and forgot password. Supabase supports Cloudflare Turnstile. It also covers someone who skips our app and asks Supabase directly, where our own limits do not count.
+- Send each visitor's real connection address to Supabase (the Sb-Forwarded-For header), so its limits work per person. Today all visitors share the address of Vercel's server. It must be turned on in Supabase under Authentication > Rate Limits, and it needs the secret key, so it changes the rule that the key is only used to count log in tries. Ask Belmont first.
 
 ## Known problems
 
+- While the log in circle grows (0.4 seconds), the browser does not take taps. The page underneath is already loaded.
+- Our house photos are small (810 and 580 points wide), so on very sharp phone screens the log in photo is a little soft. Bigger photos would fix it.
 - Not drawn in Figma: the owner's Rent list, the "Sign" button, the "See receipt photo" link and every computer layout. See PROJECT.md.
 - Vercel is connected (free plan). The main address shows the main branch and is public. Each other branch gets its own preview link.
 - New sign-ups are turned off in Supabase. Turn them on again in step 8.
 - The owner cannot make a new tenancy yet, and visitors cannot send a viewing or an application. The server does this in steps 8 and 9.
 - The first signature locks a contract. If the other side then wants a change, step 9 needs a way to start a new contract.
-- Supabase's security check gives one warning: leaked password protection is off. It needs the paid plan. In step 4, ask for longer passwords instead.
-- Preview links on Vercel ask for a Vercel log in by default, so for now only Belmont can open them.
+- Supabase's free email service only sends to members of the Supabase team (Belmont's own email), only a few an hour, and does not let us change the wording of the emails.
+- Counting wrong passwords inside Supabase needs a paid plan, so the app counts them itself. Someone who guesses on purpose can lock another person out for up to an hour. The reset link still works then.
+- Step 9: the database does not allow "Moved out" to be undone yet, and an owner can still write contract terms that differ from the tenancy. Both rules need a migration.
+- Supabase's security check gives one warning: leaked password protection is off. It needs the paid plan. We ask for at least 10 characters instead. It also notes that private.login_tries has no rules. That is on purpose: nobody may read it.
+- Preview links on Vercel ask for a Vercel log in by default, so for now only Belmont can open them. A reset link opened inside Gmail meets that page first and may lose its tokens. Turn the Vercel log in off for previews while testing, or test on the main address.
 - Not tested in Safari (iPhone) yet.
 - The back and plus buttons on the test page do nothing. The real screens use them later.

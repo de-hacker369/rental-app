@@ -109,7 +109,14 @@ begin
     (808, 'owner', 'update costs set amount = 2 where note = ''Roof''', '1'),
     (809, 'owner', 'delete from costs where note = ''Roof''', '1'),
     (810, 'owner2', 'select from payments', '0'),
-    (811, 'owner2', 'update units set property_id = {sinza}', 'permission denied')
+    (811, 'owner2', 'update units set property_id = {sinza}', 'permission denied'),
+    -- Counting log in tries: only the app's server
+    (901, 'visitor', 'select start_login_try(''x'', ''x'')', 'permission denied'),
+    (902, 'owner', 'select start_login_try(''x'', ''x'')', 'permission denied'),
+    (903, 'rehema', 'select forget_login_try(1, true)', 'permission denied'),
+    (904, 'owner', 'select from private.login_tries', 'permission denied'),
+    (905, 'visitor', 'delete from private.login_tries', 'permission denied'),
+    (906, 'server', 'select start_login_try(''x'', ''x'')', '1')
   ) as v (nr, who, sql, wanted) order by nr loop
     total := total + 1;
     q := c.sql;

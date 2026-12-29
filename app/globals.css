@@ -1,16 +1,72 @@
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"] *));
 
+/* Light colours. "paper" keeps them in the dark theme too: contracts and printed pages stay white. */
+:root,
+.paper {
+  color-scheme: light;
+  --ink: #12363c;
+  --soft: #43626a;
+  --accent: #0f766e; /* teal words, icons and outlines */
+  --page: #eef5f6;
+  --card: #ffffff;
+  --late: #c2255c;
+  --paid: #0f766e;
+  --confirm: #7fe0d4;
+  --confirm-edge: #0f766e;
+  --line: #d9e6e8;
+  --edge: #bcd3d6;
+  --field: #688c91; /* darker than Figma on purpose */
+  --bar-edge: transparent;
+}
+
+/* Dark colours: deep teal, never pure black. The script in lib/theme.ts sets data-theme. */
+@media screen {
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --ink: #e8f2f3;
+    --soft: #a9c4c9;
+    --accent: #6fd3c6;
+    --page: #08242c;
+    --card: #11343e;
+    --late: #ff85ab;
+    --paid: #1f9c8d;
+    --confirm: #8becdf;
+    --confirm-edge: #ffffff;
+    --line: #3a626c;
+    --edge: #4a7580;
+    --field: #7ba3aa;
+    --bar-edge: rgb(255 255 255 / 14%);
+  }
+}
+
+/* Three layouts: a phone, a tablet from 600 px (sm:) and a computer from 900 px (lg:). */
 @theme {
-  --color-ink: #12363c;
-  --color-soft: #43626a;
-  --color-teal: #0f766e;
+  --breakpoint-*: initial;
+  --breakpoint-sm: 37.5rem;
+  --breakpoint-lg: 56.25rem;
+  --breakpoint-xl: 75rem;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-accent: var(--accent);
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-late: var(--late); /* rent that is owed, and errors, only */
+  --color-paid: var(--paid);
+  --color-confirm: var(--confirm);
+  --color-confirm-edge: var(--confirm-edge);
+  --color-line: var(--line);
+  --color-edge: var(--edge); /* button borders */
+  --color-field: var(--field); /* form field borders */
+  --color-bar-edge: var(--bar-edge);
+
+  /* The same in both themes */
+  --color-teal: #0f766e; /* main buttons, always with white words */
   --color-bar: #0b3b46;
-  --color-page: #eef5f6;
-  --color-late: #c2255c; /* rent that is owed, and errors, only */
-  --color-aqua: #7fe0d4; /* "to confirm" */
-  --color-line: #d9e6e8;
-  --color-edge: #bcd3d6; /* button borders */
-  --color-field: #688c91; /* form field borders, darker than Figma on purpose */
+  --color-aqua: #7fe0d4; /* highlights on the dark menu bar */
   --color-glass: rgb(8 46 58 / 65%);
 
   --font-title: var(--font-cinzel), serif;
@@ -18,17 +74,69 @@
 }
 
 body {
-  background: var(--color-page);
-  color: var(--color-ink);
+  background: var(--page);
+  color: var(--ink);
+}
+
+/* Never one word alone on the last line of a title. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* Photos that fade softly into the page colour, in both themes. */
+.fade-down {
+  mask-image: linear-gradient(black 45%, transparent);
+}
+
+@media (min-width: 480px) {
+  .fade-down {
+    mask-image: linear-gradient(black 45%, transparent), linear-gradient(to right, transparent, black 22%, black 78%, transparent);
+    mask-composite: intersect;
+  }
+}
+
+.fade-side {
+  mask-image: linear-gradient(to right, transparent, black 34%, black 86%, transparent), linear-gradient(transparent, black 9%, black 84%, transparent);
+  mask-composite: intersect;
+}
+
+.paper {
+  background: var(--card);
+  color: var(--ink);
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-teal);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
 .on-dark :focus-visible {
-  outline-color: var(--color-aqua);
+  outline-color: #7fe0d4;
+}
+
+/* Chrome paints fields that it fills in blue-grey. Keep our own colours. */
+input:autofill,
+input:autofill:hover,
+input:autofill:focus {
+  -webkit-text-fill-color: var(--ink);
+  caret-color: var(--ink);
+  box-shadow: inset 0 0 0 100px var(--card);
+}
+
+/* Tick box: our own, because the browser's one is grey in the dark theme. */
+.tick-box {
+  appearance: none;
+  border: 1.5px solid var(--field);
+  border-radius: 6px;
+  background: var(--card) center / 16px no-repeat;
+}
+
+.tick-box:checked {
+  border-color: transparent;
+  background-color: #0f766e;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 11.5L9 16L17.5 6.5'/%3E%3C/svg%3E");
 }
 
 /* Press down: the button moves down slightly while it is held. */
@@ -64,6 +172,23 @@ body {
   }
 }
 
+/* Show or hide a password: the eye opens and closes. */
+.eye-open,
+.eye-closed {
+  transform-origin: 11px 11px;
+  transition: transform 200ms ease-out, opacity 120ms ease-out;
+}
+
+[data-eye="closed"] .eye-open {
+  transform: scaleY(0.1);
+  opacity: 0;
+}
+
+[data-eye="open"] .eye-closed {
+  transform: scaleY(0.3);
+  opacity: 0;
+}
+
 /* Error shake. Two copies of one shake: switching from one name to the other
    makes the browser play it again on every new error. */
 [data-shake="a"] {
@@ -84,14 +209,143 @@ body {
   40%, 80% { transform: translateX(6px); }
 }
 
+/* Theme change: the new theme spreads in a circle from the button. */
+::view-transition {
+  pointer-events: none;
+}
+
+[data-spreading]::view-transition-old(root) {
+  animation: none;
+}
+
+[data-spreading]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: spread 500ms ease-in-out;
+}
+
+@keyframes spread {
+  from {
+    clip-path: circle(0 at var(--spread-x) var(--spread-y));
+  }
+  to {
+    clip-path: circle(var(--spread-size) at var(--spread-x) var(--spread-y));
+  }
+}
+
+/* Log in: the button shrinks into a ball while the server checks. A wrong password turns it back. */
+.log-in-ball {
+  clip-path: inset(0 round 15px);
+  transition: clip-path 200ms ease-in-out;
+}
+
+.log-in-words,
+.log-in-spinner {
+  transition: opacity 120ms ease-out;
+}
+
+.log-in-spinner {
+  opacity: 0;
+}
+
+[aria-disabled="true"] > .log-in-ball {
+  clip-path: inset(0 calc(50% - 27px) round 27px);
+}
+
+[aria-disabled="true"] .log-in-words {
+  opacity: 0;
+}
+
+[aria-disabled="true"] .log-in-spinner {
+  opacity: 1;
+  animation: spin 800ms linear infinite;
+}
+
+/* When the next page is ready, the ball grows and the page opens inside it.
+   React starts this only then, so it never makes a ready page wait. */
+@property --hole {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+:root:active-view-transition-type(log-in)::view-transition-old(root) {
+  animation: none;
+}
+
+:root:active-view-transition-type(log-in)::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: spread 320ms 80ms ease-in both;
+}
+
+::view-transition-old(.log-in-ball) {
+  display: none;
+}
+
+::view-transition-group(.log-in-ball) {
+  inset: 0;
+  width: auto;
+  height: auto;
+  transform: none;
+  background: #0f766e;
+  mask-image: radial-gradient(circle at var(--spread-x) var(--spread-y), transparent calc(var(--hole) - 1px), black var(--hole));
+  animation: ball-grows 320ms ease-in both, ball-opens 320ms 80ms ease-in both;
+}
+
+@keyframes ball-grows {
+  from {
+    clip-path: circle(27px at var(--spread-x) var(--spread-y));
+  }
+  to {
+    clip-path: circle(var(--spread-size) at var(--spread-x) var(--spread-y));
+  }
+}
+
+@keyframes ball-opens {
+  from {
+    --hole: 0px;
+  }
+  to {
+    --hole: var(--spread-size);
+  }
+}
+
 /* Reduce motion: no movement. Words, ticks, colours and messages stay. */
 @media (prefers-reduced-motion: reduce) {
   .press,
+  .eye-open,
+  .eye-closed,
   .spinner,
   .tick,
-  [data-shake] {
+  [data-shake],
+  .log-in-ball,
+  .log-in-words,
+  .log-in-spinner {
     animation: none;
     transition: none;
+  }
+
+  /* The button keeps its shape and says "Logging in". The page opens at once. */
+  [aria-disabled="true"] > .log-in-ball {
+    clip-path: inset(0 round 15px);
+  }
+
+  [aria-disabled="true"] .log-in-words {
+    opacity: 1;
+  }
+
+  [aria-disabled="true"] .log-in-spinner {
+    opacity: 0;
+    animation: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  ::view-transition-group(.log-in-ball) {
+    display: none;
   }
 
   .press:active:not([aria-disabled="true"]) {

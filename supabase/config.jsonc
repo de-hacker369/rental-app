@@ -1,0 +1,27 @@
+{
+  // Only for the practice copy that tests/practice.sh starts on one computer. It never touches the real project.
+  // The log in settings match the ones Belmont sets in Supabase, except the email limits, which are higher for testing.
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "rental-app-practice",
+  "api": { "enabled": true, "port": 24321, "schemas": ["public"], "max_rows": 1000 },
+  "db": {
+    "port": 24322,
+    "major_version": 17,
+    "seed": { "enabled": true, "sql_paths": ["./seed.sql"] }
+  },
+  "realtime": { "enabled": false },
+  "studio": { "enabled": false },
+  "local_smtp": { "enabled": true, "port": 24324 },
+  "storage": { "enabled": true },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://localhost:3100",
+    "additional_redirect_urls": ["http://localhost:3100/new-password"],
+    "enable_signup": false,
+    "minimum_password_length": 10,
+    "rate_limit": { "email_sent": 1000, "sign_in_sign_ups": 1000, "token_verifications": 1000, "token_refresh": 1000 },
+    "email": { "enabled": true, "max_frequency": "8s", "otp_expiry": 3600 }
+  },
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false }
+}
