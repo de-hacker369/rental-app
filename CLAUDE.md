@@ -137,6 +137,8 @@ Rules:
 - From now on, keep the words of new screens easy to translate into Swahili: whole sentences, each in one place, never glued together from small pieces.
 - Build each step on a separate branch. Merge it into main only after Belmont approves the step.
 - Belmont has a property of their own on the real project, next to the sample data. Never delete, change or copy it, also not when the sample data is put back, and never write its name, details or photos in this repository. A sample property has an id that starts with a0000000-0000-4000-8000. supabase/seed.sql refuses to run where any other property exists. Never run it on the real project.
+- On the real project the log ins of Amina, Rehema, Baraka, Asha and Juma are for Belmont's testers. Never change or remove their passwords or emails. Do every test on the practice copy.
+- There is one owner in the app: Amina, with all the homes. A second owner exists only on the practice copy, for the tests that keep owners apart.
 - Never write a step number of PLAN.md inside the app. Testers do not know our steps. Write "Coming soon". npm run test:browser checks it.
 - The app can be added to the home screen, where it has no address bar and no back button. So every page is in the menu or has its own way back, and a private file opens on a page inside the app, not in a new tab. npm run test:browser checks it.
 - This repository is public for now, so everything committed can be read by anyone. Belmont will make it private before production.

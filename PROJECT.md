@@ -48,7 +48,7 @@ Belmont added 6, 7 and 9 on 29 December 2026. This list is closed again. New ide
 
 ## Version 1 has one owner
 
-Decided by Belmont on 30 December 2026: version 1 has one owner, his homes, his tenants and visitors. More owners and a super admin are in Later. The rules in the database that separate owners stay, and the tests keep checking them with a second fake owner.
+Decided by Belmont on 30 December 2026: version 1 has one owner, his homes, his tenants and visitors. More owners and a super admin are in Later. The rules in the database that separate owners stay, and the tests keep checking them with a second fake owner, who exists only on the practice copy. On the real project Amina is the only owner, with all the homes, also Belmont's own. The first testers are Belmont's family.
 
 ## Later
 
