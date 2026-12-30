@@ -16,6 +16,7 @@ All names, homes and figures are examples. Computer pages are drawn 1440 wide (t
 | visitor-welcome-step-7 | Visitors' first page | Step 7, not now |
 | visitor-homes-and-filters-step-7 | Homes to rent with filters | Step 7, not now |
 | log-in-computer-light, -dark | New log in page for a computer. Approved 31 December 2026 | Step 7 |
+| phone-guest-chooses-an-area | Phone: choose an area, the homes there, and what to show when nothing is free there. Counts are examples | Step 7 |
 | phone-log-in-and-home-for-guests | Phone: the button for guests, and a home page with "Near this home" | Step 7 |
 | log-in-tall-screen-light-and-dark | The same page on a tall screen, such as "Desktop site" on a phone (980 wide) | Step 7 |
 
