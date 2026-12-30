@@ -428,6 +428,7 @@ async function calm(browser) {
   putBack();
   const { context, page } = await open(browser, "owner", { reducedMotion: "reduce" });
   await go(page, "/owner");
+  await confirmOf(page).evaluate((button) => button.scrollIntoView({ block: "center" }));
   const box = await confirmOf(page).boundingBox();
   await page.mouse.move(box.x + 60, box.y + 20);
   await page.mouse.down();

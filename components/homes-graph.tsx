@@ -131,7 +131,7 @@ export function HomesGraph({ months, totals, homes, best, slowest }: HomesGraphP
             <Icon name="next" />
           </button>
         </div>
-        <ul className="grid gap-x-6 sm:grid-cols-2">
+        <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
           {homes.map((home) => {
             const { profit, words, cost } = home.months[month];
             return (

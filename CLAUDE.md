@@ -96,7 +96,7 @@ Use only these five, the icons and loading below, the theme change and the log i
 - Press down: every main button moves down slightly when tapped.
 - Load to check: "Send to the owner", "Send request" and "Save property" show a spinner, then a tick. Show the tick only after the server says it saved. Block a second tap while it loads.
 - Hold to confirm: the owner holds "Confirm" on a payment for about 1 second while the button fills. Letting go early cancels it. A normal tap, a keyboard press or a screen reader opens an "Are you sure?" box with Confirm and Cancel instead.
-- "Send to [tenant]" (Not received) and "Save the correction" show the same spinner, then the next page opens.
+- "Send to [tenant]" (Not received) and "Save the correction", "Save cost" and "Save the changes" show the same spinner, then the next page opens.
 - Copied: "Copy" on a private link changes to a tick and "Copied" for 2 seconds.
 - Error shake: a short shake for a wrong password or a missing payment reference, always with a written message.
 
@@ -128,7 +128,7 @@ Rules:
 ## Must follow
 
 - Write the code ourselves. Do not use website generators (WeInc, B12) while building.
-- Do one step of PLAN.md at a time, in the order written at the top of PLAN.md (step 10 comes before 7). Test it and show Belmont before starting the next.
+- Do one step of PLAN.md at a time, in the order written at the top of PLAN.md (step 10, "Edit property" and step 9 come before 7). Test it and show Belmont before starting the next.
 - Commit to Git before each step.
 - Build each step on a separate branch. Merge it into main only after Belmont approves the step.
 - This repository is public for now, so everything committed can be read by anyone. Belmont will make it private before production.
@@ -149,7 +149,7 @@ Rules:
 - Never end a tenancy automatically. Only the owner does it, with a date and a reason that the tenant can see.
 - Costs and profit are for the owner only. Block tenants and visitors in the database, not only on the screen.
 - The owner never sees or sets a tenant's password.
-- Step 10 follows the 4 pictures in docs/step-10, approved by Belmont on 30 December 2026, and the Money page rules in PROJECT.md. Build it only after his yes to the plan.
+- Step 10 follows the 4 pictures in docs/step-10, approved by Belmont on 30 December 2026, and the Money page rules in PROJECT.md. The numbers in the pictures are older than the figures in PROJECT.md. The figures come only from lib/money.ts, which counts payments through lib/rent.ts.
 - The moved out screens are not in Figma. Show Belmont a picture of each and wait for his yes before building it.
 - "Not received" always needs a reason, and the tenant must see it.
 - Store only hashes of invite links and private viewing links. A private link opens one request and nothing else.
