@@ -138,7 +138,8 @@ Moved out:
 - After move-out, days late stop counting. The unpaid amount stays.
 - The home becomes empty and can go on the public list again.
 - The tenant can still read old receipts and the contract, but cannot add payments. Unpaid rent stays on record. If he pays old rent later, the owner records it and the tenant can see it.
-- If he paid ahead, the app shows the unused amount. The two of them settle it outside the app.
+- Rent that is already paid is not refundable. If a tenant pays for 6 months and chooses to leave after 3, the owner keeps all of it (decided by Belmont on 30 December 2026; this replaces "they settle it outside the app"). The app shows both sides which months were paid but not used, with the words "not refundable".
+- The contract says this clearly, so the tenant reads it before signing (step 9). The lawyer checks it before real users, also for when the owner ends the tenancy or the home cannot be lived in.
 - Payments and contracts are never deleted. The owner never sees or sets a tenant's password.
 - "Moved out" always asks "Are you sure?". The owner can undo it for 7 days, but only if the home has no new tenant. Both sides can see that it was undone, and when. The database refuses this now, so step 9 needs a careful change to its rules and a place to keep the undo.
 - The rent, dates and names in a contract must always match the tenancy. In step 9 the database fills them in from the tenancy, so nobody can type different ones.
@@ -170,7 +171,7 @@ Money page, how it looks and works (decided by Belmont on 30 December 2026, pict
 - The small bars of all homes use one scale, the same above and below zero.
 - 12 months fit on a 360 px phone without tiny text.
 - Deleting a cost asks "Are you sure?". A cost's date cannot be in the future. Two taps never save a cost twice, and a lost answer works like it does for payments.
-- Paid rent fills the oldest rent month first and is spread by days. Numbers stay exact and are rounded only on the screen. Rent paid ahead for time after the tenant moved out does not count.
+- Paid rent fills the oldest rent month first and is spread by days. Numbers stay exact and are rounded only on the screen. Rent paid ahead for time after the tenant moved out: Belmont first said that it does not count, then on 30 December 2026 that it is not refundable. Suggested, waits for his yes: it counts in the months it was paid for, because the owner keeps it.
 - "Empty" means that no tenant lived there. If a tenant lives there but has not paid, the words are "not paid".
 - A property with rooms adds up the empty months of its rooms. The reason line names the biggest causes first.
 - No rent in the period: a clear sentence and no percentage. Nothing to compare with: "No earlier figures yet". A new owner with no homes or costs sees a friendly empty page.
