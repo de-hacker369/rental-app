@@ -108,6 +108,8 @@ async function journey(browser) {
 async function searching(browser) {
   const { context, page } = await open(browser, computer);
   await go(page, "/");
+  const top = await page.locator("nav[aria-label='Main menu']").innerText();
+  ok("computer: a guest sees Log in at the top, and no Account", top.includes("Log in") && !top.includes("Account"), top);
   const field = page.getByLabel("Where do you want to live?");
   await field.click();
   ok("search: the areas with free homes show at once", (await page.locator("[role=option]").count()) === Number(sql(`select count(distinct p.area) from ${listed}`)), await page.locator("[role=option]").allInnerTexts());
@@ -239,6 +241,7 @@ async function loggedIn(browser) {
       await page.getByRole("heading", { name: "Modern living in Dar" }).waitFor();
       const words = await page.locator("nav[aria-label='Main menu']").innerText();
       ok(`${area}: the list has a way back to their own pages, and no Log in`, words.includes(area === "tenant" ? "My rent" : "My homes") && !words.includes("Log in"), words);
+      ok(`${area}: Account is at the top, because they are logged in`, words.includes("Account"), words);
       ok(`${area}: everyone sees the same list`, (await page.locator("main [data-list]").getByRole("status").innerText()) === `${sql(`select count(*) from ${listed}`)} homes free`);
       await context.close();
     }),

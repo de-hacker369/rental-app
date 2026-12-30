@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { homeLabel, homeWords, rentShort, rentWords, whoWords } from "@/lib/home-words";
 import type { Home } from "@/lib/homes";
+import { widePhoto } from "@/lib/wide-photo";
 
 type CardProps = { children: ReactNode; className?: string };
 
@@ -62,9 +63,11 @@ type PhotoTopProps = {
 
 /** A photo across the top of a page, with a glass card on it. On a phone it reaches the edges of the screen. Without a photo it is plain teal. */
 export function PhotoTop({ photo, photoPosition, buttons, children, className = "h-[222px]" }: PhotoTopProps) {
+  const wide = photo && widePhoto(photo);
   return (
     <header className={`relative -mx-4 -mt-8 flex flex-col justify-between overflow-hidden bg-bar p-4 sm:mx-0 sm:mt-0 sm:h-[280px] sm:rounded-[26px] ${className}`}>
-      {photo && <Image src={photo} alt="" fill preload sizes="(min-width: 900px) 1040px, 100vw" className="object-cover" style={{ objectPosition: photoPosition }} />}
+      {photo && <Image src={photo} alt="" fill preload={wide === photo} sizes="(min-width: 900px) 1040px, 100vw" className={`object-cover ${wide === photo ? "" : "lg:hidden"}`} style={{ objectPosition: photoPosition }} />}
+      {wide && wide !== photo && <Image src={wide} alt="" fill sizes="(min-width: 900px) 1040px, 1px" className="hidden object-cover object-[50%_40%] lg:block" />}
       <div className="relative flex justify-between">{buttons}</div>
       <GlassCard className="relative rounded-[22px] px-5 sm:max-w-[420px]">{children}</GlassCard>
     </header>

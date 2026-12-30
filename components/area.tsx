@@ -15,9 +15,9 @@ import { TopBar } from "./top-bar";
 
 type Looker = "owner" | "tenant" | null;
 const homes: MenuItem = { label: "Homes", icon: "home", href: "/homes" };
-/** Someone who is logged in gets a way back to their own pages. */
+/** Someone who is logged in gets a way back to their own pages. On a computer, a guest has "Log in" and the theme button instead of Account. */
 const visitorItems: Record<NonNullable<Looker> | "guest", MenuItem[]> = {
-  guest: [homes, { label: "My rent", icon: "rent", href: "/log-in", only: "bottom" }, { label: "Account", icon: "user", href: "/account" }],
+  guest: [homes, { label: "My rent", icon: "rent", href: "/log-in", only: "bottom" }, { label: "Account", icon: "user", href: "/account", only: "bottom" }],
   owner: [homes, { label: "My homes", icon: "key", href: "/owner" }, { label: "Account", icon: "user", href: "/owner/account" }],
   tenant: [homes, { label: "My rent", icon: "rent", href: "/tenant" }, { label: "Account", icon: "user", href: "/tenant/account" }],
 };
