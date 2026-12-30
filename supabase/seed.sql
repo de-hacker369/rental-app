@@ -10,7 +10,7 @@ end $$;
 
 truncate public.costs, public.signatures, public.contracts, public.payments, public.tenancies, public.applications,
   public.viewings, public.invites, public.photos, public.units, public.property_locations, public.properties,
-  public.phone_numbers, public.profiles;
+  public.phone_numbers, public.photo_folders, public.profiles;
 
 create temporary table people (key text primary key, name text, phone text, role text);
 insert into people values
@@ -70,7 +70,7 @@ from (values
   ('10', 'Mbezi House', 'Whole house', 3, 2, true, 600000, 6, null, false),
   ('20', 'Kigamboni House', 'Whole house', 2, 1, true, 350000, 3, null, false),
   ('31', 'Sinza Rooms', 'Room 1', 1, 1, false, 150000, 3, null, false),
-  ('32', 'Sinza Rooms', 'Room 2', 1, 1, false, 150000, 1, null, false),
+  ('32', 'Sinza Rooms', 'Room 2', 1, 1, false, 150000, 3, null, false),
   ('33', 'Sinza Rooms', 'Room 3', 1, 1, false, 150000, 3, null, false),
   ('40', 'Tegeta House', 'Whole house', 3, 2, true, 500000, 3, '2027-01-01', true),
   ('50', 'Mikocheni Apartment', 'Whole apartment', 2, 1, false, 700000, 6, null, true)
@@ -80,6 +80,7 @@ join public.properties p on p.name = v.property;
 insert into public.photos (property_id, path, caption, position)
 select p.id, '/photos/' || v.file || '.jpg', v.caption, v.position
 from (values
+  ('Mbezi House', 'mbezi-house', 'Outside', 1),
   ('Tegeta House', 'tegeta-house', 'Outside', 1), ('Tegeta House', 'living-room', 'Living room', 2),
   ('Tegeta House', 'bedroom', 'Bedroom', 3), ('Tegeta House', 'kitchen', 'Kitchen', 4),
   ('Kigamboni House', 'kigamboni-house', 'Outside', 1), ('Sinza Rooms', 'sinza-rooms', 'Outside', 1),
@@ -89,12 +90,12 @@ from (values
 create temporary table stays (n text, tenant text, unit text, start_on date, end_on date, rent int, months int, paid_months int, moved_out_on date, reason text);
 insert into stays values
   ('01', 'asha', '10', '2026-12-01', '2027-11-30', 600000, 6, 6, null, null),
-  ('02', 'juma', '20', '2026-03-19', '2027-03-18', 350000, 3, 9, null, null),
+  ('02', 'juma', '20', '2026-02-01', '2027-01-31', 350000, 3, 12, null, null),
   ('03', 'neema', '31', '2026-11-01', '2027-10-31', 150000, 3, 3, null, null),
-  ('04', 'baraka', '32', '2026-09-01', '2027-08-31', 150000, 1, 3, null, null),
+  ('04', 'baraka', '32', '2026-09-01', '2027-08-31', 150000, 3, 3, null, null),
   ('05', 'rehema', '33', '2026-10-01', '2027-09-30', 150000, 3, 3, null, null),
   ('06', 'halima', '10', '2025-04-01', '2026-09-30', 600000, 6, 18, '2026-09-30', 'Moved to another city'),
-  ('07', 'salim', '20', '2025-03-19', '2026-03-18', 350000, 3, 12, '2026-03-18', 'Contract ended'),
+  ('07', 'salim', '20', '2025-02-01', '2026-01-31', 350000, 3, 12, '2026-01-31', 'Contract ended'),
   ('08', 'pendo', '31', '2025-01-01', '2026-06-30', 150000, 3, 18, '2026-06-30', 'Contract ended'),
   ('09', 'zawadi', '32', '2025-02-01', '2026-07-31', 150000, 3, 18, '2026-07-31', 'Moved closer to work'),
   ('10', 'musa', '33', '2025-01-01', '2026-09-30', 150000, 3, 21, '2026-09-30', 'Contract ended'),

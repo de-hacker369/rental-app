@@ -39,7 +39,7 @@ function parts(date: CalendarDate) {
 }
 
 /** Counts days in UTC, where every day has 24 hours, and never reads the device's time zone. */
-function toDayNumber(date: CalendarDate) {
+export function toDayNumber(date: CalendarDate) {
   const { year, month, day } = parts(date);
   const number = Date.UTC(year, month - 1, day) / DAY;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || toDate(number) !== date) {
@@ -57,14 +57,14 @@ function toDate(dayNumber: number): CalendarDate {
  * The day number on which a rent month starts. Month 0 starts on the first day.
  * A tenancy that starts on the 31st uses the last day of shorter months.
  */
-function monthStart(start: CalendarDate, month: number) {
+export function monthStart(start: CalendarDate, month: number) {
   const first = parts(start);
   const lastDay = new Date(Date.UTC(first.year, first.month + month, 0)).getUTCDate();
   return Date.UTC(first.year, first.month - 1 + month, Math.min(first.day, lastDay)) / DAY;
 }
 
 /** How many rent months have started, counting one that starts on this very day. */
-function monthsStarted(start: CalendarDate, day: number) {
+export function monthsStarted(start: CalendarDate, day: number) {
   const first = parts(start);
   const now = parts(toDate(day));
   const months = (now.year - first.year) * 12 + now.month - first.month;
@@ -78,7 +78,7 @@ function checkWholeNumber(name: string, value: number, least: number) {
 }
 
 /** The confirmed payments that count. A confirmed correction replaces the payment it corrects. */
-function countedPayments(payments: Payment[]) {
+export function countedPayments(payments: Payment[]) {
   const confirmed = payments.filter((payment) => payment.status === "confirmed");
   const ids = new Set(payments.map((payment) => payment.id));
   const replaced = new Set<string>();

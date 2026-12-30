@@ -17,23 +17,26 @@ function confirmed(...amounts: number[]): Payment[] {
 
 // "end" is the contract's end date. The calculation must ignore it.
 const asha = { start: "2026-12-01", end: "2027-11-30", rent: 600_000, monthsPerPayment: 6 };
-const juma = { start: "2026-03-19", end: "2027-03-18", rent: 350_000, monthsPerPayment: 3 };
+const juma = { start: "2026-02-01", end: "2027-01-31", rent: 350_000, monthsPerPayment: 3 };
 const neema = { start: "2026-11-01", end: "2027-10-31", rent: 150_000, monthsPerPayment: 3 };
-const baraka = { start: "2026-09-01", end: "2027-08-31", rent: 150_000, monthsPerPayment: 1 };
+const baraka = { start: "2026-09-01", end: "2027-08-31", rent: 150_000, monthsPerPayment: 3 };
 const rehema = { start: "2026-10-01", end: "2027-09-30", rent: 150_000, monthsPerPayment: 3 };
+// Made up, and not in the app: rent that starts in the middle of a month.
+const midMonth = { start: "2026-03-19", end: "2027-03-18", rent: 350_000, monthsPerPayment: 3 };
 const joyce = { start: "2025-01-01", end: "2026-09-30", rent: 500_000, monthsPerPayment: 3, movedOutOn: "2026-09-30" };
 
-const jumaPaid = confirmed(1_050_000, 1_050_000, 1_050_000);
-const barakaPaid = confirmed(150_000, 150_000, 150_000);
+const jumaPaid = confirmed(1_050_000, 1_050_000, 1_050_000, 1_050_000);
+const midMonthPaid = confirmed(1_050_000, 1_050_000, 1_050_000);
+const barakaPaid = confirmed(450_000);
 const rehemaPaid = [payment(450_000), payment(450_000, "waiting")];
 
 type Case = [name: string, tenancy: Tenancy, payments: Payment[], paidUntil: string, daysLate: number, owed: number];
 
 const tenants: Case[] = [
   ["Asha", asha, confirmed(3_600_000), "2027-05-31", 0, 0],
-  ["Juma", juma, jumaPaid, "2026-12-18", 10, 1_050_000],
+  ["Juma", juma, jumaPaid, "2027-01-31", 0, 0],
   ["Neema", neema, confirmed(450_000), "2027-01-31", 0, 0],
-  ["Baraka", baraka, barakaPaid, "2026-11-30", 28, 150_000],
+  ["Baraka", baraka, barakaPaid, "2026-11-30", 28, 450_000],
   ["Rehema", rehema, rehemaPaid, "2026-12-31", 0, 0],
   ["Joyce, moved out", joyce, confirmed(...Array(7).fill(1_500_000)), "2026-09-30", 0, 0],
 ];
@@ -43,9 +46,9 @@ describe("the tenants in PROJECT.md", () => {
     expect(rentStatus(tenancy, payments, today)).toEqual({ paidUntil, daysLate, owed });
   });
 
-  test("still owed on the dashboard is 1,200,000", () => {
+  test("still owed on the dashboard is 450,000", () => {
     const total = tenants.reduce((sum, [, tenancy, payments]) => sum + rentStatus(tenancy, payments, today).owed, 0);
-    expect(total).toBe(1_200_000);
+    expect(total).toBe(450_000);
   });
 });
 
@@ -55,15 +58,15 @@ describe("payments", () => {
   });
 
   test("a payment that was not received does not count", () => {
-    const payments = [...jumaPaid, payment(1_050_000, "not received")];
-    expect(rentStatus(juma, payments, today)).toEqual(rentStatus(juma, jumaPaid, today));
+    const payments = [...midMonthPaid, payment(1_050_000, "not received")];
+    expect(rentStatus(midMonth, payments, today)).toEqual(rentStatus(midMonth, midMonthPaid, today));
   });
 
   test("a part payment lowers what is owed, and only full months move paid until", () => {
-    expect(rentStatus(juma, [...jumaPaid, ...confirmed(100_000)], today)).toEqual({
+    expect(rentStatus(midMonth, [...midMonthPaid, ...confirmed(100_000)], today)).toEqual({
       paidUntil: "2026-12-18", daysLate: 10, owed: 950_000,
     });
-    expect(rentStatus(juma, [...jumaPaid, ...confirmed(400_000)], today)).toEqual({
+    expect(rentStatus(midMonth, [...midMonthPaid, ...confirmed(400_000)], today)).toEqual({
       paidUntil: "2027-01-18", daysLate: 0, owed: 650_000,
     });
   });
@@ -105,7 +108,7 @@ describe("corrections", () => {
   });
 
   test("other payments still count", () => {
-    expect(rentStatus(juma, [...jumaPaid, payment(0, "confirmed", jumaPaid[2])], today).owed).toBe(2_100_000);
+    expect(rentStatus(midMonth, [...midMonthPaid, payment(0, "confirmed", midMonthPaid[2])], today).owed).toBe(2_100_000);
   });
 
   test("a correction that is not confirmed changes nothing", () => {
@@ -127,38 +130,38 @@ describe("when rent becomes due", () => {
   });
 
   test("the whole payment period is owed from its first day, and is late the day after", () => {
-    expect(rentStatus(juma, jumaPaid, "2026-12-18")).toMatchObject({ daysLate: 0, owed: 0 });
-    expect(rentStatus(juma, jumaPaid, "2026-12-19")).toMatchObject({ daysLate: 0, owed: 1_050_000 });
-    expect(rentStatus(juma, jumaPaid, "2026-12-20")).toMatchObject({ daysLate: 1, owed: 1_050_000 });
+    expect(rentStatus(midMonth, midMonthPaid, "2026-12-18")).toMatchObject({ daysLate: 0, owed: 0 });
+    expect(rentStatus(midMonth, midMonthPaid, "2026-12-19")).toMatchObject({ daysLate: 0, owed: 1_050_000 });
+    expect(rentStatus(midMonth, midMonthPaid, "2026-12-20")).toMatchObject({ daysLate: 1, owed: 1_050_000 });
   });
 
   test("rent keeps counting after the contract's end date", () => {
-    // Juma's contract ends on 18 March 2027 and he has not moved out.
-    expect(rentStatus(juma, jumaPaid, "2027-03-18")).toMatchObject({ daysLate: 89, owed: 1_050_000 });
-    expect(rentStatus(juma, jumaPaid, "2027-03-19")).toMatchObject({ daysLate: 90, owed: 2_100_000 });
-    expect(rentStatus(juma, jumaPaid, "2027-07-01")).toMatchObject({ daysLate: 194, owed: 3_150_000 });
+    // The contract ends on 18 March 2027 and the tenant has not moved out.
+    expect(rentStatus(midMonth, midMonthPaid, "2027-03-18")).toMatchObject({ daysLate: 89, owed: 1_050_000 });
+    expect(rentStatus(midMonth, midMonthPaid, "2027-03-19")).toMatchObject({ daysLate: 90, owed: 2_100_000 });
+    expect(rentStatus(midMonth, midMonthPaid, "2027-07-01")).toMatchObject({ daysLate: 194, owed: 3_150_000 });
   });
 });
 
 describe("moving out", () => {
   test("a tenant who leaves early owes only the months he started", () => {
-    const left = { ...juma, movedOutOn: "2026-12-29" };
-    expect(rentStatus(left, jumaPaid, today)).toEqual({ paidUntil: "2026-12-18", daysLate: 0, owed: 350_000 });
+    const left = { ...midMonth, movedOutOn: "2026-12-29" };
+    expect(rentStatus(left, midMonthPaid, today)).toEqual({ paidUntil: "2026-12-18", daysLate: 0, owed: 350_000 });
   });
 
   test("a second month counts from the day it starts", () => {
-    expect(rentStatus({ ...juma, movedOutOn: "2027-01-18" }, jumaPaid, "2027-02-01").owed).toBe(350_000);
-    expect(rentStatus({ ...juma, movedOutOn: "2027-01-19" }, jumaPaid, "2027-02-01").owed).toBe(700_000);
+    expect(rentStatus({ ...midMonth, movedOutOn: "2027-01-18" }, midMonthPaid, "2027-02-01").owed).toBe(350_000);
+    expect(rentStatus({ ...midMonth, movedOutOn: "2027-01-19" }, midMonthPaid, "2027-02-01").owed).toBe(700_000);
   });
 
   test("a year later, days late is still 0 and the unpaid amount has not changed", () => {
-    const left = { ...juma, movedOutOn: "2026-12-29" };
-    expect(rentStatus(left, jumaPaid, "2027-12-29")).toMatchObject({ daysLate: 0, owed: 350_000 });
+    const left = { ...midMonth, movedOutOn: "2026-12-29" };
+    expect(rentStatus(left, midMonthPaid, "2027-12-29")).toMatchObject({ daysLate: 0, owed: 350_000 });
   });
 
   test("leaving after the contract's end date owes every month started", () => {
     // Unpaid months start on 19 Dec, 19 Jan, 19 Feb, 19 Mar and 19 Apr.
-    expect(rentStatus({ ...juma, movedOutOn: "2027-05-10" }, jumaPaid, "2027-06-01").owed).toBe(1_750_000);
+    expect(rentStatus({ ...midMonth, movedOutOn: "2027-05-10" }, midMonthPaid, "2027-06-01").owed).toBe(1_750_000);
   });
 
   test("a tenant who paid ahead and left owes 0", () => {
@@ -168,7 +171,7 @@ describe("moving out", () => {
 
   test("a move-out date that has not come yet does not stop days late", () => {
     expect(rentStatus({ ...baraka, movedOutOn: "2027-01-10" }, barakaPaid, today)).toMatchObject({
-      daysLate: 28, owed: 150_000,
+      daysLate: 28, owed: 300_000, // December and January, the months that will have started
     });
   });
 });
@@ -228,9 +231,9 @@ describe("the figures on the owner's screens", () => {
 
   test("the month strips match the design", () => {
     expect(strip(neema, confirmed(450_000))).toEqual(["2026-12 paid", "2027-01 paid", "2027-02 later", "2027-03 later", "2027-04 later", "2027-05 later"]);
-    expect(strip(baraka, barakaPaid)).toEqual(["2026-12 owed", "2027-01 later", "2027-02 later", "2027-03 later", "2027-04 later", "2027-05 later"]);
+    expect(strip(baraka, barakaPaid)).toEqual(["2026-12 owed", "2027-01 owed", "2027-02 owed", "2027-03 later", "2027-04 later", "2027-05 later"]);
     expect(strip(rehema, rehemaPaid)).toEqual(["2026-12 paid", "2027-01 confirm", "2027-02 confirm", "2027-03 confirm", "2027-04 later", "2027-05 later"]);
-    expect(strip(juma, jumaPaid)).toEqual(["2026-12 owed", "2027-01 owed", "2027-02 owed", "2027-03 later", "2027-04 later", "2027-05 later"]);
+    expect(strip(midMonth, midMonthPaid)).toEqual(["2026-12 owed", "2027-01 owed", "2027-02 owed", "2027-03 later", "2027-04 later", "2027-05 later"]);
   });
 
   test("the strip starts at the first month that is owed", () => {
@@ -238,15 +241,15 @@ describe("the figures on the owner's screens", () => {
   });
 
   test("a part payment is still owed, also with 0 days late", () => {
-    const part = rentDetails(juma, [...jumaPaid, payment(400_000)], today);
+    const part = rentDetails(midMonth, [...midMonthPaid, payment(400_000)], today);
     expect(part).toMatchObject({ owed: 650_000, daysLate: 0, partPaid: true });
     expect(rentGroup(part)).toBe("owes");
-    expect(rentDetails(juma, jumaPaid, today).partPaid).toBe(false);
+    expect(rentDetails(midMonth, midMonthPaid, today).partPaid).toBe(false);
   });
 
   test("the groups of the Rent list", () => {
     const groups = tenants.slice(0, 5).map(([name, tenancy, payments]) => [name, rentGroup(rentDetails(tenancy, payments, today))]);
-    expect(groups).toEqual([["Asha", "paid"], ["Juma", "owes"], ["Neema", "paid"], ["Baraka", "owes"], ["Rehema", "confirm"]]);
+    expect(groups).toEqual([["Asha", "paid"], ["Juma", "paid"], ["Neema", "paid"], ["Baraka", "owes"], ["Rehema", "confirm"]]);
   });
 
   describe("someone who moves in later", () => {
