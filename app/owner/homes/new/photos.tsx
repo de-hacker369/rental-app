@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Icon } from "@/components/icons";
 import { MAX_PHOTOS } from "@/lib/photo";
 import { photoUrl } from "@/lib/photo-url";
+import { sendPhoto } from "@/lib/send-photo";
 import { shrinkPhoto } from "@/lib/shrink-photo";
 
 type Photo = {
@@ -28,21 +29,6 @@ const problems: Record<string, string> = {
   server: "Not sent. Our fault, try again",
 };
 const cannotOpen = "Cannot open this file. Use a JPG or PNG";
-
-/** Sends one photo. Only this older way of sending tells how much has gone. */
-function send(property: string, file: Blob, onPercent: (percent: number) => void) {
-  return new Promise<{ path: string } | { problem: string }>((done) => {
-    const request = new XMLHttpRequest();
-    request.open("POST", `/owner/photos?property=${property}`);
-    request.responseType = "json";
-    request.timeout = 120_000;
-    request.setRequestHeader("content-type", "image/jpeg");
-    request.upload.onprogress = ({ loaded, total }) => onPercent(Math.round((loaded / total) * 100));
-    request.onload = () => done(request.response?.path || request.response?.problem ? request.response : { problem: request.status ? "server" : "internet" });
-    request.onerror = request.ontimeout = () => done({ problem: "internet" });
-    request.send(file);
-  });
-}
 
 /** The photos of the form: it makes them smaller and sends them one by one, so slow internet has less to do at once. */
 export function usePhotos(property: string, saved: string[], onChange: (paths: string[]) => void) {
@@ -76,7 +62,7 @@ export function usePhotos(property: string, saved: string[], onChange: (paths: s
         }
       }
       if (!file) return;
-      const result = await send(property, file, (percent) => update(key, { percent }));
+      const result = await sendPhoto(`/owner/photos?property=${property}`, file, (percent) => update(key, { percent }));
       if ("path" in result) {
         if (stillThere(key)) update(key, { path: result.path, file: undefined, percent: 100 });
         else drop(result.path);

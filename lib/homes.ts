@@ -10,6 +10,7 @@ type PaymentRow = {
   method: string;
   reference: string | null;
   paid_on: string;
+  receipt_path: string | null;
   status: Payment["status"];
   corrects: string | null;
 };
@@ -53,7 +54,7 @@ const columns = `id, name, type, area, water, electricity_meter, security,
   property_locations (google_maps_link), photos (path, position),
   units (id, name, bedrooms, bathrooms, parking, monthly_rent, months_per_payment, free_from, on_public_list,
     tenancies (id, start_on, monthly_rent, months_per_payment, moved_out_on, tenant:profiles (name),
-      payments (id, amount, method, reference, paid_on, status, corrects)),
+      payments (id, amount, method, reference, paid_on, receipt_path, status, corrects)),
     viewings (id, visitor_name, visit_on, status),
     applications (id, move_in_on, status, applicant:profiles (name)))`;
 
@@ -67,7 +68,7 @@ export type Unit = Omit<UnitRow, "tenancies" | "viewings" | "applications" | "mo
   viewings: { id: string; name: string; visitOn: string }[];
   applications: { id: string; name: string; moveInOn: string }[];
 };
-export type Waiting = { id: string; tenant: string; amount: number; method: string; reference: string | null };
+export type Waiting = { id: string; tenant: string; amount: number; method: string; reference: string | null; hasPhoto: boolean };
 export type Home = Omit<PropertyRow, "units" | "photos" | "property_locations"> & {
   mapLink: string | null;
   photos: string[];
@@ -117,7 +118,7 @@ function toHome({ units, photos, property_locations, ...property }: PropertyRow,
     waiting: tenancies.flatMap(({ tenant, payments }) =>
       payments
         .filter(({ status }) => status === "waiting")
-        .map(({ id, amount, method, reference }) => ({ id, tenant: tenant?.name ?? "Tenant", amount, method, reference })),
+        .map(({ id, amount, method, reference, receipt_path }) => ({ id, tenant: tenant?.name ?? "Tenant", amount, method, reference, hasPhoto: receipt_path !== null })),
     ),
     collectedThisMonth: tenancies.reduce((total, { payments }) => total + collectedIn(now.slice(0, 7), toPayments(payments)), 0),
   };

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/button";
 import { Card, PhotoTop } from "@/components/cards";
@@ -37,6 +38,9 @@ function TenantCard({ tenant, unit }: { tenant: Tenant; unit: Unit }) {
         <p className={`text-base leading-[26px] font-semibold ${colour}`}>{words}</p>
       </div>
       {!tenant.movedOut && <MonthStrip months={tenant.months.map(({ start, status }) => ({ name: shortMonth(start), status }))} />}
+      <Link href={`/owner/tenants/${tenant.id}`} className="press flex min-h-11 w-fit items-center pt-1 text-[17px] font-semibold text-accent">
+        See payments<span className="sr-only"> of {tenant.name}</span>
+      </Link>
     </Card>
   );
 }

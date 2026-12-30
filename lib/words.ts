@@ -22,3 +22,6 @@ export const count = (number: number, one: string, many = `${one}s`) => `${numbe
 
 /** In sentences the first name is enough. Lists show the whole name. */
 export const firstName = (name: string) => name.trim().split(/\s+/)[0];
+
+/** For words that go in the middle of a sentence. */
+export const lowerFirst = (words: string) => words.charAt(0).toLowerCase() + words.slice(1);

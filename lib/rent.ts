@@ -145,6 +145,10 @@ export type RentMonth = {
 };
 
 export type RentDetails = RentStatus & {
+  /** Days until the paid time ends. 0 on the last day, and when the rent is late. */
+  daysLeft: number;
+  /** What to pay next, and from which day it is due. Null after moving out. */
+  next: { amount: number; dueOn: CalendarDate } | null;
   /** Confirmed money for the whole tenancy, in whole shillings. */
   paid: number;
   /** The first day of a tenancy that has not started yet. */
@@ -164,14 +168,21 @@ export function rentDetails(tenancy: Tenancy, payments: Payment[], today: Calend
   const toConfirm = sum(payments.filter((payment) => payment.status === "waiting"));
   const monthsSent = Math.floor((paid + toConfirm) / rent);
   const thisMonth = Math.max(0, monthsStarted(start, now) - 1);
+  const period = rent * monthsPerPayment;
+  const periodsPaid = Math.floor(paid / period);
   const first = status.owed > 0 ? Math.min(thisMonth, monthsPaid) : thisMonth;
 
   return {
     ...status,
+    daysLeft: tenancy.movedOutOn === undefined ? Math.max(0, monthStart(start, monthsPaid) - 1 - now) : 0,
+    next:
+      tenancy.movedOutOn === undefined
+        ? { amount: status.owed || (periodsPaid + 1) * period - paid, dueOn: toDate(monthStart(start, periodsPaid * monthsPerPayment)) }
+        : null,
     paid,
     movesIn: toDayNumber(start) > now ? start : null,
     toConfirm,
-    partPaid: status.owed > 0 && paid % (rent * monthsPerPayment) !== 0,
+    partPaid: status.owed > 0 && paid % period !== 0,
     months: Array.from({ length: 6 }, (_, i) => {
       const month = first + i;
       return {
@@ -190,4 +201,42 @@ export type RentGroup = "owes" | "confirm" | "paid" | "soon";
  */
 export function rentGroup({ owed, toConfirm, paidUntil }: Pick<RentDetails, "owed" | "toConfirm" | "paidUntil">): RentGroup {
   return owed > 0 ? "owes" : toConfirm > 0 ? "confirm" : paidUntil ? "paid" : "soon";
+}
+
+/** The full months that one payment adds, and paid until after it. "before" is the confirmed money before this payment. */
+export function coverage({ start, rent }: Pick<Tenancy, "start" | "rent">, before: number, amount: number) {
+  checkWholeNumber("Rent", rent, 1);
+  toDayNumber(start);
+  const first = Math.floor(before / rent);
+  const next = Math.floor((before + amount) / rent);
+  return {
+    covers: next > first ? { from: toDate(monthStart(start, first)), to: toDate(monthStart(start, next) - 1) } : null,
+    paidUntil: next > 0 ? toDate(monthStart(start, next) - 1) : null,
+  };
+}
+
+export type PaymentStory<Row extends Payment> = {
+  /** The payment as it was sent. It never changes. */
+  first: Row;
+  /** Its corrections, oldest first. The newest one counts. */
+  corrections: Row[];
+  /** What counts now, or what would count if the owner confirms it. */
+  amount: number;
+} & ReturnType<typeof coverage>;
+
+/** Each payment with its corrections, and the months it covers. Give the payments from old to new. */
+export function paymentStories<Row extends Payment>(tenancy: Tenancy, payments: Row[]): PaymentStory<Row>[] {
+  countedPayments(payments); // refuses records that do not fit together
+  const correctionOf = new Map(payments.flatMap((payment) => (payment.corrects === undefined ? [] : [[payment.corrects, payment] as const])));
+  let before = 0;
+  return payments
+    .filter(({ corrects }) => corrects === undefined)
+    .map((first) => {
+      const corrections: Row[] = [];
+      for (let next = correctionOf.get(first.id); next; next = correctionOf.get(next.id)) corrections.push(next);
+      const amount = (corrections.at(-1) ?? first).amount;
+      const story = { first, corrections, amount, ...coverage(tenancy, before, amount) };
+      if (first.status === "confirmed") before += amount;
+      return story;
+    });
 }

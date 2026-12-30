@@ -52,7 +52,7 @@ async function areas(browser) {
   const tenant = await open(browser, "10.1.0.2");
   await Promise.all([logIn(owner.page, "owner2"), logIn(tenant.page, "baraka")]);
   ok("owner lands on the owner's page", owner.page.url() === `${U}/owner` && (await appears(owner.page, "Mikocheni")));
-  ok("tenant lands on the tenant's page", tenant.page.url() === `${U}/tenant` && (await appears(tenant.page, "Baraka (sample)")));
+  ok("tenant lands on the tenant's page", tenant.page.url() === `${U}/tenant` && (await appears(tenant.page, "Welcome home, Baraka")));
 
   const cookies = await owner.context.cookies();
   ok(
@@ -251,7 +251,7 @@ async function resetLink(browser) {
   await again.fill(`${password}-new`);
   await save.click();
   await gmail.page.waitForURL("**/tenant");
-  ok("saved, and logged in as the right person", await gmail.page.getByText("Rehema (sample)").isVisible());
+  ok("saved, and logged in as the right person", (await gmail.page.locator("h1").innerText()).replace(/\s/g, " ").toLowerCase() === "welcome home, rehema");
   ok("the tokens are forgotten after saving", (await gmail.page.evaluate(() => sessionStorage.getItem("reset-link"))) === null);
 
   const others = await ask("/tenant", oldLogin);

@@ -1,6 +1,6 @@
 # Handoff
 
-Updated 29 December 2026.
+Updated 30 December 2026.
 
 ## Done
 
@@ -14,7 +14,7 @@ Updated 29 December 2026.
 - Moved out (step 9) and the Money page (step 10) are in the plan. The full check is now step 11 and going public is step 12.
 - Step 2 is done, approved and merged into main. The calculation is lib/rent.ts and its tests are tests/rent.test.ts (npm test).
 - Step 3 is done, approved and merged into main.
-  - The Supabase project is "rental-app" in Frankfurt, on the free plan. Its tables and rules are in supabase/migrations and the fake data is in supabase/seed.sql. Running the seed again starts the fake data afresh.
+  - The Supabase project is "rental-app" in Frankfurt, on the free plan. Its tables and rules are in supabase/migrations and the fake data is in supabase/seed.sql. Running the seed again starts the fake data afresh. It refuses while the sample owner uses a real email. On 30 December 2026 the real project was put back by undoing only the records that Belmont's test had changed, so the emails and passwords stayed.
   - tests/rules.sql tries to break every rule. It ends with an error on purpose: the error is the report, and it undoes everything. Run it on a practice Postgres or in Supabase's SQL editor.
   - tests/privacy.test.ts logs in to the real project. It is skipped unless .env.local has the names in .env.example. In a Claude cloud session, run it with NODE_USE_ENV_PROXY=1.
   - The fake people have no passwords now. For a test, set a temporary one, then remove it and end the sessions.
@@ -39,16 +39,26 @@ Updated 29 December 2026.
   - Add a property: the form keeps what was typed in the browser tab (sessionStorage). The database function add_property saves the home, rooms and photos together, or nothing.
   - Photos: lib/shrink-photo.ts makes them smaller on the phone, app/owner/photos/route.ts receives them, and lib/photo.ts removes everything hidden in the file. Photos of a form that was never saved are removed after 2 days, when that owner starts another form.
   - A page that log in opens must put NotDuringLogIn around its loading shapes.
+- Step 6 is done, approved and merged into main on 30 December 2026. Belmont tested it on a phone.
+  - Tenant: app/tenant (My rent), tenant/pay (record a payment), tenant/payments/[id] (receipt).
+  - Owner: owner/tenants/[id] (all payments of one tenant), owner/payments/[id] (one payment), and its pages not-received, settled and correct. The answer buttons are components/payment-answer.tsx and hold-button.tsx.
+  - lib/tenancies.ts reads one tenancy for both sides. Every figure comes from lib/rent.ts (paymentStories and coverage are new).
+  - Receipt photos: app/tenant/receipts/route.ts receives them, app/receipts/[id]/route.ts opens them with a link of 1 minute.
+  - The migration payments_once is on the real project too.
+  - After an answer the server sends the owner to the next page. The code around it must call unstable_rethrow, or a saved payment looks like an error.
+  - sameRecord in lib/payment.ts compares a saved record with what was sent now. When they differ, the next page opens with ?saved=<id> and shows what is saved.
+  - Adding a property (saveProperty in app/owner/actions.ts) has the same gap: if the answer is lost and the owner then changes something, the first version is kept but it says saved. It will be fixed in "Edit property".
+  - The logo is components/logo.tsx. The PNG icons in public/brand are drawn from app-icon.svg with full corners, because phones round them.
 
 ## Running the tests
 
-- npm test: the rent calculation, the connection address, removing hidden photo data and the property form.
-- npm run test:browser: every browser check, in about 1.5 minutes. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, owner, theme, opening, timing). widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. Pictures and logs go in test-results.
+- npm test: the rent calculation, the payment form, the connection address, removing hidden photo data and the property form.
+- npm run test:browser: every browser check, in about 4 minutes. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, owner, payments, lost, theme, opening, timing). THEME=dark PARTS="payments" takes the payment pictures in dark. widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. Pictures and logs go in test-results.
 - tests/rules.sql and tests/privacy.test.ts: the database rules, as described in step 3.
 
 ## Next
 
-1. Belmont tests step 5 on the preview. After approval, merge it, then plan step 6 (payments).
+1. Step 10 (Money page). Belmont sent and approved 4 pictures on 30 December 2026. Then "Edit property", 7, 8, 9, 11, 12.
 2. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 3. Before showing the demo to anyone, change the sample owner's email in Supabase back to owner@example.com. It is a real address only while the reset email is tested.
 
@@ -65,7 +75,7 @@ Updated 29 December 2026.
 
 - While the log in circle grows (0.4 seconds), the browser does not take taps. The page underneath is already loaded.
 - Our house photos are small (810 and 580 points wide), so on very sharp phone screens the log in photo is a little soft. Bigger photos would fix it.
-- Not drawn in Figma: the owner's Rent list, the "Sign" button, the "See receipt photo" link and every computer layout. See PROJECT.md.
+- Not drawn in Figma: the owner's Rent list, the "Sign" button, the "See receipt photo" link, the payments of one tenant, the correction page and every computer layout. See PROJECT.md.
 - Vercel is connected (free plan). The main address shows the main branch and is public. Each other branch gets its own preview link.
 - New sign-ups are turned off in Supabase. Turn them on again in step 8.
 - The owner cannot make a new tenancy yet, and visitors cannot send a viewing or an application. The server does this in steps 8 and 9.
@@ -76,5 +86,7 @@ Updated 29 December 2026.
 - Supabase's security check gives one warning: leaked password protection is off. It needs the paid plan. We ask for at least 10 characters instead. It also notes that private.login_tries has no rules. That is on purpose: nobody may read it.
 - Preview links on Vercel ask for a Vercel log in by default, so for now only Belmont can open them. A reset link opened inside Gmail meets that page first and may lose its tokens. Turn the Vercel log in off for previews while testing, or test on the main address.
 - An owner who skips our app and sends a photo straight to Supabase's storage with their own log in can still store hidden data in their own photo. Our app never does this.
-- The owner cannot change a saved property or add a room or photo to it yet. Belmont decides when to build it.
+- The owner cannot change a saved property or add a room or photo to it yet. That is "Edit property", after step 10.
+- The app shows 29 December 2026 as today, but the day an answer or correction was saved is the real day. So "Confirmed on" can be later than the demo date.
+- The owner cannot open the payments of a tenant who left and owes nothing, and cannot record old rent for them yet. Both belong to step 9.
 - Not tested in Safari (iPhone) yet, and not with photos in Apple's HEIC format. The form asks for JPG, PNG or WebP, and an iPhone normally changes HEIC to JPG when it sends a photo to a website.

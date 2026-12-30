@@ -1,16 +1,15 @@
 import { after, type NextRequest } from "next/server";
 import { getPerson } from "@/lib/person";
-import { cleanJpeg, MAX_PHOTO_BYTES, MAX_PHOTOS } from "@/lib/photo";
+import { MAX_PHOTOS } from "@/lib/photo";
+import { fromOurPages, photoAnswer as answer, readPhoto } from "@/lib/photo-request";
 import { supabaseForVisitor } from "@/lib/supabase";
 
 // House photos come here one by one, before the property is saved. Nothing hidden in a photo gets past this file.
 
-const answer = (status: number, body: { path: string } | { problem: string }) => Response.json(body, { status });
 const BUCKET = "house-photos";
 
 async function allowed(request: NextRequest) {
-  const from = request.headers.get("sec-fetch-site");
-  if (from && from !== "same-origin") return null; // another website cannot send photos for the owner
+  if (!fromOurPages(request)) return null;
   const person = await getPerson();
   return person?.role === "owner" ? person : null;
 }
@@ -20,11 +19,8 @@ export async function POST(request: NextRequest) {
     if (!(await allowed(request))) return answer(403, { problem: "loggedOut" });
     const folder = request.nextUrl.searchParams.get("property") ?? "";
     if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(folder)) return answer(400, { problem: "photo" });
-    if (Number(request.headers.get("content-length") ?? Infinity) > MAX_PHOTO_BYTES) return answer(413, { problem: "big" });
-    const sent = new Uint8Array(await request.arrayBuffer());
-    if (sent.length > MAX_PHOTO_BYTES) return answer(413, { problem: "big" });
-    const photo = cleanJpeg(sent);
-    if (!photo) return answer(415, { problem: "photo" });
+    const photo = await readPhoto(request);
+    if (photo instanceof Response) return photo;
 
     const supabase = await supabaseForVisitor();
     const started = await supabase.from("photo_folders").insert({ id: folder });

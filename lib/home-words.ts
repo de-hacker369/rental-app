@@ -1,5 +1,5 @@
 import type { Home, Tenant } from "./homes";
-import { count, firstName, fullDate, money, monthName, shortDate } from "./words";
+import { count, firstName, fullDate, lowerFirst, money, monthName, shortDate } from "./words";
 
 /** Owes 150,000 for December. Part paid, owes 650,000. */
 export function owesWords({ owed, rent, partPaid, months }: Tenant) {
@@ -43,8 +43,7 @@ export function homeWords(home: Home) {
     if (tenant.group === "owes") return tenant.partPaid || !tenant.daysLate ? `${name}, owes ${money(tenant.owed)}` : `${name}, ${lateWords(tenant.daysLate)}`;
     if (tenant.group === "confirm") return `${name}, ${money(tenant.toConfirm)} to confirm`;
     if (tenant.group === "soon" && tenant.movesIn) return `${name}, moves in ${shortDate(tenant.movesIn)}`;
-    const words = paidToWords(tenant);
-    return `${name}, ${words[0].toLowerCase()}${words.slice(1)}`;
+    return `${name}, ${lowerFirst(paidToWords(tenant))}`;
   }
   const owing = tenants.filter(({ group }) => group === "owes").length;
   const confirm = tenants.filter(({ group }) => group === "confirm").length;
