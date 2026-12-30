@@ -4,12 +4,12 @@ import { BackLink, ButtonLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { PageTitle } from "@/components/page-title";
 import { Details, PaymentRecords, paymentRows, ReceiptPhotoLink } from "@/components/payment-pieces";
+import { ShareButton } from "@/components/share-button";
 import { receiptPlace, receiptText } from "@/lib/payment-words";
 import { only } from "@/lib/person";
 import { findPayment, getMyTenancies } from "@/lib/tenancies";
 import { today } from "@/lib/today";
 import { firstName, fullDate, money } from "@/lib/words";
-import { ShareButton } from "./share-button";
 
 export const metadata: Metadata = { title: "Payment" };
 
@@ -34,7 +34,7 @@ export default async function Receipt({ params }: { params: Promise<{ id: string
     <>
       <div className="flex justify-between">
         <BackLink href="/tenant" />
-        {confirmed && <ShareButton text={text} />}
+        {confirmed && <ShareButton text={text} label="Share this receipt" />}
       </div>
       <PageTitle title={title}>{words}</PageTitle>
       <div className="grid items-start gap-4 sm:grid-cols-2">
@@ -53,7 +53,7 @@ export default async function Receipt({ params }: { params: Promise<{ id: string
           {confirmed && entry.paidUntil && (
             <p className="border-t border-line pt-4 pb-1 text-[17px] leading-[23px] font-semibold text-accent">Paid until {fullDate(entry.paidUntil)}</p>
           )}
-          {entry.hasPhoto && <ReceiptPhotoLink id={entry.id} />}
+          {entry.hasPhoto && <ReceiptPhotoLink href={`/tenant/payments/${entry.id}/photo`} />}
         </Card>
         <PaymentRecords entry={entry} />
       </div>

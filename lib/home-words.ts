@@ -1,4 +1,4 @@
-import type { Home, Tenant } from "./homes";
+import type { Home, Tenant, Unit } from "./homes";
 import { count, firstName, fullDate, lowerFirst, money, monthName, shortDate } from "./words";
 
 /** Owes 150,000 for December. Part paid, owes 650,000. */
@@ -26,7 +26,7 @@ export function rentWords(home: Home) {
   const rents = home.units.map(({ rent }) => rent);
   if (!rents.length) return "No rooms yet";
   const [least, most] = [Math.min(...rents), Math.max(...rents)];
-  if (least !== most) return `TZS ${money(least)} to ${money(most)}`;
+  if (least !== most) return `From TZS ${money(least)}`;
   return `TZS ${money(least)} ${rents.length > 1 ? "each" : "a month"}`;
 }
 
@@ -60,6 +60,45 @@ export function homeWords(home: Home) {
           : "all paid";
   return `${roomsWords(home)}, ${news}`;
 }
+
+/** The label on the photo of a house card, on a computer. The colour of the dot only repeats the words. */
+export function homeLabel(home: Home): { words: string; look: "paid" | "owes" | "confirm" | "empty" } {
+  const tenants = home.units.flatMap(({ tenant }) => tenant ?? []);
+  const owes = tenants.filter(({ group }) => group === "owes");
+  const confirm = tenants.filter(({ group }) => group === "confirm");
+  const soon = tenants.filter(({ group }) => group === "soon");
+  const empty = home.units.filter(({ tenant }) => !tenant);
+  if (owes.length) return { look: "owes", words: owes.length === 1 ? `${firstName(owes[0].name)} owes ${money(owes[0].owed)}` : `${owes.length} tenants owe rent` };
+  if (confirm.length) return { look: "confirm", words: confirm.length === 1 ? `${money(confirm[0].toConfirm)} to confirm` : `${confirm.length} payments to confirm` };
+  if (empty.length) {
+    const listed = empty.some(({ on_public_list }) => on_public_list);
+    if (home.units.length === 1) return { look: "empty", words: listed ? "On the public list" : "Empty" };
+    return { look: "empty", words: listed ? `${count(empty.length, "room")} on the public list` : `${count(empty.length, "room")} empty` };
+  }
+  if (soon.length) return { look: "empty", words: soon.length === 1 && soon[0].movesIn ? `Moves in ${shortDate(soon[0].movesIn)}` : `${soon.length} moving in soon` };
+  if (!tenants.length) return { look: "empty", words: "No rooms yet" };
+  return { look: "paid", words: tenants.length === 1 ? paidToWords(tenants[0]) : "All rooms paid" };
+}
+
+/** Under the name on a house card: who lives there. */
+export function whoWords(home: Home) {
+  const [first] = home.units;
+  if (home.units.length === 1) return first.tenant ? firstName(first.tenant.name) : first.free_from ? `Empty, free from ${shortDate(first.free_from)}` : "Empty";
+  return `${roomsWords(home)}, ${home.units.filter(({ tenant }) => tenant).length} rented`;
+}
+
+/** 600,000. 150,000 each. From 150,000. */
+export function rentShort(home: Home) {
+  const rents = home.units.map(({ rent }) => rent);
+  if (!rents.length) return null;
+  const least = Math.min(...rents);
+  if (least !== Math.max(...rents)) return `from ${money(least)}`;
+  return rents.length > 1 ? `${money(least)} each` : money(least);
+}
+
+export type BoxState = "paid" | "owes" | "confirm" | "empty" | "soon";
+export const boxWords: Record<BoxState, string> = { paid: "Paid", owes: "Owes", confirm: "To confirm", empty: "Empty", soon: "Moving in soon" };
+export const boxState = ({ tenant }: Unit): BoxState => tenant?.group ?? "empty";
 
 /** Homes that need the owner first: rent owed, then to confirm, then empty, then the rest. */
 export function needsMeFirst(homes: Home[]) {

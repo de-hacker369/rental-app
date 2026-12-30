@@ -19,10 +19,10 @@ const problems = {
   form: "Not confirmed. Open the page again, then try again.",
 };
 
-type Asked = { id: string; tenant: string; amount: number; words: string; hasPhoto: boolean };
+type Asked = { id: string; tenant: string; amount: number };
 
-/** A payment that waits for the owner, with the two answers next to it. */
-export function PaymentToAnswer({ id, tenant, amount, words, hasPhoto }: Asked) {
+/** Confirm (hold it, or tap it once) and "Not received". */
+export function AnswerButtons({ id, tenant, amount }: Asked) {
   const [busy, startConfirming] = useTransition();
   const [problem, setProblem] = useState<keyof typeof problems | null>(null);
   const sending = useRef(false);
@@ -45,14 +45,7 @@ export function PaymentToAnswer({ id, tenant, amount, words, hasPhoto }: Asked) 
   }
 
   return (
-    <Card className="flex flex-col gap-3">
-      <div>
-        <h2 className="text-[19px] leading-[26px] font-semibold">
-          {name} paid {money(amount)}
-        </h2>
-        <p className="text-base leading-[22px] text-soft">{words}. Did you receive it?</p>
-        {hasPhoto && <ReceiptPhotoLink id={id} />}
-      </div>
+    <div className="flex flex-col gap-3">
       {problem && <ErrorMessage>{problems[problem]}</ErrorMessage>}
       <div className="flex gap-2.5">
         <HoldButton busy={busy} onConfirm={confirm} question={`TZS ${money(amount)} from ${name}. After you confirm it, this payment stays on record and cannot be deleted.`} />
@@ -61,6 +54,22 @@ export function PaymentToAnswer({ id, tenant, amount, words, hasPhoto }: Asked) 
         </ButtonLink>
       </div>
       <p className="text-[15px] leading-5 text-soft">Hold Confirm for 1 second, or tap it once.</p>
+    </div>
+  );
+}
+
+/** A payment that waits, on a card of its own. */
+export function PaymentToAnswer({ words, hasPhoto, ...payment }: Asked & { words: string; hasPhoto: boolean }) {
+  return (
+    <Card className="flex flex-col gap-3">
+      <div>
+        <h2 className="text-[19px] leading-[26px] font-semibold">
+          {firstName(payment.tenant)} paid {money(payment.amount)}
+        </h2>
+        <p className="text-base leading-[22px] text-soft">{words}. Did you receive it?</p>
+        {hasPhoto && <ReceiptPhotoLink href={`/owner/payments/${payment.id}/photo`} />}
+      </div>
+      <AnswerButtons {...payment} />
     </Card>
   );
 }

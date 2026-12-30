@@ -22,7 +22,7 @@ async function open(browser, who, options = {}) {
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Log in" }).click();
   await page.waitForURL(/\/(owner|tenant)$/);
-  await page.locator("main h1").waitFor();
+  await page.locator("main h1").locator("visible=true").first().waitFor();
   return { context, page };
 }
 const text = async (page) => (await page.locator("main").innerText()).replaceAll("\u00a0", " ");
@@ -45,7 +45,7 @@ const clear = () => sql("delete from costs where note like 'TEST%'");
 async function figures(browser) {
   const { context, page } = await open(browser, "owner");
   has("dashboard", await go(page, "/owner"), [
-    "1 tenant owes rent, and 3 people are waiting for your answer.", "Profit in December", "TZS 1,220,000", "Rent minus costs", "Last 6 months", "Mbezi House", "2,150,000 profit in 6 months", "Tegeta House", "Empty for 3 months, and 750,000 in repairs",
+    "Baraka owes 450,000, and 3 people are waiting for your answer.", "Profit in December", "TZS 1,220,000", "Rent minus costs", "Mbezi House", "2,150,000 profit in 6 months", "Tegeta House", "Empty for 3 months, and 750,000 in repairs",
   ]);
   await picture(page, "dashboard");
   await page.getByText("Profit in December").click();
@@ -53,11 +53,11 @@ async function figures(browser) {
   await page.getByRole("heading", { name: "How your homes are doing" }).waitFor();
   const six = await text(page);
   has("money, 6 months", six, [
-    "December made 1,220,000. Tegeta needs a look: it has been empty for 3 months.", "Net profit, July to December 2026", "TZS 5,940,000", "Down 4,980,000", "against the 6 months before", "7,800,000", "−1,860,000", "990,000", "September, 1,720,000", "−480,000",
-    "Money received in this time: 9,000,000. Part of it is for 2027.", "Best", "Slowed down most", "Down 1,450,000", "Up 150,000", "Down 1,430,000", "Down 2,250,000", "Empty 2 months, repairs 250,000", "Rented all 6 months, repairs 150,000", "Rooms empty 5 months in total, repairs 530,000", "Empty 3 months, repairs 750,000",
+    "December made 1,220,000. Tegeta needs a look: it has been empty for 3 months.", "Net profit, July to December 2026", "TZS 5,940,000", "Down 4,980,000", "against the 6 months before", "7,800,000", "−1,860,000", "990,000", "September, 1,720,000",
+    "Money received", "9,000,000", "Part of it is for 2027.", "Which home earns most", "The small line shows the 6 months before.", "Best", "Slowed down most", "Down 1,450,000", "Up 150,000", "Down 1,430,000", "Down 2,250,000", "Empty 2 months, repairs 250,000", "Rented all 6 months, repairs 150,000", "Rooms empty 5 months in total, repairs 530,000", "Empty 3 months, repairs 750,000",
   ]);
-  const panel = page.locator("[data-homes-graph]");
-  has("the graph opens on the newest month", await text(page), ["December", "Sinza, Room 2 not paid"], ["empty, rent already paid"]);
+  const panel = page.locator("[data-month-board]");
+  has("the page opens on the newest month", await text(page), ["December", "Sinza, Room 2 not paid"], ["empty, rent already paid"]);
   await picture(page, "page");
 
   // A finger on a month, the buttons, and the keyboard.
@@ -69,34 +69,31 @@ async function figures(browser) {
   ok("tapping high in a column chooses that month", await column.isChecked());
   has("November", await panel.innerText(), ["November", "−480,000", "Tegeta, empty", "Repairs 750,000: Paint and floors before the next tenant", "−750,000", "Mbezi, empty"]);
   await picture(page, "november");
-  await panel.getByRole("button", { name: "Month before" }).click();
-  ok("the button goes back one month", await page.getByRole("radio", { name: "October" }).isChecked());
-  await page.getByRole("radio", { name: "October" }).focus();
+  await page.getByRole("radio", { name: "November" }).focus();
   await page.keyboard.press("ArrowLeft");
-  ok("the arrow key goes to September", (await page.getByRole("radio", { name: "September" }).isChecked()) && (await panel.innerText()).includes("1,720,000"));
+  ok("the arrow key goes to October", (await page.getByRole("radio", { name: "October" }).isChecked()) && (await panel.innerText()).includes("370,000"));
 
-  const bright = () => panel.locator("[data-line]").evaluateAll((lines) => lines.filter((line) => line.dataset.bright === "true").map((line) => line.dataset.line).sort().join());
-  ok("the best and the slowest are bright", (await bright()) === "Mbezi,Tegeta", await bright());
-  const sinzaButton = panel.getByRole("button", { name: /^Sinza/ });
-  await sinzaButton.focus();
-  await page.keyboard.press("Enter");
-  ok("choosing a home lights up only its line", (await bright()) === "Sinza" && (await sinzaButton.getAttribute("aria-pressed")) === "true", await bright());
-  await page.keyboard.press("Enter");
-  ok("choosing it again brings the others back", (await bright()) === "Mbezi,Tegeta");
+  ok("one month below zero has an amber bar", (await panel.locator("[data-bar=loss]").count()) === 1 && (await panel.locator("[data-bar]").count()) === 6);
+  ok("each home has a small line for the months before", (await page.locator("[data-before]").count()) === 4);
 
   await page.getByRole("link", { name: "3 months", exact: true }).click();
   await page.getByText("October to December 2026").waitFor();
   has("money, 3 months", await text(page), ["TZS 1,110,000", "Down 3,720,000", "2,700,000", "−1,590,000", "370,000", "December, 1,220,000", "5,550,000", "350,000", "900,000", "610,000", "−750,000"]);
+  ok("3 months: the home that lost money has an amber bar", (await page.locator("li [data-bar=loss]").count()) === 1);
   await page.getByRole("link", { name: "12 months", exact: true }).click();
   await page.getByText("January to December 2026").waitFor();
-  has("money, 12 months", await text(page), ["TZS 16,860,000", "Down 1,180,000", "19,200,000", "−2,340,000", "1,405,000", "June, 1,870,000", "20,400,000", "No earlier figures yet", "Down 1,650,000", "Down 1,080,000", "5,750,000", "3,750,000", "3,610,000", "An empty month"]);
+  has("money, 12 months", await text(page), ["TZS 16,860,000", "Down 1,180,000", "19,200,000", "−2,340,000", "1,405,000", "June, 1,870,000", "20,400,000", "No earlier figures yet", "Down 1,650,000", "Down 1,080,000", "5,750,000", "3,750,000", "3,610,000", "Which home earns most"]);
+  ok("12 months: no small line without earlier figures", (await page.locator("[data-before]").count()) === 2);
+  await panel.getByRole("button", { name: "Month before" }).click();
+  ok("the button goes back one month", await page.getByRole("radio", { name: "November" }).isChecked());
+  await panel.getByRole("button", { name: "Month after" }).click();
   for (const width of [360, 390]) {
     await page.setViewportSize({ width, height: 800 });
     await page.waitForTimeout(100);
     const crowded = await page.evaluate(() => {
       const bad = [];
-      for (const row of document.querySelectorAll("[data-homes-graph] fieldset > div:last-child, [data-graph] > div:last-child")) {
-        const names = [...row.querySelectorAll("span")].filter((e) => !e.children.length && e.textContent && getComputedStyle(e).visibility === "visible").map((e) => e.getBoundingClientRect());
+      for (const row of document.querySelectorAll("[data-month-bars]")) {
+        const names = [...row.querySelectorAll("[data-month-name] > span")].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect());
         names.forEach((box, i) => i && box.width && box.left < names[i - 1].right + 1 && bad.push([i, box.left, names[i - 1].right]));
       }
       const small = [...document.querySelectorAll("main *")].filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) < 13).map((e) => e.textContent);
@@ -111,9 +108,9 @@ async function figures(browser) {
   await page.getByRole("link", { name: "6 months", exact: true }).click();
   await page.getByText("Net profit, July to December 2026").waitFor();
   await page.getByRole("link", { name: /Sinza Rooms/ }).click();
-  await page.getByRole("heading", { name: "Sinza Rooms costs" }).waitFor();
+  await page.getByRole("heading", { name: "Sinza Rooms, profit and costs" }).waitFor();
   const list = await text(page);
-  has("costs of Sinza", list, ["July to December 2026", "TZS 710,000", "Costs took 39% of the rent.", "Most of it was repairs.", "530,000", "180,000", "Night guard", "Security, all rooms, 28 December", "Electric wiring", "Repairs, all rooms, 18 November", "New door and lock", "Repairs, Room 1, 8 July"]);
+  has("costs of Sinza", list, ["Net profit", "TZS 1,090,000", "Room 2 not paid", "July to December 2026", "TZS 710,000", "Costs took 39% of the rent.", "Most of it was repairs.", "530,000", "180,000", "Night guard", "Security, all rooms, 28 December", "Electric wiring", "Repairs, all rooms, 18 November", "New door and lock", "Repairs, Room 1, 8 July"]);
   ok("costs of Sinza: the newest month first", list.indexOf("28 December") < list.indexOf("18 November") && list.indexOf("18 November") < list.indexOf("8 July"));
   await picture(page, "costs");
   await context.close();
@@ -257,7 +254,7 @@ async function saving(browser) {
   clear();
 }
 
-/** With more than 4 homes the graph shows only the best, the slowest and the tapped one. */
+/** Many homes, one with a very long name. */
 async function manyHomes(browser) {
   const ids = [7, 8].map(home);
   const away = `set session_replication_role = replica; delete from units where property_id in ('${ids.join("','")}'); delete from properties where id in ('${ids.join("','")}')`;
@@ -267,12 +264,9 @@ async function manyHomes(browser) {
   try {
     const { context, page } = await open(browser, "owner");
     const words = await go(page, "/owner/money");
-    const panel = page.locator("[data-homes-graph]");
-    const lines = () => panel.locator("[data-line]").evaluateAll((all) => all.map((line) => line.dataset.line).sort().join());
-    ok("6 homes: the graph shows only the best and the slowest", (await lines()) === "Mbezi,Tegeta", await lines());
+    const panel = page.locator("[data-month-board]");
     has("6 homes: the list shows all of them", words, ["Zebra House with a very long name", "Acacia House", "Empty 1 month", "No earlier figures yet"]);
-    await panel.getByRole("button", { name: /^Acacia/ }).click();
-    ok("6 homes: the tapped one joins the graph", (await lines()) === "Acacia,Mbezi,Tegeta", await lines());
+    ok("6 homes: one bar for each home", (await page.locator("li [data-bar]").count()) === 6 && (await panel.count()) === 1);
     await picture(page, "6-homes");
     await context.close();
   } finally {
@@ -283,7 +277,7 @@ async function manyHomes(browser) {
 /** Another owner, a tenant and a visitor. Tenants never see costs or profit. */
 async function strangers(browser) {
   const [{ id }] = costs("note = 'New door and lock'");
-  const secret = /Night guard|New door|Electric wiring|5,940,000|1,220,000|710,000|Sinza Rooms costs/;
+  const secret = /Night guard|New door|Electric wiring|5,940,000|1,220,000|710,000|Sinza Rooms, profit/;
   const paths = ["/owner/money", `/owner/money/${sinza}`, "/owner/money/cost", `/owner/money/cost/${id}`];
   for (const who of ["owner2", "juma"]) {
     const { context, page } = await open(browser, who);
@@ -293,7 +287,7 @@ async function strangers(browser) {
       ok(`${who} sees nothing of this owner on ${path}`, !secret.test(all) && !all.includes(sinza.slice(0, -1) + "3\"") && (who !== "juma" || page.url().endsWith("/tenant")), page.url());
     }
     if (who === "owner2") {
-      has("owner2 sees his own home only", await go(page, "/owner/money"), ["Month by month", "Mikocheni"], ["Sinza", "Tegeta", "Compare your homes"]);
+      has("owner2 sees his own home only", await go(page, "/owner/money"), ["Your home", "Mikocheni"], ["Sinza", "Tegeta", "Which home earns most", "Best\n"]);
       await picture(page, "one-home");
       // The form of owner 2, with the home of owner 1 put into it.
       await go(page, "/owner/money/cost");
@@ -328,7 +322,7 @@ async function newOwner(browser) {
     sql(`insert into properties (id, owner_id, name, type, area) select '${home(9)}', id, 'New House', 'house', 'Sinza, Dar es Salaam' from auth.users where email = 'zawadi@example.com';
       insert into units (property_id, name, monthly_rent, months_per_payment) values ('${home(9)}', 'Whole house', 100000, 3)`);
     has("a new owner with a home", await go(page, "/owner/money"), ["Nothing to count yet", "Record a cost"]);
-    has("a new owner, the dashboard", await go(page, "/owner"), ["Nobody owes rent, and nobody is waiting for your answer.", "TZS 0", "Your graph starts with the first confirmed payment"]);
+    has("a new owner, the dashboard", await go(page, "/owner"), ["Nobody owes rent, and nobody is waiting for your answer.", "TZS 0", "Your bars start with the first confirmed payment"]);
     await picture(page, "new-dashboard");
     await context.close();
   } finally {

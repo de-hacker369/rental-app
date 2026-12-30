@@ -2,6 +2,12 @@
 
 Short notes on what went wrong and how it was fixed. Newest first.
 
+- 30 December 2026: a photo in a new tab works in a browser, but not in an app on an iPhone's home screen, because the new tab is not logged in. Private files now open on a page inside the app with its own Back button.
+- 30 December 2026: the file with the sample data empties every table. That was safe until Belmont added a property of their own. It now refuses to run when it finds a property that is not sample data.
+- 30 December 2026: a page with one title for the phone and one for the computer has both in it, so old checks that looked for "the title" found two. Look for the one that can be seen.
+- 30 December 2026: with 50 tenants, names broke into columns of 3 letters at 980 px, although nothing scrolled sideways. The check on widths now also looks for words that are squeezed, and it runs with 0, 1 and 50 tenants.
+- 30 December 2026: the bar on top was inside the main part of the page, so checks and screen readers met it before the content. It is now a header of its own.
+- 30 December 2026: a page with one version for the phone and one for the computer has every word twice. Checks must look for the visible one.
 - 30 December 2026: a new database rule (the last room stays) stopped the tidy-up of an old browser check, which then left a home behind and made the next run fail too. After a new rule, run every check again, not only the new ones.
 - 30 December 2026: a check waited a fixed 0.3 seconds for a line in the server's log and failed when the computer was busy. Wait until the line is there, with a limit, never for a fixed time.
 - 30 December 2026: a page with loading shapes answers 200 before it knows that a home does not exist. Browser checks must look at the words, not only at the number.

@@ -45,7 +45,7 @@ export default async function Payment({ params, searchParams }: { params: Promis
           </div>
           {entry.reason && <p className="text-base leading-[22px] break-words">{`You wrote: "${entry.reason}"`}</p>}
           <Details rows={[["From", tenancy.name], ["Home", receiptPlace(tenancy)], ...paymentRows(entry, today())]} />
-          {entry.hasPhoto && entry.status !== "waiting" && <ReceiptPhotoLink id={entry.id} />}
+          {entry.hasPhoto && entry.status !== "waiting" && <ReceiptPhotoLink href={`/owner/payments/${entry.id}/photo`} />}
           {entry.status === "confirmed" && (
             <ButtonLink look="second" href={`/owner/payments/${entry.id}/correct`}>
               Correct this payment

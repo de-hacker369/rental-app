@@ -4,9 +4,9 @@ import { dropReason, signed } from "@/lib/money-words";
 import { monthName } from "@/lib/words";
 import { Card } from "./cards";
 import { Icon } from "./icons";
-import { ProfitGraph } from "./profit-graph";
+import { MonthBars } from "./month-bars";
 
-/** On the dashboard: this month's profit, the last 6 months, the best home and the one that slowed down. The whole card opens the Money page. */
+/** On the dashboard: this month's profit and a bar for each of the last 6 months. The whole card opens the Money page. */
 export function ProfitCard({ money, className = "" }: { money: Money; className?: string }) {
   const { byMonth, homes, bestHome, slowestHome, period, anything } = money;
   const now = byMonth[byMonth.length - 1];
@@ -19,21 +19,22 @@ export function ProfitCard({ money, className = "" }: { money: Money; className?
 
   return (
     <Link href="/owner/money" className={`press block rounded-[22px] ${className}`}>
-      <Card className="flex flex-col">
+      <Card className="flex h-full flex-col">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-base leading-[22px] text-soft">Profit in {monthName(`${now.month}-01`)}</h2>
           <span className="flex items-center gap-0.5 text-[17px] leading-[23px] font-semibold text-accent">
             Open <Icon name="next" />
           </span>
         </div>
-        <p className={`text-[31px] leading-9 font-semibold ${Math.round(now.profit) < 0 ? "text-drop-ink" : ""}`}>TZS {signed(now.profit)}</p>
+        <p className={`pt-1 text-[31px] leading-9 font-semibold ${Math.round(now.profit) < 0 ? "text-drop-ink" : ""}`}>TZS {signed(now.profit)}</p>
         {anything ? (
           <>
-            <p className="pt-1 text-base leading-[22px] text-soft">Rent minus costs</p>
-            <h3 className="pt-4 pb-2 text-base leading-[22px] font-semibold">Last {period} months</h3>
-            <ProfitGraph label={`Profit in the last ${period} months`} points={byMonth.map(({ month, profit }) => ({ month, amount: profit }))} />
+            <p className="pt-1 pb-3 text-base leading-[22px] text-soft">Rent minus costs</p>
+            <div className="flex grow">
+              <MonthBars label={`Profit in the last ${period} months`} points={byMonth.map(({ month, profit }) => ({ month, amount: profit }))} chosen={byMonth.length - 1} className="min-h-[150px] lg:min-h-[176px]" />
+            </div>
             {rows.length > 0 && (
-              <dl className="mt-3 divide-y divide-line border-t border-line">
+              <dl className="mt-3 divide-y divide-line border-t border-line lg:hidden">
                 {rows.map(({ label, name, words }) => (
                   <div key={label} className="grid grid-cols-[100px_1fr] gap-x-3 py-3 last:pb-1">
                     <dt className="text-base leading-[22px] text-soft">{label}</dt>
@@ -45,7 +46,7 @@ export function ProfitCard({ money, className = "" }: { money: Money; className?
             )}
           </>
         ) : (
-          <p className="pt-1 pb-1 text-base leading-[22px] text-soft">Your graph starts with the first confirmed payment or the first cost.</p>
+          <p className="pt-1 pb-1 text-base leading-[22px] text-soft">Your bars start with the first confirmed payment or the first cost.</p>
         )}
       </Card>
     </Link>

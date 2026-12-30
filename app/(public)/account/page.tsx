@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ThemeCard } from "@/components/account";
-import { Area } from "@/components/area";
+import { VisitorArea } from "@/components/area";
 import { ButtonLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { PageTitle } from "@/components/page-title";
@@ -14,7 +14,7 @@ export default async function VisitorAccount() {
   if (person) redirect(`/${person.role}/account`);
 
   return (
-    <Area who="visitor">
+    <VisitorArea>
       <PageTitle title="Account">You are not logged in</PageTitle>
       <div className="grid items-start gap-4 sm:grid-cols-2">
         <Card className="flex flex-col gap-4">
@@ -23,6 +23,6 @@ export default async function VisitorAccount() {
         </Card>
         <ThemeCard />
       </div>
-    </Area>
+    </VisitorArea>
   );
 }

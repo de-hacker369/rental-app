@@ -31,7 +31,7 @@ export async function run(parts, last) {
   await browser.close();
   last?.();
   console.log(checks, "checks,", bad, "failures");
-  process.exitCode = bad ? 1 : 0;
+  process.exitCode = bad ? 1 : 0; // counts every part so far
 }
 
 export function sql(query) {
@@ -122,6 +122,15 @@ export async function look(page, name) {
   // Compare with the size we asked for: on a phone, innerWidth grows when a page is too wide, and hides the problem.
   const wide = await page.evaluate((width) => Math.max(document.documentElement.scrollWidth, innerWidth) - width, page.viewportSize().width);
   ok(`${name}: no sideways scroll`, wide <= 0, wide);
+  const hidden = await page.evaluate(() => {
+    const [menu, main] = [document.querySelector("nav[aria-label='Main menu']")?.getBoundingClientRect(), document.querySelector("main")];
+    if (!menu || !main || menu.height > 300 || menu.top < 100) return "";
+    // Where the last part of the page ends when it is scrolled to the end.
+    const below = document.documentElement.scrollHeight - scrollY - innerHeight;
+    const ends = [...main.children].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect().bottom - below);
+    return Math.max(...ends) > menu.top ? `${Math.max(...ends)} is under ${menu.top}` : "";
+  });
+  ok(`${name}: the menu does not cover the last line`, !hidden, hidden);
   const small = await page.evaluate(() =>
     [...document.querySelectorAll("button, a, input:not([type=hidden]):not([type=radio]):not([type=checkbox])")]
       .filter((e) => e.getClientRects().length && (e.getBoundingClientRect().height < 44 || e.getBoundingClientRect().width < 44))

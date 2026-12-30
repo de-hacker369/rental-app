@@ -10,7 +10,7 @@ const unit = (number) => `b0000000-0000-4000-8000-0000000000${number}`;
 const edit = (id) => `${U}/owner/homes/${id}/edit`;
 const text = async (page) => {
   await page.locator("[data-loading]").waitFor({ state: "detached" });
-  await page.locator("main h1").first().waitFor();
+  await page.locator("main h1").locator("visible=true").first().waitFor();
   return (await page.locator("main").innerText()).replaceAll("\u00a0", " ");
 };
 const has = (name, all, words) => ok(name, words.every((word) => all.includes(word)), all);
@@ -111,7 +111,7 @@ async function details(page, id) {
   has("details: the home page shows them at once", await text(page), ["Garden Rooms", "A tank"]);
 
   await page.goto(edit("a0000000-0000-4000-8000-0000000000ff"));
-  await page.getByText("This page could not be found").waitFor();
+  await page.getByText("This page is not here").waitFor();
   ok("a home that does not exist gives not found", true);
   page.errors.length = 0;
 }

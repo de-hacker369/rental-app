@@ -24,6 +24,7 @@ type TenancyRow = {
   home_name: string;
   unit_name: string;
   start_on: string;
+  end_on: string;
   monthly_rent: number;
   months_per_payment: number;
   moved_out_on: string | null;
@@ -33,7 +34,7 @@ type TenancyRow = {
   payments: PaymentRow[];
 };
 
-const columns = `id, home_name, unit_name, start_on, monthly_rent, months_per_payment, moved_out_on, move_out_reason,
+const columns = `id, home_name, unit_name, start_on, end_on, monthly_rent, months_per_payment, moved_out_on, move_out_reason,
   tenant:profiles (name), units (property_id, properties (photos (path, position))),
   payments (id, amount, method, reference, paid_on, receipt_path, status, reason, corrects, created_at, answered_at)`;
 
@@ -66,6 +67,8 @@ export type TenancyView = {
   homeId: string | null;
   photo?: string;
   start: string;
+  /** The last day in the contract. The rent goes on until the owner marks "Moved out". */
+  end: string;
   rent: number;
   monthsPerPayment: number;
   movedOutOn: string | null;
@@ -110,6 +113,7 @@ function toView(row: TenancyRow): TenancyView {
     homeId: row.units?.property_id ?? null,
     photo: photo && photoUrl(photo.path),
     start: row.start_on,
+    end: row.end_on,
     rent: row.monthly_rent,
     monthsPerPayment: row.months_per_payment,
     movedOutOn: row.moved_out_on,

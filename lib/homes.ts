@@ -1,6 +1,7 @@
 import "server-only";
+import { cache } from "react";
 import { photoUrl } from "./photo-url";
-import { collectedIn, rentDetails, rentGroup, type Payment, type RentDetails, type RentGroup } from "./rent";
+import { calendarMonths, collectedIn, rentDetails, rentGroup, type Payment, type RentDetails, type RentGroup } from "./rent";
 import { supabaseForVisitor } from "./supabase";
 import { dayAdded, today } from "./today";
 
@@ -17,6 +18,7 @@ type PaymentRow = {
 type TenancyRow = {
   id: string;
   start_on: string;
+  end_on: string;
   monthly_rent: number;
   months_per_payment: number;
   moved_out_on: string | null;
@@ -55,12 +57,24 @@ type PropertyRow = {
 const columns = `id, name, type, created_at, area, water, electricity_meter, security,
   property_locations (google_maps_link), photos (path, position),
   units (id, name, bedrooms, bathrooms, parking, monthly_rent, months_per_payment, free_from, on_public_list, created_at,
-    tenancies (id, start_on, monthly_rent, months_per_payment, moved_out_on, tenant:profiles (name),
+    tenancies (id, start_on, end_on, monthly_rent, months_per_payment, moved_out_on, tenant:profiles (name),
       payments (id, amount, method, reference, paid_on, receipt_path, status, corrects)),
     viewings (id, visitor_name, visit_on, status),
     applications (id, move_in_on, status, applicant:profiles (name)))`;
 
-export type Tenant = { id: string; name: string; rent: number; movedOut: boolean; group: RentGroup } & RentDetails;
+export type Tenant = {
+  id: string;
+  name: string;
+  rent: number;
+  movedOut: boolean;
+  group: RentGroup;
+  /** The last day in the contract. The rent goes on until the owner marks "Moved out". */
+  contractEnds: string;
+  /** The payment to check first. */
+  waitingId: string | null;
+  /** This calendar month and the five after it. */
+  calendar: ReturnType<typeof calendarMonths>;
+} & RentDetails;
 export type Unit = Omit<UnitRow, "tenancies" | "viewings" | "applications" | "monthly_rent" | "created_at"> & {
   /** Only for a room that was added later than its home. */
   addedOn: string | null;
@@ -86,12 +100,21 @@ function toPayments(rows: PaymentRow[]): Payment[] {
 }
 
 function toTenant(row: TenancyRow, now: string): Tenant {
-  const details = rentDetails(
-    { start: row.start_on, rent: row.monthly_rent, monthsPerPayment: row.months_per_payment, movedOutOn: row.moved_out_on ?? undefined },
-    toPayments(row.payments),
-    now,
-  );
-  return { id: row.id, name: row.tenant?.name ?? "Tenant", rent: row.monthly_rent, movedOut: row.moved_out_on !== null, group: rentGroup(details), ...details };
+  const terms = { start: row.start_on, rent: row.monthly_rent, monthsPerPayment: row.months_per_payment, movedOutOn: row.moved_out_on ?? undefined };
+  const payments = toPayments(row.payments);
+  const details = rentDetails(terms, payments, now);
+  const waiting = row.payments.filter(({ status }) => status === "waiting").sort((a, b) => a.paid_on.localeCompare(b.paid_on));
+  return {
+    id: row.id,
+    name: row.tenant?.name ?? "Tenant",
+    rent: row.monthly_rent,
+    movedOut: row.moved_out_on !== null,
+    group: rentGroup(details),
+    contractEnds: row.end_on,
+    waitingId: waiting[0]?.id ?? null,
+    calendar: calendarMonths(terms, payments, now, 6),
+    ...details,
+  };
 }
 
 function toUnit({ tenancies, viewings, applications, monthly_rent, created_at, ...unit }: UnitRow, homeCreatedAt: string, now: string): Unit {
@@ -130,14 +153,14 @@ function toHome({ units, photos, property_locations, created_at, ...property }: 
 }
 
 /** The homes of one owner. The database gives only what this person may read, and "owner_id" also leaves out other owners' listed homes. */
-export async function getHomes(ownerId: string, propertyId?: string): Promise<Home[]> {
+export const getHomes = cache(async (ownerId: string, propertyId?: string): Promise<Home[]> => {
   const supabase = await supabaseForVisitor();
   let query = supabase.from("properties").select(columns).eq("owner_id", ownerId).order("name");
   if (propertyId) query = query.eq("id", propertyId);
   const { data, error } = await query.returns<PropertyRow[]>();
   if (error) throw new Error(`Could not read the homes (${error.code})`);
   return data.map((row) => toHome(row, today()));
-}
+});
 
 /** The figures on the dashboard. */
 export function totals(homes: Home[]) {
@@ -153,25 +176,27 @@ export function totals(homes: Home[]) {
   };
 }
 
-export type RentRow = Tenant & { homeId: string; place: string };
+export type RentRow = Tenant & { homeId: string; homeName: string; place: string };
 
-/** The Rent list: who owes most first, then to confirm, then paid, then who moves in later. */
+/** The Rent list: who is late longest first, then to confirm, then paid (who runs out first), then who moves in later. */
 export function rentRows(homes: Home[]): Record<RentGroup, RentRow[]> {
   const rows = homes.flatMap((home) =>
     home.units.flatMap(({ name, tenant, past }) =>
       [...(tenant ? [tenant] : []), ...past].map((person) => ({
         ...person,
         homeId: home.id,
-        place: home.type === "rooms" ? `${home.name}, ${name}` : home.name,
+        homeName: home.name,
+        place: home.type === "rooms" || home.units.length > 1 ? `${home.name}, ${name}` : home.name,
       })),
     ),
   );
   const pick = (group: RentGroup) => rows.filter((row) => row.group === group);
   const byName = (a: RentRow, b: RentRow) => a.name.localeCompare(b.name, "en");
   return {
-    owes: pick("owes").sort((a, b) => b.owed - a.owed || b.daysLate - a.daysLate || byName(a, b)),
+    owes: pick("owes").sort((a, b) => b.daysLate - a.daysLate || b.owed - a.owed || byName(a, b)),
     confirm: pick("confirm").sort((a, b) => b.toConfirm - a.toConfirm || byName(a, b)),
-    paid: pick("paid").sort(byName),
+    // Who runs out first is at the top.
+    paid: pick("paid").sort((a, b) => (a.paidUntil ?? "").localeCompare(b.paidUntil ?? "") || byName(a, b)),
     soon: pick("soon").sort((a, b) => (a.movesIn ?? "").localeCompare(b.movesIn ?? "") || byName(a, b)),
   };
 }

@@ -52,6 +52,26 @@ function changeTheme(choice: ThemeChoice, button: HTMLElement) {
   });
 }
 
+/** One button for the top of a computer page. It switches between light and dark. "Same as my phone" is on the account page. */
+export function ThemeButton({ look = "page" }: { look?: "page" | "photo" }) {
+  return (
+    <button
+      type="button"
+      onClick={(event) => changeTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", event.currentTarget)}
+      className={`press flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-[15px] border ${look === "photo" ? "on-dark border-white/40 bg-glass text-white backdrop-blur-[8px]" : "border-line bg-card text-accent"}`}
+    >
+      <span className="dark:hidden">
+        <Icon name="moon" />
+        <span className="sr-only">Change to dark</span>
+      </span>
+      <span className="hidden dark:inline">
+        <Icon name="sun" />
+        <span className="sr-only">Change to light</span>
+      </span>
+    </button>
+  );
+}
+
 export function ThemeSwitch() {
   const chosen = useSyncExternalStore(
     watchChoice,

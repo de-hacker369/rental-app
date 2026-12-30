@@ -159,6 +159,8 @@ export type RentDetails = RentStatus & {
   partPaid: boolean;
   /** Six rent months for the month strip. It starts at this month, or at the first one that is owed. */
   months: RentMonth[];
+  /** The 12 rent months of this contract year, and how much of its rent is confirmed. */
+  year: { months: RentMonth[]; paid: number; total: number };
 };
 
 /** Everything a screen shows about one tenant's rent. */
@@ -171,6 +173,15 @@ export function rentDetails(tenancy: Tenancy, payments: Payment[], today: Calend
   const period = rent * monthsPerPayment;
   const periodsPaid = Math.floor(paid / period);
   const first = status.owed > 0 ? Math.min(thisMonth, monthsPaid) : thisMonth;
+  const yearStart = Math.floor(thisMonth / 12) * 12;
+  const monthsFrom = (from: number, length: number) =>
+    Array.from({ length }, (_, i): RentMonth => {
+      const month = from + i;
+      return {
+        start: toDate(monthStart(start, month)),
+        status: month < monthsPaid ? "paid" : month < monthsSent ? "confirm" : month < monthsDue ? "owed" : "later",
+      };
+    });
 
   return {
     ...status,
@@ -183,14 +194,27 @@ export function rentDetails(tenancy: Tenancy, payments: Payment[], today: Calend
     movesIn: toDayNumber(start) > now ? start : null,
     toConfirm,
     partPaid: status.owed > 0 && paid % period !== 0,
-    months: Array.from({ length: 6 }, (_, i) => {
-      const month = first + i;
-      return {
-        start: toDate(monthStart(start, month)),
-        status: month < monthsPaid ? "paid" : month < monthsSent ? "confirm" : month < monthsDue ? "owed" : "later",
-      };
-    }),
+    months: monthsFrom(first, 6),
+    year: { months: monthsFrom(yearStart, 12), paid: Math.min(12 * rent, Math.max(0, paid - yearStart * rent)), total: 12 * rent },
   };
+}
+
+/**
+ * The rent months that start in these calendar months, from this one on, so many tenants fit under one row of names.
+ * A month before the tenancy, or after moving out, is null.
+ */
+export function calendarMonths(tenancy: Tenancy, payments: Payment[], today: CalendarDate, count: number): { month: string; status: RentMonth["status"] | null }[] {
+  const { paid, monthsPaid, monthsDue } = work(tenancy, payments, today);
+  const waiting = sum(payments.filter(({ status }) => status === "waiting"));
+  const monthsSent = Math.floor((paid + waiting) / tenancy.rent);
+  const [first, now] = [parts(tenancy.start), parts(today)];
+  const left = tenancy.movedOutOn?.slice(0, 7);
+  return Array.from({ length: count }, (_, i) => {
+    const month = toDate(Date.UTC(now.year, now.month - 1 + i, 1) / DAY).slice(0, 7);
+    const n = (now.year - first.year) * 12 + now.month - first.month + i;
+    const lives = n >= 0 && (left === undefined || month <= left);
+    return { month, status: !lives ? null : n < monthsPaid ? "paid" : n < monthsSent ? "confirm" : n < monthsDue ? "owed" : "later" };
+  });
 }
 
 export type RentGroup = "owes" | "confirm" | "paid" | "soon";

@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { homeLabel, homeWords, rentShort, rentWords, whoWords } from "@/lib/home-words";
+import type { Home } from "@/lib/homes";
 
 type CardProps = { children: ReactNode; className?: string };
 
@@ -69,17 +71,38 @@ export function PhotoTop({ photo, photoPosition, buttons, children, className = 
   );
 }
 
-type HomeCardProps = { href: string; name: string; news: string; rent: string; photo?: string; className?: string };
+const dots = { paid: "bg-aqua", owes: "bg-[#ff85ab]", confirm: "border border-white bg-aqua", empty: "bg-white" };
 
-/** A small house card for the owner. The whole card opens the home. */
-export function HomeCard({ href, name, news, rent, photo, className = "" }: HomeCardProps) {
+/** A small house card for the owner. The whole card opens the home. On a phone the words are on the photo, on a computer under it. */
+export function HomeCard({ home }: { home: Home }) {
+  const { id, name, photos: [photo] } = home;
+  const label = homeLabel(home);
+  const rent = rentShort(home);
   return (
-    <Link href={href} className={`press relative flex h-[190px] items-end overflow-hidden rounded-[24px] bg-bar p-2.5 ${className}`}>
-      {photo && <Image src={photo} alt="" fill sizes="(min-width: 600px) 400px, 80vw" className="object-cover" />}
-      <GlassCard className="relative flex w-full flex-col gap-[3px] rounded-[17px] px-3.5 pt-3.5 pb-2.5">
+    <Link href={`/owner/homes/${id}`} className="press relative flex h-[190px] items-end overflow-hidden rounded-[24px] bg-bar p-2.5 lg:h-full lg:flex-col lg:items-stretch lg:bg-card lg:p-0">
+      <span className="absolute inset-0 bg-bar lg:relative lg:inset-auto lg:block lg:h-[230px]">
+        {photo && <Image src={photo} alt="" fill sizes="(min-width: 600px) 480px, 80vw" className="object-cover" />}
+        <span className="on-dark absolute top-3 left-3 hidden max-w-[calc(100%-24px)] items-center gap-2 rounded-[12px] border border-white/40 bg-glass px-3 pt-2 pb-1.5 text-base leading-5 text-white backdrop-blur-[8px] lg:flex">
+          <span aria-hidden="true" className={`-mt-0.5 size-2.5 shrink-0 rounded-full ${dots[label.look]}`} />
+          {label.words}
+        </span>
+      </span>
+      <span className="hidden justify-between gap-3 px-4 pt-3.5 pb-3 lg:flex">
+        <span className="min-w-0">
+          <span className="block text-[18px] leading-6 font-semibold wrap-anywhere">{name}</span>
+          <span className="block text-[15px] leading-5 text-soft">{whoWords(home)}</span>
+        </span>
+        {rent && (
+          <span className="shrink-0 text-right">
+            <span className="block text-[18px] leading-6 font-semibold">{rent}</span>
+            <span className="block text-[15px] leading-5 text-soft">a month</span>
+          </span>
+        )}
+      </span>
+      <GlassCard className="relative flex w-full flex-col gap-[3px] rounded-[17px] px-3.5 pt-3.5 pb-2.5 lg:hidden">
         <h3 className="font-title text-[17px] leading-5 font-bold">{name}</h3>
-        <p className="text-base leading-[22px] font-semibold">{news}</p>
-        <p className="text-[15px] leading-5">{rent}</p>
+        <p className="text-base leading-[22px] font-semibold">{homeWords(home)}</p>
+        <p className="text-[15px] leading-5">{rentWords(home)}</p>
       </GlassCard>
     </Link>
   );

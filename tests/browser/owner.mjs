@@ -63,10 +63,10 @@ async function figures(browser) {
 
 async function rentList(browser) {
   const { context, page } = await open(browser, "owner");
-  await page.getByRole("link", { name: "Rent", exact: true }).click();
+  await page.getByRole("link", { name: /^Rent/ }).click();
   await page.getByRole("heading", { name: "Who still owes rent" }).waitFor();
   const words = await text(page);
-  ok("Rent list: the order", order(words, ["Owes rent", "Baraka", "To confirm", "Rehema", "Paid, nothing owed", "Asha", "Juma", "Neema"]), words);
+  ok("Rent list: the order", order(words, ["Owes rent", "Baraka", "To confirm", "Rehema", "Paid, nothing owed", "Juma", "Neema", "Asha"]), words);
   for (const word of ["1 tenant of 5, TZS 450,000 in all", "Owes 450,000", "Paid until 30 November 2026, 28 days late", "450,000 to confirm", "Paid until 31 December 2026", "Paid until 31 May 2027", "Paid until 31 January 2027"])
     ok(`Rent list: ${word}`, words.includes(word), words);
 
@@ -75,7 +75,7 @@ async function rentList(browser) {
     select t.id, 200000, 'Cash', 'PART-TEST', '2026-12-28', 'confirmed', t.tenant_id from tenancies t join auth.users u on u.id = t.tenant_id where u.email = 'baraka@example.com'`);
   try {
     await page.reload();
-    await page.getByText("Part paid").waitFor();
+    await page.getByText("Part paid").locator("visible=true").first().waitFor();
     const part = await text(page);
     ok("Rent list: a part payment stays at the top", order(part, ["Owes rent", "Baraka", "Part paid, owes 250,000", "To confirm", "Rehema"]) && part.includes("0 days late"), part);
   } finally {
@@ -204,6 +204,8 @@ async function addProperty(browser) {
   await photos.setInputFiles({ name: "big.jpg", mimeType: "image/jpeg", buffer: bigFile });
   await page.waitForFunction(() => document.querySelectorAll("main li img").length === 3 && !/Preparing|Waiting|Saving|%/.test(document.querySelector("main ul").innerText));
 
+  // The page keeps what is typed a moment after it shows it.
+  await page.waitForFunction(() => Object.entries(sessionStorage).some(([key, kept]) => key.startsWith("add-property-") && JSON.parse(kept).photos.length === 3));
   const draft = await page.evaluate(() => JSON.parse(Object.entries(sessionStorage).find(([key]) => key.startsWith("add-property-"))[1]));
   const files = await Promise.all(draft.photos.map(async (path) => Buffer.from(await (await fetch(`${S3}/${path}`)).arrayBuffer())));
   ok("3 photos are saved", files.length === 3 && files.every((file) => file[0] === 0xff && file.length > 20_000), files.map((file) => file.length));
@@ -342,7 +344,7 @@ async function pictures(browser) {
           await route.continue().catch(() => {});
         });
         const start = Date.now();
-        await page.getByRole("link", { name: link, exact: true }).click();
+        await page.getByRole("link", { name: new RegExp(`^${link}`) }).click();
         await page.locator("[data-loading]").waitFor({ timeout: 4000 });
         ok(`${name}, ${colorScheme}: grey shapes while it loads, at once`, Date.now() - start < 700, Date.now() - start);
         await look(page, `grey shapes of ${name}, ${colorScheme}`);

@@ -16,8 +16,8 @@ Updated 30 December 2026.
 - Step 3 is done, approved and merged into main.
   - The Supabase project is "rental-app" in Frankfurt, on the free plan. Its tables and rules are in supabase/migrations and the fake data is in supabase/seed.sql. Running the seed again starts the fake data afresh. It refuses while the sample owner uses a real email. On 30 December 2026 the real project was put back by undoing only the records that Belmont's test had changed, so the emails and passwords stayed.
   - tests/rules.sql tries to break every rule. It ends with an error on purpose: the error is the report, and it undoes everything. Run it on a practice Postgres or in Supabase's SQL editor.
-  - tests/privacy.test.ts logs in to the real project. It is skipped unless .env.local has the names in .env.example. In a Claude cloud session, run it with NODE_USE_ENV_PROXY=1.
-  - The fake people have no passwords now. For a test, set a temporary one, then remove it and end the sessions.
+  - tests/privacy.test.ts logs in as the sample people and needs the names in .env.example, or it is skipped. Run it on the practice copy only. The real project belongs to Belmont's testers.
+  - On the real project, Amina, Rehema, Baraka, Asha and Juma have passwords. They are for Belmont's testers. Never change or remove their passwords or emails, and never end their sessions there. The other sample people have no password. Do every test on the practice copy, where npm run test:browser makes new passwords each time.
 
 - Step 4, part 1 (light and dark theme) is done.
   - Colours are in app/globals.css, the no-flash script in lib/theme.ts and the switch in components/theme-switch.tsx.
@@ -52,7 +52,7 @@ Updated 30 December 2026.
   - The fake data changed: Juma starts on 1 February 2026 and owes nothing, Baraka pays every 3 months and owes 450,000. The database refuses rent for 1 month. The final rent rules are in PROJECT.md.
   - lib/money.ts calculates everything (tests/money.test.ts), lib/money-words.ts writes it in words, lib/money-data.ts reads it. Amounts are exact and are rounded only in signed().
   - Pages: owner/money, owner/money/[homeId] (costs of one home), owner/money/cost (record) and owner/money/cost/[id] (correct or delete).
-  - The graphs are our own SVG: components/homes-graph.tsx, profit-graph.tsx and home-bars.tsx. Places are percentages (lib/graph.ts), so they fit every width.
+  - The graphs of this step were replaced by bars in "Computer design".
   - The migrations three_months_or_more and costs_once are on the real project too.
   - The database refuses a cost after the real day in Dar es Salaam. The app also refuses every day after the demo date.
 
@@ -66,17 +66,30 @@ Updated 30 December 2026.
   - Money page: a comparison needs figures from the first month of the period before (covers in lib/money.ts), for the total and for each home.
 - GitHub runs npm test and the build on every push (.github/workflows/check.yml). It uses no keys, and it is free while the repository is public. A private repository on GitHub's free plan has a monthly limit of free minutes. The browser checks are not in it: they need Docker, a practice Supabase and Playwright, which is not in package.json, and take several minutes.
 
+- "Computer design", both parts, is done, approved and merged into main on 30 December 2026. Belmont tested it on a phone. GitHub's automatic test had never run when it was merged: every test passed on the practice copy instead.
+  - The owner's frame is OwnerArea in components/area.tsx: menu.tsx, owner-menu.tsx, top-bar.tsx and find-box.tsx. Its numbers come from lib/menu-news.ts. A page that reads the homes gives the menu newer numbers with MenuNews.
+  - Rent page: rent-table.tsx (up to 10 tenants) and rent-many.tsx (more), lib/coming-next.ts. calendarMonths in lib/rent.ts gives the same months for every tenant.
+  - Bars: month-bars.tsx, month-board.tsx and earn-bar.tsx replace the 3 old graph files.
+  - tests/browser/tenants.mjs gives Zawadi 0, 1 or 50 tenants on the practice copy only and takes them away again. desk.mjs uses it.
+  - The sample owner is now called Amina (sample), also on the real project. There is no database change in this step.
+  - Part 2: the tenant's frame is TenantArea in components/area.tsx. My home is app/tenant/my-home, and lib/my-home.ts is the only place that reads the owner's phone number and the map link. For a tenant who moved out it does not ask for them, and the database refuses them too.
+  - The 12 months of the contract and "Paid for this contract year" come from lib/rent.ts.
+  - The receipt photo opens on a page inside the app, because an app on an iPhone's home screen does not share its log in with a new tab.
+  - The home screen: app/manifest.ts. A phone that added the app before this change must remove it and add it again.
+  - supabase/seed.sql refuses to run where a property exists that is not sample data. The real project has one, and it is Belmont's own.
+- GitHub's automatic test has never run. Its runs since 30 December 2026 stay "queued", waiting for a free GitHub computer, so it has not passed or failed. Belmont knows and does not want the workflow changed for this. Check it again before trusting it.
+
 ## Running the tests
 
 - npm test: the rent calculation, the payment form, profit and costs, the connection address, removing hidden photo data, the property form and the edit forms.
-- npm run test:browser: every browser check, in about 4 minutes. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, owner, payments, lost, money, edit, theme, opening, timing). THEME=dark PARTS="payments" takes the payment pictures in dark. widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. Pictures and logs go in test-results.
+- npm run test:browser: every browser check, in about 5 minutes. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, owner, payments, lost, money, edit, desk, tenant, theme, opening, timing). THEME=dark PARTS="payments" takes the payment pictures in dark. widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. Pictures and logs go in test-results.
 - tests/rules.sql and tests/privacy.test.ts: the database rules, as described in step 3.
 
 ## Next
 
-1. "Computer design", on the branch claude/computer-design. The pictures are in docs/computer-design, and its README says what each one is. Part 1 is the owner, part 2 the tenant. Belmont sees pictures of part 1 before part 2 starts. Then 7, 8, 9, Swahili and English, 11, 12.
+1. Step 7, the visitor pages: show Belmont the plan and the questions, and wait for the answers before building. Then 8, 9, Swahili and English, 11, 12.
 2. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
-3. Before showing the demo to anyone, change the sample owner's email in Supabase back to owner@example.com. It is a real address only while the reset email is tested.
+3. The first testers are Belmont's family. Before anyone outside the family gets the link, remind Belmont of the list "Before sharing outside the family" in PLAN.md.
 
 ## Before real users
 

@@ -46,7 +46,13 @@ Other apps already track rent. Ours has to win on being simple and good to look 
 
 Belmont added 6, 7 and 9 on 29 December 2026. This list is closed again. New ideas go in Later.
 
+## Version 1 has one owner
+
+Decided by Belmont on 30 December 2026: version 1 has one owner, his homes, his tenants and visitors. More owners and a super admin are in Later. The rules in the database that separate owners stay, and the tests keep checking them with a second fake owner, who exists only on the practice copy. On the real project Amina is the only owner, with all the homes, also Belmont's own. The first testers are Belmont's family.
+
 ## Later
+
+More owners, each with their own homes, and a super admin who looks after all of them (added 30 December 2026).
 
 Saved homes, asking to renew a contract, repairs, caretaker login, automatic reminders, online payments, chat, SMS login, electronic doors, exporting the figures, a short opening animation with our houses, Google and Apple log in.
 
@@ -57,6 +63,8 @@ A clear message on My rent when the owner corrects a payment (added 30 December 
 Electronic doors must never lock a tenant out automatically over late rent. Sources read during planning say the Land Act needs a written notice of at least 30 days, and that a landlord who locks a tenant out himself can be sued or prosecuted. https://fbattorneys.co.tz/?p=12320 and https://globallawexperts.com/news/what-are-the-rights-of-tenants-in-tanzania
 - A rent record that a tenant can share, showing rent paid on time and confirmed by the owner.
 - A one-page year report for each home.
+- A map of areas for visitors.
+- "Make an offer" for the rent.
 
 ## Name and logo
 
@@ -68,11 +76,11 @@ Final design, approved 29 December 2026: https://www.figma.com/design/AUWLaR0qpo
 
 - Public (9): welcome, homes to rent, home details, photos full screen, request a viewing, request sent, viewing accepted, viewing declined, apply.
 - Owner (12): dashboard, Sinza Rooms, payment not received, payment confirmed, empty home and invite, viewing request, application, contracts, contract, add a property (2 steps), account.
-- Tenant (7): my rent, record a payment, my rent with a payment sent, my rent with a payment not received, receipt, my contract, account.
+- Tenant (7, and "My home", which is not in Figma): my rent, record a payment, my rent with a payment sent, my rent with a payment not received, receipt, my contract, account.
 - Log in (4): log in, forgot password, email sent, new password.
 - State (4): no homes found, homes could not load, no payments yet, payment not sent.
 
-The house photos are in public/photos, taken from the "Library" row in the Figma file. They are AI-made samples. The Tegeta House gallery uses tegeta-house, living-room, bedroom and kitchen. Mbezi House uses mbezi-house. A home without a photo shows a plain teal card.
+The house photos are in public/photos, taken from the "Library" row in the Figma file. They are AI-made samples. The Tegeta House gallery uses tegeta-house, living-room, bedroom and kitchen. Mbezi House uses mbezi-house. Sinza Rooms uses "Library / Sinza Rooms wide" (sinza-rooms, 1536 px wide) everywhere. A home without a photo shows a plain teal card.
 
 Belmont approved these changes from Figma on 29 December 2026, so do not change them back:
 
@@ -93,7 +101,8 @@ The welcome page on a computer (step 7):
 
 - One wide house photo fills the screen, with the light glass menu on top of it.
 - The title, one short line, the search and one main button, "Find a home", line up on the left inside the dark glass card. The house stays visible.
-- "I own property" and "I have an invite link" stay smaller.
+- "I have an invite link" stays smaller. "I own property" and "List your home" are hidden, because version 1 has one owner.
+- Rooms of one property with the same price show as one card on the public list, such as "9 rooms free, 125,000 each".
 - No statistics, reviews or decoration lines.
 - The phone version stays as in Figma.
 - The photo is "Library / Tegeta house wide B" in Figma, 1536 pixels wide. Belmont chose it on 30 December 2026: it is wide enough for the demo.
@@ -171,14 +180,25 @@ Above the profit chart, the Money page shows total profit, the monthly average a
 
 Tapping a property on the Money page lists its repairs and other costs: what, which room, date and amount, with a total for each type.
 
-On the dashboard, under the rent card, a "Profit" card shows this month's net profit, a small line graph of the last 6 months, the best property and the one that slowed down. Tapping it opens the Money page.
+On the dashboard, under the rent card, a "Profit" card shows this month's net profit, a bar for each of the last 6 months, the best property and the one that slowed down. Tapping it opens the Money page.
 
-The Money page has one simple line chart of profit, month by month, for each property. Tapping a month shows the exact amount. Numbers do not count up, and there is no animation package.
+The Money page has one bar of profit for each month, on the phone and the computer, amber below zero. Tapping a month shows each home. The page of one home has its own bars. Numbers do not count up, and there is no animation package.
+
+Computer design, part 1, the owner (decided by Belmont on 30 December 2026, pictures in docs/computer-design):
+
+- The number on "Rent" counts everyone who owes rent, also someone who paid a part. The menu and the Rent page always agree.
+- The top bar (search, light and dark, New) is only for the computer. A phone gets the search field on the Rent page when there are more than 10 tenants.
+- The moon button switches between light and dark. "Same as my phone" is on the account page.
+- "Coming next" shows the next rents and the contracts that end within 60 days. The app does not know if a tenant is a man or a woman, so it always writes "If the tenant stays".
+- Rooms: "150,000 each" when all rooms cost the same, "from 150,000" when they differ.
+- More than 10 tenants: those who owe and those who wait come first, paid tenants are folded into one line, and one box shows each room. A box has a mark and words, not only a colour.
+- A new owner sees "Add your first home" and 3 steps, and no sample people. The small chart says "Example".
+- From 900 to 1200 px, two cards sit in a row instead of three.
 
 Money page, how it looks and works (decided by Belmont on 30 December 2026, pictures in docs/step-10):
 
 - Dashboard: one line of news above the cards, and the Profit card under the rent card. The people in the news line match "Waiting for you".
-- "All your homes together": the best home is teal, the one that slowed down most is amber, the others are grey. Tapping a home lights up its line, and tapping a month shows its amounts. With more than 4 homes, the graph shows only the best, the slowest and the tapped home. The list below shows all of them.
+- "Which home earns most" lists every home with one bar, best first. A small line on the bar shows the months before, and it is left out when there are no earlier figures. A home that lost money has an amber bar to the left of zero. The newest month is open first.
 - Best = highest profit in the period. Slowed down most = biggest drop against the same length of time before, of the homes with figures for all of it. If no home dropped, that label is hidden.
 - The small bars of all homes use one scale, the same above and below zero.
 - 12 months fit on a 360 px phone without tiny text.

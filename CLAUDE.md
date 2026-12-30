@@ -20,6 +20,8 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (login, Postgres, file 
 - supabase/seed.sql: the fake data
 - tests: rent calculation and permission tests
 - public/photos: sample house photos
+- docs/computer-design: Belmont's pictures of the computer pages and the new phone pages. Their figures are examples
+- docs/last-reply.md and docs/pictures: the last final reply and its pictures. At the end of every step, replace both and push them. Sample data only, no keys, passwords or email addresses, because this repository is public
 - docs/step-10: the 4 pictures of the Money page, approved by Belmont
 - public/brand: the logo and app icons from Figma. Never redraw or stretch them. Use components/logo.tsx, which shows the light or dark one
 - app/pieces: every shared piece on one page, only for the browser checks
@@ -43,7 +45,7 @@ Match the Figma file "Rental app - final glass": https://www.figma.com/design/AU
 - Pink #C2255C only for rent that is owed and for errors. Light teal #7FE0D4 for "to confirm". Always show words with the colour.
 - Amber only for losses and drops. Light: shape #C98300, text #8A5200, background #FDF1D8. Dark: shape and text #FFC04D, background #4A3D22. Always with a minus sign, an arrow or a word, never colour alone.
 - Dark see-through glass, #082E3A at 65%, with blur and a thin white border. Use it only over photos: house cards, title cards and the welcome card. Light glass is for the visitor menu.
-- Colour balance, about 60-30-10: 60% page and cards, 30% dark teal (menu and glass), 10% bright teal for main buttons, links and what is selected. At most one filled teal button in each card. Never use bright teal as a big background (the log in circle, under half a second, is the only exception). Pink is only for rent owed and errors.
+- Colour balance, about 60-30-10: 60% page and cards, 30% dark teal (menu and glass), 10% bright teal for main buttons, links and what is selected. At most one filled teal button in each card, except "Check it" in the list on the Rent page. Never use bright teal as a big background (the log in circle, under half a second, is the only exception). Pink is only for rent owed and errors.
 - Never leave one word alone on the last line of a title. PageTitle does this, and npm run test:browser checks it.
 - Log in page (Belmont's design, not Figma): one house photo fades into the page colour, then "Welcome back", one line, email, password, "Forgot password?" and Log in, without a card. It fits on a phone without scrolling. Never show a photo bigger than its real size on a computer.
 - Payments, contracts, forms and receipts stay plain white.
@@ -53,7 +55,7 @@ Match the Figma file "Rental app - final glass": https://www.figma.com/design/AU
 - It must also look good on a computer screen. Do not stretch the phone layout.
 - Three layouts: phone, tablet from 600 px (cards in two columns where they fit, a wider bottom menu with the words next to the icons) and computer from 900 px. In Tailwind these are sm: and lg:.
 - Test every page, also each new one, at 390, 600, 768, 900, 980, 1024, 1280 and 1440 px, in light and dark, with no sideways scrolling. Add new pages to tests/browser/widths.mjs.
-- Figma has phone screens only. On a computer the owner and tenant get a dark menu at the side, visitors get a light menu at the top, and cards sit in columns.
+- Figma has phone screens only. On a computer the owner and tenant get a dark menu at the side, visitors get a light menu at the top, and cards sit in columns. The owner's computer pages follow docs/computer-design: menu with the logo and groups, and a bar on top with search, theme and New.
 - Form field borders are #688C91, darker than Figma, so they can be seen in sunlight.
 - On the month strip, "to confirm" is light teal with a thin teal outline, so it does not look like "not due yet".
 - Belmont approved these changes from Figma on 29 December 2026 (65% glass, darker field borders, the outline and the computer menus). Do not change them back to match Figma.
@@ -134,6 +136,11 @@ Rules:
 - A database change must work with both the old and the new version of the app, because the online app is still the old one when the database changes. Add the new column first. Remove the old one only in a later update.
 - From now on, keep the words of new screens easy to translate into Swahili: whole sentences, each in one place, never glued together from small pieces.
 - Build each step on a separate branch. Merge it into main only after Belmont approves the step.
+- Belmont has a property of their own on the real project, next to the sample data. Never delete, change or copy it, also not when the sample data is put back, and never write its name, details or photos in this repository. A sample property has an id that starts with a0000000-0000-4000-8000. supabase/seed.sql refuses to run where any other property exists. Never run it on the real project.
+- On the real project the log ins of Amina, Rehema, Baraka, Asha and Juma are for Belmont's testers. Never change or remove their passwords or emails. Do every test on the practice copy.
+- There is one owner in the app: Amina, with all the homes. A second owner exists only on the practice copy, for the tests that keep owners apart.
+- Never write a step number of PLAN.md inside the app. Testers do not know our steps. Write "Coming soon". npm run test:browser checks it.
+- The app can be added to the home screen, where it has no address bar and no back button. So every page is in the menu or has its own way back, and a private file opens on a page inside the app, not in a new tab. npm run test:browser checks it.
 - This repository is public for now, so everything committed can be read by anyone. Belmont will make it private before production.
 - Fake data only. No real names, phone numbers, TINs or ID numbers.
 - Turn on row level security for every table, and test it with the second owner.

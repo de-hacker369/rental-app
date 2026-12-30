@@ -40,7 +40,7 @@ async function ask(path, cookie = "", headers = {}) {
 const cookieText = async (context) => (await context.cookies()).map(({ name, value }) => `${name}=${value}`).join("; ");
 
 /** Waits a moment, because grey shapes can come before the words. */
-const appears = (page, words) => page.getByText(words).first().waitFor({ timeout: 5000 }).then(() => true, () => false);
+const appears = (page, words) => page.getByText(words).locator("visible=true").first().waitFor({ timeout: 5000 }).then(() => true, () => false);
 
 const pages = {
   owner: ["/owner", "/owner/homes", "/owner/homes/new", "/owner/homes/a0000000-0000-4000-8000-000000000005", "/owner/rent", "/owner/contracts", "/owner/account"],
@@ -251,7 +251,7 @@ async function resetLink(browser) {
   await again.fill(`${password}-new`);
   await save.click();
   await gmail.page.waitForURL("**/tenant");
-  ok("saved, and logged in as the right person", (await gmail.page.locator("h1").innerText()).replace(/\s/g, " ").toLowerCase() === "welcome home, rehema");
+  ok("saved, and logged in as the right person", (await gmail.page.locator("h1").locator("visible=true").innerText()).replace(/\s/g, " ").toLowerCase() === "welcome home, rehema");
   ok("the tokens are forgotten after saving", (await gmail.page.evaluate(() => sessionStorage.getItem("reset-link"))) === null);
 
   const others = await ask("/tenant", oldLogin);
