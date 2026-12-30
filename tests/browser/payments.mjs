@@ -36,7 +36,7 @@ async function open(browser, who, options = {}) {
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Log in" }).click();
   await page.waitForURL(/\/(owner|tenant)$/);
-  await page.locator("main h1").waitFor();
+  await page.locator("main h1").locator("visible=true").first().waitFor();
   return { context, page };
 }
 const text = async (page) => (await page.locator("main").innerText()).replaceAll("\u00a0", " ");

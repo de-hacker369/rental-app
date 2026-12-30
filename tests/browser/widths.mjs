@@ -55,7 +55,7 @@ async function every(browser, who, paths, theme, address) {
       const name = `${path} at ${width}, ${theme}`;
       await look(page, name);
       const menu = await page.evaluate(() => {
-        const box = document.querySelector("nav")?.getBoundingClientRect();
+        const box = document.querySelector("nav[aria-label='Main menu']")?.getBoundingClientRect();
         return box && (box.height > 300 ? "side" : box.top < 100 ? "top" : "bottom");
       });
       if (menu) ok(`${name}: the menu suits the width`, width < 900 ? menu === "bottom" : menu !== "bottom", menu);

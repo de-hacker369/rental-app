@@ -85,6 +85,13 @@
   --font-sans: var(--font-josefin), sans-serif;
 }
 
+/* A field or link that gets the focus never hides behind the menu at the bottom. */
+@media (max-width: 56.24rem) {
+  html {
+    scroll-padding-bottom: 100px;
+  }
+}
+
 body {
   background: var(--page);
   color: var(--ink);

@@ -136,7 +136,7 @@ export default async function HomePage({ params, searchParams }: Props) {
   const { units, photos } = home;
   const allEmpty = units.every(({ tenant }) => !tenant);
   const title = allEmpty ? "Find the right tenant" : `Welcome to ${home.name}`;
-  const words = units.length === 1 ? rentWords(home) : `${roomsWords(home)}, ${rentWords(home)}${rentWords(home).endsWith("each") ? " a month" : ""}`;
+  const words = units.length === 1 ? rentWords(home) : `${roomsWords(home)}, ${rentWords(home).replace("From", "from")}${units.length ? " a month" : ""}`;
 
   return (
     <>

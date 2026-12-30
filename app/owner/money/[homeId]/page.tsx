@@ -4,12 +4,14 @@ import { notFound } from "next/navigation";
 import { BackLink, ButtonLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { Icon } from "@/components/icons";
+import { MonthBoard } from "@/components/month-board";
+import { ChangePill } from "@/components/money-pieces";
 import { PageTitle } from "@/components/page-title";
 import { PeriodSwitch } from "@/components/period-switch";
 import { SavedNote } from "@/components/saved-note";
 import { moneyFigures, type Cost } from "@/lib/money";
 import { getMoneyHomes } from "@/lib/money-data";
-import { periodName, shareWords, signed, typeName } from "@/lib/money-words";
+import { monthWords, periodName, shareWords, signed, typeName } from "@/lib/money-words";
 import { only } from "@/lib/person";
 import { today } from "@/lib/today";
 import { fullDate, lowerFirst, monthName, shortDate } from "@/lib/words";
@@ -18,6 +20,17 @@ import { readPeriod } from "../period";
 export const metadata: Metadata = { title: "Costs" };
 
 type Props = { params: Promise<{ homeId: string }>; searchParams: Promise<{ months?: string | string[]; saved?: string | string[]; deleted?: string }> };
+
+function RecordACost({ homeId, look, className }: { homeId: string; look?: "second"; className: string }) {
+  return (
+    <ButtonLink look={look} href={`/owner/money/cost?home=${homeId}`} className={className}>
+      <span className="-mt-1">
+        <Icon name="plus" />
+      </span>
+      Record a cost
+    </ButtonLink>
+  );
+}
 
 export default async function HomeCosts({ params, searchParams }: Props) {
   const person = await only("owner");
@@ -39,7 +52,7 @@ export default async function HomeCosts({ params, searchParams }: Props) {
   return (
     <>
       <BackLink href={`/owner/money?months=${period}`} />
-      <PageTitle title={`${data.name} costs`}>{periodName(months)}</PageTitle>
+      <PageTitle title={`${data.name}, profit and costs`}>{periodName(months)}</PageTitle>
       {(saved || deleted) && (
         <SavedNote>
           {saved
@@ -47,10 +60,39 @@ export default async function HomeCosts({ params, searchParams }: Props) {
             : "The cost is deleted."}
         </SavedNote>
       )}
-      <div className="grid items-start gap-4 lg:grid-cols-2">
-        <div className="flex flex-col gap-4">
+      <div className="flex justify-between gap-4">
+        <div className="grow sm:max-w-[420px]">
           <PeriodSwitch path={`/owner/money/${homeId}`} period={period} />
-          <Card className="pb-5">
+        </div>
+        <RecordACost homeId={homeId} look="second" className="hidden lg:flex lg:w-auto" />
+      </div>
+      <MonthBoard
+        key={period}
+        label={`Net profit of ${data.name}`}
+        points={home.months.map(({ month, profit }) => ({ month, amount: profit }))}
+        panels={home.months.map((figures) => {
+          const words = monthWords(figures, data.type === "rooms");
+          return (
+            <div key={figures.month}>
+              <h3 className="flex justify-between gap-3 py-1 text-[18px] leading-6 font-semibold">
+                <span>{monthName(`${figures.month}-01`)}</span>
+                <span className={Math.round(figures.profit) < 0 ? "text-drop-ink" : ""}>{signed(figures.profit)}</span>
+              </h3>
+              <dl className="text-[17px] leading-[23px]">
+                <div className="flex justify-between gap-3 py-1.5">
+                  <dt>{words ? `Rent, ${words}` : "Rent"}</dt>
+                  <dd>{signed(figures.rent)}</dd>
+                </div>
+                <div className="flex justify-between gap-3 py-1.5">
+                  <dt>Costs</dt>
+                  <dd>{signed(-figures.costs)}</dd>
+                </div>
+              </dl>
+            </div>
+          );
+        })}
+        end={
+          <div className="border-t border-line pt-3 lg:grow lg:rounded-[22px] lg:border-0 lg:bg-card lg:px-5 lg:pt-5 lg:pb-5">
             <h2 className="text-base leading-[22px] text-soft">Costs in {period} months</h2>
             <p className="text-[31px] leading-10 font-semibold">TZS {signed(home.costs)}</p>
             <p className="pt-2 text-[17px] leading-[24px]">
@@ -75,14 +117,19 @@ export default async function HomeCosts({ params, searchParams }: Props) {
                 ))}
               </dl>
             )}
-          </Card>
-          <ButtonLink href={`/owner/money/cost?home=${homeId}`}>
-            <span className="-mt-1">
-              <Icon name="plus" />
-            </span>
-            Record a cost
-          </ButtonLink>
+          </div>
+        }
+      >
+        <div>
+          <h2 className="text-[17px] leading-[23px] text-soft">Net profit</h2>
+          <p className={`text-[31px] leading-10 font-semibold ${Math.round(home.profit) < 0 ? "text-drop-ink" : ""}`}>TZS {signed(home.profit)}</p>
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-base leading-[22px] text-soft">
+            <ChangePill change={home.change} />
+            {home.change !== null && <span className="pt-0.5">against the {period} months before</span>}
+          </p>
         </div>
+      </MonthBoard>
+      <RecordACost homeId={homeId} className="lg:hidden" />
         {byMonth.length > 0 && (
           <Card className="flex flex-col gap-4 pb-2">
             {byMonth.map(({ month, costs }) => (
@@ -115,7 +162,6 @@ export default async function HomeCosts({ params, searchParams }: Props) {
             ))}
           </Card>
         )}
-      </div>
     </>
   );
 }

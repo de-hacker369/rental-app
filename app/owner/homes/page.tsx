@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { BackLink, ButtonLink } from "@/components/button";
 import { HomeCard } from "@/components/cards";
+import { MenuNews } from "@/components/menu-news";
 import { PageTitle } from "@/components/page-title";
 import { SavedNote } from "@/components/saved-note";
-import { homeWords, needsMeFirst, rentWords } from "@/lib/home-words";
+import { needsMeFirst } from "@/lib/home-words";
 import { getHomes, totals } from "@/lib/homes";
+import { menuFacts } from "@/lib/menu-news";
 import { only } from "@/lib/person";
 import { count } from "@/lib/words";
 
@@ -18,6 +20,7 @@ export default async function AllHomes({ searchParams }: { searchParams: Promise
 
   return (
     <>
+      <MenuNews facts={menuFacts(homes)} />
       <BackLink href="/owner" />
       <PageTitle title="All your homes">
         {count(units, "home")}, {rented} rented, {units - rented} empty
@@ -26,7 +29,7 @@ export default async function AllHomes({ searchParams }: { searchParams: Promise
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {needsMeFirst(homes).map((home) => (
           <li key={home.id}>
-            <HomeCard href={`/owner/homes/${home.id}`} name={home.name} news={homeWords(home)} rent={rentWords(home)} photo={home.photos[0]} />
+            <HomeCard home={home} />
           </li>
         ))}
       </ul>

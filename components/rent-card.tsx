@@ -1,10 +1,13 @@
+import Link from "next/link";
+import type { nextToPay } from "@/lib/coming-next";
 import { money } from "@/lib/words";
 import { Card } from "./cards";
+import { Icon } from "./icons";
 
-type RentCardProps = { month: string; collected: number; toConfirm: number; owed: number };
+type RentCardProps = { month: string; collected: number; toConfirm: number; owed: number; next: ReturnType<typeof nextToPay> };
 
 /** Rent collected this month, first and biggest, then what is to confirm and still owed. */
-export function RentCard({ month, collected, toConfirm, owed }: RentCardProps) {
+export function RentCard({ month, collected, toConfirm, owed, next }: RentCardProps) {
   const parts = [
     { key: "collected", amount: collected, colour: "bg-paid" },
     { key: "confirm", amount: toConfirm, colour: "border-[1.5px] border-confirm-edge bg-confirm" },
@@ -26,10 +29,10 @@ export function RentCard({ month, collected, toConfirm, owed }: RentCardProps) {
           <span className="grow rounded-[5px] bg-line" />
         )}
       </div>
-      <dl className="grid grid-cols-2 gap-4 pt-1">
+      <dl className="grid grid-cols-2 gap-4 pt-1 lg:mt-2 lg:flex lg:flex-col lg:gap-0 lg:divide-y lg:divide-line lg:border-t lg:border-line lg:pt-0">
         {key.map(({ label, amount, dot }) => (
-          <div key={label}>
-            <dt className="flex items-center gap-[7px] text-[15px] leading-5 text-soft">
+          <div key={label} className="lg:flex lg:items-center lg:justify-between lg:gap-3 lg:py-3">
+            <dt className="flex items-center gap-[7px] text-[15px] leading-5 text-soft lg:text-[17px] lg:leading-6">
               <span className={`size-2.5 rounded-[5px] ${dot}`} />
               {label}
             </dt>
@@ -37,6 +40,18 @@ export function RentCard({ month, collected, toConfirm, owed }: RentCardProps) {
           </div>
         ))}
       </dl>
+      {next && (
+        <Link href="/owner/rent" className="press mt-auto hidden items-center gap-3 rounded-[18px] bg-page px-3.5 py-3 lg:flex">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-card pt-1 text-[17px] leading-none font-semibold text-accent">{next.count}</span>
+          <span className="min-w-0 grow">
+            <span className="block text-balance text-[17px] leading-[22px] font-semibold">{next.title}</span>
+            <span className="block text-[15px] leading-5 text-soft">{next.words}</span>
+          </span>
+          <span className="text-accent">
+            <Icon name="next" />
+          </span>
+        </Link>
+      )}
     </Card>
   );
 }

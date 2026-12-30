@@ -14,7 +14,7 @@ truncate public.costs, public.signatures, public.contracts, public.payments, pub
 
 create temporary table people (key text primary key, name text, phone text, role text);
 insert into people values
-  ('owner', 'Sample Owner', '0700 000 001', 'owner'),
+  ('owner', 'Amina (sample)', '0700 000 001', 'owner'),
   ('owner2', 'Second Owner', '0700 000 002', 'owner'),
   ('rehema', 'Rehema (sample)', '0700 000 003', 'tenant'),
   ('asha', 'Asha (sample)', '0700 000 004', 'tenant'),

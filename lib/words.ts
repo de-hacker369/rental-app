@@ -9,6 +9,8 @@ export const fullDate = (value: string) => date(value, { day: "numeric", month: 
 export const shortDate = (value: string) => date(value, { day: "numeric", month: "long" });
 /** Sat 9 January */
 export const visitDate = (value: string) => `${date(value, { weekday: "short" })} ${shortDate(value)}`;
+/** Tuesday, 29 December 2026 */
+export const longDate = (value: string) => `${date(value, { weekday: "long" })}, ${fullDate(value)}`;
 /** December */
 export const monthName = (value: string) => date(value, { month: "long" });
 /** Dec */

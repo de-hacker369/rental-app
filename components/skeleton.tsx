@@ -54,6 +54,30 @@ export function PhotoPageShapes() {
   );
 }
 
+/** The dashboard: a photo on a phone, a greeting on a computer. */
+export function DashboardShapes() {
+  return (
+    <div data-loading className="flex flex-col gap-4">
+      <LoadingWords />
+      <div className="lg:hidden">
+        <PhotoTopShape />
+      </div>
+      <div className="hidden lg:block">
+        <TitleShape />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-[1fr_1.25fr_1.1fr]">
+        <CardShape lines={6} />
+        <CardShape lines={6} />
+        <CardShape lines={6} className="lg:col-span-2 xl:col-span-1" />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Shape className="h-[190px] rounded-[24px] lg:h-[300px]" />
+        <Shape className="h-[190px] rounded-[24px] lg:h-[300px]" />
+      </div>
+    </div>
+  );
+}
+
 export function ListPageShapes() {
   return (
     <div data-loading className="flex flex-col gap-4">

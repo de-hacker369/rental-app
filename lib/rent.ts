@@ -193,6 +193,24 @@ export function rentDetails(tenancy: Tenancy, payments: Payment[], today: Calend
   };
 }
 
+/**
+ * The rent months that start in these calendar months, from this one on, so many tenants fit under one row of names.
+ * A month before the tenancy, or after moving out, is null.
+ */
+export function calendarMonths(tenancy: Tenancy, payments: Payment[], today: CalendarDate, count: number): { month: string; status: RentMonth["status"] | null }[] {
+  const { paid, monthsPaid, monthsDue } = work(tenancy, payments, today);
+  const waiting = sum(payments.filter(({ status }) => status === "waiting"));
+  const monthsSent = Math.floor((paid + waiting) / tenancy.rent);
+  const [first, now] = [parts(tenancy.start), parts(today)];
+  const left = tenancy.movedOutOn?.slice(0, 7);
+  return Array.from({ length: count }, (_, i) => {
+    const month = toDate(Date.UTC(now.year, now.month - 1 + i, 1) / DAY).slice(0, 7);
+    const n = (now.year - first.year) * 12 + now.month - first.month + i;
+    const lives = n >= 0 && (left === undefined || month <= left);
+    return { month, status: !lives ? null : n < monthsPaid ? "paid" : n < monthsSent ? "confirm" : n < monthsDue ? "owed" : "later" };
+  });
+}
+
 export type RentGroup = "owes" | "confirm" | "paid" | "soon";
 
 /**

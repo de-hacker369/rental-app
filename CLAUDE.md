@@ -45,7 +45,7 @@ Match the Figma file "Rental app - final glass": https://www.figma.com/design/AU
 - Pink #C2255C only for rent that is owed and for errors. Light teal #7FE0D4 for "to confirm". Always show words with the colour.
 - Amber only for losses and drops. Light: shape #C98300, text #8A5200, background #FDF1D8. Dark: shape and text #FFC04D, background #4A3D22. Always with a minus sign, an arrow or a word, never colour alone.
 - Dark see-through glass, #082E3A at 65%, with blur and a thin white border. Use it only over photos: house cards, title cards and the welcome card. Light glass is for the visitor menu.
-- Colour balance, about 60-30-10: 60% page and cards, 30% dark teal (menu and glass), 10% bright teal for main buttons, links and what is selected. At most one filled teal button in each card. Never use bright teal as a big background (the log in circle, under half a second, is the only exception). Pink is only for rent owed and errors.
+- Colour balance, about 60-30-10: 60% page and cards, 30% dark teal (menu and glass), 10% bright teal for main buttons, links and what is selected. At most one filled teal button in each card, except "Check it" in the list on the Rent page. Never use bright teal as a big background (the log in circle, under half a second, is the only exception). Pink is only for rent owed and errors.
 - Never leave one word alone on the last line of a title. PageTitle does this, and npm run test:browser checks it.
 - Log in page (Belmont's design, not Figma): one house photo fades into the page colour, then "Welcome back", one line, email, password, "Forgot password?" and Log in, without a card. It fits on a phone without scrolling. Never show a photo bigger than its real size on a computer.
 - Payments, contracts, forms and receipts stay plain white.
@@ -55,7 +55,7 @@ Match the Figma file "Rental app - final glass": https://www.figma.com/design/AU
 - It must also look good on a computer screen. Do not stretch the phone layout.
 - Three layouts: phone, tablet from 600 px (cards in two columns where they fit, a wider bottom menu with the words next to the icons) and computer from 900 px. In Tailwind these are sm: and lg:.
 - Test every page, also each new one, at 390, 600, 768, 900, 980, 1024, 1280 and 1440 px, in light and dark, with no sideways scrolling. Add new pages to tests/browser/widths.mjs.
-- Figma has phone screens only. On a computer the owner and tenant get a dark menu at the side, visitors get a light menu at the top, and cards sit in columns.
+- Figma has phone screens only. On a computer the owner and tenant get a dark menu at the side, visitors get a light menu at the top, and cards sit in columns. The owner's computer pages follow docs/computer-design: menu with the logo and groups, and a bar on top with search, theme and New.
 - Form field borders are #688C91, darker than Figma, so they can be seen in sunlight.
 - On the month strip, "to confirm" is light teal with a thin teal outline, so it does not look like "not due yet".
 - Belmont approved these changes from Figma on 29 December 2026 (65% glass, darker field borders, the outline and the computer menus). Do not change them back to match Figma.

@@ -74,7 +74,7 @@ Final design, approved 29 December 2026: https://www.figma.com/design/AUWLaR0qpo
 - Log in (4): log in, forgot password, email sent, new password.
 - State (4): no homes found, homes could not load, no payments yet, payment not sent.
 
-The house photos are in public/photos, taken from the "Library" row in the Figma file. They are AI-made samples. The Tegeta House gallery uses tegeta-house, living-room, bedroom and kitchen. Mbezi House uses mbezi-house. A home without a photo shows a plain teal card.
+The house photos are in public/photos, taken from the "Library" row in the Figma file. They are AI-made samples. The Tegeta House gallery uses tegeta-house, living-room, bedroom and kitchen. Mbezi House uses mbezi-house. Sinza Rooms uses "Library / Sinza Rooms wide" (sinza-rooms, 1536 px wide) everywhere. A home without a photo shows a plain teal card.
 
 Belmont approved these changes from Figma on 29 December 2026, so do not change them back:
 
@@ -173,14 +173,25 @@ Above the profit chart, the Money page shows total profit, the monthly average a
 
 Tapping a property on the Money page lists its repairs and other costs: what, which room, date and amount, with a total for each type.
 
-On the dashboard, under the rent card, a "Profit" card shows this month's net profit, a small line graph of the last 6 months, the best property and the one that slowed down. Tapping it opens the Money page.
+On the dashboard, under the rent card, a "Profit" card shows this month's net profit, a bar for each of the last 6 months, the best property and the one that slowed down. Tapping it opens the Money page.
 
-The Money page has one simple line chart of profit, month by month, for each property. Tapping a month shows the exact amount. Numbers do not count up, and there is no animation package.
+The Money page has one bar of profit for each month, on the phone and the computer, amber below zero. Tapping a month shows each home. The page of one home has its own bars. Numbers do not count up, and there is no animation package.
+
+Computer design, part 1, the owner (decided by Belmont on 30 December 2026, pictures in docs/computer-design):
+
+- The number on "Rent" counts everyone who owes rent, also someone who paid a part. The menu and the Rent page always agree.
+- The top bar (search, light and dark, New) is only for the computer. A phone gets the search field on the Rent page when there are more than 10 tenants.
+- The moon button switches between light and dark. "Same as my phone" is on the account page.
+- "Coming next" shows the next rents and the contracts that end within 60 days. The app does not know if a tenant is a man or a woman, so it always writes "If the tenant stays".
+- Rooms: "150,000 each" when all rooms cost the same, "from 150,000" when they differ.
+- More than 10 tenants: those who owe and those who wait come first, paid tenants are folded into one line, and one box shows each room. A box has a mark and words, not only a colour.
+- A new owner sees "Add your first home" and 3 steps, and no sample people. The small chart says "Example".
+- From 900 to 1200 px, two cards sit in a row instead of three.
 
 Money page, how it looks and works (decided by Belmont on 30 December 2026, pictures in docs/step-10):
 
 - Dashboard: one line of news above the cards, and the Profit card under the rent card. The people in the news line match "Waiting for you".
-- "All your homes together": the best home is teal, the one that slowed down most is amber, the others are grey. Tapping a home lights up its line, and tapping a month shows its amounts. With more than 4 homes, the graph shows only the best, the slowest and the tapped home. The list below shows all of them.
+- "Which home earns most" lists every home with one bar, best first. A small line on the bar shows the months before, and it is left out when there are no earlier figures. A home that lost money has an amber bar to the left of zero. The newest month is open first.
 - Best = highest profit in the period. Slowed down most = biggest drop against the same length of time before, of the homes with figures for all of it. If no home dropped, that label is hidden.
 - The small bars of all homes use one scale, the same above and below zero.
 - 12 months fit on a 360 px phone without tiny text.
