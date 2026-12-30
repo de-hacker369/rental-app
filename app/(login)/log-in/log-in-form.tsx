@@ -70,7 +70,7 @@ export function LogInForm() {
   const { valid: _, shakeCount, ...password } = field("password"); // no tick: we cannot know if it is right
 
   return (
-    <form method="post" onSubmit={send} noValidate className="flex flex-col gap-3">
+    <form method="post" onSubmit={send} noValidate className="flex flex-col gap-3 short:gap-2">
       {problem && <ErrorMessage>{words(problem)}</ErrorMessage>}
       <TextField start="mail" startFrom="sm" label="Email" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" placeholder="name@example.com" {...field("email")} />
       <PasswordField start="lock" startFrom="sm" label="Password" autoComplete="current-password" {...password} shakeCount={shakeCount + wrongTries} />

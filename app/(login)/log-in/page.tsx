@@ -17,7 +17,7 @@ export default async function LogInPage() {
   return (
     <div className="relative -mx-4 -mt-4 -mb-8 flex min-h-dvh flex-col sm:static sm:m-0 sm:min-h-0">
       {/* On a phone the photo takes the space that is left, so the form always fits. On a bigger screen the layout shows one. */}
-      <div className="fade-down relative max-h-[min(75vw,360px)] min-h-[104px] flex-1 sm:hidden">
+      <div className="fade-down relative max-h-[min(75vw,360px)] min-h-[104px] short:min-h-[60px] flex-1 sm:hidden">
         <Image src="/photos/kigamboni-house.jpg" alt="" fill loading="eager" fetchPriority="high" quality={90} sizes="(min-width: 600px) 1px, 100vw" className="object-cover object-[38%_30%]" />
       </div>
       <div className="absolute top-4 left-4 sm:contents">
@@ -25,7 +25,7 @@ export default async function LogInPage() {
           <BackLink href="/" />
         </Corner>
       </div>
-      <div className="relative flex flex-col gap-4 px-5 pb-6 sm:static sm:gap-5 sm:p-0 sm:[&_h1]:text-[32px] sm:[&_h1]:leading-10 sm:[&_header]:px-0">
+      <div className="relative flex flex-col gap-4 px-5 pb-6 short:gap-2.5 short:pb-3 sm:static sm:gap-5 sm:p-0 sm:[&_h1]:text-[32px] sm:[&_h1]:leading-10 sm:[&_header]:px-0">
         <p className="-mb-2 flex items-center gap-2.5 px-1 font-title sm:px-0 text-[17px] leading-[22px] font-bold sm:mb-0 sm:text-[22px]">
           <Logo part="mark" width={40} alt="" />
           Prime Rentals

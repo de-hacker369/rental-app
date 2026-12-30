@@ -30,9 +30,9 @@ export function HomeResult({ home, first, onOpen }: { home: Listing; first?: boo
         {size && <span className="block pt-0.5 text-[15px] leading-5 text-soft">{size}</span>}
         <span className="block pt-1 text-[15px] leading-6 text-soft">
           <span className="pr-0.5 text-[19px] font-semibold text-ink">{money(rent)}</span>
-          {` ${each(home) ? "each a month" : "a month"}, `}
-          <span className="whitespace-nowrap">{money(moveIn)} to move in</span>
+          {` ${each(home) ? "each a month" : "a month"}`}
         </span>
+        <span className="block text-[15px] leading-5 text-soft">{money(moveIn)} to move in</span>
       </span>
     </Link>
   );

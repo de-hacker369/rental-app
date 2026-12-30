@@ -44,7 +44,7 @@ const appears = (page, words) => page.getByText(words).locator("visible=true").f
 
 const pages = {
   owner: ["/owner", "/owner/homes", "/owner/homes/new", "/owner/homes/a0000000-0000-4000-8000-000000000005", "/owner/rent", "/owner/contracts", "/owner/account"],
-  tenant: ["/tenant", "/tenant/contract", "/tenant/homes", "/tenant/account"],
+  tenant: ["/tenant", "/tenant/contract", "/tenant/account"],
 };
 
 async function areas(browser) {

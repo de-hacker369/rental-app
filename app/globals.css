@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @custom-variant dark (&:where([data-theme="dark"] *));
 /* From 600 px, only for the log in pages: a screen that is wide enough for the card next to the house, or a tall one. */
+/* A very short phone, or a phone with the browser's bars. */
+@custom-variant short (@media (max-width: 37.49rem) and (max-height: 620px));
 @custom-variant wide (@media (min-width: 56.25rem) and (min-aspect-ratio: 1/1));
 @custom-variant tall {
   @media (min-width: 37.5rem) and (max-width: 56.24rem) {

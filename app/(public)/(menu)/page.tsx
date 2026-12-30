@@ -6,10 +6,10 @@ import { GlassCard } from "@/components/cards";
 import { HomeResult } from "@/components/home-result";
 import { Icon } from "@/components/icons";
 import { ThemeButton } from "@/components/theme-switch";
-import { areasNow, filterHomes, freeWords, noFilters, showHome, sizeWords } from "@/lib/find-homes";
+import { areasNow, filterHomes, freeWords, noFilters, showHome } from "@/lib/find-homes";
 import { getPersonOrVisitor } from "@/lib/person";
 import { getListings } from "@/lib/public-homes";
-import { count, lowerFirst, money } from "@/lib/words";
+import { money } from "@/lib/words";
 import { WelcomeSearch } from "./welcome-search";
 
 const WelcomeWords = ({ className }: { className: string }) => (
@@ -45,13 +45,14 @@ export default async function Welcome() {
           </Link>
         </GlassCard>
         {home && (
-          <Link href={`/homes/${home.homeId}?room=${home.id}`} className="press flex items-center gap-4 rounded-[20px] bg-card p-3 pr-4 text-ink sm:w-[420px] sm:self-end">
+          <Link href={`/homes/${home.homeId}?room=${home.id}`} className="press flex items-center gap-4 rounded-[20px] bg-card p-3 pr-4 text-ink sm:w-[340px] sm:self-end">
             <span className="relative h-16 w-[84px] shrink-0 overflow-hidden rounded-[14px]">
               <Image src={home.photos[0].url} alt="" fill sizes="84px" className="object-cover" />
             </span>
             <span className="min-w-0 grow">
-              <span className="block text-[17px] leading-[23px] font-semibold wrap-anywhere">{`${home.name}, ${money(home.rent)} a month`}</span>
-              <span className="block text-[15px] leading-5 text-soft">{`${home.bedrooms ? count(home.bedrooms, "bedroom") : sizeWords(home)}, ${lowerFirst(freeWords(home))}`}</span>
+              <span className="block text-[17px] leading-[23px] font-semibold wrap-anywhere">{home.name}</span>
+              <span className="block text-[15px] leading-5">{`${money(home.rent)} a month`}</span>
+              <span className="block text-[15px] leading-5 text-soft">{freeWords(home)}</span>
             </span>
             <span className="text-accent">
               <Icon name="next" />

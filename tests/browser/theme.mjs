@@ -82,13 +82,13 @@ async function flash(b) {
         requestAnimationFrame(w);
       }, choice);
       const g = await c.newPage();
-      await g.goto(U);
+      await g.goto(`${U}/account`);
       await g.waitForTimeout(1600);
       const f = await g.evaluate(() => [...new Set(window.__f)]);
       ok(`saved ${choice}, phone ${os}: every frame ${want}`, f.length == 1 && f[0] == (want == "dark" ? DARK : LIGHT), f);
       const h = await c.newPage();
       await h.route("**/*.js", (r) => r.abort());
-      await h.goto(U);
+      await h.goto(`${U}/account`);
       await h.waitForTimeout(300);
       ok(`saved ${choice}, phone ${os}: right before the app's code loads`, (await h.evaluate(() => document.documentElement.dataset.theme)) == want);
       await c.close();
@@ -119,7 +119,7 @@ async function use(b) {
       const g = await c.newPage();
       const er = [];
       g.on("pageerror", (e) => er.push(String(e)));
-      await g.goto(U, { waitUntil: "networkidle" });
+      await g.goto(`${U}/account`, { waitUntil: "networkidle" });
       const T = `[${mode}]`;
       await pick(g, "Dark");
       // On a busy computer the circle can start a little later.
@@ -156,7 +156,7 @@ async function use(b) {
       }
       if (mode == "no-preference") {
         const h = await c.newPage();
-        await h.goto(U, { waitUntil: "networkidle" });
+        await h.goto(`${U}/account`, { waitUntil: "networkidle" });
         ok("second tab is dark", (await theme(h)).startsWith("dark"));
         await pick(h, "Light");
         await h.waitForTimeout(700);

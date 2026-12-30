@@ -33,7 +33,7 @@ export function ChooseArea({ homes }: { homes: Listing[] }) {
                 {photo && <Image src={photo} alt="" fill sizes="(min-width: 1200px) 290px, (min-width: 600px) 33vw, 50vw" className="object-cover" />}
                 <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-[#082e3a]/95 via-[#082e3a]/60 via-40% to-transparent to-75%" />
                 <span className="relative text-[18px] leading-6 font-semibold wrap-anywhere">{name}</span>
-                <span className="relative text-[15px] leading-5">{words}</span>
+                <span className="relative text-[15px] leading-5 text-balance">{words}</span>
               </Link>
             </li>
           ))}

@@ -18,7 +18,7 @@ export function TickChips<Value extends string>({ label, options, chosen, onChan
           return (
             <label
               key={option.value}
-              className={`press relative flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[13px] border px-3.5 text-base has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-accent ${on ? "border-transparent bg-teal font-semibold text-white" : "border-field bg-card font-medium"}`}
+              className={`press relative flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[13px] border px-3.5 text-base lg:px-3 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-accent ${on ? "border-transparent bg-teal font-semibold text-white" : "border-field bg-card font-medium"}`}
             >
               <input
                 type="checkbox"

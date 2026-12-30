@@ -16,18 +16,21 @@ const names = {
   [`${edit(3)}/rooms/new`]: "edit-room-new", [`${edit(3)}/rooms/${rented}`]: "edit-room-rented", [`${edit(4)}/rooms/${empty}`]: "edit-room-empty",
   "/owner/money?months=12": "money-12", [`/owner/money/${home(3)}`]: "costs", [`/owner/money/${home(1)}?months=12`]: "costs-12", [`/owner/money/cost?home=${home(3)}`]: "cost-new", [`/owner/money/cost/${cost}`]: "cost-edit",
   [`/owner/homes/${home(1)}`]: "home-mbezi", [`/owner/homes/${home(3)}`]: "home-rooms", [`/owner/homes/${home(4)}`]: "home-empty",
+  "/homes?area=Sinza": "homes-none", "/homes?filters=1": "homes-filters", [`/homes/${home(4)}`]: "guest-house", [`/homes/${home(8)}`]: "guest-rooms", [`/homes/${home(1)}`]: "guest-not-free", [`/homes/${home(4)}/photos?at=2`]: "guest-photos",
   [waiting]: "payment-waiting", [`${waiting}/not-received`]: "not-received", [`/owner/payments/${confirmed}`]: "payment-confirmed",
   [`/owner/payments/${confirmed}/correct`]: "correct", [`/owner/payments/${confirmed}/settled`]: "settled",
   [`/owner/tenants/${rehema}`]: "tenant-payments", [`/tenant/payments/${neemas}`]: "receipt",
 };
 /** Who looks at which pages. Each line has its own browser window, so they go at the same time. */
 const pages = [
-  ["visitor", ["/", "/pieces", "/pieces?view=visitor", "/log-in", "/forgot-password", "/new-password", "/account", "/not-a-page"]],
-  ["owner", ["/owner", "/owner/homes", `/owner/homes/${home(3)}`, `/owner/homes/${home(4)}`, `/owner/homes/${home(1)}`, "/owner/homes/new", "/owner/homes/new?step=2", "/owner/rent", "/owner/contracts", "/owner/account"]],
+  ["visitor", ["/", "/where", "/homes", "/homes?area=Sinza", "/homes?filters=1"]],
+  ["visitor", [`/homes/${home(4)}`, `/homes/${home(8)}`, `/homes/${home(1)}`, `/homes/${home(4)}/photos?at=2`]],
+  ["visitor", ["/pieces", "/pieces?view=visitor", "/log-in", "/forgot-password", "/new-password", "/account", "/not-a-page"]],
+  ["owner", ["/owner", "/homes", "/owner/homes", `/owner/homes/${home(3)}`, `/owner/homes/${home(4)}`, `/owner/homes/${home(1)}`, "/owner/homes/new", "/owner/homes/new?step=2", "/owner/rent", "/owner/contracts", "/owner/account"]],
   ["owner", [waiting, `${waiting}/not-received`, `/owner/payments/${confirmed}`, `/owner/payments/${confirmed}/correct`, `/owner/payments/${confirmed}/settled`, `/owner/tenants/${rehema}`]],
   ["owner", ["/owner/money", "/owner/money?months=12", `/owner/money/${home(3)}`, `/owner/money/${home(1)}?months=12`, `/owner/money/cost?home=${home(3)}`, `/owner/money/cost/${cost}`]],
   ["owner", [edit(3), edit(4), `${edit(3)}/details`, `${edit(4)}/photos`, `${edit(3)}/rooms/new`, `${edit(3)}/rooms/${rented}`, `${edit(4)}/rooms/${empty}`]],
-  ["baraka", ["/tenant", "/tenant/my-home", "/tenant/pay", "/tenant/contract", "/tenant/homes", "/tenant/account"]],
+  ["baraka", ["/tenant", "/tenant/my-home", "/tenant/pay", "/tenant/contract", "/homes", "/tenant/account"]],
   ["juma", ["/tenant", "/tenant/my-home"]],
   ["joyce", ["/tenant", "/tenant/my-home"]],
   ["neema", ["/tenant?paid", `/tenant?saved=${neemas}`, `/tenant/payments/${neemas}`]],
@@ -55,7 +58,7 @@ async function every(browser, who, paths, theme, address) {
     const way = await page.evaluate(() => {
       const shown = (e) => e.getClientRects().length > 0;
       const menu = [...document.querySelectorAll("nav[aria-label='Main menu'] a")].filter(shown).some((a) => a.pathname === location.pathname);
-      return menu || [...document.querySelectorAll("a, button")].filter(shown).some((e) => /^(Back|Go to the start|Log in$)/.test((e.getAttribute("aria-label") ?? e.textContent).trim()));
+      return menu || [...document.querySelectorAll("a, button")].filter(shown).some((e) => /^(Back|Close|Go to the start|Log in$)/.test((e.getAttribute("aria-label") ?? e.textContent).trim()));
     });
     if (!path.startsWith("/pieces")) ok(`${path}, ${theme}: a way back without the address bar`, way);
     const steps = await page.evaluate(() => document.body.innerText.match(/\bstep ([3-9]|1\d)\b/gi));
@@ -67,7 +70,7 @@ async function every(browser, who, paths, theme, address) {
       await look(page, name);
       const menu = await page.evaluate(() => {
         const box = document.querySelector("nav[aria-label='Main menu']")?.getBoundingClientRect();
-        return box && (box.height > 300 ? "side" : box.top < 100 ? "top" : "bottom");
+        return box?.height && (box.height > 300 ? "side" : box.top < 100 ? "top" : "bottom");
       });
       if (menu) ok(`${name}: the menu suits the width`, width < 900 ? menu === "bottom" : menu !== "bottom", menu);
       const file = names[path] ?? (path.replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "") || "front");

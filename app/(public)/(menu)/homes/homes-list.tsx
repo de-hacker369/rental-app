@@ -159,8 +159,14 @@ function NearRows({ title, rows }: { title: string; rows: ReturnType<typeof area
 }
 
 export function HomesList({ homes }: { homes: Listing[] }) {
-  const params = useSearchParams();
-  const filters = readFilters(new URLSearchParams(params));
+  const arrived = useSearchParams().toString();
+  // The address answers a moment after a tap. Until then we use what we wrote, so two quick taps both count.
+  const [written, setWritten] = useState<string | null>(null);
+  useEffect(() => {
+    if (new URLSearchParams(location.search).toString() === arrived) setWritten(null);
+  }, [arrived]);
+  const params = new URLSearchParams(written ?? arrived);
+  const filters = readFilters(params);
   const open = params.get("filters") === "1"; // on a phone the filters are a page of their own
   const found = filterHomes(homes, filters);
   const { area } = filters;
@@ -173,8 +179,12 @@ export function HomesList({ homes }: { homes: Listing[] }) {
     return stay ? `${link}${link.includes("?") ? "&" : "?"}filters=1` : link;
   };
   // Only the address changes, so nothing loads again and it works without internet.
-  const set = (news: Partial<Filters>) => history.replaceState(null, "", address({ ...filters, ...news }, open));
-  const clear = () => history.replaceState(null, "", address({ ...noFilters, sort: filters.sort }, open));
+  const write = (link: string, how: "replaceState" | "pushState" = "replaceState") => {
+    history[how](null, "", link);
+    setWritten(link.split("?")[1] ?? "");
+  };
+  const set = (news: Partial<Filters>) => write(address({ ...filters, ...news }, open));
+  const clear = () => write(address({ ...noFilters, sort: filters.sort }, open));
 
   const top = useRef<HTMLDivElement>(null);
   const shown = useRef(open);
@@ -185,14 +195,14 @@ export function HomesList({ homes }: { homes: Listing[] }) {
     if (matchMedia("(max-width: 56.24rem)").matches) top.current?.querySelector<HTMLElement>(open ? "[data-filters] h1" : "[data-list] h1")?.focus({ preventScroll: true });
   }, [open]);
 
-  const words = !homes.length || (area && !inArea.length) ? "Nothing free here today" : found.length ? (area ? `${homesWords(found)}, from ${money(lowestRent(found))} a month` : `${homesWords(found)} ${countHomes(found) === 1 ? "matches" : "match"}`) : "Nothing matches";
+  const words = !homes.length || (area && !inArea.length) ? "Nothing free here today" : found.length ? (area ? `${homesWords(found)}, from ${money(lowestRent(found))} a month` : chosen || filters.type ? `${homesWords(found)} ${countHomes(found) === 1 ? "matches" : "match"}` : `${homesWords(found)} free`) : "Nothing matches";
 
   return (
-    <div ref={top} className="grid gap-4 lg:grid-cols-[288px_1fr] lg:gap-5">
+    <div ref={top} className="grid gap-4 lg:grid-cols-[300px_1fr] lg:gap-5">
       {!!homes.length && (
         <div data-filters className={`flex-col gap-4 lg:sticky lg:top-[108px] lg:flex lg:max-h-[calc(100dvh-124px)] lg:self-start lg:overflow-y-auto lg:rounded-[22px] ${open ? "flex" : "hidden"}`}>
           <div className="flex flex-col gap-4 lg:hidden">
-            <IconButton icon="back" label="Back" onClick={() => history.replaceState(null, "", address(filters, false))} />
+            <IconButton icon="back" label="Back" onClick={() => write(address(filters, false))} />
             <PageTitle title="Filters" />
           </div>
           <Card className="flex flex-col gap-5 pb-5!">
@@ -202,7 +212,7 @@ export function HomesList({ homes }: { homes: Listing[] }) {
             </div>
           </Card>
           <div className="flex flex-col gap-3 lg:hidden">
-            <Button onClick={() => history.replaceState(null, "", address(filters, false))}>{found.length ? `Show ${homesWords(found)}` : "Nothing matches"}</Button>
+            <Button onClick={() => write(address(filters, false))}>{found.length ? `Show ${homesWords(found)}` : "Nothing matches"}</Button>
             <Button look="second" onClick={clear}>
               Clear all
             </Button>
@@ -218,7 +228,7 @@ export function HomesList({ homes }: { homes: Listing[] }) {
             <span role="status">{words}</span>
           </PageTitle>
           {!!homes.length && (
-            <button type="button" onClick={() => history.pushState(null, "", address(filters, true))} className="press flex h-12 shrink-0 cursor-pointer items-center gap-2 rounded-[13px] border border-field bg-card px-3.5 text-base font-medium lg:hidden">
+            <button type="button" onClick={() => write(address(filters, true), "pushState")} className="press flex h-12 shrink-0 cursor-pointer items-center gap-2 rounded-[13px] border border-field bg-card px-3.5 text-base font-medium lg:hidden">
               <Icon name="filter" />
               <span className="pt-1">{chosen ? `Filters (${chosen})` : "Filters"}</span>
             </button>

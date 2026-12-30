@@ -141,7 +141,7 @@ export function AreaShapes() {
 /** The public list. On a computer the filters are on the left. */
 export function ResultShapes() {
   return (
-    <div data-loading className="grid gap-4 lg:grid-cols-[288px_1fr] lg:gap-5">
+    <div data-loading className="grid gap-4 lg:grid-cols-[300px_1fr] lg:gap-5">
       <LoadingWords />
       <div className="hidden lg:block">
         <CardShape lines={9} />

@@ -117,7 +117,7 @@ async function homeScreen(browser) {
   const page = await context.newPage();
   await page.goto(`${U}/log-in`);
   const manifest = await (await context.request.get(U + (await page.locator("link[rel=manifest]").getAttribute("href")))).json();
-  ok("home screen: full screen, and it starts at log in", manifest.display === "standalone" && manifest.start_url === "/log-in" && manifest.scope === "/", manifest);
+  ok("home screen: full screen, and it starts at the guest page", manifest.display === "standalone" && manifest.start_url === "/" && manifest.scope === "/", manifest);
   ok("home screen: iPhone too", (await page.locator("meta[name='apple-mobile-web-app-capable'], meta[name='mobile-web-app-capable']").count()) > 0);
   const lost = await page.goto(`${U}/not-a-page`);
   ok("a page that does not exist has a way on", lost.status() === 404 && (await page.getByRole("link", { name: "Go to the start" }).isVisible()));

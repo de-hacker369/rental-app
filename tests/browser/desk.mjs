@@ -55,10 +55,10 @@ async function every(browser, name, paths, options) {
 async function topBar(browser) {
   const { context, page } = await open(browser, "owner");
   const words = clean(await menu(page).innerText());
-  has("side menu", words, ["Prime", "Every day", "Homes", "Rent", "Records", "Money", "Contracts", "5 of 6 rented", "83%", "Tegeta House is empty", "Amina", "Owner account"], ["Requests", "Sample"]);
+  has("side menu", words, ["Prime", "Every day", "Homes", "Rent", "Records", "Money", "Contracts", "5 of 8 rented", "62%", "3 are empty", "Amina", "Owner account"], ["Requests", "Sample"]);
   const has1 = await page.getByRole("link", { name: "Rent 1 tenant owes rent" }).count();
   ok("the number on Rent is in words for a screen reader", has1 === 1, has1);
-  ok("the public list button waits for step 7", !(await page.getByText("See the public list").count()));
+  ok("the public list opens from the top bar", (await page.getByRole("link", { name: "See the public list" }).getAttribute("href")) === "/homes");
   has("the greeting has the owner's name and the date", await text(page), ["Amina", "Tuesday, 29 December 2026", "Coming next", "Contract ends", "Juma, Kigamboni House", "31 January", "Neema, Sinza Rooms", "1 February", "Asha, Mbezi House", "1 June", "150,000 each", "Baraka owes 450,000", "Answering visits and applications: coming soon."], ["already sent"]);
 
   // The open page.
