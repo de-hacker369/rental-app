@@ -22,4 +22,4 @@ All names, homes and figures are examples. Computer pages are drawn 1440 wide (t
 
 On visitor-welcome-step-7 and the log in pictures the house photo is a small copy. The real one is "Library / Tegeta house wide B" (node 20:46) in the Figma file.
 
-The log in page on a phone stays as it is, with one new button under "Log in": "Look at homes, no account needed". The button that becomes a ball stays.
+The log in page on a phone stays as it is, with one new button under "Log in": "Continue as guest", with a small "or" above it. The button that becomes a ball stays.
