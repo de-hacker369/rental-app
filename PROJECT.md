@@ -273,7 +273,7 @@ All five tenants have a contract signed by both sides.
 
 Dashboard totals: collected in December 3,600,000, still owed 450,000 (only Baraka), to confirm 450,000.
 
-A second fake owner has a Mikocheni apartment at 700,000 and one cost of 100,000 for repairs. He exists to test that owners cannot see each other's data, including costs.
+On the practice copy only, a second fake owner has a Mikocheni apartment at 700,000 and one cost of 100,000 for repairs. He exists to test that owners cannot see each other's data, including costs.
 
 ### Past tenants, for the Money page
 

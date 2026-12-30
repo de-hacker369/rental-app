@@ -77,6 +77,11 @@ Updated 30 December 2026.
   - The receipt photo opens on a page inside the app, because an app on an iPhone's home screen does not share its log in with a new tab.
   - The home screen: app/manifest.ts. A phone that added the app before this change must remove it and add it again.
   - supabase/seed.sql refuses to run where a property exists that is not sample data. The real project has one, and it is Belmont's own.
+- On 30 December 2026 the second sample owner, Mikocheni Apartment and its one cost were removed from the real project. A fingerprint of every other table was the same before and after. seed.sql still makes them on the practice copy.
+- supabase/put-sample-data-back.sql is built and tested (npm run test:put-back) on the branch claude/sample-data-back. Belmont runs it in Supabase's SQL Editor after a tester. Never run it for Belmont.
+  - It treats a home added to the owner's account after 30 December 2026, 22:00 UTC as a tester's home and removes it. If Belmont adds another home of their own, move that moment (testers_start) first.
+  - It cannot undo what a tester changes or deletes in Belmont's own property. Photos that testers uploaded stay in the storage, but no page shows them.
+- Testers open https://rental-app-neon-eta.vercel.app/log-in, the main address. On 30 December 2026 it opened without a Vercel log in. The cloud environment "rental-app" may open that address, so a session can check it. Preview links stay blocked there.
 - GitHub's automatic test has never run. Its runs since 30 December 2026 stay "queued", waiting for a free GitHub computer, so it has not passed or failed. Belmont knows and does not want the workflow changed for this. Check it again before trusting it.
 
 ## Running the tests

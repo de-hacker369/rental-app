@@ -17,7 +17,8 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (login, Postgres, file 
 - components: shared pieces such as buttons, cards, the menu and the month strip
 - lib: rent calculations, Supabase clients, input checks
 - supabase/migrations: database changes, in order
-- supabase/seed.sql: the fake data
+- supabase/seed.sql: the fake data, for the practice copy
+- supabase/put-sample-data-back.sql: puts the sample data back on the real project after a tester. Only Belmont runs it
 - tests: rent calculation and permission tests
 - public/photos: sample house photos
 - docs/computer-design: Belmont's pictures of the computer pages and the new phone pages. Their figures are examples
@@ -33,6 +34,7 @@ Create a folder only when a step needs it.
 - npm run dev starts the app
 - npm test runs the tests
 - npm run test:browser runs the browser checks (after every step). It starts a practice copy of Supabase and never touches the real project
+- npm run test:put-back tries supabase/put-sample-data-back.sql on the practice copy. When seed.sql changes, change that file too: this test compares them
 - npm run build checks that it builds
 - GitHub runs npm test and npm run build on every push (.github/workflows/check.yml), without any key
 
