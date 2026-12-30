@@ -94,7 +94,7 @@ The welcome page on a computer (step 7):
 - "I own property" and "I have an invite link" stay smaller.
 - No statistics, reviews or decoration lines.
 - The phone version stays as in Figma.
-- The Tegeta House photo is 580 pixels wide, which is too small. Ask Belmont for a wide photo before step 7, at least 2400 pixels wide.
+- The photo is "Library / Tegeta house wide B" in Figma, 1536 pixels wide. Belmont chose it on 30 December 2026: it is wide enough for the demo.
 
 The owner's "Rent" button opens one list of all his tenants (step 5): anyone who owes money first, even with 0 days late, then to confirm, then paid. Last come tenants who move in later and have not paid a full month yet, with words such as "Moves in 1 January, nothing paid yet". They are never listed under Paid. Each row shows paid until, days late and the amount owed. A part payment says so in words, such as "Part paid, owes 650,000".
 

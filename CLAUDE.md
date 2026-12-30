@@ -128,7 +128,7 @@ Rules:
 ## Must follow
 
 - Write the code ourselves. Do not use website generators (WeInc, B12) while building.
-- Do one step of PLAN.md at a time, in the order written at the top of PLAN.md (step 10, "Edit property" and step 9 come before 7). Test it and show Belmont before starting the next.
+- Do one step of PLAN.md at a time, in the order written at the top of PLAN.md (step 10 and "Edit property" come before 7). Test it and show Belmont before starting the next.
 - Commit to Git before each step.
 - Build each step on a separate branch. Merge it into main only after Belmont approves the step.
 - This repository is public for now, so everything committed can be read by anyone. Belmont will make it private before production.

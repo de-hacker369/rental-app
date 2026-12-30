@@ -49,7 +49,7 @@ Updated 30 December 2026.
   - sameRecord in lib/payment.ts compares a saved record with what was sent now. When they differ, the next page opens with ?saved=<id> and shows what is saved.
   - Adding a property (saveProperty in app/owner/actions.ts) has the same gap: if the answer is lost and the owner then changes something, the first version is kept but it says saved. It will be fixed in "Edit property".
   - The logo is components/logo.tsx. The PNG icons in public/brand are drawn from app-icon.svg with full corners, because phones round them.
-- Step 10 is built on the branch claude/step-10-money and waits for Belmont's yes. Do not merge before it.
+- Step 10 is done, approved and merged into main on 30 December 2026. Belmont tested it on a phone.
   - The fake data changed: Juma starts on 1 February 2026 and owes nothing, Baraka pays every 3 months and owes 450,000. The database refuses rent for 1 month. The final rent rules are in PROJECT.md.
   - lib/money.ts calculates everything (tests/money.test.ts), lib/money-words.ts writes it in words, lib/money-data.ts reads it. Amounts are exact and are rounded only in signed().
   - Pages: owner/money, owner/money/[homeId] (costs of one home), owner/money/cost (record) and owner/money/cost/[id] (correct or delete).
@@ -65,7 +65,7 @@ Updated 30 December 2026.
 
 ## Next
 
-1. Belmont tests step 10 on the preview. After the yes: merge, then "Edit property", then step 9 (show pictures of its screens first), 7, 8, 11, 12. Step 9 now comes before step 8, but accepting an application is built in step 8, so the contract that starts from it is checked there.
+1. "Edit property", on the branch claude/edit-property. A plan and a picture of each new screen go to Belmont first, and nothing is built before the yes. Then 7, 8, 9, 11, 12.
 2. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 3. Before showing the demo to anyone, change the sample owner's email in Supabase back to owner@example.com. It is a real address only while the reset email is tested.
 
