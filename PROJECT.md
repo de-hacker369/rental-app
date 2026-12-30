@@ -61,6 +61,7 @@ Decided by Belmont on 30 December 2026.
 - "Near this home" has five ticks that the owner can set. A guest sees only what is ticked.
 - The full amount to move in is only the rent for the first months.
 - Rooms of one property with the same price, size and payment months are one card.
+- On a computer, a guest has "Log in" at the top and no "Account". Someone who is logged in has "Account" there. On a phone, a guest still has the Account button, for the theme.
 - A home page says "Asking to visit: coming soon" until step 8.
 
 ## Later
@@ -93,7 +94,7 @@ Final design, approved 29 December 2026: https://www.figma.com/design/AUWLaR0qpo
 - Log in (4): log in, forgot password, email sent, new password.
 - State (4): no homes found, homes could not load, no payments yet, payment not sent.
 
-The house photos are in public/photos, taken from the "Library" row in the Figma file. They are AI-made samples. The Tegeta House gallery uses tegeta-house, living-room, bedroom and kitchen. Mbezi House uses mbezi-house. Sinza Rooms uses "Library / Sinza Rooms wide" (sinza-rooms, 1536 px wide) everywhere. A home without a photo shows a plain teal card.
+The house photos are in public/photos, taken from the "Library" row in the Figma file. They are AI-made samples. The Tegeta House gallery uses tegeta-house, living-room, bedroom and kitchen. On a computer its banner uses the wide photo, tegeta-house-wide, for guests and the owner (lib/wide-photo.ts). Mbezi House uses mbezi-house. Sinza Rooms uses "Library / Sinza Rooms wide" (sinza-rooms, 1536 px wide) everywhere. A home without a photo shows a plain teal card.
 
 Belmont approved these changes from Figma on 29 December 2026, so do not change them back:
 

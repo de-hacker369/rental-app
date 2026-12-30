@@ -2,6 +2,9 @@
 
 Short notes on what went wrong and how it was fixed. Newest first.
 
+- 31 December 2026: our own picture script never ended, because it waited for every program it had started, also the test server. Wait only for the programs that end by themselves.
+- 31 December 2026: a narrow photo in a wide banner left half of it blurred. A home can now have a wide version of its first photo for computers (lib/wide-photo.ts). Ask for wide photos from the start.
+- 31 December 2026: new photo files come with the merge, but homes on the real project appear at once. So between the two, the main address showed homes without photos. Say so before, or add such homes last.
 - 30 December 2026: two very quick taps on the filters could lose the first one, because the page read the filters from the address, which changes a moment later. It now remembers what it wrote. A browser check that failed only sometimes showed it.
 - 30 December 2026: an old check used the ids of the new sample homes for its own made-up homes, and deleted them from the practice copy. Made-up homes in tests now have ids that start with eeee or ffff, never a0000000.
 - 30 December 2026: guest checks that count free homes failed when another check hid a home at the same moment. They now run alone.

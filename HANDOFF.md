@@ -1,6 +1,6 @@
 # Handoff
 
-Updated 30 December 2026.
+Updated 31 December 2026. Steps 1 to 7, 10, "Edit property" and "Computer design" are done and on main. **Next is step 8, in a new chat.** Read "For step 8" below first.
 
 ## Done
 
@@ -17,7 +17,7 @@ Updated 30 December 2026.
   - The Supabase project is "rental-app" in Frankfurt, on the free plan. Its tables and rules are in supabase/migrations and the fake data is in supabase/seed.sql. Running the seed again starts the fake data afresh. It refuses while the sample owner uses a real email. On 30 December 2026 the real project was put back by undoing only the records that Belmont's test had changed, so the emails and passwords stayed.
   - tests/rules.sql tries to break every rule. It ends with an error on purpose: the error is the report, and it undoes everything. Run it on a practice Postgres or in Supabase's SQL editor.
   - tests/privacy.test.ts logs in as the sample people and needs the names in .env.example, or it is skipped. Run it on the practice copy only. The real project belongs to Belmont's testers.
-  - On the real project, Amina, Rehema, Baraka, Asha, Juma, Joseph and Salma have log ins (Belmont sets the passwords of the last two). They are for Belmont's testers. Never change or remove their passwords or emails, and never end their sessions there. The other sample people have no password. Do every test on the practice copy, where npm run test:browser makes new passwords each time.
+  - On the real project, Amina, Rehema, Baraka, Asha, Juma, Joseph and Salma have log ins (Belmont has set all 7 passwords). They are for Belmont's testers. Never change or remove their passwords or emails, and never end their sessions there. The other sample people have no password. Do every test on the practice copy, where npm run test:browser makes new passwords each time.
 
 - Step 4, part 1 (light and dark theme) is done.
   - Colours are in app/globals.css, the no-flash script in lib/theme.ts and the switch in components/theme-switch.tsx.
@@ -80,13 +80,15 @@ Updated 30 December 2026.
 - supabase/put-sample-data-back.sql is built and tested (npm run test:put-back). Step 7 changed it for Goba House, Kijitonyama Apartment and Joseph: the version that Belmont saved before must be replaced. It now expects 7 sample homes and 7 log ins. Belmont runs it in Supabase's SQL Editor after a tester. Never run it for Belmont.
   - It treats a home added to the owner's account after 30 December 2026, 22:00 UTC as a tester's home and removes it. If Belmont adds another home of their own, move that moment (testers_start) first.
   - It cannot undo what a tester changes or deletes in Belmont's own property. Photos that testers uploaded stay in the storage, but no page shows them.
-- Step 7 (guests) is built on the branch claude/step-7-guests and waits for Belmont's yes. Not merged.
+- Step 7 (guests) is done, approved and merged into main on 31 December 2026. Belmont tested it on a phone. GitHub's automatic test had still never run: every test passed on the practice copy instead. After the merge, the main address was opened without a log in: every guest page and every new photo worked.
   - Pages: app/(public)/(menu) and app/(public)/homes/[id]/photos. The frame is VisitorArea in components/area.tsx.
   - lib/public-homes.ts reads the list as a stranger. lib/find-homes.ts groups, filters, sorts and counts, also in the browser. lib/areas.ts has our areas and their neighbours. lib/last-list.ts lets Back keep the filters.
   - The filters live in the address (/homes?area=Goba&type=house). homes-list.tsx keeps what it wrote until the address answers.
   - The log in page has three layouts: phone, "wide" and "tall" (custom variants in app/globals.css). "short" is for very short phones.
   - The migration near_this_home is on the real project too, and the version of the app that was online before still works with it.
-  - Goba House, Kijitonyama Apartment, the ticks and the photos of Temeke Rooms are on the real project. A fingerprint of everything else, also Belmont's own property and the log ins, was the same before and after. Their photo files come with the merge, so until then the main address shows these homes without a photo.
+  - Goba House, Kijitonyama Apartment, the ticks and the photos of Temeke Rooms are on the real project. A fingerprint of everything else, also Belmont's own property and the log ins, was the same before and after.
+  - Tegeta House has a wide banner photo on a computer, for guests and the owner (lib/wide-photo.ts).
+  - The top menu of a guest on a computer has no Account. That is `only: "bottom"` in components/area.tsx.
 - Testers open https://rental-app-neon-eta.vercel.app/log-in, the main address. On 30 December 2026 it opened without a Vercel log in. The cloud environment "rental-app" may open that address, so a session can check it. Preview links stay blocked there.
 - GitHub's automatic test has never run. Its runs since 30 December 2026 stay "queued", waiting for a free GitHub computer, so it has not passed or failed. Belmont knows and does not want the workflow changed for this. Check it again before trusting it.
 
@@ -98,9 +100,57 @@ Updated 30 December 2026.
 
 ## Next
 
-1. Step 7 waits for Belmont's yes. After the merge, check that the new photos open on the main address. Then 8, 9, Swahili and English, 11, 12.
+1. Step 8, in a new chat. Read "For step 8" below. Then 9, Swahili and English, 11, 12.
 2. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 3. The first testers are Belmont's family. Before anyone outside the family gets the link, remind Belmont of the list "Before sharing outside the family" in PLAN.md.
+
+## For step 8 (visits, applications and invites)
+
+Nothing of step 8 is built. Belmont asked for this first: a plan in simple words, the questions, and a picture of every new page, on a phone and a computer. Wait for the yes before building. Work on a new branch.
+
+**The approved phone screens** are in Figma, file AUWLaR0qpoaUVs264ILRZe. There are no computer pictures, so design them in our style, as was done for the home page in step 7.
+
+| Screen | Node |
+|---|---|
+| Request a viewing: day, time, name, phone, a tick that the owner may see them | 5:512 |
+| Request sent, with the private link and Copy | 5:557 |
+| Viewing accepted: the home page with the exact location and "Apply now" | 4:76 |
+| Viewing declined, "Choose another time" | 13:46 |
+| Apply: name, email, phone, password, move-in date, people | 5:436 |
+| Owner: empty home with the private invite link and "Send on WhatsApp" | 5:362 |
+| Owner: viewing request, Accept or Decline | 5:579 |
+| Owner: application, Accept or Decline | 5:401 |
+
+Not in Figma: "This home is no longer available", a link that does not exist, a used or expired invite, an application that is waiting or declined, and the owner's list of requests ("Requests" was left out of the side menu until step 8). The screens are older than our rules: a password has at least 10 characters, and words stay short.
+
+**Places that say "coming soon" for this step:** app/(public)/(menu)/homes/[id]/page.tsx (asking to visit), components/waiting-card.tsx (answering on the dashboard) and components/new-owner.tsx (invite your tenant). The hidden "I have an invite link" comes back when invites work.
+
+**What the database already does** (the first migration, tables_and_rules):
+- The tables viewings, applications and invites exist, with their access rules. The owner reads them for their own homes, and an applicant reads their own application. A request is answered once.
+- Nobody can add a viewing or an application from the browser. The server must do it, with limits per person.
+- Only hashes of links are kept. Grace's hash belongs to a random link that nobody has, so tests must make their own request.
+- A new tenancy takes the home off the public list by itself. Two tenancies of one home can never overlap.
+
+**What is missing in the database:**
+- An application does not keep the rent and the months per payment that the person applied for. Add new columns that may be empty, so the version online keeps working.
+- Declining the other applications when one is accepted, and making the tenancy in the same moment. Two taps or two phones must never make two.
+- Deleting a home deletes its viewings, so a private link cannot tell "this home was deleted" from "this link never existed". Either keep a small record, or use the same words for both.
+- A guest sees rooms with the same price as one card. A request belongs to one room, so decide which one.
+
+**Open questions for Belmont:**
+1. How does an applicant get an account? New sign-ups are off, and Supabase's free emails reach only Belmont, so an email with a confirmation link would not arrive. The server could make the account with the secret key, but today that key may only count log in tries (a rule from Belmont). The other way is sign-ups on without a confirmation email.
+2. Which days and times can a visitor choose? Figma shows 3 days and 3 times. The same for every home, or chosen by the owner?
+3. Accepting an application makes the tenancy in step 8, but the contract comes in step 9. What does the new tenant see in between?
+4. Belmont's own property is on the public list, so strangers can ask to visit it too. Their requests go to Amina's account.
+5. Who tells the visitor that there is an answer? There are no messages, so the visitor opens the private link again.
+
+**The sample data:** both seed.sql and put-sample-data-back.sql must change together with new columns. The command removes the requests and applications of sample homes, but not accounts that testers make when they apply: these stay, and the number of log ins grows. It also leaves requests for Belmont's own property alone. When the command changes, Belmont must replace the saved query.
+
+**How we work here, in short:**
+- Real project: practice copy first, then apply_migration, then give the migration file the number that the real project gave it. Take a fingerprint of everything else before and after. Never touch the 7 log ins or Belmont's own property.
+- Pictures before building: draw them with our own components on a page that is never committed, with sample data.
+- A cloud session starts empty, so npm run test:browser starts Docker and the practice copy itself. Run a few parts at a time, such as PARTS="login screens". `npx supabase@3.8.0 db reset --local` puts the practice copy back.
+- A session can open the main address, but not preview links.
 
 ## Before real users
 
