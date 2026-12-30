@@ -33,7 +33,11 @@ const go = async (page, path) => {
 };
 const picture = async (page, name) => {
   await look(page, `${name}, ${theme}`);
-  await page.screenshot({ path: `${OUT}/money-${name}-${theme}.png`, fullPage: true });
+  // As tall as the page, so the menu is at the bottom of the picture.
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: size.width, height: await page.evaluate(() => document.documentElement.scrollHeight) });
+  await page.screenshot({ path: `${OUT}/money-${name}-${theme}.png` });
+  await page.setViewportSize(size);
 };
 const costs = (where) => JSON.parse(sql(`select coalesce(json_agg(c), '[]') from costs c where ${where}`));
 const clear = () => sql("delete from costs where note like 'TEST%'");
