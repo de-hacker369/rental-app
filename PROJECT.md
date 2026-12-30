@@ -146,6 +146,15 @@ Moved out:
 - When a contract's end date has passed, the dashboard asks "Has [name] moved out?" with "Moved out" and "Still living here". Nothing closes by itself. Rent keeps counting after the end date until the owner marks "Moved out".
 - "Still living here" means rent continues on the same terms. The app asks again after 30 days.
 
+Time to decide (decided by Belmont on 30 December 2026, not built yet):
+
+- When a tenant's paid time ends, they get 1 month to decide: stay or leave. Emergencies happen.
+- If they stay, rent counts from the day after the paid time ended, not from the day they answered.
+- If they leave within that month, the days since the paid time ended are forgiven. They owe nothing for them.
+- Example: paid until 30 June. Staying: the next payment starts on 1 July. Leaving on 14 July: nothing is owed for 1 to 14 July.
+- Suggested, waits for Belmont's yes: it is for tenants who pay for 3 months or more at a time, those who pay every month get 7 days; during that time the screen says "Time to decide until 31 July" with the amount, not "late"; without an answer the rent counts from the day after the paid time ended; only the owner marks "Moved out"; it is built with step 9.
+- When it is built, the rent rules, the Rent list, the dashboard and the expected results of Juma in this file change too.
+
 Money page:
 
 - Only the owner sees it. It opens from the dashboard. Tenants can never see costs or profit.
