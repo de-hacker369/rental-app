@@ -1,72 +1,48 @@
-Part 2 of "Computer design", the tenant pages, is built and pushed, but **not merged**. All tests pass here. **GitHub's automatic test has still never started**, so it has not passed or failed.
+Both parts of "Computer design" are merged into main, and the second owner is gone from the real project. The command that puts the sample data back is ready for you, but **I did not run it on the real project**. Step 7 is only a plan.
 
-**Preview:** https://rental-app-git-claude-computer-design-noob-f6e0.vercel.app/log-in
+## The link for your testers
+**https://rental-app-neon-eta.vercel.app/log-in**
 
-Vercel says the build finished, but I can't open the preview from here. The pictures are in `docs/pictures`.
+I opened it without any log in, like a stranger would. It shows your app with the new design, and **no Vercel log in**. You approved a small setting that lets me open this address. I did not log in with your testers' accounts.
 
-## Do this first: don't share Amina's log in yet
-Amina's log in also opens **your own property**. A tester could change it or delete it. Amina's account page also shows **your real email address**. My plan below fixes both.
+## What I did
+- **GitHub's test:** it has still never run. That is written in HANDOFF.md.
+- **Real project:** I removed only the second owner's account, Mikocheni Apartment and its one cost. I compared everything else before and after, and all of it is the same: your property, the other homes, the payments, and all emails and passwords.
+- **Notes:** the 5 log ins stay for your testers, Amina is the only owner, and PLAN.md has the reminder for before you share the app outside your family.
 
-## What is new
-- **My rent:** 12 months of the contract, the 3 payment steps, or "Add a payment". Late rent is pink, with the days late.
-- **My home:** photo, facts, map, and the owner's name with Call and WhatsApp. On a phone it opens from "My rent". A tenant who moved out gets no phone number and no map, not even hidden in the page.
-- **Your 4 fixes from part 1** are done.
-- **Home screen:** the app opens full screen, and every page is in the menu or has its own way back. The receipt photo now opens inside the app. If you added the app to your phone before, remove it and add it again.
-- **Your own property:** I did not touch it. The file with the sample data now refuses to run where a property like yours exists.
+## Putting the sample data back
+**Set it up once:**
+1. Open this page and copy the whole text with the copy button above it: https://github.com/de-hacker369/rental-app/blob/claude/sample-data-back/supabase/put-sample-data-back.sql
+2. In Supabase, open your project, then **SQL Editor**, and start a new query.
+3. Paste the text and name the query "Put sample data back". It has no passwords in it, so you can keep it.
 
-Two small differences from your pictures: the app never writes "her" or "his", and reading the whole contract says "coming soon".
+**After each tester:**
+1. Open that query and tap **Run**. If Supabase warns that the query deletes things, that is right: confirm it.
+2. Read the answer. It should say "Done. The sample data is back", with **4** sample homes, **1** payment to confirm, **1** home of your own and **5** log ins.
+3. If you see an error instead, nothing was changed. Send me its words.
 
-## Please try on your phone
-1. Log in as Rehema. You should see the 3 steps, if the payment still waits.
-2. Tap "See my home", then "Open the map" and "WhatsApp". The number is a sample, so don't send or call.
-3. Add the app to your home screen, open it there, and try the same links and a receipt photo.
+I tested it on the practice copy with a made-up home in place of yours. The sample data came back exactly. When I made the command try to change that home or a password, it cancelled everything.
 
-## What I tested
-- **Every old and new check**, in light and dark, at the 8 widths, with 0, 1, 5 and 50 tenants on the practice copy only.
-- **What failed on the way:** some old checks looked for old words or found a title twice. I corrected those checks. I also fixed "Share the place", because its name disappeared for screen readers.
+**Two things to know:**
+- **Tell your family not to edit or delete your own property.** Amina's log in can do both, and the command can't bring it back. Keep your photos on your phone.
+- **Tell me before you add another home of your own.** The command removes every home added to Amina's account after 1:00 at night on 31 December, Tanzanian time, because it takes it for a tester's home.
 
-## What I could not test
-- The live preview
-- A real phone, iPhone Safari, and the app opened from a real home screen
-- Real calls, WhatsApp and Google Maps. I only checked that the links are right.
-- A screen reader (it reads the page aloud for blind people)
+## My plan for step 7, the visitor pages
+1. **Welcome page:** your wide Tegeta photo, the title, one line, the search and "Find a home". A small card shows one real free home. On a phone it stays as in Figma.
+2. **Homes to rent:** cards with the rent and the full amount to move in, sorting, and all your filters. Rooms with the same price, size and payment months show as one card, such as "9 rooms free, 125,000 each".
+3. **Home details:** photos, facts, the rent and the area. The map and the phone number are not there, not even hidden in the page.
+4. **Photos:** full screen, with swiping, and buttons for the keyboard.
+5. **For Amina and the tenants:** "See the public list" for the owner, and the tenants' "Homes" button opens the real list.
 
-## My plan for the testers (nothing is built yet)
-**1. Your own log in.** You make a new owner account with your email, and I move only your property to it. Its details, rooms and photos stay the same. Amina gets a sample email again. Then testers never see your property as an owner.
+**Hidden for now:** "List your home", "I own property" and "How it works". I also suggest hiding "I have an invite link" until invites work, and writing "Asking to visit: coming soon" on each home.
 
-**2. Passwords for Baraka, Asha and Juma.** Amina and Rehema already have one. Change those two if you use them anywhere else.
-1. Open Supabase on your phone, then your project, then **SQL Editor**, and start a new query.
-2. Paste the text below. Replace PASSWORD1, PASSWORD2 and PASSWORD3 with 3 different passwords of at least 10 letters and numbers.
-3. Tap **Run**. You should see 3 names. If a name is missing, that password is too short.
-4. Delete the saved query, because it contains the passwords.
+**Tests:** all 8 widths, light and dark, 0, 1 and 50 free homes on the practice copy, and that a visitor can't get private details from the database. It needs no new package, no money and, as far as I can see, no database change.
 
-```sql
-update auth.users u
-set encrypted_password = extensions.crypt(t.pass, extensions.gen_salt('bf'))
-from (values
-  ('Baraka (sample)', 'PASSWORD1'),
-  ('Asha (sample)', 'PASSWORD2'),
-  ('Juma (sample)', 'PASSWORD3')
-) as t(person, pass)
-join public.profiles p on p.name = t.person
-where u.id = p.id and length(t.pass) >= 10
-returning p.name;
-```
-
-I tried it on the practice copy, and all three could log in. The log in emails are in Supabase under **Authentication**, then **Users**.
-
-**3. Putting the sample data back.** I write one command that you run in the SQL Editor after each tester:
-- It works only on the sample homes and people, and on what testers added to Amina's account.
-- It never touches emails, passwords or your property.
-- It compares your property before and after. If anything is different, it cancels everything.
-- I test it on the practice copy first, with a made-up property in the place of yours.
-
-Let one tester finish before the next one starts, because they all share the same data. Testers should use the main address after the merge, because preview links ask for a Vercel log in.
-
-**4. Mikocheni Apartment.** I suggest taking it off the public list on the real project, so visitors see only one owner's homes. Keep the home and the second owner, because the tests that keep owners apart need them. Your own property would then have its own owner account too, but visitors would not notice.
+Your pictures don't show home details on a computer. I will design it in the same style and show you before you approve the step.
 
 ## Questions for you
-1. Do you approve part 2, so I can merge both parts into main, even if GitHub's test has still never run?
-2. Do you say yes to moving your property to your own new log in, and giving Amina a sample email again?
-3. Do you say yes to building the command that puts the sample data back, as planned above?
-4. Do you say yes to taking Mikocheni Apartment off the public list on the real project?
+1. **Should strangers see your own property in step 7?** Its 9 rooms are switched on for the public list, so anyone with the link would see its photos and prices. I suggest switching them off until you really want visitors: open the property, then switch off "Show on the public list" for each room. Your family still sees it with Amina's log in.
+2. **Is the full amount to move in only the rent, for example 3 x 500,000?** Or do you also ask for a deposit or another fee? I suggest only the rent for now.
+3. **Without your property, only Tegeta House is on the list, so there is little to filter. Is that fine for now?** I suggest yes. More sample homes would change the dashboard and Money figures you approved.
+4. **Do you say yes to building step 7 with this plan?**
+5. **May I merge the "put sample data back" file into main?** It changes nothing in the app.
