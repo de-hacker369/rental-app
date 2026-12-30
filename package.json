@@ -10,7 +10,8 @@
     "build": "next build",
     "start": "next start",
     "test": "vitest run",
-    "test:browser": "bash tests/browser/run.sh"
+    "test:browser": "bash tests/browser/run.sh",
+    "test:put-back": "bash tests/put-back.sh"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

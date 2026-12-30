@@ -1,0 +1,197 @@
+-- PUT THE SAMPLE DATA BACK. Belmont runs this in Supabase's SQL Editor after a tester.
+--
+-- It starts again: the 4 sample homes, their tenants, payments, contracts, visits and costs.
+-- It removes: homes that testers added to the owner's account after the moment below.
+-- It never touches: log ins, emails, passwords, and every other home. It compares those before and after,
+-- and if anything is different, it cancels everything. It does all of its work, or nothing.
+--
+-- The sample data is the same as in seed.sql, without the second owner. tests/put-back.sh checks that.
+
+do $put_back$
+declare
+  testers_start constant timestamptz := '2026-12-30 22:00+00';
+  sample constant uuid[] := array[
+    'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002',
+    'a0000000-0000-4000-8000-000000000003', 'a0000000-0000-4000-8000-000000000004'];
+  first_day constant timestamptz := '2026-12-29 12:00+00';
+  owner uuid;
+  homes uuid[];
+  kept uuid[];
+  before text;
+  after text;
+  look constant text := $look$
+    select md5(concat_ws('/',
+      (select string_agg(concat_ws(' ', x.id, x.email, x.encrypted_password, x.email_confirmed_at, x.banned_until, x.deleted_at), ',' order by x.id) from auth.users x),
+      (select string_agg(x::text, ',' order by x.id) from auth.identities x),
+      (select string_agg(x::text, ',' order by x.id) from public.properties x where x.id = any($1)),
+      (select string_agg(x::text, ',' order by x.property_id) from public.property_locations x where x.property_id = any($1)),
+      (select string_agg(x::text, ',' order by x.id) from public.units x where x.property_id = any($1)),
+      (select string_agg(x::text, ',' order by x::text) from public.photos x where x.property_id = any($1)),
+      (select string_agg(x::text, ',' order by x.id) from public.costs x where x.property_id = any($1)),
+      (select string_agg(x::text, ',' order by x.id) from public.viewings x join public.units u on u.id = x.unit_id where u.property_id = any($1)),
+      (select string_agg(x::text, ',' order by x.id) from public.applications x join public.units u on u.id = x.unit_id where u.property_id = any($1)),
+      (select string_agg(x::text, ',' order by x.id) from public.invites x join public.units u on u.id = x.unit_id where u.property_id = any($1)),
+      (select string_agg(x::text, ',' order by x.id) from public.tenancies x join public.units u on u.id = x.unit_id where u.property_id = any($1)),
+      (select string_agg(x::text, ',' order by x.id) from public.payments x join public.tenancies t on t.id = x.tenancy_id join public.units u on u.id = t.unit_id where u.property_id = any($1)),
+      (select string_agg(x::text, ',' order by x.id) from public.contracts x join public.tenancies t on t.id = x.tenancy_id join public.units u on u.id = t.unit_id where u.property_id = any($1)),
+      (select string_agg(x::text, ',' order by x::text) from public.signatures x join public.contracts c on c.id = x.contract_id join public.tenancies t on t.id = c.tenancy_id join public.units u on u.id = t.unit_id where u.property_id = any($1)),
+      (select count(*)::text from public.properties x where x.id = any($1))))
+  $look$;
+begin
+  -- Testers wait a moment, so nobody can save something in the middle.
+  set local lock_timeout = '10s';
+  lock table public.properties, public.units, public.photos, public.property_locations, public.tenancies, public.payments, public.contracts,
+    public.signatures, public.costs, public.viewings, public.applications, public.invites in access exclusive mode;
+
+  -- A home with tenants cannot be deleted in the app, so the first sample home always shows who the owner is.
+  select p.owner_id into owner from public.properties p join public.profiles o on o.id = p.owner_id and o.role = 'owner' where p.id = sample[1];
+  if owner is null then
+    raise exception 'The sample owner was not found, so nothing was changed';
+  end if;
+  if (select count(*) from auth.users where email in ('rehema@example.com', 'asha@example.com', 'daudi@example.com', 'juma@example.com',
+    'neema@example.com', 'baraka@example.com', 'halima@example.com', 'salim@example.com', 'pendo@example.com', 'zawadi@example.com',
+    'musa@example.com', 'joyce@example.com')) <> 12 then
+    raise exception 'A sample person is missing, so nothing was changed';
+  end if;
+
+  select sample || coalesce(array_agg(id), '{}') into homes from public.properties
+  where owner_id = owner and id::text not like 'a0000000-0000-4000-8000-%' and created_at >= testers_start;
+  select coalesce(array_agg(id), '{}') into kept from public.properties where id <> all(homes);
+  execute look into before using kept;
+
+  ---------------------------------------------------------------- take the old sample data away
+  -- The app may never delete these, so the rule is off only inside this command.
+  alter table public.signatures disable trigger never_delete;
+  alter table public.contracts disable trigger never_delete;
+  alter table public.payments disable trigger never_delete;
+  alter table public.tenancies disable trigger never_delete;
+
+  delete from public.signatures where contract_id in (select c.id from public.contracts c join public.tenancies t on t.id = c.tenancy_id join public.units u on u.id = t.unit_id where u.property_id = any(homes));
+  delete from public.contracts where tenancy_id in (select t.id from public.tenancies t join public.units u on u.id = t.unit_id where u.property_id = any(homes));
+  delete from public.payments where tenancy_id in (select t.id from public.tenancies t join public.units u on u.id = t.unit_id where u.property_id = any(homes));
+  delete from public.tenancies where unit_id in (select id from public.units where property_id = any(homes));
+  delete from public.costs where property_id = any(homes);
+  delete from public.applications where unit_id in (select id from public.units where property_id = any(homes));
+  delete from public.viewings where unit_id in (select id from public.units where property_id = any(homes));
+  delete from public.invites where unit_id in (select id from public.units where property_id = any(homes));
+  delete from public.properties where id = any(homes);
+
+  alter table public.signatures enable trigger never_delete;
+  alter table public.contracts enable trigger never_delete;
+  alter table public.payments enable trigger never_delete;
+  alter table public.tenancies enable trigger never_delete;
+
+  ---------------------------------------------------------------- names and phone numbers
+  update public.profiles p set name = v.name from (values
+    ('rehema', 'Rehema (sample)'), ('asha', 'Asha (sample)'), ('daudi', 'Daudi (sample)'), ('juma', 'Juma (sample)'),
+    ('neema', 'Neema (sample)'), ('baraka', 'Baraka (sample)'), ('halima', 'Halima (sample)'), ('salim', 'Salim (sample)'),
+    ('pendo', 'Pendo (sample)'), ('zawadi', 'Zawadi (sample)'), ('musa', 'Musa (sample)'), ('joyce', 'Joyce (sample)')
+  ) as v (key, name) join auth.users a on a.email = v.key || '@example.com' where p.id = a.id;
+  update public.profiles set name = 'Amina (sample)' where id = owner;
+  insert into public.phone_numbers select a.id, v.phone from (values
+    ('rehema', '0700 000 003'), ('asha', '0700 000 004'), ('daudi', '0700 000 005'), ('juma', '0700 000 007'),
+    ('neema', '0700 000 008'), ('baraka', '0700 000 009'), ('halima', '0700 000 010'), ('salim', '0700 000 011'),
+    ('pendo', '0700 000 012'), ('zawadi', '0700 000 013'), ('musa', '0700 000 014'), ('joyce', '0700 000 015')
+  ) as v (key, phone) join auth.users a on a.email = v.key || '@example.com'
+  union all select owner, '0700 000 001'
+  on conflict (person_id) do update set phone = excluded.phone;
+
+  ---------------------------------------------------------------- homes
+  insert into public.properties (id, owner_id, name, type, area, water, electricity_meter, security, created_at) values
+    (sample[1], owner, 'Mbezi House', 'house', 'Mbezi, Dar es Salaam', 'DAWASA', 'own', 'Wall and gate', first_day),
+    (sample[2], owner, 'Kigamboni House', 'house', 'Kigamboni, Dar es Salaam', 'DAWASA and a tank', 'own', 'Wall and gate', first_day),
+    (sample[3], owner, 'Sinza Rooms', 'rooms', 'Sinza, Dar es Salaam', 'DAWASA and a tank', 'shared', 'Wall, gate and guard', first_day),
+    (sample[4], owner, 'Tegeta House', 'house', 'Tegeta, Dar es Salaam', 'DAWASA and a tank', 'own', 'Wall, gate and guard', first_day);
+  insert into public.property_locations values
+    (sample[1], 'https://www.google.com/maps?q=-6.72,39.21'), (sample[2], 'https://www.google.com/maps?q=-6.86,39.32'),
+    (sample[3], 'https://www.google.com/maps?q=-6.78,39.23'), (sample[4], 'https://www.google.com/maps?q=-6.66,39.17');
+  insert into public.units (id, property_id, name, bedrooms, bathrooms, parking, monthly_rent, months_per_payment, free_from, on_public_list, created_at) values
+    ('b0000000-0000-4000-8000-000000000010', sample[1], 'Whole house', 3, 2, true, 600000, 6, null, false, first_day),
+    ('b0000000-0000-4000-8000-000000000020', sample[2], 'Whole house', 2, 1, true, 350000, 3, null, false, first_day),
+    ('b0000000-0000-4000-8000-000000000031', sample[3], 'Room 1', 1, 1, false, 150000, 3, null, false, first_day),
+    ('b0000000-0000-4000-8000-000000000032', sample[3], 'Room 2', 1, 1, false, 150000, 3, null, false, first_day),
+    ('b0000000-0000-4000-8000-000000000033', sample[3], 'Room 3', 1, 1, false, 150000, 3, null, false, first_day),
+    ('b0000000-0000-4000-8000-000000000040', sample[4], 'Whole house', 3, 2, true, 500000, 3, '2027-01-01', true, first_day);
+  insert into public.photos (property_id, path, caption, position) values
+    (sample[1], '/photos/mbezi-house.jpg', 'Outside', 1), (sample[2], '/photos/kigamboni-house.jpg', 'Outside', 1),
+    (sample[3], '/photos/sinza-rooms.jpg', 'Outside', 1), (sample[4], '/photos/tegeta-house.jpg', 'Outside', 1),
+    (sample[4], '/photos/living-room.jpg', 'Living room', 2), (sample[4], '/photos/bedroom.jpg', 'Bedroom', 3),
+    (sample[4], '/photos/kitchen.jpg', 'Kitchen', 4);
+
+  ---------------------------------------------------------------- tenants and what they paid
+  insert into public.tenancies (id, unit_id, tenant_id, start_on, end_on, monthly_rent, months_per_payment, moved_out_on, move_out_reason)
+  select ('c0000000-0000-4000-8000-0000000000' || v.n)::uuid, ('b0000000-0000-4000-8000-0000000000' || v.unit)::uuid, a.id,
+    v.start_on::date, v.end_on::date, v.rent, v.months, v.moved_out_on::date, v.reason
+  from (values
+    ('01', 'asha', '10', '2026-12-01', '2027-11-30', 600000, 6, null, null),
+    ('02', 'juma', '20', '2026-02-01', '2027-01-31', 350000, 3, null, null),
+    ('03', 'neema', '31', '2026-11-01', '2027-10-31', 150000, 3, null, null),
+    ('04', 'baraka', '32', '2026-09-01', '2027-08-31', 150000, 3, null, null),
+    ('05', 'rehema', '33', '2026-10-01', '2027-09-30', 150000, 3, null, null),
+    ('06', 'halima', '10', '2025-04-01', '2026-09-30', 600000, 6, '2026-09-30', 'Moved to another city'),
+    ('07', 'salim', '20', '2025-02-01', '2026-01-31', 350000, 3, '2026-01-31', 'Contract ended'),
+    ('08', 'pendo', '31', '2025-01-01', '2026-06-30', 150000, 3, '2026-06-30', 'Contract ended'),
+    ('09', 'zawadi', '32', '2025-02-01', '2026-07-31', 150000, 3, '2026-07-31', 'Moved closer to work'),
+    ('10', 'musa', '33', '2025-01-01', '2026-09-30', 150000, 3, '2026-09-30', 'Contract ended'),
+    ('11', 'joyce', '40', '2025-01-01', '2026-09-30', 500000, 3, '2026-09-30', 'Bought a house')
+  ) as v (n, tenant, unit, start_on, end_on, rent, months, moved_out_on, reason)
+  join auth.users a on a.email = v.tenant || '@example.com';
+
+  -- One confirmed payment on the first day of each paid period.
+  insert into public.payments (tenancy_id, amount, method, reference, paid_on, status, recorded_by, created_at, answered_at)
+  select t.id, t.monthly_rent * t.months_per_payment, 'M-Pesa',
+    'SAMPLE-' || lpad((row_number() over (order by t.start_on, t.id, month))::text, 4, '0'),
+    (t.start_on + make_interval(months => month))::date, 'confirmed', t.tenant_id,
+    t.start_on + make_interval(months => month), t.start_on + make_interval(months => month)
+  from (values ('01', 6), ('02', 12), ('03', 3), ('04', 3), ('05', 3), ('06', 18), ('07', 12), ('08', 18), ('09', 18), ('10', 21), ('11', 21)) as s (n, paid_months)
+  join public.tenancies t on t.id = ('c0000000-0000-4000-8000-0000000000' || s.n)::uuid
+  cross join lateral generate_series(0, s.paid_months - 1, t.months_per_payment) as month;
+
+  -- Rehema's payment that is waiting for the owner.
+  insert into public.payments (id, tenancy_id, amount, method, reference, paid_on, receipt_path, recorded_by)
+  select 'd0000000-0000-4000-8000-000000000001', id, 450000, 'M-Pesa', 'SAMPLE-1107', '2026-12-29', id || '/sample-receipt.jpg', tenant_id
+  from public.tenancies where id = 'c0000000-0000-4000-8000-000000000005';
+
+  insert into public.contracts (tenancy_id, terms)
+  select t.id, jsonb_build_object('sample', true, 'home', home_name, 'unit', unit_name, 'start', start_on, 'end', end_on,
+    'monthly_rent', t.monthly_rent, 'months_per_payment', t.months_per_payment)
+  from public.tenancies t join public.units u on u.id = t.unit_id where u.property_id = any(sample);
+  insert into public.signatures (contract_id, signer_id, signed_at)
+  select c.id, s.signer, t.start_on - interval '3 days'
+  from public.contracts c join public.tenancies t on t.id = c.tenancy_id join public.units u on u.id = t.unit_id
+  cross join lateral (values (t.tenant_id), (owner)) as s (signer) where u.property_id = any(sample);
+
+  ---------------------------------------------------------------- visits, an application and costs
+  insert into public.viewings (id, unit_id, visitor_name, visitor_phone, visit_on, visit_at, status, link_hash) values
+    ('e0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000040', 'Daudi (sample)', '0700 000 005', '2026-12-27', '10:00', 'accepted', encode(extensions.gen_random_bytes(32), 'hex')),
+    ('e0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000040', 'Grace (sample)', '0700 000 006', '2027-01-09', '10:00', 'waiting', encode(extensions.gen_random_bytes(32), 'hex'));
+  insert into public.applications (unit_id, applicant_id, viewing_id, move_in_on, people)
+  select 'b0000000-0000-4000-8000-000000000040', id, 'e0000000-0000-4000-8000-000000000001', '2027-01-15', 3 from auth.users where email = 'daudi@example.com';
+
+  insert into public.costs (property_id, unit_id, type, amount, spent_on, note) values
+    (sample[3], null, 'repairs', 200000, '2025-09-17', 'Water pipes'),
+    (sample[3], 'b0000000-0000-4000-8000-000000000031', 'repairs', 180000, '2026-07-08', 'New door and lock'),
+    (sample[3], null, 'repairs', 350000, '2026-11-18', 'Electric wiring'),
+    (sample[1], null, 'repairs', 900000, '2025-08-12', 'Roof'),
+    (sample[1], null, 'repairs', 250000, '2026-10-14', 'Paint before the new tenant'),
+    (sample[2], null, 'water', 400000, '2025-06-09', 'Water tank'),
+    (sample[2], null, 'water', 300000, '2026-05-20', 'Water pump'),
+    (sample[2], null, 'repairs', 150000, '2026-11-05', 'Gate'),
+    (sample[4], null, 'repairs', 600000, '2025-05-06', 'Kitchen'),
+    (sample[4], null, 'repairs', 750000, '2026-11-10', 'Paint and floors before the next tenant');
+  insert into public.costs (property_id, type, amount, spent_on, note)
+  select sample[3], 'security', 30000, day::date, 'Night guard'
+  from generate_series(timestamp '2025-01-28', timestamp '2026-12-28', interval '1 month') as day;
+
+  ---------------------------------------------------------------- the check
+  execute look into after using kept;
+  if before is distinct from after then
+    raise exception 'Something that is not sample data would change, so nothing was changed';
+  end if;
+end $put_back$;
+
+select 'Done. The sample data is back.' as result,
+  (select count(*) from public.properties where id::text like 'a0000000-0000-4000-8000-00000000000_') as sample_homes,
+  (select count(*) from public.payments where status = 'waiting') as payments_to_confirm,
+  (select count(*) from public.properties where id::text not like 'a0000000-0000-4000-8000-%') as your_own_homes_not_touched,
+  (select count(*) from auth.users where coalesce(encrypted_password, '') <> '') as log_ins_not_touched;

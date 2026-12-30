@@ -2,6 +2,7 @@
 
 Short notes on what went wrong and how it was fixed. Newest first.
 
+- 30 December 2026: putting the sample data back must delete confirmed payments, which the database never allows. Turning all rules off would also turn off the ones that protect other homes, so the command turns off only that one rule, for a moment, and compares everything that is not sample data before and after.
 - 30 December 2026: a photo in a new tab works in a browser, but not in an app on an iPhone's home screen, because the new tab is not logged in. Private files now open on a page inside the app with its own Back button.
 - 30 December 2026: the file with the sample data empties every table. That was safe until Belmont added a property of their own. It now refuses to run when it finds a property that is not sample data.
 - 30 December 2026: a page with one title for the phone and one for the computer has both in it, so old checks that looked for "the title" found two. Look for the one that can be seen.
