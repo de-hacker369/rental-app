@@ -47,7 +47,6 @@ Updated 30 December 2026.
   - The migration payments_once is on the real project too.
   - After an answer the server sends the owner to the next page. The code around it must call unstable_rethrow, or a saved payment looks like an error.
   - sameRecord in lib/payment.ts compares a saved record with what was sent now. When they differ, the next page opens with ?saved=<id> and shows what is saved.
-  - Adding a property (saveProperty in app/owner/actions.ts) has the same gap: if the answer is lost and the owner then changes something, the first version is kept but it says saved. It will be fixed in "Edit property".
   - The logo is components/logo.tsx. The PNG icons in public/brand are drawn from app-icon.svg with full corners, because phones round them.
 - Step 10 is done, approved and merged into main on 30 December 2026. Belmont tested it on a phone.
   - The fake data changed: Juma starts on 1 February 2026 and owes nothing, Baraka pays every 3 months and owes 450,000. The database refuses rent for 1 month. The final rent rules are in PROJECT.md.
@@ -57,15 +56,25 @@ Updated 30 December 2026.
   - The migrations three_months_or_more and costs_once are on the real project too.
   - The database refuses a cost after the real day in Dar es Salaam. The app also refuses every day after the demo date.
 
+- "Edit property" is done, approved and merged into main on 30 December 2026. Belmont tested it on a phone.
+  - Pages: app/owner/homes/[id]/edit (one page with links), and under it details, photos, rooms/new and rooms/[unitId]. Their server functions are in edit/actions.ts, and edit/use-save.ts sends one change at a time.
+  - lib/edit-home.ts reads what these pages need. lib/edit-words.ts has their sentences, ready to translate.
+  - The migration edit_property is on the real project too. The version of the app that was online before it was tested with it and still works. Units now have created_at: the day a room was added.
+  - The database refuses: a new rent while someone lives there, a second unit in a house, a house that becomes rooms, deleting the last room, and deleting anything with a tenancy, a cost, or an application that is waiting or accepted.
+  - Photos: a new photo of a saved home goes to its folder at once, but shows only after saving. lib/house-photos.ts deletes files that no home uses.
+  - "Add a property" compares every detail after a lost answer (sameProperty in app/owner/actions.ts) and opens the home with ?first=1 when they differ.
+  - Money page: a comparison needs figures from the first month of the period before (covers in lib/money.ts), for the total and for each home.
+- GitHub runs npm test and the build on every push (.github/workflows/check.yml). It uses no keys, and it is free while the repository is public. A private repository on GitHub's free plan has a monthly limit of free minutes. The browser checks are not in it: they need Docker, a practice Supabase and Playwright, which is not in package.json, and take several minutes.
+
 ## Running the tests
 
-- npm test: the rent calculation, the payment form, profit and costs, the connection address, removing hidden photo data and the property form.
-- npm run test:browser: every browser check, in about 4 minutes. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, owner, payments, lost, money, theme, opening, timing). THEME=dark PARTS="payments" takes the payment pictures in dark. widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. Pictures and logs go in test-results.
+- npm test: the rent calculation, the payment form, profit and costs, the connection address, removing hidden photo data, the property form and the edit forms.
+- npm run test:browser: every browser check, in about 4 minutes. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, owner, payments, lost, money, edit, theme, opening, timing). THEME=dark PARTS="payments" takes the payment pictures in dark. widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. Pictures and logs go in test-results.
 - tests/rules.sql and tests/privacy.test.ts: the database rules, as described in step 3.
 
 ## Next
 
-1. "Edit property", on the branch claude/edit-property. A plan and a picture of each new screen go to Belmont first, and nothing is built before the yes. Then 7, 8, 9, 11, 12.
+1. "Computer design", on the branch claude/computer-design. The pictures are in docs/computer-design, and its README says what each one is. Part 1 is the owner, part 2 the tenant. Belmont sees pictures of part 1 before part 2 starts. Then 7, 8, 9, Swahili and English, 11, 12.
 2. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 3. Before showing the demo to anyone, change the sample owner's email in Supabase back to owner@example.com. It is a real address only while the reset email is tested.
 
@@ -80,7 +89,7 @@ Updated 30 December 2026.
 
 ## Known problems
 
-- "Edit property": a room that is added later has no day of its own, so the Money page would count it as empty since the home was added. Give rooms their own day then.
+- In the demo, a room added later says "Added 29 December 2026", because the app never shows a day after the demo date.
 - The Money page counts rent paid for 3, 6 or 12 months in its own months. "Leave early" is tested in the calculation, but the button for it comes in step 9.
 - While the log in circle grows (0.4 seconds), the browser does not take taps. The page underneath is already loaded.
 - Our house photos are small (810 and 580 points wide), so on very sharp phone screens the log in photo is a little soft. Bigger photos would fix it.
@@ -95,7 +104,7 @@ Updated 30 December 2026.
 - Supabase's security check gives one warning: leaked password protection is off. It needs the paid plan. We ask for at least 10 characters instead. It also notes that private.login_tries has no rules. That is on purpose: nobody may read it.
 - Preview links on Vercel ask for a Vercel log in by default, so for now only Belmont can open them. A reset link opened inside Gmail meets that page first and may lose its tokens. Turn the Vercel log in off for previews while testing, or test on the main address.
 - An owner who skips our app and sends a photo straight to Supabase's storage with their own log in can still store hidden data in their own photo. Our app never does this.
-- The owner cannot change a saved property or add a room or photo to it yet. That is "Edit property", after step 10.
+- Two phones that edit the same home at the same time: the last one that saves wins.
 - The app shows 29 December 2026 as today, but the day an answer or correction was saved is the real day. So "Confirmed on" can be later than the demo date.
 - The owner cannot open the payments of a tenant who left and owes nothing, and cannot record old rent for them yet. Both belong to step 9.
 - Not tested in Safari (iPhone) yet, and not with photos in Apple's HEIC format. The form asks for JPG, PNG or WebP, and an iPhone normally changes HEIC to JPG when it sends a photo to a website.

@@ -9,21 +9,22 @@ import { Choices } from "@/components/choices";
 import { ErrorMessage } from "@/components/error-message";
 import { Switch } from "@/components/list-switch";
 import { PageTitle } from "@/components/page-title";
+import { PhotoTiles, usePhotos } from "@/components/photo-tiles";
 import { SendButton, type SendState } from "@/components/send-button";
 import { CardPageShapes } from "@/components/skeleton";
 import { TextField } from "@/components/text-field";
 import { useChecks } from "@/components/use-checks";
+import { whyNoAnswer } from "@/lib/no-answer";
 import {
   checkArea, checkFact, checkFreeFrom, checkMapLink, checkPropertyName, checkRent, checkRoomCount, checkRoomName,
   findMapLink, newDraft, readRent, roomsOf, stepOneIsRight, type PropertyDraft,
 } from "@/lib/property";
 import { money } from "@/lib/words";
-import { PhotoTiles, usePhotos } from "./photos";
 
 const problems = {
-  internet: "Not saved. Check your internet, then try again. Everything you typed is still here.",
+  unsure: "We could not check if this was saved. Try again. It will not be saved twice. Everything you typed is still here.",
   server: "Not saved. This is our fault, not yours. Everything you typed is still here, so try again in a few minutes.",
-  loggedOut: "Not saved, because you are logged out. Log in again in this tab. Everything you typed stays here.",
+  loggedOut: "You are logged out, so we could not check if this was saved. Log in again in this tab, then save. It will not be saved twice.",
   form: "Not saved. Something on this page or the page before is not right. Check both, then try again.",
   photos: "Not saved. The photos were kept for 2 days only. Remove them and add them again.",
   wait: "The photos are still on their way. Wait until they finish, then save.",
@@ -82,9 +83,11 @@ function Form({ personId, today }: { personId: string; today: string }) {
     top.current?.querySelector("h1")?.focus({ preventScroll: true });
   }, [stepTwo]);
 
-  function done(id: string) {
+  function done(id: string, first: boolean) {
     saved.current = true;
     sessionStorage.removeItem(place);
+    // An older version was saved, so there is no tick. The next page says it.
+    if (first) return router.replace(`/owner/homes/${id}?first=1`);
     // Long enough to see the tick.
     setTimeout(() => router.replace(`/owner/homes/${id}`), 700);
   }
@@ -207,7 +210,7 @@ function StepOne({ draft, set }: StepProps) {
   );
 }
 
-function StepTwo({ draft, set, photos, done }: StepProps & { photos: ReturnType<typeof usePhotos>; done: (id: string) => void }) {
+function StepTwo({ draft, set, photos, done }: StepProps & { photos: ReturnType<typeof usePhotos>; done: (id: string, first: boolean) => void }) {
   const { field, checkAll } = useChecks({ bedrooms: checkRoomCount, bathrooms: checkRoomCount, water: checkFact, security: checkFact, freeFrom: checkFreeFrom });
   const [state, setState] = useState<SendState>("ready");
   const [problem, setProblem] = useState<keyof typeof problems | null>(null);
@@ -240,13 +243,15 @@ function StepTwo({ draft, set, photos, done }: StepProps & { photos: ReturnType<
     setState("sending");
     try {
       const result = await saveProperty(draft);
-      setState(result.saved ? "sent" : "ready");
-      if (result.saved) done(result.id);
-      else setProblem(result.problem);
+      if (result.saved) {
+        if (result.saved === "now") setState("sent");
+        return done(result.id, result.saved === "first"); // "sending" stays true, so nothing is sent again
+      }
+      setProblem(result.problem);
     } catch {
-      setState("ready");
-      setProblem("internet");
+      setProblem(await whyNoAnswer());
     }
+    setState("ready");
     sending.current = false;
   }
 

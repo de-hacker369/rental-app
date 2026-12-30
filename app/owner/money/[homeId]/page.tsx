@@ -6,6 +6,7 @@ import { Card } from "@/components/cards";
 import { Icon } from "@/components/icons";
 import { PageTitle } from "@/components/page-title";
 import { PeriodSwitch } from "@/components/period-switch";
+import { SavedNote } from "@/components/saved-note";
 import { moneyFigures, type Cost } from "@/lib/money";
 import { getMoneyHomes } from "@/lib/money-data";
 import { periodName, shareWords, signed, typeName } from "@/lib/money-words";
@@ -40,14 +41,11 @@ export default async function HomeCosts({ params, searchParams }: Props) {
       <BackLink href={`/owner/money?months=${period}`} />
       <PageTitle title={`${data.name} costs`}>{periodName(months)}</PageTitle>
       {(saved || deleted) && (
-        <p role="status" className="flex items-start gap-3 rounded-[18px] bg-rise-soft px-[18px] py-3.5 text-base leading-[22px] font-medium text-accent">
-          <Icon name="tick" />
-          <span>
-            {saved
-              ? `Saved: ${lowerFirst(typeName[saved.type])}, TZS ${signed(saved.amount)}, ${fullDate(saved.on)}.${saved.on.slice(0, 7) < months[0] ? " It is older than the months below." : ""}`
-              : "The cost is deleted."}
-          </span>
-        </p>
+        <SavedNote>
+          {saved
+            ? `Saved: ${lowerFirst(typeName[saved.type])}, TZS ${signed(saved.amount)}, ${fullDate(saved.on)}.${saved.on.slice(0, 7) < months[0] ? " It is older than the months below." : ""}`
+            : "The cost is deleted."}
+        </SavedNote>
       )}
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <div className="flex flex-col gap-4">

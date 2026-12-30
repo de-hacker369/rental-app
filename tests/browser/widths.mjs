@@ -9,7 +9,11 @@ const confirmed = sql(`select id from payments where tenancy_id = '${rehema}' an
 // Neema, because the log in checks change Rehema's password at the same time.
 const neemas = sql("select p.id from payments p join tenancies t on t.id = p.tenancy_id join auth.users u on u.id = t.tenant_id where u.email = 'neema@example.com' and p.status = 'confirmed' and p.corrects is null order by p.paid_on desc limit 1");
 const cost = sql("select id from costs where note = 'New door and lock'");
+const edit = (number) => `/owner/homes/${home(number)}/edit`;
+const [empty, rented] = ["b0000000-0000-4000-8000-000000000040", "b0000000-0000-4000-8000-000000000032"];
 const names = {
+  [edit(3)]: "edit-rooms", [edit(4)]: "edit-house", [`${edit(3)}/details`]: "edit-details", [`${edit(4)}/photos`]: "edit-photos",
+  [`${edit(3)}/rooms/new`]: "edit-room-new", [`${edit(3)}/rooms/${rented}`]: "edit-room-rented", [`${edit(4)}/rooms/${empty}`]: "edit-room-empty",
   "/owner/money?months=12": "money-12", [`/owner/money/${home(3)}`]: "costs", [`/owner/money/${home(1)}?months=12`]: "costs-12", [`/owner/money/cost?home=${home(3)}`]: "cost-new", [`/owner/money/cost/${cost}`]: "cost-edit",
   [`/owner/homes/${home(1)}`]: "home-mbezi", [`/owner/homes/${home(3)}`]: "home-rooms", [`/owner/homes/${home(4)}`]: "home-empty",
   [waiting]: "payment-waiting", [`${waiting}/not-received`]: "not-received", [`/owner/payments/${confirmed}`]: "payment-confirmed",
@@ -22,6 +26,7 @@ const pages = [
   ["owner", ["/owner", "/owner/homes", `/owner/homes/${home(3)}`, `/owner/homes/${home(4)}`, `/owner/homes/${home(1)}`, "/owner/homes/new", "/owner/homes/new?step=2", "/owner/rent", "/owner/contracts", "/owner/account"]],
   ["owner", [waiting, `${waiting}/not-received`, `/owner/payments/${confirmed}`, `/owner/payments/${confirmed}/correct`, `/owner/payments/${confirmed}/settled`, `/owner/tenants/${rehema}`]],
   ["owner", ["/owner/money", "/owner/money?months=12", `/owner/money/${home(3)}`, `/owner/money/${home(1)}?months=12`, `/owner/money/cost?home=${home(3)}`, `/owner/money/cost/${cost}`]],
+  ["owner", [edit(3), edit(4), `${edit(3)}/details`, `${edit(4)}/photos`, `${edit(3)}/rooms/new`, `${edit(3)}/rooms/${rented}`, `${edit(4)}/rooms/${empty}`]],
   ["baraka", ["/tenant", "/tenant/pay", "/tenant/contract", "/tenant/homes", "/tenant/account"]],
   ["juma", ["/tenant"]],
   ["neema", ["/tenant?paid", `/tenant?saved=${neemas}`, `/tenant/payments/${neemas}`]],

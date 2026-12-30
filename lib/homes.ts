@@ -2,7 +2,7 @@ import "server-only";
 import { photoUrl } from "./photo-url";
 import { collectedIn, rentDetails, rentGroup, type Payment, type RentDetails, type RentGroup } from "./rent";
 import { supabaseForVisitor } from "./supabase";
-import { today } from "./today";
+import { dayAdded, today } from "./today";
 
 type PaymentRow = {
   id: string;
@@ -33,6 +33,7 @@ type UnitRow = {
   months_per_payment: number;
   free_from: string | null;
   on_public_list: boolean;
+  created_at: string;
   tenancies: TenancyRow[];
   viewings: { id: string; visitor_name: string; visit_on: string; status: string }[];
   applications: { id: string; move_in_on: string; status: string; applicant: { name: string } | null }[];
@@ -41,6 +42,7 @@ type PropertyRow = {
   id: string;
   name: string;
   type: "house" | "apartment" | "rooms";
+  created_at: string;
   area: string;
   water: string | null;
   electricity_meter: "own" | "shared" | null;
@@ -50,16 +52,18 @@ type PropertyRow = {
   units: UnitRow[];
 };
 
-const columns = `id, name, type, area, water, electricity_meter, security,
+const columns = `id, name, type, created_at, area, water, electricity_meter, security,
   property_locations (google_maps_link), photos (path, position),
-  units (id, name, bedrooms, bathrooms, parking, monthly_rent, months_per_payment, free_from, on_public_list,
+  units (id, name, bedrooms, bathrooms, parking, monthly_rent, months_per_payment, free_from, on_public_list, created_at,
     tenancies (id, start_on, monthly_rent, months_per_payment, moved_out_on, tenant:profiles (name),
       payments (id, amount, method, reference, paid_on, receipt_path, status, corrects)),
     viewings (id, visitor_name, visit_on, status),
     applications (id, move_in_on, status, applicant:profiles (name)))`;
 
 export type Tenant = { id: string; name: string; rent: number; movedOut: boolean; group: RentGroup } & RentDetails;
-export type Unit = Omit<UnitRow, "tenancies" | "viewings" | "applications" | "monthly_rent"> & {
+export type Unit = Omit<UnitRow, "tenancies" | "viewings" | "applications" | "monthly_rent" | "created_at"> & {
+  /** Only for a room that was added later than its home. */
+  addedOn: string | null;
   /** What the tenant pays now, or the price when it is empty. */
   rent: number;
   tenant: Tenant | null;
@@ -69,7 +73,7 @@ export type Unit = Omit<UnitRow, "tenancies" | "viewings" | "applications" | "mo
   applications: { id: string; name: string; moveInOn: string }[];
 };
 export type Waiting = { id: string; tenant: string; amount: number; method: string; reference: string | null; hasPhoto: boolean };
-export type Home = Omit<PropertyRow, "units" | "photos" | "property_locations"> & {
+export type Home = Omit<PropertyRow, "units" | "photos" | "property_locations" | "created_at"> & {
   mapLink: string | null;
   photos: string[];
   units: Unit[];
@@ -90,11 +94,12 @@ function toTenant(row: TenancyRow, now: string): Tenant {
   return { id: row.id, name: row.tenant?.name ?? "Tenant", rent: row.monthly_rent, movedOut: row.moved_out_on !== null, group: rentGroup(details), ...details };
 }
 
-function toUnit({ tenancies, viewings, applications, monthly_rent, ...unit }: UnitRow, now: string): Unit {
+function toUnit({ tenancies, viewings, applications, monthly_rent, created_at, ...unit }: UnitRow, homeCreatedAt: string, now: string): Unit {
   const people = tenancies.map((row) => toTenant(row, now));
   const tenant = people.find((person) => !person.movedOut) ?? null;
   return {
     ...unit,
+    addedOn: created_at === homeCreatedAt ? null : dayAdded(created_at),
     rent: tenant?.rent ?? monthly_rent,
     tenant,
     past: people.filter((person) => person.movedOut && person.owed > 0),
@@ -108,13 +113,13 @@ function toUnit({ tenancies, viewings, applications, monthly_rent, ...unit }: Un
   };
 }
 
-function toHome({ units, photos, property_locations, ...property }: PropertyRow, now: string): Home {
+function toHome({ units, photos, property_locations, created_at, ...property }: PropertyRow, now: string): Home {
   const tenancies = units.flatMap((unit) => unit.tenancies);
   return {
     ...property,
     mapLink: property_locations?.google_maps_link ?? null,
     photos: photos.sort((a, b) => a.position - b.position).map(({ path }) => photoUrl(path)),
-    units: units.map((unit) => toUnit(unit, now)).sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true })),
+    units: units.map((unit) => toUnit(unit, created_at, now)).sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true })),
     waiting: tenancies.flatMap(({ tenant, payments }) =>
       payments
         .filter(({ status }) => status === "waiting")

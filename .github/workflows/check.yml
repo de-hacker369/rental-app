@@ -1,0 +1,30 @@
+# Runs the quick tests and the build on every push. It uses no secret keys and cannot change anything.
+# The browser checks are not here: they need Docker, a practice Supabase and a browser package. Run them with npm run test:browser.
+name: Check
+
+on: push
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"

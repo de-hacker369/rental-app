@@ -30,8 +30,11 @@ const problems: Record<string, string> = {
 };
 const cannotOpen = "Cannot open this file. Use a JPG or PNG";
 
-/** The photos of the form: it makes them smaller and sends them one by one, so slow internet has less to do at once. */
-export function usePhotos(property: string, saved: string[], onChange: (paths: string[]) => void) {
+/**
+ * The photos of the form: it makes them smaller and sends them one by one, so slow internet has less to do at once.
+ * "kept" are photos that visitors can already see. Removing one takes effect only when the form is saved.
+ */
+export function usePhotos(property: string, saved: string[], onChange: (paths: string[]) => void, kept: string[] = []) {
   const [photos, setPhotos] = useState<Photo[]>(() => saved.map((path) => ({ key: path, path, percent: 100, preview: photoUrl(path) })));
   const list = useRef(photos);
   const queue = useRef<Promise<void>>(Promise.resolve());
@@ -45,6 +48,7 @@ export function usePhotos(property: string, saved: string[], onChange: (paths: s
   const stillThere = (key: string) => list.current.some((photo) => photo.key === key);
 
   function drop(path: string) {
+    if (kept.includes(path)) return;
     fetch(`/owner/photos?path=${encodeURIComponent(path)}`, { method: "DELETE", keepalive: true }).catch(() => {});
   }
 
@@ -85,6 +89,9 @@ export function usePhotos(property: string, saved: string[], onChange: (paths: s
       update(key, { problem: undefined, percent: 0 });
       upload(key);
     },
+    makeFirst(key: string) {
+      change(list.current.toSorted((a, b) => Number(b.key === key) - Number(a.key === key)));
+    },
     remove(key: string) {
       const photo = list.current.find((one) => one.key === key);
       if (photo?.preview?.startsWith("blob:")) URL.revokeObjectURL(photo.preview);
@@ -94,14 +101,19 @@ export function usePhotos(property: string, saved: string[], onChange: (paths: s
   };
 }
 
-export function PhotoTiles({ photos, add, again, remove }: ReturnType<typeof usePhotos>) {
+type PhotoTilesProps = ReturnType<typeof usePhotos> & {
+  /** Shows "Make first", with more space so nobody taps the wrong photo. */
+  order?: boolean;
+};
+
+export function PhotoTiles({ photos, add, again, makeFirst, remove, order = false }: PhotoTilesProps) {
   const [tooMany, setTooMany] = useState(0);
   const sent = photos.filter(({ path }) => path).length;
   const sending = photos.find(({ path, problem }) => !path && !problem);
 
   return (
     <>
-      <ul className="grid grid-cols-3 gap-x-2 gap-y-3">
+      <ul className={order ? "grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4" : "grid grid-cols-3 gap-x-2 gap-y-3"}>
         {photos.map(({ key, preview, path, percent, problem, final }, i) => (
           <li key={key} className="flex flex-col gap-1">
             <div className={`relative aspect-square overflow-hidden rounded-[14px] bg-line ${problem ? "outline-2 -outline-offset-2 outline-late" : ""}`}>
@@ -127,9 +139,16 @@ export function PhotoTiles({ photos, add, again, remove }: ReturnType<typeof use
                 Try again
               </button>
             )}
-            <button type="button" onClick={() => remove(key)} className="press min-h-11 cursor-pointer text-[15px] font-semibold text-accent">
-              Remove<span className="sr-only"> photo {i + 1}</span>
-            </button>
+            <div className={order ? "flex flex-wrap justify-between" : "contents"}>
+              {order && path && i > 0 && (
+                <button type="button" onClick={() => makeFirst(key)} className="press min-h-11 cursor-pointer text-[15px] font-semibold text-accent">
+                  Make first<span className="sr-only"> photo {i + 1}</span>
+                </button>
+              )}
+              <button type="button" onClick={() => remove(key)} className={`press min-h-11 cursor-pointer text-[15px] font-semibold text-accent ${order ? "ml-auto" : ""}`}>
+                Remove<span className="sr-only"> photo {i + 1}</span>
+              </button>
+            </div>
           </li>
         ))}
         {photos.length < MAX_PHOTOS && (

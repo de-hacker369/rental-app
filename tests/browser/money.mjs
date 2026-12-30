@@ -89,7 +89,7 @@ async function figures(browser) {
   has("money, 3 months", await text(page), ["TZS 1,110,000", "Down 3,720,000", "2,700,000", "−1,590,000", "370,000", "December, 1,220,000", "5,550,000", "350,000", "900,000", "610,000", "−750,000"]);
   await page.getByRole("link", { name: "12 months", exact: true }).click();
   await page.getByText("January to December 2026").waitFor();
-  has("money, 12 months", await text(page), ["TZS 16,860,000", "Down 1,180,000", "19,200,000", "−2,340,000", "1,405,000", "June, 1,870,000", "20,400,000", "5,750,000", "3,750,000", "3,610,000", "An empty month"]);
+  has("money, 12 months", await text(page), ["TZS 16,860,000", "Down 1,180,000", "19,200,000", "−2,340,000", "1,405,000", "June, 1,870,000", "20,400,000", "No earlier figures yet", "Down 1,650,000", "Down 1,080,000", "5,750,000", "3,750,000", "3,610,000", "An empty month"]);
   for (const width of [360, 390]) {
     await page.setViewportSize({ width, height: 800 });
     await page.waitForTimeout(100);
@@ -318,7 +318,7 @@ async function strangers(browser) {
 /** A new owner: first without a home, then with a home and nothing else. Practice copy only. */
 async function newOwner(browser) {
   const role = (name) => sql(`set session_replication_role = replica; update profiles set role = '${name}' where id = (select id from auth.users where email = 'zawadi@example.com')`);
-  const away = `delete from units where property_id = '${home(9)}'; delete from properties where id = '${home(9)}'`;
+  const away = `delete from properties where id = '${home(9)}'`;
   role("owner");
   try {
     const { context, page } = await open(browser, "zawadi");
