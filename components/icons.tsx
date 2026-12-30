@@ -1,4 +1,4 @@
-// The shapes come from the Figma file, except sun, moon, phone and tick, which are our own. The colour comes from the text around them.
+// The shapes come from the Figma file, except sun, moon, phone, tick and up, which are our own. The colour comes from the text around them.
 const paths = {
   home: "M3.66667 10.0833L11 3.66667L18.3333 10.0833V18.3333H13.75V12.8333H8.25V18.3333H3.66667V10.0833Z",
   rent: "M4.58333 5.5H17.4167C18.4292 5.5 19.25 6.32081 19.25 7.33333V15.5833C19.25 16.5959 18.4292 17.4167 17.4167 17.4167H4.58333C3.57081 17.4167 2.75 16.5959 2.75 15.5833V7.33333C2.75 6.32081 3.57081 5.5 4.58333 5.5ZM2.75 10.0833H19.25",
@@ -10,6 +10,8 @@ const paths = {
   moon: "M18.5 12.6A7.75 7.75 0 1 1 9.4 3.5A6.1 6.1 0 0 0 18.5 12.6Z",
   phone: "M7.33333 2.75H14.6667C15.6792 2.75 16.5 3.57081 16.5 4.58333V17.4167C16.5 18.4292 15.6792 19.25 14.6667 19.25H7.33333C6.32081 19.25 5.5 18.4292 5.5 17.4167V4.58333C5.5 3.57081 6.32081 2.75 7.33333 2.75ZM10 16.2H12",
   next: "M8.25 4.58333L14.6667 11L8.25 17.4167",
+  camera: "M3.66667 7.33333H6.41667L8.25 4.58333H13.75L15.5833 7.33333H18.3333V17.4167H3.66667V7.33333ZM14.2083 11.9167C14.2083 13.6886 12.7719 15.125 11 15.125C9.22809 15.125 7.79167 13.6886 7.79167 11.9167C7.79167 10.1448 9.22809 8.70833 11 8.70833C12.7719 8.70833 14.2083 10.1448 14.2083 11.9167Z",
+  share: "M11 13.75V3.66667M7.33333 6.875L11 3.20833L14.6667 6.875M4.58333 11.9167V18.3333H17.4167V11.9167",
   tick: "M4.5 11.5L9 16L17.5 6.5",
 } as const;
 
@@ -37,6 +39,25 @@ export function MailIcon() {
     <svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M6.25 6.25H23.75C25.1307 6.25 26.25 7.36929 26.25 8.75V21.25C26.25 22.6307 25.1307 23.75 23.75 23.75H6.25C4.86929 23.75 3.75 22.6307 3.75 21.25V8.75C3.75 7.36929 4.86929 6.25 6.25 6.25Z" />
       <path d="M5 8.75L15 16.25L25 8.75" />
+    </svg>
+  );
+}
+
+export function RentIcon() {
+  return (
+    <svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6.25 7.5H23.75C25.1307 7.5 26.25 8.61929 26.25 10V21.25C26.25 22.6307 25.1307 23.75 23.75 23.75H6.25C4.86929 23.75 3.75 22.6307 3.75 21.25V10C3.75 8.61929 4.86929 7.5 6.25 7.5Z" />
+      <path d="M3.75 13.75H26.25" />
+    </svg>
+  );
+}
+
+/** The arrow moves up while a photo is on its way, and stops when it has arrived. */
+export function UploadIcon({ moving }: { moving: boolean }) {
+  return (
+    <svg data-moving={moving} width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 overflow-hidden">
+      <path className={moving ? "arrow-up" : undefined} d="M11 14V4M7 8L11 4L15 8" />
+      <path d="M4.58333 14V18.3333H17.4167V14" />
     </svg>
   );
 }

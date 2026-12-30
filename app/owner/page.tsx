@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Card, HomeCard, PhotoTop } from "@/components/cards";
 import { Icon } from "@/components/icons";
+import { PaymentToAnswer } from "@/components/payment-answer";
 import { RentCard } from "@/components/rent-card";
 import { homeWords, needsMeFirst, rentWords } from "@/lib/home-words";
 import { getHomes, totals } from "@/lib/homes";
+import { methodWords } from "@/lib/payment-words";
 import { only } from "@/lib/person";
 import { today } from "@/lib/today";
-import { count, firstName, money, monthName, shortDate, visitDate } from "@/lib/words";
+import { count, firstName, monthName, shortDate, visitDate } from "@/lib/words";
 
 export const metadata: Metadata = { title: "Your homes" };
 
@@ -20,12 +22,6 @@ export default async function Dashboard() {
   const photo = first.find(({ photos }) => photos.length)?.photos[0];
 
   const waiting = homes.flatMap((home) => [
-    ...home.waiting.map((payment) => ({
-      id: payment.id,
-      title: `${firstName(payment.tenant)} paid ${money(payment.amount)}`,
-      words: [payment.method, payment.reference].filter(Boolean).join(", "),
-      later: "You can confirm it here from step 6.",
-    })),
     ...home.units.flatMap((unit) => [
       ...unit.viewings.map(({ id, name, visitOn }) => ({ id, title: `${firstName(name)} wants to visit`, words: `${home.name}, ${visitDate(visitOn)}`, later: "You can answer here from step 8." })),
       ...unit.applications.map(({ id, name, moveInOn }) => ({ id, title: `${firstName(name)} wants to rent`, words: `${home.name}, moving in ${shortDate(moveInOn)}`, later: "You can answer here from step 8." })),
@@ -64,6 +60,9 @@ export default async function Dashboard() {
         <>
           <div className="grid items-start gap-4 sm:grid-cols-2">
             <RentCard month={monthName(today())} collected={collected} toConfirm={toConfirm} owed={owed} />
+            {homes.flatMap((home) =>
+              home.waiting.map((payment) => <PaymentToAnswer key={payment.id} id={payment.id} tenant={payment.tenant} amount={payment.amount} words={methodWords(payment)} hasPhoto={payment.hasPhoto} />),
+            )}
             {waiting.length > 0 && (
               <Card>
                 <h2 className="text-[19px] leading-[26px] font-semibold">Waiting for you</h2>

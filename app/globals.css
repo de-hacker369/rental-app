@@ -172,6 +172,49 @@ input:autofill:focus {
   }
 }
 
+/* Hold to confirm: the button fills in 1 second. Letting go empties it. */
+.hold-fill {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 150ms ease-out;
+}
+
+[data-holding="true"] .hold-fill {
+  transform: scaleX(1);
+  transition: transform 1000ms linear;
+}
+
+/* A long press must not open the phone's own menu or select the words. */
+.hold {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* A receipt photo on its way: the arrow moves up. */
+.arrow-up {
+  animation: arrow-up 900ms ease-in-out infinite;
+}
+
+@keyframes arrow-up {
+  0% {
+    transform: translateY(7px);
+    opacity: 0;
+  }
+  40%, 60% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-7px);
+    opacity: 0;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(8 36 44 / 60%);
+}
+
 /* Show or hide a password: the eye opens and closes. */
 .eye-open,
 .eye-closed {
@@ -316,6 +359,9 @@ input:autofill:focus {
   .eye-closed,
   .spinner,
   .tick,
+  .arrow-up,
+  .hold-fill,
+  [data-holding="true"] .hold-fill,
   [data-shake],
   .log-in-ball,
   .log-in-words,

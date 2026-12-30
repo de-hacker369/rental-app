@@ -244,7 +244,7 @@ async function still(browser) {
   ok("[old browser] has no View Transitions in this test", await old.page.evaluate(() => !document.startViewTransition));
   await send(old.page, "neema");
   await old.page.waitForURL("**/tenant");
-  await old.page.getByText("Neema (sample)").waitFor();
+  await old.page.getByText("Welcome home").waitFor();
   ok("[old browser] the page opens normally", !old.page.errors.length, old.page.errors);
   await Promise.all([reduced.context.close(), old.context.close()]);
 }
@@ -270,7 +270,7 @@ async function fits(browser) {
       const { context, page } = await open(browser, { viewport: { width, height } });
       const T = `${width} x ${height}`;
       const found = await page.evaluate(async () => {
-        const photo = [...document.querySelectorAll("img")].find((img) => img.getBoundingClientRect().width > 0);
+        const photo = [...document.querySelectorAll("img:not([src*=\"/brand/\"])")].find((img) => img.getBoundingClientRect().width > 0);
         await photo.decode();
         const box = photo.getBoundingClientRect();
         const button = document.querySelector(".log-in-button").getBoundingClientRect();

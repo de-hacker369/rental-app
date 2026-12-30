@@ -43,6 +43,16 @@ begin
     (217, 'rehema', 'insert into payments (tenancy_id, amount, method, reference, paid_on) values ({t04}, 5, ''Bank'', ''X'', ''2026-12-29'')', 'row-level security'),
     (218, 'owner', 'insert into payments (tenancy_id, amount, method, reference, paid_on) values ({t04}, 5, ''Bank'', ''X'', ''2026-12-29'')', 'row-level security'),
     (219, 'asha', 'insert into payments (tenancy_id, amount, method, paid_on) values ({t01}, 5, ''Bank'', ''2026-12-29'')', 'payment_needs_reference'),
+    -- The same payment never counts twice, also from a second phone after the owner answered. One that was not received can be sent again
+    (220, 'rehema', 'insert into payments (tenancy_id, amount, method, reference, paid_on) values ({t05}, 5, ''Bank'', '' x'', ''2026-12-29'')', 'same_other_payment'),
+    (221, 'rehema', 'insert into payments (tenancy_id, amount, method, reference, paid_on) values ({t05}, 450000, ''M-Pesa'', ''SAMPLE-1107'', ''2026-12-29'')', '1'),
+    (222, 'owner', 'update payments set status = ''confirmed'' where tenancy_id = {t05} and status = ''waiting''', '1'),
+    (223, 'owner', 'update payments set status = ''confirmed'' where tenancy_id = {t05} and status = ''waiting''', '0'),
+    (224, 'rehema', 'insert into payments (tenancy_id, amount, method, reference, paid_on) values ({t05}, 9, ''M-Pesa'', ''sample 1107'', ''2026-12-28'')', '1'),
+    (225, 'owner', 'update payments set status = ''not received'', reason = ''x'' where tenancy_id = {t05} and status = ''waiting''', '1'),
+    (226, 'rehema', 'insert into payments (tenancy_id, amount, method, reference, paid_on) values ({t05}, 9, ''M-Pesa'', ''sample-11 07'', ''2026-12-28'')', 'same_mobile_payment'),
+    (227, 'rehema', 'insert into payments (tenancy_id, amount, method, reference, paid_on, receipt_path) values ({t05}, 9, ''M-Pesa'', ''NEW'', ''2026-12-28'', ''c0000000-0000-4000-8000-000000000005/none.jpg'')', 'receipt photo is missing'),
+    (228, 'rehema', 'insert into payments (id, tenancy_id, amount, method, reference, paid_on) values ({pay}, {t05}, 9, ''M-Pesa'', ''NEW'', ''2026-12-28'')', 'payments_pkey'),
     -- 3. Corrections
     (301, 'owner', 'insert into payments (tenancy_id, amount, method, paid_on, corrects) select tenancy_id, 100000, method, paid_on, id from payments where {newest}', 'payment_needs_reason'),
     (302, 'owner', 'insert into payments (tenancy_id, amount, method, paid_on, corrects, reason) select {t05}, 100000, method, paid_on, id, ''x'' from payments where {newest}', 'same tenancy'),

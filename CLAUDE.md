@@ -93,6 +93,7 @@ Use only these five, the icons and loading below, the theme change and the log i
 - Press down: every main button moves down slightly when tapped.
 - Load to check: "Send to the owner", "Send request" and "Save property" show a spinner, then a tick. Show the tick only after the server says it saved. Block a second tap while it loads.
 - Hold to confirm: the owner holds "Confirm" on a payment for about 1 second while the button fills. Letting go early cancels it. A normal tap, a keyboard press or a screen reader opens an "Are you sure?" box with Confirm and Cancel instead.
+- "Send to [tenant]" (Not received) and "Save the correction" show the same spinner, then the next page opens.
 - Copied: "Copy" on a private link changes to a tick and "Copied" for 2 seconds.
 - Error shake: a short shake for a wrong password or a missing payment reference, always with a written message.
 

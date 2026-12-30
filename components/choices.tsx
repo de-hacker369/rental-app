@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 type ChoicesProps<Value extends string> = {
   label: string;
   name: string;
@@ -5,6 +7,30 @@ type ChoicesProps<Value extends string> = {
   options: { value: Value; label: string }[];
   onChange: (value: Value) => void;
 };
+
+/** The same as a list, for longer words. */
+export function ChoiceList<Value extends string>({ label, name, value, options, error, onChange }: Omit<ChoicesProps<Value>, "value"> & { value: Value | null; error?: string }) {
+  const id = useId();
+  return (
+    <fieldset aria-describedby={error ? id : undefined}>
+      <legend className="pb-1 text-[19px] leading-[26px] font-semibold">{label}</legend>
+      <div className="divide-y divide-line">
+        {options.map((option) => (
+          <label key={option.value} className="relative flex min-h-[52px] cursor-pointer items-center justify-between gap-4 pt-1 text-[17px] leading-[23px] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-accent">
+            {option.label}
+            <input type="radio" name={name} value={option.value} checked={option.value === value} onChange={() => onChange(option.value)} className="absolute inset-0 cursor-pointer appearance-none opacity-0" />
+            <span aria-hidden="true" className={`size-6 shrink-0 rounded-full border-[1.5px] ${option.value === value ? "border-[7px] border-accent" : error ? "border-late" : "border-field"}`} />
+          </label>
+        ))}
+      </div>
+      {error && (
+        <p id={id} role="alert" className="pt-1 text-[15px] leading-5 font-medium text-late">
+          {error}
+        </p>
+      )}
+    </fieldset>
+  );
+}
 
 /** A few choices next to each other. The chosen one is teal and also marked for screen readers. */
 export function Choices<Value extends string>({ label, name, value, options, onChange }: ChoicesProps<Value>) {

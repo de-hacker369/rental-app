@@ -185,6 +185,16 @@ describe.skipIf(!url || !password)("the real database", { timeout: 20_000 }, () 
     expect((await ask("rehema", "GET", `/storage/v1/object/authenticated/receipts/${receipt}`)).ok).toBe(true);
   });
 
+  test("only the tenant can take away a photo that was never sent", async () => {
+    const mine = `/storage/v1/object/receipts/${rehema}/${crypto.randomUUID()}.jpg`;
+    expect((await ask("rehema", "POST", mine, new Uint8Array(readFileSync("tests/sample-receipt.jpg")))).ok).toBe(true);
+    const there = async () => (await ask("rehema", "GET", mine.replace("/object/", "/object/authenticated/"))).ok;
+    for (const who of ["owner", "owner2", "baraka", "visitor"] as Person[]) await ask(who, "DELETE", mine);
+    expect(await there()).toBe(true);
+    await ask("rehema", "DELETE", mine);
+    expect(await there()).toBe(false);
+  });
+
   test("the dashboard totals match PROJECT.md", async () => {
     const today = "2026-12-29";
     const tenancies = JSON.parse((await ask("owner", "GET", "/rest/v1/tenancies")).text);

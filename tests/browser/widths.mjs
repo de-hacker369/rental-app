@@ -1,16 +1,29 @@
 // Every page at every width Belmont asked for, in light and dark. Add each new page to the list.
-import { OUT, U, look, ok, run, sampleDraft } from "./tools.mjs";
+import { OUT, U, look, ok, run, sampleDraft, sql } from "./tools.mjs";
 
 const widths = [390, 600, 768, 900, 980, 1024, 1280, 1440];
 const home = (number) => `a0000000-0000-4000-8000-00000000000${number}`;
-const names = { [`/owner/homes/${home(1)}`]: "home-no-photo", [`/owner/homes/${home(3)}`]: "home-rooms", [`/owner/homes/${home(4)}`]: "home-empty" };
-const pages = {
-  visitor: ["/", "/pieces", "/pieces?view=visitor", "/log-in", "/forgot-password", "/new-password", "/account"],
-  owner: ["/owner", "/owner/homes", `/owner/homes/${home(3)}`, `/owner/homes/${home(4)}`, `/owner/homes/${home(1)}`, "/owner/homes/new", "/owner/homes/new?step=2", "/owner/rent", "/owner/contracts", "/owner/account"],
-  juma: ["/tenant", "/tenant/contract", "/tenant/homes", "/tenant/account"],
+const rehema = "c0000000-0000-4000-8000-000000000005";
+const waiting = "/owner/payments/d0000000-0000-4000-8000-000000000001";
+const confirmed = sql(`select id from payments where tenancy_id = '${rehema}' and status = 'confirmed' limit 1`);
+// Neema, because the log in checks change Rehema's password at the same time.
+const neemas = sql("select p.id from payments p join tenancies t on t.id = p.tenancy_id join auth.users u on u.id = t.tenant_id where u.email = 'neema@example.com' and p.status = 'confirmed' and p.corrects is null order by p.paid_on desc limit 1");
+const names = {
+  [`/owner/homes/${home(1)}`]: "home-no-photo", [`/owner/homes/${home(3)}`]: "home-rooms", [`/owner/homes/${home(4)}`]: "home-empty",
+  [waiting]: "payment-waiting", [`${waiting}/not-received`]: "not-received", [`/owner/payments/${confirmed}`]: "payment-confirmed",
+  [`/owner/payments/${confirmed}/correct`]: "correct", [`/owner/payments/${confirmed}/settled`]: "settled",
+  [`/owner/tenants/${rehema}`]: "tenant-payments", [`/tenant/payments/${neemas}`]: "receipt",
 };
+/** Who looks at which pages. Each line has its own browser window, so they go at the same time. */
+const pages = [
+  ["visitor", ["/", "/pieces", "/pieces?view=visitor", "/log-in", "/forgot-password", "/new-password", "/account"]],
+  ["owner", ["/owner", "/owner/homes", `/owner/homes/${home(3)}`, `/owner/homes/${home(4)}`, `/owner/homes/${home(1)}`, "/owner/homes/new", "/owner/homes/new?step=2", "/owner/rent", "/owner/contracts", "/owner/account"]],
+  ["owner", [waiting, `${waiting}/not-received`, `/owner/payments/${confirmed}`, `/owner/payments/${confirmed}/correct`, `/owner/payments/${confirmed}/settled`, `/owner/tenants/${rehema}`]],
+  ["juma", ["/tenant", "/tenant/pay", "/tenant/contract", "/tenant/homes", "/tenant/account"]],
+  ["neema", ["/tenant?paid", `/tenant/payments/${neemas}`]],
+];
 
-async function every(browser, who, theme, address) {
+async function every(browser, who, paths, theme, address) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: theme, reducedMotion: "reduce", extraHTTPHeaders: { "x-real-ip": address } });
   if (who === "owner") await sampleDraft(context);
   const page = await context.newPage();
@@ -24,7 +37,7 @@ async function every(browser, who, theme, address) {
     await page.getByRole("button", { name: "Log in" }).click();
     await page.waitForURL(who === "owner" ? "**/owner" : "**/tenant");
   }
-  for (const path of pages[who]) {
+  for (const path of paths) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(U + path, { waitUntil: "networkidle" });
     for (const width of widths) {
@@ -45,5 +58,5 @@ async function every(browser, who, theme, address) {
 }
 
 await run(
-  Object.keys(pages).flatMap((who, i) => ["light", "dark"].map((theme, j) => ({ [`${who}, ${theme}`]: (browser) => every(browser, who, theme, `10.6.${i}.${j}`) })[`${who}, ${theme}`])),
+  pages.flatMap(([who, paths], i) => ["light", "dark"].map((theme, j) => ({ [`${who}, ${theme}`]: (browser) => every(browser, who, paths, theme, `10.6.${i}.${j}`) })[`${who}, ${theme}`])),
 );
