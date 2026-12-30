@@ -2,6 +2,8 @@ import { useId } from "react";
 
 type ChoicesProps<Value extends string> = {
   label: string;
+  /** The label is only for screen readers, because the choices say enough. */
+  hideLabel?: boolean;
   name: string;
   value: Value;
   options: { value: Value; label: string }[];
@@ -35,15 +37,15 @@ export function ChoiceList<Value extends string>({ label, name, value, options, 
 }
 
 /** A few choices next to each other. The chosen one is teal and also marked for screen readers. */
-export function Choices<Value extends string>({ label, name, value, options, onChange, wrap = false }: ChoicesProps<Value>) {
+export function Choices<Value extends string>({ label, hideLabel = false, name, value, options, onChange, wrap = false }: ChoicesProps<Value>) {
   return (
     <fieldset>
-      <legend className="pb-2 text-base leading-[22px] font-semibold">{label}</legend>
+      <legend className={hideLabel ? "sr-only" : "pb-2 text-base leading-[22px] font-semibold"}>{label}</legend>
       <div className={`flex gap-1.5 ${wrap ? "flex-wrap" : ""}`}>
         {options.map((option) => (
           <label
             key={option.value}
-            className={`press relative flex h-12 cursor-pointer items-center justify-center rounded-[13px] border pt-1 ${wrap ? "px-3.5" : "flex-1 px-1"} text-base has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-accent ${
+            className={`press relative flex h-12 cursor-pointer items-center justify-center rounded-[13px] border pt-1 ${wrap ? "min-w-11 px-3.5 lg:px-3" : "flex-1 px-1"} text-base has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-accent ${
               option.value === value ? "border-transparent bg-teal font-semibold text-white" : "border-field bg-card font-medium"
             }`}
           >

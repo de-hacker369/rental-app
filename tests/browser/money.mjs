@@ -256,7 +256,7 @@ async function saving(browser) {
 
 /** Many homes, one with a very long name. */
 async function manyHomes(browser) {
-  const ids = [7, 8].map(home);
+  const ids = ["eeeeeeee-0000-4000-8000-000000000007", "eeeeeeee-0000-4000-8000-000000000008"]; // never the id of a sample home
   const away = `set session_replication_role = replica; delete from units where property_id in ('${ids.join("','")}'); delete from properties where id in ('${ids.join("','")}')`;
   sql(`${away}; set session_replication_role = origin;
     insert into properties (id, owner_id, name, type, area) select x.id::uuid, p.owner_id, x.name, 'house', 'Sinza, Dar es Salaam' from properties p, (values ('${ids[0]}', 'Zebra House with a very long name'), ('${ids[1]}', 'Acacia House')) as x (id, name) where p.id = '${sinza}';
@@ -265,9 +265,9 @@ async function manyHomes(browser) {
     const { context, page } = await open(browser, "owner");
     const words = await go(page, "/owner/money");
     const panel = page.locator("[data-month-board]");
-    has("6 homes: the list shows all of them", words, ["Zebra House with a very long name", "Acacia House", "Empty 1 month", "No earlier figures yet"]);
-    ok("6 homes: one bar for each home", (await page.locator("li [data-bar]").count()) === 6 && (await panel.count()) === 1);
-    await picture(page, "6-homes");
+    has("8 homes: the list shows all of them", words, ["Zebra House with a very long name", "Acacia House", "Empty 1 month", "No earlier figures yet"]);
+    ok("8 homes: one bar for each home", (await page.locator("li [data-bar]").count()) === 8 && (await panel.count()) === 1);
+    await picture(page, "8-homes");
     await context.close();
   } finally {
     sql(away);

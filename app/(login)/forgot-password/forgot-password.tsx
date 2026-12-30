@@ -11,6 +11,7 @@ import { TextField } from "@/components/text-field";
 import { useChecks } from "@/components/use-checks";
 import { checkEmail } from "@/lib/checks";
 import { sendResetLink } from "../actions";
+import { Corner } from "../corner";
 
 const pause = 60; // Supabase sends one email a minute to the same person
 
@@ -67,9 +68,11 @@ export function ForgotPassword() {
   if (isSent) {
     return (
       <div ref={page} className="flex min-h-[calc(100dvh-3rem)] flex-col gap-4 sm:min-h-0">
-        <IconButton icon="back" label="Back" onClick={() => { setSent(0); setSeconds(0); }} />
+        <Corner>
+          <IconButton icon="back" label="Back" onClick={() => { setSent(0); setSeconds(0); }} />
+        </Corner>
         <PageTitle title="Check your email">A link is on its way</PageTitle>
-        <Card className="flex flex-col items-center gap-3.5 pt-7 pb-6 text-center">
+        <Card className="flex flex-col items-center gap-3.5 pt-7 pb-6 text-center sm:bg-transparent sm:p-0!">
           <span className="flex size-16 items-center justify-center rounded-[20px] bg-page text-accent">
             <MailIcon />
           </span>
@@ -94,9 +97,11 @@ export function ForgotPassword() {
 
   return (
     <div className="flex flex-col gap-4">
-      <BackLink href="/log-in" />
+      <Corner>
+        <BackLink href="/log-in" />
+      </Corner>
       <PageTitle title="Forgot your password?">We will email you a link to set a new one</PageTitle>
-      <Card>
+      <Card className="sm:bg-transparent sm:p-0!">
         <form method="post" onSubmit={submit} noValidate className="flex flex-col gap-3.5">
           {problem}
           <TextField label="Email" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" placeholder="name@example.com" defaultValue={email} {...field("email")} />

@@ -1,48 +1,81 @@
-Both parts of "Computer design" are merged into main, and the second owner is gone from the real project. The command that puts the sample data back is ready for you, but **I did not run it on the real project**. Step 7 is only a plan.
+Step 7, the guest pages, is built and pushed, but **not merged**. All tests pass here. GitHub's automatic test has still never started, so it has not passed or failed.
 
-## The link for your testers
-**https://rental-app-neon-eta.vercel.app/log-in**
+**Preview:** https://rental-app-git-claude-step-7-guests-noob-f6e0.vercel.app
 
-I opened it without any log in, like a stranger would. It shows your app with the new design, and **no Vercel log in**. You approved a small setting that lets me open this address. I did not log in with your testers' accounts.
+Vercel says the build finished, but I can't open the preview from here. The pictures are above and in `docs/pictures`.
 
-## What I did
-- **GitHub's test:** it has still never run. That is written in HANDOFF.md.
-- **Real project:** I removed only the second owner's account, Mikocheni Apartment and its one cost. I compared everything else before and after, and all of it is the same: your property, the other homes, the payments, and all emails and passwords.
-- **Notes:** the 5 log ins stay for your testers, Amina is the only owner, and PLAN.md has the reminder for before you share the app outside your family.
+## First: 2 passwords and 1 command
+**Joseph and Salma have no password yet**, so nobody can log in as them.
 
-## Putting the sample data back
-**Set it up once:**
-1. Open this page and copy the whole text with the copy button above it: https://github.com/de-hacker369/rental-app/blob/claude/sample-data-back/supabase/put-sample-data-back.sql
-2. In Supabase, open your project, then **SQL Editor**, and start a new query.
-3. Paste the text and name the query "Put sample data back". It has no passwords in it, so you can keep it.
+1. In Supabase, open **SQL Editor** and start a new query.
+2. Paste this, and put your own passwords in place of PASSWORD1 and PASSWORD2, with at least 10 characters each:
 
-**After each tester:**
-1. Open that query and tap **Run**. If Supabase warns that the query deletes things, that is right: confirm it.
-2. Read the answer. It should say "Done. The sample data is back", with **4** sample homes, **1** payment to confirm, **1** home of your own and **5** log ins.
-3. If you see an error instead, nothing was changed. Send me its words.
+```sql
+update auth.users u
+set encrypted_password = extensions.crypt(t.pass, extensions.gen_salt('bf'))
+from (values
+  ('Joseph (sample)', 'PASSWORD1'),
+  ('Salma (sample)', 'PASSWORD2')
+) as t(person, pass)
+join public.profiles p on p.name = t.person
+where u.id = p.id and length(t.pass) >= 10
+returning p.name;
+```
 
-I tested it on the practice copy with a made-up home in place of yours. The sample data came back exactly. When I made the command try to change that home or a password, it cancelled everything.
+3. Tap **Run**. You should see 2 names.
+4. Delete the saved query, because it contains the passwords.
 
-**Two things to know:**
-- **Tell your family not to edit or delete your own property.** Amina's log in can do both, and the command can't bring it back. Keep your photos on your phone.
-- **Tell me before you add another home of your own.** The command removes every home added to Amina's account after 1:00 at night on 31 December, Tanzanian time, because it takes it for a tester's home.
+**Replace your "Put sample data back" query too.** Don't run the old one any more. Copy the whole new text from here: https://github.com/de-hacker369/rental-app/blob/claude/step-7-guests/supabase/put-sample-data-back.sql
 
-## My plan for step 7, the visitor pages
-1. **Welcome page:** your wide Tegeta photo, the title, one line, the search and "Find a home". A small card shows one real free home. On a phone it stays as in Figma.
-2. **Homes to rent:** cards with the rent and the full amount to move in, sorting, and all your filters. Rooms with the same price, size and payment months show as one card, such as "9 rooms free, 125,000 each".
-3. **Home details:** photos, facts, the rent and the area. The map and the phone number are not there, not even hidden in the page.
-4. **Photos:** full screen, with swiping, and buttons for the keyboard.
-5. **For Amina and the tenants:** "See the public list" for the owner, and the tenants' "Homes" button opens the real list.
+After a run it should say **7** sample homes, **1** payment to confirm, **1** home of your own and **7** log ins (5 until you set the 2 passwords).
 
-**Hidden for now:** "List your home", "I own property" and "How it works". I also suggest hiding "I have an invite link" until invites work, and writing "Asking to visit: coming soon" on each home.
+## What is new
+- **First page:** opens without an account. If you are logged in, you go to your own pages.
+- **Log in page:** "or", then "Continue as guest". Computers and tall screens have the new design. The phone page and the ball stay.
+- **Where do you want to live?** Areas with free homes, how many, and the price. If an area has nothing free, the page shows areas close to it.
+- **Homes to rent:** all your filters, sorting, and the full amount to move in. The 3 free rooms in Temeke are one card.
+- **Home page and photos:** facts, "Near this home" and full-screen photos. You had no picture of the home page for a computer, so I designed it: see picture 13.
+- **Owner:** the area list, the 5 ticks, and "See the public list". For tenants, "Homes" opens the real list.
 
-**Tests:** all 8 widths, light and dark, 0, 1 and 50 free homes on the practice copy, and that a visitor can't get private details from the database. It needs no new package, no money and, as far as I can see, no database change.
+## On the real project
+- I added Goba House, Kijitonyama Apartment, the photos of Temeke Rooms, the ticks and the small database change.
+- Your own property, all log ins, tenants, payments and costs are exactly the same as before.
+- **Until the merge, the main address shows the new homes without photos**, because the photo files come with this step.
+- I made up the ticks, the water and security facts and the map points of the new homes, and that Salma moved in on 1 October 2026.
 
-Your pictures don't show home details on a computer. I will design it in the same style and show you before you approve the step.
+## Amina's figures
+All Money totals are the same. These changed, counting only the sample homes:
+
+| | Before | Now |
+|---|---|---|
+| Homes | 6, with 5 rented | 8, with 5 rented |
+| Share rented | 83% | 62% |
+| Empty homes | 1 | 3 |
+
+On the Money page, Goba and Kijitonyama are in the lists with 0 profit and "Empty 1 month".
+
+## Please try on your phone
+1. Open the preview. Tap through to an area, then a home, then its photos.
+2. Search for Sinza. It should say that nothing is free and show areas close to it.
+3. Open the log in page and tap "Continue as guest".
+4. Log in as Amina, edit Goba House, change a tick, and look at it as a guest.
+5. Log in as Joseph, then as Salma. Joseph should see only Temeke Rooms, and Salma only Room 1.
+
+## What I tested
+- **Every old and new check**, at the 8 widths, in light and dark, with 0, 1 and 50 free homes on the practice copy.
+- **Privacy:** guests get no map link, phone number, owner or tenant, on the pages or from the database. Amina and Joseph see nothing of each other.
+- **The version that is online now** still works with the changed database.
+- **What failed on the way:** two very quick taps on the filters lost the first one, and the log in page was too tall for very small phones. Both are fixed.
+
+## What I could not test
+- The live preview
+- A real phone and iPhone Safari
+- A screen reader (it reads the page aloud for blind people)
+
+## Good to know
+- After the merge, anyone with the link can see your own property on the public list, with its photos and prices.
+- On computer screens wider than about 1,500 pixels, the big Tegeta photo is a little soft.
 
 ## Questions for you
-1. **Should strangers see your own property in step 7?** Its 9 rooms are switched on for the public list, so anyone with the link would see its photos and prices. I suggest switching them off until you really want visitors: open the property, then switch off "Show on the public list" for each room. Your family still sees it with Amina's log in.
-2. **Is the full amount to move in only the rent, for example 3 x 500,000?** Or do you also ask for a deposit or another fee? I suggest only the rent for now.
-3. **Without your property, only Tegeta House is on the list, so there is little to filter. Is that fine for now?** I suggest yes. More sample homes would change the dashboard and Money figures you approved.
-4. **Do you say yes to building step 7 with this plan?**
-5. **May I merge the "put sample data back" file into main?** It changes nothing in the app.
+1. Do you approve step 7, with my design of the home page for a computer, so I can merge it into main, even if GitHub's test has still never run?
+2. The photo of Tegeta House is narrow, so on a computer half of its banner is blurred. Shall I use your wide Tegeta photo there? I suggest yes. It costs nothing.

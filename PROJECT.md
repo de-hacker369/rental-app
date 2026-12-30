@@ -46,13 +46,26 @@ Other apps already track rent. Ours has to win on being simple and good to look 
 
 Belmont added 6, 7 and 9 on 29 December 2026. This list is closed again. New ideas go in Later.
 
-## Version 1 has one owner
+## Two sample owners
 
-Decided by Belmont on 30 December 2026: version 1 has one owner, his homes, his tenants and visitors. More owners and a super admin are in Later. The rules in the database that separate owners stay, and the tests keep checking them with a second fake owner, who exists only on the practice copy. On the real project Amina is the only owner, with all the homes, also Belmont's own. The first testers are Belmont's family.
+Decided by Belmont on 30 December 2026, instead of the older rule of one owner: Amina has all the homes, also Belmont's own, and Joseph has only Temeke Rooms, with his tenant Salma. They never see each other's homes, tenants or money. Guests see the free homes of both. A super admin is in Later. A third fake owner exists only on the practice copy, for the tests. The first testers are Belmont's family.
+
+## Guests
+
+Decided by Belmont on 30 December 2026.
+
+- Nobody needs an account to look at homes. The app icon opens the first page for guests. Someone who is logged in goes to their own pages.
+- On the log in page, under "Log in": a small "or", then "Continue as guest". It opens "Where do you want to live?", with the areas that have free homes, how many, and the price. The numbers are always real. Each room counts as one home.
+- A guest can type an area. If nothing is free there, the page says so and shows areas close to it, from our own list in lib/areas.ts.
+- The owner chooses the area from the same list, or types another one.
+- "Near this home" has five ticks that the owner can set. A guest sees only what is ticked.
+- The full amount to move in is only the rent for the first months.
+- Rooms of one property with the same price, size and payment months are one card.
+- A home page says "Asking to visit: coming soon" until step 8.
 
 ## Later
 
-More owners, each with their own homes, and a super admin who looks after all of them (added 30 December 2026).
+A super admin who looks after all the owners, and a way for a new owner to sign up (added 30 December 2026).
 
 Saved homes, asking to renew a contract, repairs, caretaker login, automatic reminders, online payments, chat, SMS login, electronic doors, exporting the figures, a short opening animation with our houses, Google and Apple log in.
 
@@ -101,7 +114,7 @@ The welcome page on a computer (step 7):
 
 - One wide house photo fills the screen, with the light glass menu on top of it.
 - The title, one short line, the search and one main button, "Find a home", line up on the left inside the dark glass card. The house stays visible.
-- "I have an invite link" stays smaller. "I own property" and "List your home" are hidden, because version 1 has one owner.
+- "I have an invite link" is hidden until invites work. "I own property" and "List your home" are hidden.
 - Rooms of one property with the same price show as one card on the public list, such as "9 rooms free, 125,000 each".
 - No statistics, reviews or decoration lines.
 - The phone version stays as in Figma.
@@ -228,7 +241,7 @@ Edit property (after step 10, screens approved by Belmont on 30 December 2026):
 |---|---|
 | profiles | name, role (owner or tenant) |
 | phone_numbers | person, phone. Kept apart so seeing a name never shows a phone number |
-| properties | owner, name, type, area, water, electricity meter, security |
+| properties | owner, name, type, area, water, electricity meter, security, what is near (bus stop, shops, school, hospital, tarmac road) |
 | property_locations | property, Google Maps link. Kept apart so the public list can never read it |
 | units | property, name, bedrooms, bathrooms, parking, monthly rent, months per payment, free from, on the public list or not, the day it was added (set by the database) |
 | photos | property or unit, file, order |
@@ -273,7 +286,11 @@ All five tenants have a contract signed by both sides.
 
 Dashboard totals: collected in December 3,600,000, still owed 450,000 (only Baraka), to confirm 450,000.
 
-On the practice copy only, a second fake owner has a Mikocheni apartment at 700,000 and one cost of 100,000 for repairs. He exists to test that owners cannot see each other's data, including costs.
+Two more homes of Amina are empty and on the public list: Goba House (3 bedrooms, 2 bathrooms, parking, 450,000 a month, every 6 months, own meter) and Kijitonyama Apartment (2 bedrooms, 1 bathroom, 650,000 a month, every 3 months, own meter). They have no tenant and no cost, so no total on the Money page changes. The dashboard says 8 homes, 5 rented.
+
+Joseph has Temeke Rooms: 4 rooms at 100,000 a month each, every 3 months, shared meter. Salma lives in Room 1 since 1 October 2026 and is paid until 31 March 2027. The other 3 rooms are free.
+
+On the practice copy only, a third fake owner has a Mikocheni apartment at 700,000 and one cost of 100,000 for repairs. He exists to test that owners cannot see each other's data, including costs.
 
 ### Past tenants, for the Money page
 

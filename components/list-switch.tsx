@@ -50,6 +50,6 @@ export function ListSwitch({ unitId, listed }: { unitId: string; listed: boolean
     setBusy(false);
   }
 
-  const hint = busy ? "Saving" : on ? "On. Anyone can see it and ask to visit" : "Off. Only you can see it";
+  const hint = busy ? "Saving" : on ? "On. Anyone can see it" : "Off. Only you can see it";
   return <Switch label="Show on the public list" hint={hint} error={error} on={on} busy={busy} onChange={change} />;
 }

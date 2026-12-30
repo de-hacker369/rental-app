@@ -10,7 +10,7 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (login, Postgres, file 
 
 ## Folders
 
-- app/(public): welcome, homes to rent, home details, photos, viewing requests, apply, join by invite
+- app/(public): the pages for guests. (menu) has the first page, where, homes, homes/[id] and account. Photos open without the menu. Later: viewing requests, apply, join by invite
 - app/(login): log in, forgot password, new password
 - app/owner: the owner's screens
 - app/tenant: the tenant's screens
@@ -139,8 +139,11 @@ Rules:
 - From now on, keep the words of new screens easy to translate into Swahili: whole sentences, each in one place, never glued together from small pieces.
 - Build each step on a separate branch. Merge it into main only after Belmont approves the step.
 - Belmont has a property of their own on the real project, next to the sample data. Never delete, change or copy it, also not when the sample data is put back, and never write its name, details or photos in this repository. A sample property has an id that starts with a0000000-0000-4000-8000. supabase/seed.sql refuses to run where any other property exists. Never run it on the real project.
-- On the real project the log ins of Amina, Rehema, Baraka, Asha and Juma are for Belmont's testers. Never change or remove their passwords or emails. Do every test on the practice copy.
-- There is one owner in the app: Amina, with all the homes. A second owner exists only on the practice copy, for the tests that keep owners apart.
+- On the real project the log ins of Amina, Rehema, Baraka, Asha, Juma, Joseph and Salma are for Belmont's testers. Never change or remove their passwords or emails. Do every test on the practice copy.
+- There are two sample owners: Amina, and Joseph with only Temeke Rooms and his tenant Salma. They never see each other's homes, tenants or money. Guests see the free homes of both. A third owner, with Mikocheni Apartment, exists only on the practice copy, for the tests.
+- lib/public-homes.ts is the only place that reads the list for guests. It always asks as a stranger, so a map link, a phone number, an owner or a tenant can never come along.
+- Areas come from our own list in lib/areas.ts. No map service.
+- Keep new words short, like on a real website. Do not explain what a button already says.
 - Never write a step number of PLAN.md inside the app. Testers do not know our steps. Write "Coming soon". npm run test:browser checks it.
 - The app can be added to the home screen, where it has no address bar and no back button. So every page is in the menu or has its own way back, and a private file opens on a page inside the app, not in a new tab. npm run test:browser checks it.
 - This repository is public for now, so everything committed can be read by anyone. Belmont will make it private before production.

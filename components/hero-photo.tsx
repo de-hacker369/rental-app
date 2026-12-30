@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { widePhoto } from "@/lib/wide-photo";
 
 /**
  * The wide photo on a computer. A photo that is smaller than its place keeps its real size, so it stays sharp.
@@ -9,7 +10,7 @@ export function HeroPhoto({ src }: { src: string }) {
     <div aria-hidden="true" className="absolute inset-0">
       <Image src={src} alt="" fill sizes="64px" className="scale-110 object-cover blur-xl" />
       <picture className="absolute inset-y-0 right-0 flex max-w-full items-center">
-        <source media="(min-width: 900px)" srcSet={src} />
+        <source media="(min-width: 900px)" srcSet={widePhoto(src)} />
         <img src="data:," alt="" className="hero-photo h-auto min-h-full w-auto max-w-full object-cover" />
       </picture>
       <div className="absolute inset-0 bg-linear-to-t from-[#082e3a]/95 via-[#082e3a]/55 via-45% to-transparent" />

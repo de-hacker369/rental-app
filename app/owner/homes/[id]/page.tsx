@@ -11,6 +11,7 @@ import { lateWords, owesWords, paidToWords, rentWords, roomsWords } from "@/lib/
 import { getHomes, type Home, type Tenant, type Unit } from "@/lib/homes";
 import { isId } from "@/lib/payment";
 import { only } from "@/lib/person";
+import { nearLabel } from "@/lib/property";
 import { count, fullDate, money, shortDate, shortMonth, visitDate } from "@/lib/words";
 
 export const metadata: Metadata = { title: "Your home" };
@@ -46,7 +47,7 @@ function TenantCard({ tenant, unit }: { tenant: Tenant; unit: Unit }) {
   );
 }
 
-function EmptyCard({ unit }: { unit: Unit }) {
+function EmptyCard({ unit, homeId }: { unit: Unit; homeId: string }) {
   const { viewings, applications } = unit;
   const waiting = [
     viewings.length && { title: count(viewings.length, "viewing request"), words: viewings.map(({ name, visitOn }) => `${name}, ${visitDate(visitOn)}`) },
@@ -61,6 +62,11 @@ function EmptyCard({ unit }: { unit: Unit }) {
       </div>
       {unit.addedOn && <p className="-mt-3 text-[15px] leading-5 text-soft">Added {fullDate(unit.addedOn)}</p>}
       <ListSwitch unitId={unit.id} listed={unit.on_public_list} />
+      {unit.on_public_list && (
+        <Link href={`/homes/${homeId}?room=${unit.id}`} className="press -my-2 flex min-h-11 w-fit items-center pt-1 text-[17px] font-semibold text-accent">
+          See it as a guest<span className="sr-only">: {unit.name}</span>
+        </Link>
+      )}
       {waiting.map(({ title, words }) => (
         <div key={title} className="border-t border-line pt-3">
           <h3 className="text-[17px] leading-[23px] font-semibold">{title}</h3>
@@ -92,6 +98,7 @@ function Facts({ home }: { home: Home }) {
     ["Water", home.water],
     ["Electricity", home.electricity_meter && (home.electricity_meter === "own" ? "Its own LUKU" : "Shared meter")],
     ["Security", home.security],
+    ["Near", home.near.map((thing, i) => (i ? thing : nearLabel(thing))).join(", ")],
   ];
 
   return (
@@ -164,7 +171,7 @@ export default async function HomePage({ params, searchParams }: Props) {
         </Card>
       )}
       <div className="grid items-start gap-4 sm:grid-cols-2">
-        {units.map((unit) => (unit.tenant ? <TenantCard key={unit.id} tenant={unit.tenant} unit={unit} /> : <EmptyCard key={unit.id} unit={unit} />))}
+        {units.map((unit) => (unit.tenant ? <TenantCard key={unit.id} tenant={unit.tenant} unit={unit} /> : <EmptyCard key={unit.id} unit={unit} homeId={id} />))}
         {units.flatMap((unit) => unit.past.map((tenant) => <TenantCard key={tenant.id} tenant={tenant} unit={unit} />))}
         <Facts home={home} />
         {photos.length > 1 && (

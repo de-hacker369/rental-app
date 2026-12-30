@@ -31,10 +31,11 @@ async function figures(browser) {
   const { context, page } = await open(browser, "owner");
   await page.getByRole("heading", { name: "Waiting for you" }).waitFor();
   const words = await text(page);
-  for (const word of ["Collected in December", "TZS 3,600,000", "Still owed\n450,000", "6 homes, 5 rented", "Rehema paid 450,000", "M-Pesa, SAMPLE-1107", "Grace wants to visit", "Tegeta House, Sat 9 January", "Daudi wants to rent", "3 rooms, 1 tenant owes rent", "TZS 150,000 each"])
+  for (const word of ["Collected in December", "TZS 3,600,000", "Still owed\n450,000", "8 homes, 5 rented", "Rehema paid 450,000", "M-Pesa, SAMPLE-1107", "Grace wants to visit", "Tegeta House, Sat 9 January", "Daudi wants to rent", "3 rooms, 1 tenant owes rent", "TZS 150,000 each"])
     ok(`dashboard: ${word}`, words.includes(word), words);
   ok("dashboard: collected first, then the rest", order(words, ["TZS 3,600,000", "To confirm", "Still owed", "Profit in December"]));
-  await page.getByRole("link", { name: "See the empty home" }).click();
+  ok("dashboard: 3 homes are empty", await page.getByRole("link", { name: "See 3 empty homes" }).isVisible());
+  await page.goto(`${U}/owner/homes/${home(4)}`);
   await page.getByRole("heading", { name: "Find the right tenant" }).waitFor();
   const empty = await text(page);
   ok("empty home: requests and facts", ["1 viewing request", "1 application", "TZS 500,000 a month", "free from 1 January 2027", "Its own LUKU", "4 photos"].every((word) => empty.includes(word)), empty);
@@ -132,7 +133,9 @@ async function addProperty(browser) {
 
   await page.getByLabel("Property name").fill(name);
   await page.getByText("Rooms", { exact: true }).click();
-  await page.getByLabel("Area").fill("Sinza, Dar es Salaam");
+  await page.getByLabel("Area", { exact: true }).fill("sin");
+  await page.getByRole("option", { name: "Sinza" }).click();
+  ok("step 1: an area from our list", (await page.getByLabel("Area", { exact: true }).inputValue()) === "Sinza, Dar es Salaam" && !(await page.getByRole("option").count()));
   await page.getByLabel("Google Maps link").fill("https://example.com/x");
   await next.click();
   ok("step 1: another website is refused", await page.getByText("tap Share, copy the link").isVisible());
@@ -308,18 +311,9 @@ async function strangers() {
   ok("a visitor cannot send a photo", reply.status === 303 && reply.headers.get("location")?.endsWith("/log-in"), reply.status);
 }
 
-/** The front page shows only the logo, the theme switch and Log in. The page with every shared piece is for tests only. */
-async function frontPage(browser) {
-  const page = await browser.newPage();
-  const reply = await page.goto(U, { waitUntil: "networkidle" });
-  const words = (await page.locator("body").innerText()).trim().split(/\n+/).join("|");
-  ok("front page: only Log in and the theme switch", words === "Log in|Light or dark theme|Light|Dark|Same as my phone", words);
-  ok("front page: the logo has the name and the slogan", await page.getByRole("heading", { name: "Prime Rentals. Where Comfort Meets Home" }).isVisible());
-  ok("front page: no tenant names in its data", !/Rehema|Neema|Baraka|Juma|Asha/.test(await reply.text()));
-  const logo = await page.locator("h1 img:visible").evaluate((image) => [image.naturalWidth / image.naturalHeight, image.clientWidth / image.clientHeight]);
-  ok("front page: the logo is not stretched", Math.abs(logo[0] - logo[1]) < 0.02, logo);
+/** The page with every shared piece is for tests only. */
+async function testPage() {
   ok("the test page is closed without its setting", (await fetch("http://localhost:3101/pieces")).status === 404);
-  await page.close();
 }
 
 async function pictures(browser) {
@@ -365,4 +359,4 @@ const money = async (browser) => {
   await movesInLater(browser);
 };
 
-await run([money, addProperty, pictures, strangers, frontPage]);
+await run([money, addProperty, pictures, strangers, testPage]);

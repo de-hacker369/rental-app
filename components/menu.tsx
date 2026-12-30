@@ -25,7 +25,7 @@ const looks = {
     iconOn: "text-aqua",
   },
   top: {
-    nav: "border border-white/75 bg-page/86 dark:border-white/15 backdrop-blur-[10px] lg:top-4 lg:bottom-auto lg:max-w-[1040px] lg:justify-end lg:gap-2 lg:px-3",
+    nav: "border border-white/75 bg-page/86 dark:border-white/15 backdrop-blur-[10px] lg:top-4 lg:bottom-auto lg:h-[74px] lg:max-w-[1200px] lg:justify-end lg:gap-2 lg:rounded-[24px] lg:px-3",
     link: "lg:flex-none lg:gap-2.5 lg:px-5",
     on: "bg-teal/10 font-semibold text-accent dark:bg-white/10",
     off: "text-ink",
@@ -40,7 +40,7 @@ type MenuProps = {
   active: string;
   /** Lights up at the bottom, when the open page has no button of its own there. */
   activeAtBottom?: string;
-  /** The logo and the account, only in the side menu of a computer. */
+  /** The logo, and the account or the buttons at the end. Only on a computer. */
   top?: ReactNode;
   end?: ReactNode;
   /** Stay at the same place on the page after a tap. Only the test page needs it. */
@@ -49,14 +49,15 @@ type MenuProps = {
 
 export function Menu({ look, items, active, activeAtBottom = active, top, end, keepPlace = false }: MenuProps) {
   const style = looks[look];
-  const width = top ? "lg:w-[212px] xl:w-[248px]" : look === "side" ? "lg:w-[212px]" : "";
+  const isSide = look === "side";
+  const width = !isSide ? "" : top ? "lg:w-[212px] xl:w-[248px]" : "lg:w-[212px]";
 
   return (
     <nav
       aria-label="Main menu"
       className={`fixed inset-x-4 bottom-4 z-10 mx-auto flex h-[66px] max-w-[480px] items-center justify-between gap-1 rounded-[22px] px-1.5 sm:max-w-[640px] ${style.nav} ${width}`}
     >
-      {top && <div className="hidden lg:block">{top}</div>}
+      {top && <div className={`hidden lg:block ${isSide ? "" : "mr-auto"}`}>{top}</div>}
       {items.map(({ label, icon, href, group, only, badge }) => {
         const on = label === active;
         const onAtBottom = label === activeAtBottom;
@@ -78,7 +79,7 @@ export function Menu({ look, items, active, activeAtBottom = active, top, end, k
           </div>
         );
       })}
-      {end && <div className="mt-auto hidden pt-4 lg:block">{end}</div>}
+      {end && <div className={`hidden ${isSide ? "mt-auto pt-4 lg:block" : "gap-2 lg:flex"}`}>{end}</div>}
     </nav>
   );
 }

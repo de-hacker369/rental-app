@@ -17,7 +17,7 @@ Updated 30 December 2026.
   - The Supabase project is "rental-app" in Frankfurt, on the free plan. Its tables and rules are in supabase/migrations and the fake data is in supabase/seed.sql. Running the seed again starts the fake data afresh. It refuses while the sample owner uses a real email. On 30 December 2026 the real project was put back by undoing only the records that Belmont's test had changed, so the emails and passwords stayed.
   - tests/rules.sql tries to break every rule. It ends with an error on purpose: the error is the report, and it undoes everything. Run it on a practice Postgres or in Supabase's SQL editor.
   - tests/privacy.test.ts logs in as the sample people and needs the names in .env.example, or it is skipped. Run it on the practice copy only. The real project belongs to Belmont's testers.
-  - On the real project, Amina, Rehema, Baraka, Asha and Juma have passwords. They are for Belmont's testers. Never change or remove their passwords or emails, and never end their sessions there. The other sample people have no password. Do every test on the practice copy, where npm run test:browser makes new passwords each time.
+  - On the real project, Amina, Rehema, Baraka, Asha, Juma, Joseph and Salma have log ins (Belmont sets the passwords of the last two). They are for Belmont's testers. Never change or remove their passwords or emails, and never end their sessions there. The other sample people have no password. Do every test on the practice copy, where npm run test:browser makes new passwords each time.
 
 - Step 4, part 1 (light and dark theme) is done.
   - Colours are in app/globals.css, the no-flash script in lib/theme.ts and the switch in components/theme-switch.tsx.
@@ -31,7 +31,6 @@ Updated 30 December 2026.
   - Limits: 5 wrong tries in 15 minutes (same email and connection), 20 in 1 hour (same email), 30 in 15 minutes (same connection). lib/login-limits.ts is the only file that uses the secret key. Without the key, nobody can log in.
   - Shared form pieces: components/use-checks.ts, components/password-field.tsx and lib/checks.ts.
 - Step 5 is done, approved and merged into main on 29 December 2026.
-  - The front page (app/page.tsx) shows only the logo, the theme switch and Log in, until step 7.
   - A tenant who moves in later has the group "soon" in lib/rent.ts. "paidUntil" can be empty: always use the words in lib/home-words.ts.
   - Pages: app/owner (dashboard), app/owner/homes (all homes), homes/[id] (one home), homes/new (add a property), app/owner/rent (Rent list).
   - lib/homes.ts reads everything for these pages and gets every rent figure from lib/rent.ts.
@@ -78,21 +77,28 @@ Updated 30 December 2026.
   - The home screen: app/manifest.ts. A phone that added the app before this change must remove it and add it again.
   - supabase/seed.sql refuses to run where a property exists that is not sample data. The real project has one, and it is Belmont's own.
 - On 30 December 2026 the second sample owner, Mikocheni Apartment and its one cost were removed from the real project. A fingerprint of every other table was the same before and after. seed.sql still makes them on the practice copy.
-- supabase/put-sample-data-back.sql is built and tested (npm run test:put-back) on the branch claude/sample-data-back. Belmont runs it in Supabase's SQL Editor after a tester. Never run it for Belmont.
+- supabase/put-sample-data-back.sql is built and tested (npm run test:put-back). Step 7 changed it for Goba House, Kijitonyama Apartment and Joseph: the version that Belmont saved before must be replaced. It now expects 7 sample homes and 7 log ins. Belmont runs it in Supabase's SQL Editor after a tester. Never run it for Belmont.
   - It treats a home added to the owner's account after 30 December 2026, 22:00 UTC as a tester's home and removes it. If Belmont adds another home of their own, move that moment (testers_start) first.
   - It cannot undo what a tester changes or deletes in Belmont's own property. Photos that testers uploaded stay in the storage, but no page shows them.
+- Step 7 (guests) is built on the branch claude/step-7-guests and waits for Belmont's yes. Not merged.
+  - Pages: app/(public)/(menu) and app/(public)/homes/[id]/photos. The frame is VisitorArea in components/area.tsx.
+  - lib/public-homes.ts reads the list as a stranger. lib/find-homes.ts groups, filters, sorts and counts, also in the browser. lib/areas.ts has our areas and their neighbours. lib/last-list.ts lets Back keep the filters.
+  - The filters live in the address (/homes?area=Goba&type=house). homes-list.tsx keeps what it wrote until the address answers.
+  - The log in page has three layouts: phone, "wide" and "tall" (custom variants in app/globals.css). "short" is for very short phones.
+  - The migration near_this_home is on the real project too, and the version of the app that was online before still works with it.
+  - Goba House, Kijitonyama Apartment, the ticks and the photos of Temeke Rooms are on the real project. A fingerprint of everything else, also Belmont's own property and the log ins, was the same before and after. Their photo files come with the merge, so until then the main address shows these homes without a photo.
 - Testers open https://rental-app-neon-eta.vercel.app/log-in, the main address. On 30 December 2026 it opened without a Vercel log in. The cloud environment "rental-app" may open that address, so a session can check it. Preview links stay blocked there.
 - GitHub's automatic test has never run. Its runs since 30 December 2026 stay "queued", waiting for a free GitHub computer, so it has not passed or failed. Belmont knows and does not want the workflow changed for this. Check it again before trusting it.
 
 ## Running the tests
 
 - npm test: the rent calculation, the payment form, profit and costs, the connection address, removing hidden photo data, the property form and the edit forms.
-- npm run test:browser: every browser check, in about 5 minutes. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, owner, payments, lost, money, edit, desk, tenant, theme, opening, timing). THEME=dark PARTS="payments" takes the payment pictures in dark. widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. Pictures and logs go in test-results.
+- npm run test:browser: every browser check, in about 6 minutes. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, owner, payments, lost, money, edit, desk, tenant, theme, opening, timing, guests, free). THEME=dark PARTS="payments" takes the payment pictures in dark. widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. Pictures and logs go in test-results.
 - tests/rules.sql and tests/privacy.test.ts: the database rules, as described in step 3.
 
 ## Next
 
-1. Step 7, the visitor pages: show Belmont the plan and the questions, and wait for the answers before building. Then 8, 9, Swahili and English, 11, 12.
+1. Step 7 waits for Belmont's yes. After the merge, check that the new photos open on the main address. Then 8, 9, Swahili and English, 11, 12.
 2. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 3. The first testers are Belmont's family. Before anyone outside the family gets the link, remind Belmont of the list "Before sharing outside the family" in PLAN.md.
 
@@ -107,6 +113,7 @@ Updated 30 December 2026.
 
 ## Known problems
 
+- The wide photo of the Tegeta house is 1536 x 864 points, so on a computer screen bigger than that it is a little soft. Belmont agreed for the demo.
 - In the demo, a room added later says "Added 29 December 2026", because the app never shows a day after the demo date.
 - The Money page counts rent paid for 3, 6 or 12 months in its own months. "Leave early" is tested in the calculation, but the button for it comes in step 9.
 - While the log in circle grows (0.4 seconds), the browser does not take taps. The page underneath is already loaded.

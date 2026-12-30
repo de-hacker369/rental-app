@@ -66,21 +66,22 @@ async function firstTry(page) {
   await page.goto(`${U}/owner/homes/new`);
   await page.getByLabel("Property name").fill("Edit Test");
   await page.getByText("Rooms", { exact: true }).click();
-  await page.getByLabel("Area").fill("Sinza, Dar es Salaam");
+  await page.getByLabel("Area", { exact: true }).fill("Our own corner"); // an area that is not in the list
   await page.getByLabel("Google Maps link").fill("https://maps.app.goo.gl/sample");
   await page.getByLabel("Rent a month").fill("150000");
   await page.getByRole("button", { name: "Next: photos and facts" }).click();
   await page.getByRole("heading", { name: "Show it at its best" }).waitFor();
+  await page.getByRole("checkbox", { name: "Bus stop" }).click();
   const save = page.getByRole("button", { name: "Save property" });
   await loseAnswer(page, () => save.click(), "We could not check if this was saved");
   const id = sql("select id from properties where name = 'Edit Test'");
   ok("add: the first try was saved", id !== "");
-  await page.getByLabel("Bedrooms").fill("4");
+  await page.getByRole("checkbox", { name: "Hospital" }).click(); // only the ticks are different
   await save.click();
   await page.waitForURL(`**/owner/homes/${id}?first=1`);
   await page.getByRole("heading", { name: "Your first try was already saved" }).waitFor();
-  has("add: later changes are never called saved", await text(page), ["Your later changes are not saved", "This page shows what is saved", "Bedrooms\n1"]);
-  ok("add: one property, with the first details", sql("select count(*), min(bedrooms) from units u join properties p on p.id = u.property_id where p.name = 'Edit Test'") === "1|1");
+  has("add: later changes are never called saved", await text(page), ["Your later changes are not saved", "This page shows what is saved", "Near\nBus stop"]);
+  ok("add: one property, with the first details", sql("select count(*), min(area), min(near::text) from properties where name = 'Edit Test'") === "1|Our own corner|{\"bus stop\"}");
   await look(page, "first try");
   await page.screenshot({ path: `${OUT}/edit-first-try-${theme}.png` });
   await page.getByRole("link", { name: "Edit this property" }).click();
@@ -101,12 +102,16 @@ async function details(page, id) {
   await page.getByLabel("Property name").fill("Garden Rooms");
   await page.getByLabel("Google Maps link").fill("Here https://maps.app.goo.gl/new");
   await page.getByLabel("Water").fill("A tank");
+  await page.getByLabel("Area", { exact: true }).fill("goba");
+  await page.getByLabel("Area", { exact: true }).blur();
+  await page.getByRole("checkbox", { name: "Bus stop" }).click();
+  await page.getByRole("checkbox", { name: "Tarmac road" }).click();
   await loseAnswer(page, () => save.click(), "We could not check if this was saved");
   // Two quick taps.
   await page.evaluate(() => { const button = document.querySelector("main button[type=submit]"); button.click(); button.click(); });
   await page.waitForURL("**/edit?saved=details");
   has("details: it says what was saved", await text(page), ["Edit Garden Rooms", "The details are saved."]);
-  ok("details: the database has them", sql(`select p.name, water, google_maps_link from properties p join property_locations on property_id = p.id where p.id = '${id}'`) === "Garden Rooms|A tank|https://maps.app.goo.gl/new");
+  ok("details: the database has them", sql(`select p.name, water, google_maps_link, area, near from properties p join property_locations on property_id = p.id where p.id = '${id}'`) === `Garden Rooms|A tank|https://maps.app.goo.gl/new|Goba, Dar es Salaam|{"tarmac road"}`);
   await page.goto(`${U}/owner/homes/${id}`);
   has("details: the home page shows them at once", await text(page), ["Garden Rooms", "A tank"]);
 
@@ -335,6 +340,7 @@ async function computer(browser) {
   const { context, page } = await open(browser, "owner", { viewport: { width: 1280, height: 900 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
   const boxes = () => page.locator("main .rounded-\\[22px\\]").evaluateAll((all) => all.map((one) => one.getBoundingClientRect()).map(({ left, top, bottom, width }) => ({ left, top, bottom, width })));
   await page.goto(edit(home(3)));
+  await text(page);
   const [first, , last] = await boxes();
   ok("computer: no gap between Details and Delete this property", Math.round(last.top - first.bottom) === 16 && last.left === first.left, [first, last]);
   await page.screenshot({ path: `${OUT}/edit-computer-${theme}.png` });

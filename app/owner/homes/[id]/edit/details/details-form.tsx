@@ -1,13 +1,16 @@
 "use client";
 
 import { useState, type ChangeEvent, type FocusEvent, type FormEvent } from "react";
+import { AreaField } from "@/components/area-field";
 import { Card } from "@/components/cards";
 import { Choices } from "@/components/choices";
 import { ErrorMessage } from "@/components/error-message";
 import { SendButton } from "@/components/send-button";
 import { TextField } from "@/components/text-field";
+import { TickChips } from "@/components/tick-chips";
 import { useChecks } from "@/components/use-checks";
-import { checkArea, checkFact, checkMapLink, checkPropertyName, findMapLink, type DetailsDraft } from "@/lib/property";
+import { areas, fullArea, tidyArea } from "@/lib/areas";
+import { checkArea, checkFact, checkMapLink, checkPropertyName, findMapLink, nearLabel, nearThings, type DetailsDraft } from "@/lib/property";
 import { saveDetails } from "../actions";
 import { useSave } from "../use-save";
 
@@ -30,6 +33,8 @@ export function DetailsForm({ start }: { start: DetailsDraft }) {
       onBlur(event: FocusEvent<HTMLInputElement>) {
         onBlur(event);
         if (name === "mapLink") set({ mapLink: findMapLink(event.target.value) });
+        // Only after a change: an area that was already saved stays as it is.
+        if (name === "area" && draft.area !== start.area) set({ area: tidyArea(event.target.value) });
       },
     };
   }
@@ -56,7 +61,7 @@ export function DetailsForm({ start }: { start: DetailsDraft }) {
             onChange={(type) => set({ type })}
           />
         )}
-        <TextField label="Area" autoComplete="off" maxLength={100} {...bind("area")} />
+        <AreaField label="Area" list={areas} write={fullArea} openAtOnce maxLength={100} {...bind("area")} />
         <TextField label="Google Maps link" autoComplete="off" autoCapitalize="none" inputMode="url" hint="Visitors see only the area until you accept a viewing." {...bind("mapLink")} />
       </Card>
       <Card className="flex flex-col gap-3.5 pb-5!">
@@ -72,6 +77,7 @@ export function DetailsForm({ start }: { start: DetailsDraft }) {
           onChange={(meter) => set({ meter })}
         />
         <TextField label="Security (optional)" autoComplete="off" maxLength={200} {...bind("security")} />
+        <TickChips label="Near this home" options={nearThings.map((value) => ({ value, label: nearLabel(value) }))} chosen={draft.near} onChange={(near) => set({ near })} />
       </Card>
       <div className="flex flex-col gap-4 sm:col-start-2">
         {problem && <ErrorMessage>{problem}</ErrorMessage>}

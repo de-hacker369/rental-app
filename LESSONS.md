@@ -2,6 +2,9 @@
 
 Short notes on what went wrong and how it was fixed. Newest first.
 
+- 30 December 2026: two very quick taps on the filters could lose the first one, because the page read the filters from the address, which changes a moment later. It now remembers what it wrote. A browser check that failed only sometimes showed it.
+- 30 December 2026: an old check used the ids of the new sample homes for its own made-up homes, and deleted them from the practice copy. Made-up homes in tests now have ids that start with eeee or ffff, never a0000000.
+- 30 December 2026: guest checks that count free homes failed when another check hid a home at the same moment. They now run alone.
 - 30 December 2026: putting the sample data back must delete confirmed payments, which the database never allows. Turning all rules off would also turn off the ones that protect other homes, so the command turns off only that one rule, for a moment, and compares everything that is not sample data before and after.
 - 30 December 2026: a photo in a new tab works in a browser, but not in an app on an iPhone's home screen, because the new tab is not logged in. Private files now open on a page inside the app with its own Back button.
 - 30 December 2026: the file with the sample data empties every table. That was safe until Belmont added a property of their own. It now refuses to run when it finds a property that is not sample data.

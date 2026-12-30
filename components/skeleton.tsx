@@ -121,3 +121,39 @@ export function MoneyPageShapes() {
     </div>
   );
 }
+
+/** The areas with free homes. */
+export function AreaShapes() {
+  return (
+    <div data-loading className="flex flex-col gap-4">
+      <LoadingWords />
+      <TitleShape />
+      <Shape className="h-[52px] sm:max-w-[560px]" />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+        {Array.from({ length: 6 }, (_, i) => (
+          <Shape key={i} className="h-[148px] rounded-[20px] sm:h-[190px]" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The public list. On a computer the filters are on the left. */
+export function ResultShapes() {
+  return (
+    <div data-loading className="grid gap-4 lg:grid-cols-[300px_1fr] lg:gap-5">
+      <LoadingWords />
+      <div className="hidden lg:block">
+        <CardShape lines={9} />
+      </div>
+      <div className="flex flex-col gap-4 lg:col-start-2">
+        <TitleShape />
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 6 }, (_, i) => (
+            <Shape key={i} className="h-[285px] rounded-[24px]" />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

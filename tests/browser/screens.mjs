@@ -84,7 +84,7 @@ async function otherSizes(browser) {
   await Promise.all(
     [320, 360, 820, 1024, 1920].map(async (width, i) => {
       const { context, page } = await open(browser, `10.8.0.${i}`, "light", [width, 700]);
-      for (const path of ["/log-in", "/forgot-password", "/new-password", "/account"]) {
+      for (const path of ["/log-in", "/forgot-password", "/new-password", "/account", "/", "/where", "/homes", "/homes?filters=1", "/homes/a0000000-0000-4000-8000-000000000004"]) {
         await page.goto(U + path, { waitUntil: "networkidle" });
         await look(page, `${path} at ${width}`);
       }
