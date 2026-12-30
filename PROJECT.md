@@ -117,6 +117,7 @@ Show Belmont a picture of each moved out screen and each Money screen, and wait 
 - Only the owner can make a correction. He must write a reason, and the tenant sees it. It belongs to the same tenancy, and each record can be corrected only once.
 - A tenant cannot edit a payment after sending it. The owner can only confirm it or mark it "Not received". He cannot change its amount, date or reference.
 - After a tenancy starts, nobody can change its rent, start date or months per payment.
+- Rent is paid for at least 3 months at a time (Belmont, 30 December 2026: usually 3 or 6 months, because paying every month disturbs both sides). Not built yet: today the app and the database still allow 1 month, and Baraka pays monthly in the fake data. Suggested, waits for his yes: remove the 1 month choice in "Edit property", and change Baraka to 3 months in step 9 with "Time to decide", because it changes approved dashboard figures.
 - Deleting an account, property or unit never deletes payments, contracts or tenancies. A property or unit that has any cannot be deleted.
 - The role (owner or tenant) is set only by the server.
 - A current tenant can see the owner's phone number and the map link. A tenant who has moved out cannot, but still sees the home and room name on old receipts and the contract.
@@ -149,10 +150,11 @@ Moved out:
 Time to decide (decided by Belmont on 30 December 2026, not built yet):
 
 - When a tenant's paid time ends, they get 1 month to decide: stay or leave. Emergencies happen.
+- Everyone gets the same 1 month, because nobody pays for less than 3 months at a time.
 - If they stay, rent counts from the day after the paid time ended, not from the day they answered.
 - If they leave within that month, the days since the paid time ended are forgiven. They owe nothing for them.
 - Example: paid until 30 June. Staying: the next payment starts on 1 July. Leaving on 14 July: nothing is owed for 1 to 14 July.
-- Suggested, waits for Belmont's yes: it is for tenants who pay for 3 months or more at a time, those who pay every month get 7 days; during that time the screen says "Time to decide until 31 July" with the amount, not "late"; without an answer the rent counts from the day after the paid time ended; only the owner marks "Moved out"; it is built with step 9.
+- Suggested, waits for Belmont's yes: during that time the screen says "Time to decide until 31 July" with the amount, not "late"; without an answer the rent counts from the day after the paid time ended; only the owner marks "Moved out"; it is built with step 9.
 - When it is built, the rent rules, the Rent list, the dashboard and the expected results of Juma in this file change too.
 
 Money page:
