@@ -20,7 +20,7 @@ const pages = [
   ["owner", ["/owner", "/owner/homes", `/owner/homes/${home(3)}`, `/owner/homes/${home(4)}`, `/owner/homes/${home(1)}`, "/owner/homes/new", "/owner/homes/new?step=2", "/owner/rent", "/owner/contracts", "/owner/account"]],
   ["owner", [waiting, `${waiting}/not-received`, `/owner/payments/${confirmed}`, `/owner/payments/${confirmed}/correct`, `/owner/payments/${confirmed}/settled`, `/owner/tenants/${rehema}`]],
   ["juma", ["/tenant", "/tenant/pay", "/tenant/contract", "/tenant/homes", "/tenant/account"]],
-  ["neema", ["/tenant?paid", `/tenant/payments/${neemas}`]],
+  ["neema", ["/tenant?paid", `/tenant?saved=${neemas}`, `/tenant/payments/${neemas}`]],
 ];
 
 async function every(browser, who, paths, theme, address) {

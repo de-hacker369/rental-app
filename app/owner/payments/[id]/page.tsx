@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BackLink, ButtonLink } from "@/components/button";
 import { Card } from "@/components/cards";
+import { ErrorMessage } from "@/components/error-message";
 import { PageTitle } from "@/components/page-title";
 import { PaymentToAnswer } from "@/components/payment-answer";
 import { Details, PaymentRecords, paymentRows, ReceiptPhotoLink } from "@/components/payment-pieces";
@@ -11,7 +12,8 @@ import { paymentOrNothing } from "./read";
 
 export const metadata: Metadata = { title: "Payment" };
 
-export default async function Payment({ params }: { params: Promise<{ id: string }> }) {
+export default async function Payment({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
+  const { saved } = await searchParams;
   const { entry, tenancy } = await paymentOrNothing(params);
   const name = firstName(tenancy.name);
   const [title, words] =
@@ -23,10 +25,17 @@ export default async function Payment({ params }: { params: Promise<{ id: string
           ? ["Payment corrected", `${name} can see what changed`]
           : [`${name} paid you`, entry.answeredOn ? `You confirmed it on ${fullDate(entry.answeredOn)}` : "You confirmed it"];
 
+  // The forms send the owner here when the first try was already saved, with other details.
+  const correction = entry.corrections.find(({ id }) => id === saved);
+
   return (
     <>
       <BackLink href={`/owner/tenants/${tenancy.id}`} />
       <PageTitle title={title}>{words}</PageTitle>
+      {saved === entry.id && entry.status === "not received" && <ErrorMessage>{`Your first answer was already sent. ${name} sees this reason: "${entry.reason}". The reason you wrote after it was not sent.`}</ErrorMessage>}
+      {correction && (
+        <ErrorMessage>{`Your first correction was already saved: TZS\u00a0${money(correction.amount)}, "${correction.reason}". Your later changes were not saved. If it is wrong, you can correct it again.`}</ErrorMessage>
+      )}
       <div className="grid items-start gap-4 sm:grid-cols-2">
         {entry.status === "waiting" && <PaymentToAnswer id={entry.id} tenant={tenancy.name} amount={entry.amount} words={methodWords(entry)} hasPhoto={entry.hasPhoto} />}
         <Card className="flex flex-col gap-4">

@@ -103,6 +103,8 @@ Show Belmont a picture of each moved out screen and each Money screen, and wait 
 - A payment counts only after the owner confirms it. He holds the button for about 1 second, or taps it and answers "Are you sure?", because a confirmed payment cannot be deleted.
 - When the owner chooses "Not received", he must give a reason. The tenant sees the reason and can send the payment again. The first attempt stays on record.
 - The same payment never counts twice. The form gives each payment its own number, so a second tap adds nothing. For one tenancy, an M-Pesa or Airtel reference is used once, and a bank or cash payment with the same reference, date and amount is refused. A payment marked "Not received" can be sent again.
+- When an answer gets lost on the way, the app says it could not check, never "Not sent". Trying again never saves twice. If the first try was saved with other details, the app says so and shows what is saved. This also counts for "Not received" and corrections.
+- A correction is about money that arrived. It never changes the rent. For a higher amount, the owner sees before saving how much extra the tenant has and what it counts towards.
 - The tenant can change the amount before sending, for a part payment. The form shows until when it covers.
 - A receipt photo is made smaller, loses all hidden data, and opens only for that tenant and that owner, with a link that works for 1 minute. A photo that was never sent is deleted. A sent one stays.
 - While a payment is waiting, the tenant sees "Payment sent, waiting for the owner" and cannot send another one for the same months.

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { checkCorrectAmount, checkPaidOn, checkReference, readPayment, readReason } from "../lib/payment";
+import { checkCorrectAmount, checkPaidOn, checkReference, readPayment, readReason, sameRecord } from "../lib/payment";
+import { extraWords } from "../lib/payment-words";
 import { coverage, paymentStories, rentDetails, type Payment } from "../lib/rent";
 
 const rehema = { start: "2026-10-01", rent: 150_000, monthsPerPayment: 3 };
@@ -48,6 +49,19 @@ describe("each payment with its corrections", () => {
   });
 });
 
+describe("a correction to a higher amount", () => {
+  const words = (extra: number, owed: number, movedOutOn: string | null = null) => extraWords("Juma", extra, { owed, movedOutOn }).replaceAll("\u00a0", " ");
+  test("says where the extra goes", () => {
+    expect(words(150_000, 0)).toBe("Juma will have TZS 150,000 extra. It counts towards the next rent.");
+    expect(words(150_000, 150_000)).toBe("Juma will have TZS 150,000 extra. It counts towards the rent that is still owed.");
+    expect(words(150_000, 50_000)).toBe("Juma will have TZS 150,000 extra. It counts towards the rent that is still owed, then the next rent.");
+  });
+  test("someone who left has no next rent", () => {
+    expect(words(150_000, 0, "2026-12-01")).toBe("Juma will have TZS 150,000 extra. Juma has moved out, so settle it outside the app.");
+    expect(words(150_000, 50_000, "2026-12-01")).toContain("still owed. The rest is not needed for rent");
+  });
+});
+
 describe("what the server accepts", () => {
   const tenancyId = "c0000000-0000-4000-8000-000000000005";
   const id = "eeeeeeee-0000-4000-8000-000000000001";
@@ -56,6 +70,13 @@ describe("what the server accepts", () => {
     expect(readPayment(draft, "2026-12-29")).toEqual({ id, tenancy_id: tenancyId, amount: 450_000, method: "M-Pesa", reference: "SAMPLE-1", paid_on: "2026-12-29", receipt_path: null });
     expect(readPayment({ ...draft, method: "Cash", reference: "" }, "2026-12-29")?.reference).toBeNull();
     expect(readPayment({ ...draft, photo: `${tenancyId}/${id}.jpg` }, "2026-12-29")?.receipt_path).toBe(`${tenancyId}/${id}.jpg`);
+  });
+  test("each changed detail makes another payment", () => {
+    const sent = readPayment(draft, "2026-12-29")!;
+    expect(sameRecord({ ...sent }, sent)).toBe(true);
+    for (const change of [{ amount: "300,000" }, { method: "Airtel" }, { reference: "SAMPLE-2" }, { paidOn: "2026-12-28" }, { photo: `${tenancyId}/${id}.jpg` }]) {
+      expect(sameRecord(sent, readPayment({ ...draft, ...change }, "2026-12-29")!)).toBe(false);
+    }
   });
   test.each([
     [null], ["x"], [{ ...draft, id: "x" }], [{ ...draft, amount: "-5" }], [{ ...draft, amount: 450000 }], [{ ...draft, amount: "1.5" }], [{ ...draft, method: "Gold" }],

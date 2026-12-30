@@ -3,6 +3,7 @@
 import { unstable_rethrow } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { confirmPayment } from "@/app/owner/payment-actions";
+import { whyNoAnswer } from "@/lib/no-answer";
 import { firstName, money } from "@/lib/words";
 import { ButtonLink } from "./button";
 import { Card } from "./cards";
@@ -11,9 +12,8 @@ import { HoldButton } from "./hold-button";
 import { ReceiptPhotoLink } from "./payment-pieces";
 
 const problems = {
-  internet: "Not confirmed. Check your internet, then try again.",
-  server: "Not confirmed. This is our fault, not yours. Try again in a few minutes.",
-  loggedOut: "Not confirmed, because you are logged out. Log in, then try again.",
+  unsure: "We could not check if this was confirmed. Try again. It will not be confirmed twice.",
+  loggedOut: "You are logged out, so we could not check if this was confirmed. Log in, then try again. It will not be confirmed twice.",
   answered: "This payment already has an answer. Open the page again to see it.",
   corrected: "This payment already has an answer. Open the page again to see it.",
   form: "Not confirmed. Open the page again, then try again.",
@@ -37,7 +37,7 @@ export function PaymentToAnswer({ id, tenant, amount, words, hasPhoto }: Asked) 
         setProblem((await confirmPayment(id)).problem);
       } catch (error) {
         unstable_rethrow(error); // it is saved, and the next page opens
-        setProblem("internet");
+        setProblem(await whyNoAnswer());
       } finally {
         sending.current = false;
       }

@@ -46,12 +46,14 @@ Updated 29 December 2026.
   - Receipt photos: app/tenant/receipts/route.ts receives them, app/receipts/[id]/route.ts opens them with a link of 1 minute.
   - The migration payments_once is on the real project too.
   - After an answer the server sends the owner to the next page. The code around it must call unstable_rethrow, or a saved payment looks like an error.
+  - sameRecord in lib/payment.ts compares a saved record with what was sent now. When they differ, the next page opens with ?saved=<id> and shows what is saved.
+  - Adding a property (saveProperty in app/owner/actions.ts) has the same gap: if the answer is lost and the owner then changes something, the first version is kept but it says saved. Belmont decides when to fix it.
   - The logo is components/logo.tsx. The PNG icons in public/brand are drawn from app-icon.svg with full corners, because phones round them.
 
 ## Running the tests
 
 - npm test: the rent calculation, the payment form, the connection address, removing hidden photo data and the property form.
-- npm run test:browser: every browser check, in about 2.5 minutes. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, owner, payments, theme, opening, timing). THEME=dark PARTS="payments" takes the payment pictures in dark. widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. Pictures and logs go in test-results.
+- npm run test:browser: every browser check, in about 4 minutes. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, owner, payments, lost, theme, opening, timing). THEME=dark PARTS="payments" takes the payment pictures in dark. widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. Pictures and logs go in test-results.
 - tests/rules.sql and tests/privacy.test.ts: the database rules, as described in step 3.
 
 ## Next

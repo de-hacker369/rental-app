@@ -2,6 +2,7 @@
 
 Short notes on what went wrong and how it was fixed. Newest first.
 
+- 30 December 2026: a second try with changed details said "Sent" while the old details were saved. The code only checked that the payment's id existed. Belmont found it. Now it compares every detail, and the tests lose the answer on purpose and then change each detail.
 - 29 December 2026: a test for payments could not log in, because the log in checks give Rehema a new password. A test that needs one person now sets that password itself, and tests that run together use other people.
 - 29 December 2026: a test that adds a tenancy took the home off the public list and did not put it back, so another test counted wrong. Put back everything a test changes, also what the database changed by itself.
 - 29 December 2026: "one waiting payment" alone did not stop a second phone from sending the same payment after the owner had answered. The database now also refuses the same reference twice.

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { ButtonLink } from "@/components/button";
 import { Card, PhotoTop } from "@/components/cards";
+import { ErrorMessage } from "@/components/error-message";
 import { RentIcon } from "@/components/icons";
 import { MonthLegend, MonthStrip } from "@/components/month-strip";
 import { keepLastTwoTogether, PageTitle } from "@/components/page-title";
 import { PaymentList } from "@/components/payment-pieces";
 import { lateWords } from "@/lib/home-words";
-import { homePlace } from "@/lib/payment-words";
+import { homePlace, methodWords } from "@/lib/payment-words";
 import { only } from "@/lib/person";
 import { getMyTenancies, type TenancyView } from "@/lib/tenancies";
 import { today } from "@/lib/today";
@@ -96,8 +97,9 @@ function NoPayments({ tenancy }: { tenancy: TenancyView }) {
   );
 }
 
-export default async function MyRent() {
+export default async function MyRent({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const person = await only("tenant");
+  const { saved } = await searchParams;
   const [tenancy, ...older] = await getMyTenancies(person.id);
   const name = firstName(person.name);
 
@@ -113,6 +115,8 @@ export default async function MyRent() {
   }
 
   const { payments, movedOutOn, details } = tenancy;
+  // The form sends the tenant here when the first try was already saved, with other details.
+  const first = payments.find(({ id }) => id === saved);
   return (
     <>
       <PhotoTop photo={tenancy.photo}>
@@ -121,6 +125,12 @@ export default async function MyRent() {
           <p className="text-base leading-[22px]">{homePlace(tenancy)}</p>
         </div>
       </PhotoTop>
+      {first && (
+        <ErrorMessage>
+          {`Your first payment was already sent: TZS\u00a0${money(first.sentAmount)}, ${methodWords(first)}, paid on ${fullDate(first.paidOn)}. Your later changes were not sent.`}
+          {first.status === "waiting" && " If something is wrong, ask the owner to tap \"Not received\". Then you can send it again."}
+        </ErrorMessage>
+      )}
       <div className="grid items-start gap-4 sm:grid-cols-2">
         {!payments.length && !movedOutOn ? <NoPayments tenancy={tenancy} /> : <RentCard tenancy={tenancy} />}
         {payments.length > 0 && (

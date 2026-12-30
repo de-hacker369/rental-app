@@ -8,29 +8,32 @@ import { ErrorMessage } from "@/components/error-message";
 import { SendButton } from "@/components/send-button";
 import { TextField } from "@/components/text-field";
 import { useChecks } from "@/components/use-checks";
+import { whyNoAnswer } from "@/lib/no-answer";
 import { checkCorrectAmount, checkReason, readAmount } from "@/lib/payment";
+import { extraWords } from "@/lib/payment-words";
 import { coverage } from "@/lib/rent";
 import { fullDate, money } from "@/lib/words";
 
 const problems = {
-  internet: "Not saved. Check your internet, then try again. Everything you typed is still here.",
-  server: "Not saved. This is our fault, not yours. Try again in a few minutes.",
-  loggedOut: "Not saved, because you are logged out. Log in again in this tab.",
+  unsure: "We could not check if this was saved. Try again. It will not be saved twice.",
+  loggedOut: "You are logged out, so we could not check if this was saved. Log in, then try again. It will not be saved twice.",
   answered: "Not saved. Open the payment again to see what changed.",
   corrected: "Not saved. This payment was just corrected, maybe on another phone. Open it again to see the new amount.",
   form: "Not saved. Look at the amount and the reason, then try again.",
 };
 
-type CorrectFormProps = { newestId: string; name: string; amount: number; words: string; terms: { start: string; rent: number }; paid: number };
+type CorrectFormProps = { newestId: string; name: string; amount: number; words: string; terms: { start: string; rent: number }; paid: number; owed: number; movedOutOn: string | null };
 
-export function CorrectForm({ newestId, name, amount: now, words, terms, paid }: CorrectFormProps) {
+export function CorrectForm({ newestId, name, amount: now, words, terms, paid, owed, movedOutOn }: CorrectFormProps) {
   const [newId] = useState(() => crypto.randomUUID());
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
   const [busy, startSaving] = useTransition();
   const [problem, setProblem] = useState<keyof typeof problems | null>(null);
   const sending = useRef(false);
-  const { field, checkAll } = useChecks({ amount: (value) => checkCorrectAmount(value, now), reason: checkReason });
+  // After a lost answer the first try may be saved, so "now" may be old. Then only the server knows if the amount is new.
+  const [maybeSaved, setMaybeSaved] = useState(false);
+  const { field, checkAll } = useChecks({ amount: (value) => checkCorrectAmount(value, maybeSaved ? NaN : now), reason: checkReason });
   const amountField = field("amount");
   const reasonField = field("reason");
 
@@ -42,10 +45,13 @@ export function CorrectForm({ newestId, name, amount: now, words, terms, paid }:
     sending.current = true;
     startSaving(async () => {
       try {
-        setProblem((await correctPayment(newId, newestId, amount, reason)).problem);
+        const { problem } = await correctPayment(newId, newestId, amount, reason);
+        if (problem === "unsure") setMaybeSaved(true);
+        setProblem(problem);
       } catch (error) {
         unstable_rethrow(error); // it is saved, and the next page opens
-        setProblem("internet");
+        setMaybeSaved(true);
+        setProblem(await whyNoAnswer());
       } finally {
         sending.current = false;
       }
@@ -53,6 +59,7 @@ export function CorrectForm({ newestId, name, amount: now, words, terms, paid }:
   }
 
   const paidUntil = checkCorrectAmount(amount, now) ? undefined : coverage(terms, 0, paid - now + readAmount(amount)).paidUntil;
+  const extra = paidUntil === undefined ? 0 : readAmount(amount) - now;
   return (
     <form method="post" onSubmit={save} noValidate className="grid items-start gap-4 sm:grid-cols-2">
       <Card>
@@ -65,7 +72,7 @@ export function CorrectForm({ newestId, name, amount: now, words, terms, paid }:
           label="Right amount (TZS)"
           inputMode="numeric"
           autoComplete="off"
-          hint="Write 0 if the money never came."
+          hint="Type the money that really arrived. This does not change the rent. Write 0 if the money never came."
           {...amountField}
           value={amount}
           onChange={(event) => {
@@ -81,7 +88,7 @@ export function CorrectForm({ newestId, name, amount: now, words, terms, paid }:
           label="What was wrong?"
           autoComplete="off"
           maxLength={300}
-          placeholder="I typed the amount wrongly"
+          placeholder="I received 300,000, not 450,000"
           {...reasonField}
           value={reason}
           onChange={(event) => {
@@ -90,9 +97,10 @@ export function CorrectForm({ newestId, name, amount: now, words, terms, paid }:
           }}
         />
         {paidUntil !== undefined && (
-          <p role="status" className="text-base leading-[22px] font-semibold text-accent">
-            {paidUntil ? `${name} will be paid until ${fullDate(paidUntil)}` : `${name} will have no full month paid`}
-          </p>
+          <div role="status" className="flex flex-col gap-1.5 text-base leading-[22px]">
+            {extra > 0 && <p className="font-medium">{extraWords(name, extra, { owed, movedOutOn })}</p>}
+            <p className="font-semibold text-accent">{paidUntil ? `${name} will be paid until ${fullDate(paidUntil)}` : `${name} will have no full month paid`}</p>
+          </div>
         )}
       </Card>
       <div className="flex flex-col gap-3">

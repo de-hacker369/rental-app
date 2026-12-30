@@ -12,15 +12,15 @@ import { SendButton, type SendState } from "@/components/send-button";
 import { CardPageShapes } from "@/components/skeleton";
 import { TextField } from "@/components/text-field";
 import { useChecks } from "@/components/use-checks";
+import { whyNoAnswer } from "@/lib/no-answer";
 import { checkAmount, checkPaidOn, checkReference, methods, readAmount, type PaymentDraft } from "@/lib/payment";
 import { coverage } from "@/lib/rent";
 import { fullDate, money } from "@/lib/words";
 import { ReceiptPhoto, useReceiptPhoto } from "./receipt-photo";
 
 const problems = {
-  internet: "Not sent. Check your internet, then try again. Everything you typed is still here.",
-  server: "Not sent. This is our fault, not yours. Everything you typed is still here, so try again in a few minutes.",
-  loggedOut: "Not sent, because you are logged out. Log in again in this tab. Everything you typed stays here.",
+  unsure: "We could not check if this was sent. Try again. It will not be sent twice.",
+  loggedOut: "You are logged out, so we could not check if this was sent. Log in again in this tab, then try again. It will not be sent twice.",
   form: "Not sent. Look at what you typed, then try again.",
   waiting: "Not sent. A payment is already waiting for the owner.",
   same: "Not sent. This payment is already recorded. Look at the reference and the date.",
@@ -127,14 +127,19 @@ function Form(props: PayFormProps) {
     setState("sending");
     try {
       const result = await sendPayment(latest.current);
+      if (!result.sent && result.problem === "different") {
+        sessionStorage.removeItem(place);
+        return router.replace(`/tenant?saved=${result.saved}`); // no tick, and the button stays busy until My rent opens
+      }
       setState(result.sent ? "sent" : "ready");
       if (result.sent) {
         sessionStorage.removeItem(place);
         setTimeout(() => router.replace("/tenant"), 700); // long enough to see the tick
       } else setProblem(result.problem);
     } catch {
+      const why = await whyNoAnswer(); // the server may have saved it before the internet failed
       setState("ready");
-      setProblem("internet");
+      setProblem(why);
     }
     sending.current = false;
   }

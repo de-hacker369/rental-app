@@ -68,6 +68,9 @@ export function readPayment(sent: unknown, today: string) {
   return { id, tenancy_id: tenancyId, amount: readAmount(amount), method, reference: reference.trim() || null, paid_on: paidOn, receipt_path: photo };
 }
 
+/** Is the saved record the same as what was sent now? A first try can be saved while its answer gets lost, and the details can change after it. */
+export const sameRecord = <Sent extends object>(saved: { [name in keyof Sent]: unknown }, sent: Sent) => (Object.keys(sent) as (keyof Sent)[]).every((name) => saved[name] === sent[name]);
+
 /** "The money is not in my account. I checked today". Null when the choice is not one of ours. */
 export function readReason(reason: unknown, note: unknown) {
   if (!reasons.includes(reason as (typeof reasons)[number]) || typeof note !== "string" || checkNote(note)) return null;

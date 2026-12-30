@@ -18,6 +18,14 @@ export const homePlace = ({ homeName, unitName }: Pick<TenancyView, "homeName" |
 
 export const methodWords = ({ method, reference }: Pick<PaymentEntry, "method" | "reference">) => [method, reference].filter(Boolean).join(", ");
 
+/** What a correction to a higher amount gives the tenant. "owed" is the unpaid rent before the correction. */
+export function extraWords(name: string, extra: number, { owed, movedOutOn }: { owed: number; movedOutOn: string | null }) {
+  const start = `${name} will have TZS\u00a0${money(extra)} extra. It counts towards`;
+  if (owed >= extra) return `${start} the rent that is still owed.`;
+  if (movedOutOn) return owed ? `${start} the rent that is still owed. The rest is not needed for rent, so settle it outside the app.` : `${name} will have TZS\u00a0${money(extra)} extra. ${name} has moved out, so settle it outside the app.`;
+  return owed ? `${start} the rent that is still owed, then the next rent.` : `${start} the next rent.`;
+}
+
 /** The receipt as plain words, to share. */
 export function receiptText(entry: PaymentEntry, tenancy: TenancyView, today: string) {
   return [

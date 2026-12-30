@@ -11,13 +11,13 @@ import { SendButton } from "@/components/send-button";
 import { Shake } from "@/components/shake";
 import { TextField } from "@/components/text-field";
 import { useChecks } from "@/components/use-checks";
+import { whyNoAnswer } from "@/lib/no-answer";
 import { checkNote, reasons } from "@/lib/payment";
 import { money } from "@/lib/words";
 
 const problems = {
-  internet: "Not sent. Check your internet, then try again.",
-  server: "Not sent. This is our fault, not yours. Try again in a few minutes.",
-  loggedOut: "Not sent, because you are logged out. Log in, then try again.",
+  unsure: "We could not check if this was sent. Try again. It will not be sent twice.",
+  loggedOut: "You are logged out, so we could not check if this was sent. Log in, then try again. It will not be sent twice.",
   answered: "Not sent. This payment is already confirmed.",
   corrected: "Not sent. This payment is already confirmed.",
   form: "Not sent. Choose what is wrong, then try again.",
@@ -48,7 +48,7 @@ export function NotReceivedForm({ id, name, amount, words }: { id: string; name:
         setProblem((await refusePayment(id, reason, note)).problem);
       } catch (error) {
         unstable_rethrow(error); // it is saved, and the next page opens
-        setProblem("internet");
+        setProblem(await whyNoAnswer());
       } finally {
         sending.current = false;
       }

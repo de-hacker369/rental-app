@@ -98,7 +98,7 @@ async function story(browser) {
   // Without internet nothing changes, and a message says so.
   await o.context.setOffline(true);
   await hold(owner, confirm, 1150);
-  await owner.getByText("Not confirmed. Check your internet").waitFor();
+  await owner.getByText("We could not check if this was confirmed. Try again. It will not be confirmed twice.").waitFor();
   ok("no internet: still waiting", waiting() === first);
   await o.context.setOffline(false);
   owner.errors.length = 0;
@@ -275,7 +275,7 @@ async function story(browser) {
     await route.abort();
   });
   await tenant.getByRole("button", { name: "Send to the owner" }).click();
-  await tenant.getByText("Not sent. Check your internet").waitFor();
+  await tenant.getByText("We could not check if this was sent. Try again. It will not be sent twice.").waitFor();
   ok("lost answer: no tick, and the words stay", (await tenant.getByLabel("Payment reference").inputValue()) === "CASH-TEST" && !(await tenant.getByText("Sent to the owner").count()));
   await tenant.unroute("**/tenant/pay");
   await tenant.getByRole("button", { name: "Try again" }).click();
@@ -285,6 +285,140 @@ async function story(browser) {
   await tenant.getByText("Payment sent, waiting for the owner").waitFor();
   ok("no errors at the end", !owner.errors.length, owner.errors);
   await Promise.all([o.context.close(), t.context.close()]);
+}
+
+/** The server saves the next thing this page sends, but the answer never arrives. */
+async function loseNext(page, act) {
+  const lose = async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    await route.fetch({ maxRedirects: 0 });
+    await route.abort();
+  };
+  await page.route("**/*", lose);
+  await act();
+  await page.getByText("We could not check if this was").waitFor();
+  await page.unroute("**/*", lose);
+  page.errors.length = 0; // the browser reports the lost answer that this test made
+}
+/** Remembers if these words were ever on the screen, also for a moment. */
+const watchFor = (page, words) =>
+  page.evaluate((words) => {
+    window.seen = false;
+    new MutationObserver(() => (window.seen ||= document.body.innerText.includes(words))).observe(document.body, { subtree: true, childList: true, characterData: true });
+  }, words);
+
+/** The first try is saved, its answer is lost, and then the tenant changes one detail and sends again. */
+async function lostPayments(browser) {
+  const { context, page } = await open(browser, "rehema");
+  const send = (name) => page.getByRole("button", { name }).click();
+  const addPhoto = async () => {
+    await page.locator("input[type=file]").setInputFiles({ name: "receipt.jpg", mimeType: "image/jpeg", buffer: phonePhoto() });
+    await page.getByText("Photo added").waitFor();
+  };
+  const empty = () => sql(`set session_replication_role = replica; delete from payments where tenancy_id = '${rehema}' and paid_on <> '2026-10-01'`);
+  const changes = {
+    amount: () => page.getByLabel("Amount paid (TZS)").fill("300000"),
+    method: () => page.getByText("Airtel", { exact: true }).click(),
+    reference: () => page.getByLabel("Payment reference").fill("LOST-2"),
+    date: () => page.getByLabel("Date paid").fill("2026-12-28"),
+    photo: addPhoto,
+    nothing: () => {},
+  };
+  for (const [detail, change] of Object.entries(changes)) {
+    empty();
+    await page.goto(`${U}/tenant/pay`, { waitUntil: "networkidle" });
+    await page.getByLabel("Payment reference").fill("LOST-1");
+    await loseNext(page, () => send("Send to the owner"));
+    const before = payments().find(({ reference }) => reference === "LOST-1");
+    ok(`lost answer, ${detail}: the first try is saved`, before?.amount === 450000);
+    if (detail === "amount") await picture(page, "unsure");
+    await change();
+    await watchFor(page, "Sent to the owner");
+    await send("Try again");
+    if (detail === "nothing") {
+      await page.getByText("Payment sent, waiting for the owner").waitFor();
+      ok("lost answer, nothing changed: it says sent", (await page.evaluate(() => window.seen)) && page.url() === `${U}/tenant`, page.url());
+    } else {
+      await page.waitForURL(`${U}/tenant?saved=${before.id}`);
+      await page.getByText("Your first payment was already sent").waitFor();
+      has(`lost answer, ${detail} changed: My rent shows what is saved`, await text(page), ["Your first payment was already sent: TZS 450,000, M-Pesa, LOST-1, paid on 29 December 2026.", "Your later changes were not sent.", "Payment sent, waiting for the owner"]);
+      ok(`lost answer, ${detail} changed: it never says sent`, !(await page.evaluate(() => window.seen)));
+    }
+    if (detail === "amount") await picture(page, "first-saved");
+    ok(`lost answer, ${detail}: one payment, not changed`, payments().length === 2 && JSON.stringify(payments().find(({ id }) => id === before?.id)) === JSON.stringify(before));
+  }
+  // Logged out after the lost answer: we still do not know.
+  empty();
+  await page.goto(`${U}/tenant/pay`, { waitUntil: "networkidle" });
+  await page.getByLabel("Payment reference").fill("LOST-3");
+  await loseNext(page, () => send("Send to the owner"));
+  await context.clearCookies();
+  await send("Try again");
+  await page.getByText("You are logged out, so we could not check if this was sent").waitFor();
+  ok("lost answer, then logged out: the form says so, and what was typed stays", (await page.getByLabel("Payment reference").inputValue()) === "LOST-3" && payments().filter(({ reference }) => reference === "LOST-3").length === 1);
+  await context.close();
+}
+
+/** The same for the owner's answers and corrections. */
+async function lostAnswers(browser) {
+  putBack();
+  const { context, page } = await open(browser, "owner");
+  const one = () => payments().find(({ id }) => id === first);
+  const refuse = () => page.getByRole("button", { name: "Send to Rehema" }).click();
+  for (const changed of [true, false]) {
+    putBack();
+    await page.goto(`${U}/owner/payments/${first}/not-received`, { waitUntil: "networkidle" });
+    await page.getByLabel("The money is not in my account").check({ force: true });
+    await loseNext(page, refuse);
+    if (changed) await page.getByLabel("The amount is wrong").check({ force: true });
+    await refuse();
+    await page.getByRole("heading", { name: "Payment not received" }).waitFor();
+    const said = (await text(page)).includes('Your first answer was already sent. Rehema sees this reason: "The money is not in my account"');
+    ok(`lost answer, not received, ${changed ? "another reason: it says so" : "the same reason: opens as normal"}`, said === changed && one().reason === "The money is not in my account", await text(page));
+    if (changed) await picture(page, "first-reason");
+  }
+
+  putBack();
+  await go(page, "/owner");
+  await loseNext(page, () => hold(page, confirmOf(page), 1150));
+  ok("lost answer, confirm: it was saved", one().status === "confirmed");
+  await hold(page, confirmOf(page), 1150);
+  await page.getByRole("heading", { name: "All settled" }).waitFor();
+  ok("lost answer, confirm: trying again confirms once", payments().length === 2 && one().status === "confirmed");
+
+  const amount = page.getByLabel("Right amount (TZS)"), reason = page.getByLabel("What was wrong?");
+  const save = () => page.getByRole("button", { name: "Save the correction" }).click();
+  const tries = { amount: () => amount.fill("350000"), "amount, back to the old one": () => amount.fill("450000"), reason: () => reason.fill("Another reason"), nothing: () => {} };
+  for (const [detail, change] of Object.entries(tries)) {
+    putBack();
+    sql(`update payments set status = 'confirmed' where id = '${first}'`);
+    await page.goto(`${U}/owner/payments/${first}/correct`, { waitUntil: "networkidle" });
+    has("correction: it does not change the rent", await text(page), ["Type the money that really arrived. This does not change the rent. Write 0 if the money never came."]);
+    ok("correction: the example", (await reason.getAttribute("placeholder")) === "I received 300,000, not 450,000");
+    await amount.fill("300000");
+    ok("correction, lower: nothing about extra", !(await text(page)).includes("extra"));
+    await reason.fill("I received 300,000");
+    await loseNext(page, save);
+    await change();
+    await save();
+    await page.getByRole("heading", { name: "Payment corrected" }).waitFor();
+    const said = (await text(page)).includes('Your first correction was already saved: TZS 300,000, "I received 300,000". Your later changes were not saved.');
+    const saved = payments().filter(({ corrects }) => corrects);
+    ok(`lost answer, correction, ${detail}: ${detail === "nothing" ? "opens as normal" : "it says so"}`, said === (detail !== "nothing") && saved.length === 1 && saved[0].amount === 300000 && saved[0].reason === "I received 300,000", [await text(page), saved]);
+    if (detail === "amount") await picture(page, "first-correction");
+  }
+
+  // More than before: the owner sees what it means before saving.
+  putBack();
+  sql(`update payments set status = 'confirmed' where id = '${first}'`);
+  await page.goto(`${U}/owner/payments/${first}/correct`, { waitUntil: "networkidle" });
+  await picture(page, "correct-empty");
+  await amount.fill("600000");
+  await reason.fill("I received 600,000, not 450,000");
+  has("correction, higher: how much extra", await text(page), ["Rehema will have TZS 150,000 extra. It counts towards the next rent.", "Rehema will be paid until 30 April 2027"]);
+  ok("correction, higher: nothing saved yet", payments().every(({ corrects }) => !corrects));
+  await picture(page, "correct-higher");
+  await context.close();
 }
 
 const secondsLeft = (link) => JSON.parse(Buffer.from(new URL(link).searchParams.get("token").split(".")[1], "base64url")).exp - Date.now() / 1000;
@@ -350,11 +484,33 @@ async function others(browser) {
   await juma.context.close();
 }
 
-await run([async function payment(browser) {
-  try {
+const all = {
+  /** The payment from one side to the other, and back. */
+  async payments(browser) {
     await story(browser);
     await calm(browser);
+    await others(browser);
+  },
+  /** Answers that get lost on the way. */
+  async lost(browser) {
+    await lostPayments(browser);
+    await lostAnswers(browser);
+    // Logged out while the owner answers.
+    putBack();
+    const { context, page } = await open(browser, "owner");
+    await go(page, "/owner");
+    await context.clearCookies();
+    await hold(page, confirmOf(page), 1150);
+    await page.getByText("You are logged out, so we could not check if this was confirmed").waitFor();
+    ok("logged out: nothing is confirmed", waiting() === first);
+    await context.close();
+  },
+};
+const part = all[process.env.PART ?? "payments"];
+await run([async function payment(browser) {
+  try {
+    await part(browser);
   } finally {
     putBack();
   }
-}, others]);
+}]);
