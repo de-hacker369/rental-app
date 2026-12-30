@@ -50,6 +50,10 @@ Belmont added 6, 7 and 9 on 29 December 2026. This list is closed again. New ide
 
 Saved homes, asking to renew a contract, repairs, caretaker login, automatic reminders, online payments, chat, SMS login, electronic doors, exporting the figures, a short opening animation with our houses, Google and Apple log in.
 
+Pay inside the app (added 30 December 2026): the tenant types the amount, the M-Pesa or Airtel window opens on her phone, she enters her PIN there, and the app records the real amount by itself. Our app never sees the PIN. It needs a registered business and a payment company such as ClickPesa, Azampay or Selcom, it has a fee for each payment, and we must decide how the money reaches each owner. "Confirm" stays for cash and bank payments.
+
+A clear message on My rent when the owner corrects a payment (added 30 December 2026).
+
 Electronic doors must never lock a tenant out automatically over late rent. Sources read during planning say the Land Act needs a written notice of at least 30 days, and that a landlord who locks a tenant out himself can be sued or prosecuted. https://fbattorneys.co.tz/?p=12320 and https://globallawexperts.com/news/what-are-the-rights-of-tenants-in-tanzania
 
 ## Name and logo
