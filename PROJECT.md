@@ -162,6 +162,19 @@ On the dashboard, under the rent card, a "Profit" card shows this month's net pr
 
 The Money page has one simple line chart of profit, month by month, for each property. Tapping a month shows the exact amount. Numbers do not count up, and there is no animation package.
 
+Money page, how it looks and works (decided by Belmont on 30 December 2026, pictures in docs/step-10):
+
+- Dashboard: one line of news above the cards, and the Profit card under the rent card. The people in the news line match "Waiting for you".
+- "All your homes together": the best home is teal, the one that slowed down most is amber, the others are grey. Tapping a home lights up its line, and tapping a month shows its amounts. With more than 4 homes, the graph shows only the best, the slowest and the tapped home. The list below shows all of them.
+- Best = highest profit in the period. Slowed down most = biggest drop against the same length of time before. If no home dropped, that label is hidden.
+- The small bars of all homes use one scale, the same above and below zero.
+- 12 months fit on a 360 px phone without tiny text.
+- Deleting a cost asks "Are you sure?". A cost's date cannot be in the future. Two taps never save a cost twice, and a lost answer works like it does for payments.
+- Paid rent fills the oldest rent month first and is spread by days. Numbers stay exact and are rounded only on the screen. Rent paid ahead for time after the tenant moved out does not count.
+- "Empty" means that no tenant lived there. If a tenant lives there but has not paid, the words are "not paid".
+- A property with rooms adds up the empty months of its rooms. The reason line names the biggest causes first.
+- No rent in the period: a clear sentence and no percentage. Nothing to compare with: "No earlier figures yet". A new owner with no homes or costs sees a friendly empty page.
+
 Edit property (after step 10):
 
 - The owner can fix the details of a property, add a room or photos, and change the price of an empty home.
@@ -250,6 +263,27 @@ Two years of costs, so that 12 months can be compared with the 12 months before.
 | Kigamboni House | | Repairs | 150,000 | 5 Nov 2026 | Gate |
 | Tegeta House | | Repairs | 600,000 | 6 May 2025 | Kitchen |
 | Tegeta House | | Repairs | 750,000 | 10 Nov 2026 | Paint and floors before the next tenant |
+
+### Figures of the Money page
+
+With fresh fake data on 29 December 2026. Checked by a separate hand calculation on 30 December 2026.
+
+| Period | Rent | Costs | Profit | Profit before | Average | Best month | Received |
+|---|---|---|---|---|---|---|---|
+| 3 months | 2,560,000 | 1,590,000 | 970,000 | 4,830,000 | 323,333 | December 1,080,000 | 4,800,000 |
+| 6 months | 7,660,000 | 1,860,000 | 5,800,000 | 10,913,226 | 966,667 | September 1,713,226 | 7,950,000 |
+| 12 months | 19,053,226 | 2,340,000 | 16,713,226 | 17,486,774 | 1,392,769 | March 1,891,774 | 19,350,000 |
+
+Profit by month, January to December 2026: 1,870,000; 1,848,226; 1,891,774; 1,863,226; 1,576,774; 1,863,226; 1,546,774; 1,570,000; 1,713,226; 376,774; -486,774; 1,080,000.
+
+| Home | Profit 3 months | 6 months | 12 months | Change in 6 months | Empty months in 6 months |
+|---|---|---|---|---|---|
+| Mbezi House | 350,000 | 2,150,000 | 5,750,000 | -1,450,000 | 2 |
+| Kigamboni House | 760,000 | 1,810,000 | 3,603,226 | +16,774 | 0 |
+| Sinza Rooms | 610,000 | 1,090,000 | 3,610,000 | -1,430,000 | 5 (all rooms together) |
+| Tegeta House | -750,000 | 750,000 | 3,750,000 | -2,250,000 | 3 |
+
+Sinza costs in 6 months: 710,000 (repairs 530,000, security 180,000), 39% of its rent.
 
 ## Technology
 

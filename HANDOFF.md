@@ -58,7 +58,7 @@ Updated 30 December 2026.
 
 ## Next
 
-1. Step 10 (Money page). Belmont sent and approved 4 pictures on 30 December 2026. Then "Edit property", 7, 8, 9, 11, 12.
+1. Step 10 (Money page), on the branch claude/step-10-money. The 4 pictures are approved (docs/step-10). The plan was sent on 30 December 2026 and waits for Belmont's yes. No code yet. Then "Edit property", 7, 8, 9, 11, 12.
 2. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 3. Before showing the demo to anyone, change the sample owner's email in Supabase back to owner@example.com. It is a real address only while the reset email is tested.
 
