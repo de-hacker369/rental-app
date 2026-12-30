@@ -56,7 +56,7 @@ Updated 30 December 2026.
   - The migrations three_months_or_more and costs_once are on the real project too.
   - The database refuses a cost after the real day in Dar es Salaam. The app also refuses every day after the demo date.
 
-- "Edit property" is built and tested on the branch claude/edit-property. It waits for Belmont's yes. Do not merge before it.
+- "Edit property" is done, approved and merged into main on 30 December 2026. Belmont tested it on a phone.
   - Pages: app/owner/homes/[id]/edit (one page with links), and under it details, photos, rooms/new and rooms/[unitId]. Their server functions are in edit/actions.ts, and edit/use-save.ts sends one change at a time.
   - lib/edit-home.ts reads what these pages need. lib/edit-words.ts has their sentences, ready to translate.
   - The migration edit_property is on the real project too. The version of the app that was online before it was tested with it and still works. Units now have created_at: the day a room was added.
@@ -74,7 +74,7 @@ Updated 30 December 2026.
 
 ## Next
 
-1. Belmont tests "Edit property" on the preview link. After the yes: merge it, then "Computer design". Do not start that one without Belmont's pictures. Then 7, 8, 9, Swahili and English, 11, 12.
+1. "Computer design", on the branch claude/computer-design. The pictures are in docs/computer-design, and its README says what each one is. Part 1 is the owner, part 2 the tenant. Belmont sees pictures of part 1 before part 2 starts. Then 7, 8, 9, Swahili and English, 11, 12.
 2. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 3. Before showing the demo to anyone, change the sample owner's email in Supabase back to owner@example.com. It is a real address only while the reset email is tested.
 
