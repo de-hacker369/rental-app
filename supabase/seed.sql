@@ -6,6 +6,10 @@ begin
   if exists (select from auth.users where email not like '%@example.com') then
     raise exception 'There are real people in this database, so the fake data was not loaded';
   end if;
+  -- This file empties every table, so it must never run where someone keeps a property of their own.
+  if exists (select from public.properties where id::text not like 'a0000000-0000-4000-8000-%') then
+    raise exception 'There is a property here that is not sample data, so nothing was changed';
+  end if;
 end $$;
 
 truncate public.costs, public.signatures, public.contracts, public.payments, public.tenancies, public.applications,

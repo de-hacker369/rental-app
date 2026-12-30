@@ -6,5 +6,5 @@ export const metadata: Metadata = { title: "Contracts" };
 
 export default async function Contracts() {
   await only("owner");
-  return <ComingSoon title="Contracts">Contracts come in step 9.</ComingSoon>;
+  return <ComingSoon title="Contracts">Coming soon.</ComingSoon>;
 }

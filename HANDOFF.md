@@ -66,23 +66,29 @@ Updated 30 December 2026.
   - Money page: a comparison needs figures from the first month of the period before (covers in lib/money.ts), for the total and for each home.
 - GitHub runs npm test and the build on every push (.github/workflows/check.yml). It uses no keys, and it is free while the repository is public. A private repository on GitHub's free plan has a monthly limit of free minutes. The browser checks are not in it: they need Docker, a practice Supabase and Playwright, which is not in package.json, and take several minutes.
 
-- "Computer design", part 1 (the owner and the phone menu) is built on the branch claude/computer-design and waits for Belmont's yes. Part 2 (the tenant) is not started.
+- "Computer design" is built on the branch claude/computer-design. Belmont approved part 1 (the owner and the phone menu) on 30 December 2026. Part 2 (the tenant) waits for Belmont's yes. Both parts are merged together.
   - The owner's frame is OwnerArea in components/area.tsx: menu.tsx, owner-menu.tsx, top-bar.tsx and find-box.tsx. Its numbers come from lib/menu-news.ts. A page that reads the homes gives the menu newer numbers with MenuNews.
   - Rent page: rent-table.tsx (up to 10 tenants) and rent-many.tsx (more), lib/coming-next.ts. calendarMonths in lib/rent.ts gives the same months for every tenant.
   - Bars: month-bars.tsx, month-board.tsx and earn-bar.tsx replace the 3 old graph files.
   - tests/browser/tenants.mjs gives Zawadi 0, 1 or 50 tenants on the practice copy only and takes them away again. desk.mjs uses it.
   - The sample owner is now called Amina (sample), also on the real project. There is no database change in this step.
+  - Part 2: the tenant's frame is TenantArea in components/area.tsx. My home is app/tenant/my-home, and lib/my-home.ts is the only place that reads the owner's phone number and the map link. For a tenant who moved out it does not ask for them, and the database refuses them too.
+  - The 12 months of the contract and "Paid for this contract year" come from lib/rent.ts.
+  - The receipt photo opens on a page inside the app, because an app on an iPhone's home screen does not share its log in with a new tab.
+  - The home screen: app/manifest.ts. A phone that added the app before this change must remove it and add it again.
+  - supabase/seed.sql refuses to run where a property exists that is not sample data. The real project has one, and it is Belmont's own.
 - GitHub's automatic test had not started on 30 December 2026: its runs stayed "queued". Check it again before trusting it.
 
 ## Running the tests
 
 - npm test: the rent calculation, the payment form, profit and costs, the connection address, removing hidden photo data, the property form and the edit forms.
-- npm run test:browser: every browser check, in about 5 minutes. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, owner, payments, lost, money, edit, desk, theme, opening, timing). THEME=dark PARTS="payments" takes the payment pictures in dark. widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. Pictures and logs go in test-results.
+- npm run test:browser: every browser check, in about 5 minutes. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, owner, payments, lost, money, edit, desk, tenant, theme, opening, timing). THEME=dark PARTS="payments" takes the payment pictures in dark. widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. Pictures and logs go in test-results.
 - tests/rules.sql and tests/privacy.test.ts: the database rules, as described in step 3.
 
 ## Next
 
-1. "Computer design": after Belmont's yes to part 1, build part 2. The pictures are in docs/computer-design, and its README says what each one is. Part 1 is the owner, part 2 the tenant. Belmont sees pictures of part 1 before part 2 starts. Then 7, 8, 9, Swahili and English, 11, 12.
+1. "Computer design": wait for Belmont's yes to part 2, then merge both parts. Before the merge, GitHub's test must be green, or Belmont is told that it never ran. Then 7, 8, 9, Swahili and English, 11, 12.
+   - Wait for Belmont's answers about the testers: a separate log in for Belmont's own property, a way to put the sample data back, and Mikocheni Apartment. Nothing of this is built. Testers must not get the sample owner's log in before the first answer, because it also opens Belmont's own property.
 2. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 3. Before showing the demo to anyone, change the sample owner's email in Supabase back to owner@example.com. It is a real address only while the reset email is tested.
 

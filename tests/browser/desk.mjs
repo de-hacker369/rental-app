@@ -59,7 +59,7 @@ async function topBar(browser) {
   const has1 = await page.getByRole("link", { name: "Rent 1 tenant owes rent" }).count();
   ok("the number on Rent is in words for a screen reader", has1 === 1, has1);
   ok("the public list button waits for step 7", !(await page.getByText("See the public list").count()));
-  has("the greeting has the owner's name and the date", await text(page), ["Amina", "Tuesday, 29 December 2026", "Juma and Neema are next", "150,000 each", "Baraka owes 450,000"]);
+  has("the greeting has the owner's name and the date", await text(page), ["Amina", "Tuesday, 29 December 2026", "Coming next", "Contract ends", "Juma, Kigamboni House", "31 January", "Neema, Sinza Rooms", "1 February", "Asha, Mbezi House", "1 June", "150,000 each", "Baraka owes 450,000", "Answering visits and applications: coming soon."], ["already sent"]);
 
   // The open page.
   for (const [path, label] of [["/owner", "Homes"], ["/owner/homes", "Homes"], ["/owner/rent", "Rent"], ["/owner/money", "Money"], ["/owner/contracts", "Contracts"]]) {
@@ -118,6 +118,8 @@ async function topBar(browser) {
   has("rent: the table", await text(page), ["Dec\t", "28 days late", "450,000 owed", "450,000 sent", "Coming next", "If the tenant stays, 1,050,000 is due on 1 February.", "Rehema, already sent"], ["He stays", "she stays"]);
   const cells = await page.getByRole("row", { name: /Rehema/ }).innerText();
   ok("rent: each month is in words too", /paid[\s\S]*to confirm[\s\S]*to confirm[\s\S]*to confirm[\s\S]*not due yet/.test(await page.getByRole("row", { name: /Rehema/ }).evaluate((e) => e.textContent)), cells);
+  const paid = (await page.getByRole("row").allInnerTexts()).filter((words) => /\nPaid until|(Juma|Neema|Asha)/.test(words)).map((words) => words.match(/Juma|Neema|Asha/)?.[0]);
+  ok("rent: the paid tenant who runs out first is first", paid.join() === "Juma,Neema,Asha", paid);
   await page.getByRole("button", { name: "Owes 1" }).click();
   ok("rent: the choice Owes shows only Baraka", (await page.getByRole("row").count()) === 2 && (await page.getByRole("row", { name: /Baraka/ }).count()) === 1);
   await page.getByRole("button", { name: "To confirm 1" }).click();
@@ -132,6 +134,9 @@ async function topBar(browser) {
   ok("phone: four buttons and the number", (await menu(phone.page).getByRole("link").locator("visible=true").count()) === 4 && (await menu(phone.page).getByText("1", { exact: true }).isVisible()));
   await go(phone.page, "/owner/money");
   ok("phone: Money lights up Homes", clean(await menu(phone.page).locator("[aria-current=true]").innerText()) === "Homes");
+  await go(phone.page, "/owner/rent");
+  const next = phone.page.getByRole("heading", { name: "Coming next" }).locator("visible=true").locator("xpath=following-sibling::ul");
+  ok("phone: Coming next is one card with rows", (await next.evaluate((e) => getComputedStyle(e).backgroundColor !== "rgba(0, 0, 0, 0)" && e.offsetHeight < 420)) && (await next.getByRole("listitem").count()) === 4, await next.evaluate((e) => e.offsetHeight));
   ok("phone: no search with 5 tenants", (await go(phone.page, "/owner/rent")) && !(await phone.page.getByRole("combobox").locator("visible=true").count()));
   await phone.context.close();
 }
@@ -150,7 +155,7 @@ async function nobody(browser) {
 
 async function one(browser) {
   const { context, page } = await open(browser, "zawadi");
-  has("1 tenant: the dashboard", await text(page), ["Nobody owes rent, and nobody is waiting for your answer.", "Asha is next"]);
+  has("1 tenant: the dashboard", await text(page), ["Nobody owes rent, and nobody is waiting for your answer.", "Coming next", "Asha, "]);
   has("1 tenant: the menu", clean(await menu(page).innerText()), ["1 of 1 rented", "100%", "None is empty"]);
   has("1 tenant: rent", await go(page, "/owner/rent"), ["Nobody owes rent", "1 tenant, nothing owed", "Asha"]);
   await context.close();
@@ -161,7 +166,7 @@ async function fifty(browser) {
   has("50 tenants: the dashboard", await text(page), ["6 tenants owe 3,210,000, and 4 people are waiting for your answer."]);
   has("50 tenants: the menu", clean(await menu(page).innerText()), ["50 of 53 rented", "94%", "3 are empty", "6"]);
   const list = await go(page, "/owner/rent");
-  has("50 tenants: rent", list, ["10 tenants need you", "6 of 50 owe TZS 3,210,000 in all, and 4 payments wait for your answer.", "28 days late", "40 tenants paid, nothing to do", "6 single houses"]);
+  has("50 tenants: rent", list, ["10 tenants need you", "6 of 50 owe TZS 3,210,000 in all, and 4 payments wait for your answer.", "28 days late", "40 tenants paid, nothing to do", "6 single houses", "Coming next"], ["already sent"]);
   const late = [...list.matchAll(/(\d+) days late/g)].map(([, days]) => Number(days));
   ok("50 tenants: the longest late first", late.length === 6 && late.every((days, i) => !i || days <= late[i - 1]), late);
   const boxes = page.locator("[data-boxes]").locator("visible=true").locator("li li a");

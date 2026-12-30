@@ -3,48 +3,72 @@
 import { usePathname } from "next/navigation";
 import { Suspense, use, useState, type ReactNode } from "react";
 import type { MenuFacts } from "@/lib/menu-facts";
-import type { Role } from "@/lib/person";
 import { useBallLanded } from "./ball-waits";
 import { BallLandsHere } from "./log-in-button";
 import { LateNumber, Menu, type MenuItem } from "./menu";
 import { NewestFacts } from "./menu-news";
-import { AccountLink, MenuLogo, RentedCard } from "./owner-menu";
+import { AccountLink, MenuLogo, OwnerCard, RentedCard } from "./owner-menu";
 import { TopBar } from "./top-bar";
 
-const menus: Record<"tenant" | "visitor", { look: "side" | "top"; items: MenuItem[] }> = {
-  tenant: {
-    look: "side",
-    items: [
-      { label: "My rent", icon: "rent", href: "/tenant" },
-      { label: "Contract", icon: "doc", href: "/tenant/contract" },
-      { label: "Homes", icon: "home", href: "/tenant/homes" },
-      { label: "Account", icon: "user", href: "/tenant/account" },
-    ],
-  },
-  visitor: {
-    look: "top",
-    items: [
-      { label: "Homes", icon: "home", href: "/" }, // the short front page, until step 7
-      { label: "My rent", icon: "rent", href: "/log-in" },
-      { label: "Account", icon: "user", href: "/account" },
-    ],
-  },
-};
+const visitorItems: MenuItem[] = [
+  { label: "Homes", icon: "home", href: "/" }, // the short front page, until step 7
+  { label: "My rent", icon: "rent", href: "/log-in" },
+  { label: "Account", icon: "user", href: "/account" },
+];
 
 const page = "mx-auto flex max-w-[560px] flex-col gap-4 px-4 pt-8 pb-28 sm:max-w-[820px] sm:px-6 lg:pb-12";
 
 /** The menu and the space around a page. It hides nothing: each page checks the person itself. */
-export function Area({ who, children }: { who: Exclude<Role, "owner"> | "visitor"; children: ReactNode }) {
+export function VisitorArea({ children }: { children: ReactNode }) {
   const path = usePathname();
   useBallLanded();
-  const { look, items } = menus[who];
-  const active = items.find((item) => item.href === path)?.label ?? items[0].label;
-
+  const active = visitorItems.find((item) => item.href === path)?.label ?? visitorItems[0].label;
   return (
-    <div className={look === "side" ? "lg:pl-[228px]" : "lg:pt-[82px]"}>
-      {who !== "visitor" && <BallLandsHere />}
-      <Menu look={look} items={items} active={active} />
+    <div className="lg:pt-[82px]">
+      <Menu look="top" items={visitorItems} active={active} />
       <main className={`${page} lg:max-w-[1072px] lg:px-4 lg:pt-10`}>{children}</main>
+    </div>
+  );
+}
+
+const tenantItems: MenuItem[] = [
+  { label: "My rent", icon: "rent", href: "/tenant", group: "Your home" },
+  { label: "My home", icon: "key", href: "/tenant/my-home", only: "side" },
+  { label: "Contract", icon: "doc", href: "/tenant/contract" },
+  { label: "Homes", icon: "home", href: "/tenant/homes", group: "Look around" },
+  { label: "Account", icon: "user", href: "/tenant/account", only: "bottom" },
+];
+
+type Owner = { name: string; phone: string | null } | null;
+const ReadOwner = ({ owner }: { owner: Promise<Owner> }) => {
+  const found = use(owner);
+  return found && <OwnerCard owner={found} />;
+};
+
+export function TenantArea({ name, owner, children }: { name: string; owner: Promise<Owner>; children: ReactNode }) {
+  const path = usePathname();
+  useBallLanded();
+  // Payments and receipts belong to My rent. On a phone, My home opens from there too.
+  const active = tenantItems.find((item) => item.href === path)?.label ?? "My rent";
+  return (
+    <div className="lg:pl-[228px] xl:pl-[264px]">
+      <BallLandsHere />
+      <Menu
+        look="side"
+        items={tenantItems}
+        active={active}
+        activeAtBottom={active === "My home" ? "My rent" : active}
+        top={<MenuLogo />}
+        end={
+          <>
+            <Suspense fallback={null}>
+              <ReadOwner owner={owner} />
+            </Suspense>
+            <AccountLink name={name} on={active === "Account"} href="/tenant/account" words="Tenant account" />
+          </>
+        }
+      />
+      <main className={`${page} lg:max-w-[1180px] lg:pt-4`}>{children}</main>
     </div>
   );
 }
@@ -102,7 +126,7 @@ export function OwnerArea({ name, facts, children }: { name: string; facts: Prom
           end={
             <>
               {show((facts) => facts && <RentedCard {...facts} />)}
-              <AccountLink name={name} on={active === "Account"} />
+              <AccountLink name={name} on={active === "Account"} href="/owner/account" words="Owner account" />
             </>
           }
         />

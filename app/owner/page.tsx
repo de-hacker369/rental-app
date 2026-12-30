@@ -8,7 +8,7 @@ import { PageTitle } from "@/components/page-title";
 import { ProfitCard } from "@/components/profit-card";
 import { RentCard } from "@/components/rent-card";
 import { peopleWaiting, WaitingCard } from "@/components/waiting-card";
-import { nextToPay } from "@/lib/coming-next";
+import { comingNext } from "@/lib/coming-next";
 import { needsMeFirst } from "@/lib/home-words";
 import { getHomes, rentRows, totals } from "@/lib/homes";
 import { menuFacts } from "@/lib/menu-news";
@@ -61,6 +61,8 @@ export default async function Dashboard() {
   const first = needsMeFirst(homes);
   const photo = first.find(({ photos }) => photos.length)?.photos[0];
   const rows = rentRows(homes);
+  // The next 3 rents or contract ends. A payment that is already sent is under "Waiting for you".
+  const next = comingNext([...rows.owes, ...rows.confirm, ...rows.paid, ...rows.soon], today(), { withoutSent: true }).slice(0, 3);
   const news = <News owing={rows.owes} people={peopleWaiting(homes)} />;
 
   return (
@@ -99,7 +101,7 @@ export default async function Dashboard() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-[1fr_1.25fr_1.1fr]">
-        <RentCard month={monthName(today())} collected={collected} toConfirm={toConfirm} owed={owed} next={nextToPay(rows.paid)} />
+        <RentCard month={monthName(today())} collected={collected} toConfirm={toConfirm} owed={owed} next={next} />
         <ProfitCard money={moneyFigures(moneyHomes, 6, today())} className="sm:col-start-2 sm:row-span-2 sm:row-start-1 lg:row-span-1" />
         <div className="lg:col-span-2 xl:col-span-1 xl:*:h-full">
           <WaitingCard homes={homes} />

@@ -66,7 +66,7 @@ async function rentList(browser) {
   await page.getByRole("link", { name: /^Rent/ }).click();
   await page.getByRole("heading", { name: "Who still owes rent" }).waitFor();
   const words = await text(page);
-  ok("Rent list: the order", order(words, ["Owes rent", "Baraka", "To confirm", "Rehema", "Paid, nothing owed", "Asha", "Juma", "Neema"]), words);
+  ok("Rent list: the order", order(words, ["Owes rent", "Baraka", "To confirm", "Rehema", "Paid, nothing owed", "Juma", "Neema", "Asha"]), words);
   for (const word of ["1 tenant of 5, TZS 450,000 in all", "Owes 450,000", "Paid until 30 November 2026, 28 days late", "450,000 to confirm", "Paid until 31 December 2026", "Paid until 31 May 2027", "Paid until 31 January 2027"])
     ok(`Rent list: ${word}`, words.includes(word), words);
 

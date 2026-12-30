@@ -22,13 +22,14 @@ const names = {
 };
 /** Who looks at which pages. Each line has its own browser window, so they go at the same time. */
 const pages = [
-  ["visitor", ["/", "/pieces", "/pieces?view=visitor", "/log-in", "/forgot-password", "/new-password", "/account"]],
+  ["visitor", ["/", "/pieces", "/pieces?view=visitor", "/log-in", "/forgot-password", "/new-password", "/account", "/not-a-page"]],
   ["owner", ["/owner", "/owner/homes", `/owner/homes/${home(3)}`, `/owner/homes/${home(4)}`, `/owner/homes/${home(1)}`, "/owner/homes/new", "/owner/homes/new?step=2", "/owner/rent", "/owner/contracts", "/owner/account"]],
   ["owner", [waiting, `${waiting}/not-received`, `/owner/payments/${confirmed}`, `/owner/payments/${confirmed}/correct`, `/owner/payments/${confirmed}/settled`, `/owner/tenants/${rehema}`]],
   ["owner", ["/owner/money", "/owner/money?months=12", `/owner/money/${home(3)}`, `/owner/money/${home(1)}?months=12`, `/owner/money/cost?home=${home(3)}`, `/owner/money/cost/${cost}`]],
   ["owner", [edit(3), edit(4), `${edit(3)}/details`, `${edit(4)}/photos`, `${edit(3)}/rooms/new`, `${edit(3)}/rooms/${rented}`, `${edit(4)}/rooms/${empty}`]],
-  ["baraka", ["/tenant", "/tenant/pay", "/tenant/contract", "/tenant/homes", "/tenant/account"]],
-  ["juma", ["/tenant"]],
+  ["baraka", ["/tenant", "/tenant/my-home", "/tenant/pay", "/tenant/contract", "/tenant/homes", "/tenant/account"]],
+  ["juma", ["/tenant", "/tenant/my-home"]],
+  ["joyce", ["/tenant", "/tenant/my-home"]],
   ["neema", ["/tenant?paid", `/tenant?saved=${neemas}`, `/tenant/payments/${neemas}`]],
 ];
 
@@ -49,6 +50,16 @@ async function every(browser, who, paths, theme, address) {
   for (const path of paths) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(U + path, { waitUntil: "networkidle" });
+    if (path === "/not-a-page") page.errors = page.errors.filter((words) => !words.includes("404")); // the browser reports the page itself
+    // In the app on the home screen there is no address bar: a page is in the menu, or it has its own way on.
+    const way = await page.evaluate(() => {
+      const shown = (e) => e.getClientRects().length > 0;
+      const menu = [...document.querySelectorAll("nav[aria-label='Main menu'] a")].filter(shown).some((a) => a.pathname === location.pathname);
+      return menu || [...document.querySelectorAll("a, button")].filter(shown).some((e) => /^(Back|Go to the start|Log in$)/.test((e.getAttribute("aria-label") ?? e.textContent).trim()));
+    });
+    if (!path.startsWith("/pieces")) ok(`${path}, ${theme}: a way back without the address bar`, way);
+    const steps = await page.evaluate(() => document.body.innerText.match(/\bstep ([3-9]|1\d)\b/gi));
+    ok(`${path}, ${theme}: no numbers of our plan`, !steps, steps);
     for (const width of widths) {
       await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
       await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));

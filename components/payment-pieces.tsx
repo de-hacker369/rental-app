@@ -6,13 +6,13 @@ import { fullDate, money } from "@/lib/words";
 import { Card } from "./cards";
 import { Icon } from "./icons";
 
-/** Opens the photo in a new tab. The link behind it works for 1 minute, only for this tenant and this owner. */
-export function ReceiptPhotoLink({ id }: { id: string }) {
+/** Opens a page of its own, with a way back. In the app on the home screen, a new tab would have no log in. */
+export function ReceiptPhotoLink({ href }: { href: string }) {
   return (
-    <a href={`/receipts/${id}`} target="_blank" rel="noopener noreferrer" className="press flex min-h-11 w-fit items-center gap-2 text-[17px] font-semibold text-accent">
+    <Link href={href} className="press flex min-h-11 w-fit items-center gap-2 text-[17px] font-semibold text-accent">
       <Icon name="camera" />
       <span className="pt-1">See receipt photo</span>
-    </a>
+    </Link>
   );
 }
 

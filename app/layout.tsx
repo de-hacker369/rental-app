@@ -15,6 +15,8 @@ export const metadata: Metadata = {
   title: { default: "Prime Rentals", template: "%s | Prime Rentals" },
   description: "Where Comfort Meets Home. A demo that runs on fake data.",
   icons: { icon: { url: "/brand/app-icon-small.svg", type: "image/svg+xml" }, apple: "/brand/app-icon-180.png" },
+  // Full screen from the home screen of an iPhone. Android reads app/manifest.ts.
+  appleWebApp: { capable: true, title: "Prime Rentals", statusBarStyle: "default" },
   // Keep the demo out of search engines until it is made public in step 12.
   robots: { index: false, follow: false },
 };

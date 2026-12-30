@@ -69,7 +69,7 @@ export function Menu({ look, items, active, activeAtBottom = active, top, end, k
               aria-current={on ? "page" : onAtBottom ? "true" : undefined}
               className={`press relative flex h-full flex-col items-center justify-center gap-1 rounded-[17px] text-sm leading-4 sm:flex-row sm:gap-2.5 sm:text-[17px] lg:h-12 ${style.link} ${on ? style.on : style.off} ${onAtBottom === on ? "" : onAtBottom ? "max-lg:bg-white/12 max-lg:font-semibold max-lg:text-white" : "max-lg:bg-transparent"}`}
             >
-              <span className={on || onAtBottom ? style.iconOn : ""}>
+              <span className={on ? style.iconOn : onAtBottom ? "max-lg:text-aqua" : ""}>
                 <Icon name={icon} />
               </span>
               <span className="sm:pt-1">{label}</span>

@@ -159,6 +159,8 @@ export type RentDetails = RentStatus & {
   partPaid: boolean;
   /** Six rent months for the month strip. It starts at this month, or at the first one that is owed. */
   months: RentMonth[];
+  /** The 12 rent months of this contract year, and how much of its rent is confirmed. */
+  year: { months: RentMonth[]; paid: number; total: number };
 };
 
 /** Everything a screen shows about one tenant's rent. */
@@ -171,6 +173,15 @@ export function rentDetails(tenancy: Tenancy, payments: Payment[], today: Calend
   const period = rent * monthsPerPayment;
   const periodsPaid = Math.floor(paid / period);
   const first = status.owed > 0 ? Math.min(thisMonth, monthsPaid) : thisMonth;
+  const yearStart = Math.floor(thisMonth / 12) * 12;
+  const monthsFrom = (from: number, length: number) =>
+    Array.from({ length }, (_, i): RentMonth => {
+      const month = from + i;
+      return {
+        start: toDate(monthStart(start, month)),
+        status: month < monthsPaid ? "paid" : month < monthsSent ? "confirm" : month < monthsDue ? "owed" : "later",
+      };
+    });
 
   return {
     ...status,
@@ -183,13 +194,8 @@ export function rentDetails(tenancy: Tenancy, payments: Payment[], today: Calend
     movesIn: toDayNumber(start) > now ? start : null,
     toConfirm,
     partPaid: status.owed > 0 && paid % period !== 0,
-    months: Array.from({ length: 6 }, (_, i) => {
-      const month = first + i;
-      return {
-        start: toDate(monthStart(start, month)),
-        status: month < monthsPaid ? "paid" : month < monthsSent ? "confirm" : month < monthsDue ? "owed" : "later",
-      };
-    }),
+    months: monthsFrom(first, 6),
+    year: { months: monthsFrom(yearStart, 12), paid: Math.min(12 * rent, Math.max(0, paid - yearStart * rent)), total: 12 * rent },
   };
 }
 

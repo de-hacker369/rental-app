@@ -66,7 +66,7 @@ async function story(browser) {
   const owner = o.page, tenant = t.page;
 
   // What each side sees while the payment waits.
-  has("tenant, waiting", await go(tenant, "/tenant"), ["Welcome home, Rehema", "Room 3, Sinza Rooms", "2 days left", "31 December 2026", "TZS 450,000", "1 January 2027", "Payment sent, waiting for the owner", "January to March", "Waiting for the owner", "October to December", "See receipt"], ["Add a payment"]);
+  has("tenant, waiting", await go(tenant, "/tenant"), ["Welcome home, Rehema", "Room 3, Sinza Rooms", "2 days left", "31 December 2026", "Your payment is on its way", "You sent 450,000", "Paid on 29 December, for January to March", "Amina checks it", "You get your receipt", "Then you are paid until 31 March 2027", "January to March", "Waiting for the owner", "October to December", "See receipt"], ["Add a payment"]);
   await picture(tenant, "rent-waiting");
   has("tenant, no second payment while one waits", await go(tenant, "/tenant/pay"), ["It waits for the owner"], ["How did you pay"]);
   has("owner, waiting", await go(owner, "/owner"), ["Rehema paid 450,000", "M-Pesa, SAMPLE-1107", "Did you receive it?", "See receipt photo", "TZS 3,600,000"]);
@@ -153,7 +153,7 @@ async function story(browser) {
   });
   await tenant.getByText("Sent to the owner").first().waitFor();
   ok("two taps send one payment", payments().filter(({ reference }) => reference === "SAMPLE-1108").length === 1);
-  await tenant.getByText("Payment sent, waiting for the owner").waitFor();
+  await tenant.getByText("Your payment is on its way").waitFor();
   const second = waiting();
   const path = sql(`select receipt_path from payments where id = '${second}'`);
 
@@ -164,11 +164,26 @@ async function story(browser) {
   const photo = Buffer.from(await (await fetch(link)).arrayBuffer());
   ok("photo: nothing hidden inside, and small", !hiddenIn(photo).length && photo.length < 2_000_000 && photo.length < big.length, [hiddenIn(photo), photo.length]);
   ok("photo: the tenant can open it", (await t.context.request.get(`${U}/receipts/${second}`, { maxRedirects: 0 })).status() === 303);
+  // The photo opens on a page of its own with a way back, also in the app on the home screen, where a new tab has no log in.
+  for (const [who, page, base] of [["tenant", tenant, `/tenant/payments/${second}`], ["owner", owner, `/owner/payments/${second}`]]) {
+    await go(page, base);
+    const link = page.getByRole("link", { name: "See receipt photo" });
+    ok(`photo page: ${who} stays in the same window`, (await link.getAttribute("target")) === null);
+    await link.click();
+    await page.waitForURL(`**${base}/photo`);
+    const image = page.getByAltText("The receipt photo that the tenant sent");
+    await image.waitFor();
+    await page.waitForFunction(() => document.querySelector("main img[src^='/receipts/']")?.naturalWidth > 0, null, { timeout: 5000 }).catch(() => {});
+    ok(`photo page: ${who} sees the photo`, await image.evaluate((e) => e.naturalWidth > 0));
+    if (who === "tenant") await picture(page, "receipt-photo");
+    await page.getByRole("link", { name: "Back" }).click();
+    await page.waitForURL(`**${base}`);
+  }
   const others = await Promise.all(["owner2", "baraka"].map((who) => open(browser, who)));
   for (const [i, who] of ["owner2", "baraka"].entries()) {
     const { context } = others[i];
     ok(`photo: ${who} cannot open it`, (await context.request.get(`${U}/receipts/${second}`, { maxRedirects: 0 })).status() === 404);
-    const paths = who === "owner2" ? [`/owner/payments/${second}`, `/owner/payments/${second}/correct`, `/owner/payments/${second}/not-received`, `/owner/tenants/${rehema}`] : [`/tenant/payments/${second}`];
+    const paths = who === "owner2" ? [`/owner/payments/${second}`, `/owner/payments/${second}/photo`, `/owner/payments/${second}/correct`, `/owner/payments/${second}/not-received`, `/owner/tenants/${rehema}`] : [`/tenant/payments/${second}`, `/tenant/payments/${second}/photo`];
     for (const page of paths) {
       const answer = await (await context.request.get(U + page)).text();
       ok(`${who} gets nothing from ${page.replace(/[0-9a-f-]{36}/, "id")}`, !answer.includes("SAMPLE-1108") && !answer.includes("Rehema"));
@@ -282,7 +297,7 @@ async function story(browser) {
   await tenant.getByText("Sent to the owner").first().waitFor();
   ok("lost answer: trying again makes no second payment", payments().filter(({ reference }) => reference === "CASH-TEST").length === 1);
   tenant.errors.length = 0;
-  await tenant.getByText("Payment sent, waiting for the owner").waitFor();
+  await tenant.getByText("Your payment is on its way").waitFor();
   ok("no errors at the end", !owner.errors.length, owner.errors);
   await Promise.all([o.context.close(), t.context.close()]);
 }
@@ -336,12 +351,12 @@ async function lostPayments(browser) {
     await watchFor(page, "Sent to the owner");
     await send("Try again");
     if (detail === "nothing") {
-      await page.getByText("Payment sent, waiting for the owner").waitFor();
+      await page.getByText("Your payment is on its way").waitFor();
       ok("lost answer, nothing changed: it says sent", (await page.evaluate(() => window.seen)) && page.url() === `${U}/tenant`, page.url());
     } else {
       await page.waitForURL(`${U}/tenant?saved=${before.id}`);
       await page.getByText("Your first payment was already sent").waitFor();
-      has(`lost answer, ${detail} changed: My rent shows what is saved`, await text(page), ["Your first payment was already sent: TZS 450,000, M-Pesa, LOST-1, paid on 29 December 2026.", "Your later changes were not sent.", "Payment sent, waiting for the owner"]);
+      has(`lost answer, ${detail} changed: My rent shows what is saved`, await text(page), ["Your first payment was already sent: TZS 450,000, M-Pesa, LOST-1, paid on 29 December 2026.", "Your later changes were not sent.", "Your payment is on its way"]);
       ok(`lost answer, ${detail} changed: it never says sent`, !(await page.evaluate(() => window.seen)));
     }
     if (detail === "amount") await picture(page, "first-saved");

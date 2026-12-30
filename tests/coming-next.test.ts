@@ -1,9 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { comingNext, nextToPay } from "../lib/coming-next";
+import { comingNext } from "../lib/coming-next";
 import type { RentRow } from "../lib/homes";
 import { findIn } from "../lib/menu-facts";
 import { calendarMonths, rentDetails, rentGroup, type Payment } from "../lib/rent";
 import { scale } from "../lib/graph";
+import { callLink, whatsAppNumber } from "../lib/phone";
 import { greeting } from "../lib/today";
 
 const today = "2026-12-29";
@@ -35,11 +36,9 @@ describe("Coming next", () => {
     expect(comingNext([row("Baraka", "2026-09-01", "2027-08-31", 3)], today)).toEqual([]);
     expect(comingNext([row("Baraka", "2025-12-01", "2026-11-30", 12)], today)).toMatchObject([{ title: "Contract ended", words: "Baraka, Kigamboni House." }]);
   });
-  test("who pays next", () => {
-    const [juma, neema, asha] = [row("Juma", "2026-02-01", "2027-01-31", 12), row("Neema", "2026-11-01", "2027-10-31", 3), row("Asha", "2026-12-01", "2027-11-30", 6)];
-    expect(nextToPay([asha, juma, neema])).toEqual({ count: 2, title: "Juma and Neema are next", words: "Paid until 31 January" });
-    expect(nextToPay([asha])?.title).toBe("Asha is next");
-    expect(nextToPay([])).toBeNull();
+  test("rent that is already sent can be left out", () => {
+    const items = comingNext([row("Asha", "2026-12-01", "2027-11-30", 6), row("Rehema", "2026-10-01", "2027-09-30", 3, 3)], today, { withoutSent: true });
+    expect(items.map(({ who }) => who)).toEqual(["Asha, Kigamboni House"]);
   });
 });
 
@@ -81,4 +80,26 @@ test("the greeting follows the clock in Dar es Salaam", () => {
   expect(greeting(new Date("2026-12-29T03:00:00Z"))).toBe("Good morning");
   expect(greeting(new Date("2026-12-29T10:00:00Z"))).toBe("Good afternoon");
   expect(greeting(new Date("2026-12-29T17:00:00Z"))).toBe("Good evening");
+});
+
+describe("the contract year of a tenant", () => {
+  const pay = (id: string, amount: number, status: Payment["status"] = "confirmed"): Payment => ({ id, amount, status, paidOn: today });
+  const year = (start: string, payments: Payment[]) => rentDetails({ start, rent: 100, monthsPerPayment: 3 }, payments, today).year;
+  test("12 months from the first day, with what is paid and to confirm", () => {
+    const { months, paid, total } = year("2026-10-01", [pay("a", 300), pay("b", 300, "waiting")]);
+    expect(months.map(({ status }) => status)).toEqual([...Array(3).fill("paid"), ...Array(3).fill("confirm"), ...Array(6).fill("later")]);
+    expect([months[0].start, months[11].start, paid, total]).toEqual(["2026-10-01", "2027-09-01", 300, 1200]);
+  });
+  test("the second year starts again, and money for the first year does not count in it", () => {
+    const { months, paid } = year("2025-11-01", [pay("a", 1200), pay("b", 300)]);
+    expect([months[0].start, months[0].status, months[3].status, paid]).toEqual(["2026-11-01", "paid", "later", 300]);
+  });
+  test("money for the next year never makes it more than full", () => {
+    expect(year("2026-10-01", [pay("a", 1500)]).paid).toBe(1200);
+  });
+});
+
+test("a phone number for WhatsApp", () => {
+  expect(["0700 000 001", "+255 700 000 001", "255700000001", "700 000 001", "00255 700 000 001"].map(whatsAppNumber)).toEqual(Array(5).fill("255700000001"));
+  expect(callLink("+255 700 000 001")).toBe("tel:+255700000001");
 });

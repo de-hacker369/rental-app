@@ -1,10 +1,9 @@
 import Link from "next/link";
-import type { nextToPay } from "@/lib/coming-next";
-import { money } from "@/lib/words";
+import type { NextItem } from "@/lib/coming-next";
+import { money, shortDate } from "@/lib/words";
 import { Card } from "./cards";
-import { Icon } from "./icons";
 
-type RentCardProps = { month: string; collected: number; toConfirm: number; owed: number; next: ReturnType<typeof nextToPay> };
+type RentCardProps = { month: string; collected: number; toConfirm: number; owed: number; next: NextItem[] };
 
 /** Rent collected this month, first and biggest, then what is to confirm and still owed. */
 export function RentCard({ month, collected, toConfirm, owed, next }: RentCardProps) {
@@ -40,17 +39,23 @@ export function RentCard({ month, collected, toConfirm, owed, next }: RentCardPr
           </div>
         ))}
       </dl>
-      {next && (
-        <Link href="/owner/rent" className="press mt-auto hidden items-center gap-3 rounded-[18px] bg-page px-3.5 py-3 lg:flex">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-card pt-1 text-[17px] leading-none font-semibold text-accent">{next.count}</span>
-          <span className="min-w-0 grow">
-            <span className="block text-balance text-[17px] leading-[22px] font-semibold">{next.title}</span>
-            <span className="block text-[15px] leading-5 text-soft">{next.words}</span>
-          </span>
-          <span className="text-accent">
-            <Icon name="next" />
-          </span>
-        </Link>
+      {next.length > 0 && (
+        <div className="hidden grow flex-col pt-3 lg:flex">
+          <h3 className="pb-1 text-[17px] leading-6 font-semibold">Coming next</h3>
+          <ul className="flex grow flex-col divide-y divide-line border-t border-line">
+            {next.map(({ id, on, title, who, href }) => (
+              <li key={id} className="flex grow">
+                <Link href={href} className="press flex min-h-14 grow items-center justify-between gap-3 py-2">
+                  <span className="min-w-0">
+                    <span className="block text-[17px] leading-[22px] font-semibold">{title}</span>
+                    <span className="block text-[15px] leading-5 text-soft">{who}</span>
+                  </span>
+                  <span className="shrink-0 text-[15px] leading-5 text-soft">{shortDate(on)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </Card>
   );

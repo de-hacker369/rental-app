@@ -417,3 +417,8 @@ dialog::backdrop {
     transform: none;
   }
 }
+
+/* The left edge of a photo that is smaller than its place melts into the blurred one behind it. */
+.hero-photo {
+  mask-image: linear-gradient(to right, transparent, black 90px);
+}

@@ -62,7 +62,7 @@ export function WaitingCard({ homes }: { homes: Home[] }) {
               ) : (
                 <div className="pb-3.5">
                   <Row {...words} words={`${words.words}. Did you receive it?`}>
-                    {hasPhoto && <ReceiptPhotoLink id={id} />}
+                    {hasPhoto && <ReceiptPhotoLink href={`/owner/payments/${id}/photo`} />}
                   </Row>
                   <AnswerButtons id={id} tenant={tenant} amount={amount} />
                 </div>
@@ -83,7 +83,7 @@ export function WaitingCard({ homes }: { homes: Home[] }) {
           </li>
         ))}
         {asks.length > MOST && <li className="py-3.5 text-[15px] leading-5 text-soft">{asks.length - MOST === 1 ? "1 more person asked" : `${asks.length - MOST} more people asked`}</li>}
-        {asks.length > 0 && <li className="py-3 text-[15px] leading-5 text-soft">You can answer visits and applications here from step 8.</li>}
+        {asks.length > 0 && <li className="py-3 text-[15px] leading-5 text-soft">Answering visits and applications: coming soon.</li>}
       </ul>
     </Card>
   );

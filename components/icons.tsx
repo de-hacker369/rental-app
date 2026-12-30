@@ -1,4 +1,4 @@
-// The shapes come from the Figma file, except sun, moon, phone, search, money, open, tick, up and down, which are our own. The colour comes from the text around them.
+// The shapes come from the Figma file, except sun, moon, phone and the ones below it other than next, camera and share, which are our own. The colour comes from the text around them.
 const paths = {
   home: "M3.66667 10.0833L11 3.66667L18.3333 10.0833V18.3333H13.75V12.8333H8.25V18.3333H3.66667V10.0833Z",
   rent: "M4.58333 5.5H17.4167C18.4292 5.5 19.25 6.32081 19.25 7.33333V15.5833C19.25 16.5959 18.4292 17.4167 17.4167 17.4167H4.58333C3.57081 17.4167 2.75 16.5959 2.75 15.5833V7.33333C2.75 6.32081 3.57081 5.5 4.58333 5.5ZM2.75 10.0833H19.25",
@@ -17,6 +17,15 @@ const paths = {
   open: "M4.58333 8.25L11 14.6667L17.4167 8.25",
   tick: "M4.5 11.5L9 16L17.5 6.5",
   up: "M11 17.5V4.5M6 9.5L11 4.5L16 9.5",
+  key: "M13.2 8.8L4 18V19H7V17H9V15H11L12.6 13.4M19 7.5A4.5 4.5 0 1 1 10 7.5A4.5 4.5 0 0 1 19 7.5ZM15.4 6.6V6.7",
+  call: "M7.8 3.7L9.4 7.6L7.6 9.2C8.5 11.2 10.4 13.2 12.7 14.3L14.4 12.6L18.3 14.2V17.2C18.3 17.9 17.7 18.4 17 18.3C10 17.7 4.3 12 3.7 5C3.6 4.3 4.1 3.7 4.8 3.7H7.8Z",
+  chat: "M11 3.2A7.8 7.8 0 1 1 7.3 17.9L3.4 18.8L4.4 15.1A7.8 7.8 0 0 1 11 3.2Z",
+  water: "M11 2.9C13.6 6 16.3 9 16.3 12.8A5.3 5.3 0 0 1 5.7 12.8C5.7 9 8.4 6 11 2.9Z",
+  power: "M12.2 2.8L5 12.4H10.4L9.8 19.2L17 9.6H11.6L12.2 2.8Z",
+  fence: "M3.5 18.5V7.5L6 4.5L8.5 7.5V18.5M8.5 7.5L11 4.5L13.5 7.5V18.5M13.5 7.5L16 4.5L18.5 7.5V18.5M3.5 11H18.5M3.5 15H18.5",
+  bed: "M3 5.5V17.5M3 14.5H19V17.5M19 14.5V11.5A2 2 0 0 0 17 9.5H9.5V14.5M6.3 11.2V11.3",
+  car: "M4 11.5L5.6 6.8H16.4L18 11.5M4 11.5H18V16H4V11.5ZM6 16V18M16 16V18M7 13.8H7.1M15 13.8H15.1",
+  pin: "M11 19.3C8 15.8 5.2 12.6 5.2 8.9A5.8 5.8 0 0 1 16.8 8.9C16.8 12.6 14 15.8 11 19.3ZM13 9A2 2 0 1 1 9 9A2 2 0 0 1 13 9Z",
   down: "M11 4.5V17.5M6 12.5L11 17.5L16 12.5",
 } as const;
 

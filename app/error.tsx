@@ -11,6 +11,9 @@ export default function ErrorPage() {
       <Card className="flex flex-col gap-4">
         <p className="text-[17px] leading-[23px]">Check your internet, then try again. If it stays broken, wait a few minutes.</p>
         <Button onClick={() => location.reload()}>Try again</Button>
+        <Button look="second" onClick={() => location.assign("/log-in")}>
+          Go to the start
+        </Button>
       </Card>
     </main>
   );

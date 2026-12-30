@@ -178,7 +178,7 @@ export function totals(homes: Home[]) {
 
 export type RentRow = Tenant & { homeId: string; homeName: string; place: string };
 
-/** The Rent list: who is late longest first, then to confirm, then paid, then who moves in later. */
+/** The Rent list: who is late longest first, then to confirm, then paid (who runs out first), then who moves in later. */
 export function rentRows(homes: Home[]): Record<RentGroup, RentRow[]> {
   const rows = homes.flatMap((home) =>
     home.units.flatMap(({ name, tenant, past }) =>
@@ -195,7 +195,8 @@ export function rentRows(homes: Home[]): Record<RentGroup, RentRow[]> {
   return {
     owes: pick("owes").sort((a, b) => b.daysLate - a.daysLate || b.owed - a.owed || byName(a, b)),
     confirm: pick("confirm").sort((a, b) => b.toConfirm - a.toConfirm || byName(a, b)),
-    paid: pick("paid").sort(byName),
+    // Who runs out first is at the top.
+    paid: pick("paid").sort((a, b) => (a.paidUntil ?? "").localeCompare(b.paidUntil ?? "") || byName(a, b)),
     soon: pick("soon").sort((a, b) => (a.movesIn ?? "").localeCompare(b.movesIn ?? "") || byName(a, b)),
   };
 }

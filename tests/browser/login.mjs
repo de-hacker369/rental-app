@@ -251,7 +251,7 @@ async function resetLink(browser) {
   await again.fill(`${password}-new`);
   await save.click();
   await gmail.page.waitForURL("**/tenant");
-  ok("saved, and logged in as the right person", (await gmail.page.locator("h1").innerText()).replace(/\s/g, " ").toLowerCase() === "welcome home, rehema");
+  ok("saved, and logged in as the right person", (await gmail.page.locator("h1").locator("visible=true").innerText()).replace(/\s/g, " ").toLowerCase() === "welcome home, rehema");
   ok("the tokens are forgotten after saving", (await gmail.page.evaluate(() => sessionStorage.getItem("reset-link"))) === null);
 
   const others = await ask("/tenant", oldLogin);

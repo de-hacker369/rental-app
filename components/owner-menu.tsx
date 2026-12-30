@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { MenuFacts } from "@/lib/menu-facts";
+import { callLink, whatsAppLink } from "@/lib/phone";
 import { firstName } from "@/lib/words";
 import { Icon } from "./icons";
 import { LetterCircle } from "./letter-circle";
@@ -45,15 +46,38 @@ export function RentedCard({ units, rented, empty }: MenuFacts) {
   );
 }
 
-export function AccountLink({ name, on }: { name: string; on: boolean }) {
+export function AccountLink({ name, on, href, words }: { name: string; on: boolean; href: string; words: string }) {
   return (
-    <Link href="/owner/account" aria-current={on ? "page" : undefined} className={`press mt-2 flex min-h-14 items-center gap-2.5 rounded-[15px] px-1.5 py-1.5 xl:gap-3 xl:px-2 text-white ${on ? "bg-white/12" : ""}`}>
+    <Link href={href} aria-current={on ? "page" : undefined} className={`press mt-2 flex min-h-14 items-center gap-2.5 rounded-[15px] px-1.5 py-1.5 xl:gap-3 xl:px-2 text-white ${on ? "bg-white/12" : ""}`}>
       <LetterCircle name={name} look="menu" />
       <span className="min-w-0 grow">
         <span className="block truncate text-base leading-[21px] font-medium">{firstName(name)}</span>
-        <span className="block text-[15px] leading-5 whitespace-nowrap text-white/75">Owner account</span>
+        <span className="block text-[15px] leading-5 whitespace-nowrap text-white/75">{words}</span>
       </span>
       <Icon name="next" />
     </Link>
+  );
+}
+
+/** The tenant's owner, with Call and WhatsApp. After moving out there is no phone number, so no buttons. */
+export function OwnerCard({ owner }: { owner: { name: string; phone: string | null } }) {
+  const button = "press flex min-h-11 grow items-center justify-center gap-1.5 rounded-[13px] bg-white/12 px-1.5 text-[15px] font-medium";
+  return (
+    <div className="rounded-[15px] bg-white/8 px-3.5 pt-3 pb-3.5 text-white">
+      <p className="text-[15px] leading-5 text-white/75">Your owner</p>
+      <p className="truncate text-[17px] leading-6 font-medium">{firstName(owner.name)}</p>
+      {owner.phone && (
+        <div className="flex flex-col gap-2 pt-2.5 xl:flex-row">
+          <a href={callLink(owner.phone)} className={button}>
+            <Icon name="call" />
+            <span className="pt-1">Call</span>
+          </a>
+          <a href={whatsAppLink(owner.phone)} target="_blank" rel="noopener noreferrer" className={button}>
+            <Icon name="chat" />
+            <span className="pt-1">WhatsApp</span>
+          </a>
+        </div>
+      )}
+    </div>
   );
 }

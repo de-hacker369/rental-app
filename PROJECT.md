@@ -46,7 +46,13 @@ Other apps already track rent. Ours has to win on being simple and good to look 
 
 Belmont added 6, 7 and 9 on 29 December 2026. This list is closed again. New ideas go in Later.
 
+## Version 1 has one owner
+
+Decided by Belmont on 30 December 2026: version 1 has one owner, his homes, his tenants and visitors. More owners and a super admin are in Later. The rules in the database that separate owners stay, and the tests keep checking them with a second fake owner.
+
 ## Later
+
+More owners, each with their own homes, and a super admin who looks after all of them (added 30 December 2026).
 
 Saved homes, asking to renew a contract, repairs, caretaker login, automatic reminders, online payments, chat, SMS login, electronic doors, exporting the figures, a short opening animation with our houses, Google and Apple log in.
 
@@ -70,7 +76,7 @@ Final design, approved 29 December 2026: https://www.figma.com/design/AUWLaR0qpo
 
 - Public (9): welcome, homes to rent, home details, photos full screen, request a viewing, request sent, viewing accepted, viewing declined, apply.
 - Owner (12): dashboard, Sinza Rooms, payment not received, payment confirmed, empty home and invite, viewing request, application, contracts, contract, add a property (2 steps), account.
-- Tenant (7): my rent, record a payment, my rent with a payment sent, my rent with a payment not received, receipt, my contract, account.
+- Tenant (7, and "My home", which is not in Figma): my rent, record a payment, my rent with a payment sent, my rent with a payment not received, receipt, my contract, account.
 - Log in (4): log in, forgot password, email sent, new password.
 - State (4): no homes found, homes could not load, no payments yet, payment not sent.
 
@@ -95,7 +101,8 @@ The welcome page on a computer (step 7):
 
 - One wide house photo fills the screen, with the light glass menu on top of it.
 - The title, one short line, the search and one main button, "Find a home", line up on the left inside the dark glass card. The house stays visible.
-- "I own property" and "I have an invite link" stay smaller.
+- "I have an invite link" stays smaller. "I own property" and "List your home" are hidden, because version 1 has one owner.
+- Rooms of one property with the same price show as one card on the public list, such as "9 rooms free, 125,000 each".
 - No statistics, reviews or decoration lines.
 - The phone version stays as in Figma.
 - The photo is "Library / Tegeta house wide B" in Figma, 1536 pixels wide. Belmont chose it on 30 December 2026: it is wide enough for the demo.

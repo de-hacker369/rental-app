@@ -67,7 +67,7 @@ export function PaymentToAnswer({ words, hasPhoto, ...payment }: Asked & { words
           {firstName(payment.tenant)} paid {money(payment.amount)}
         </h2>
         <p className="text-base leading-[22px] text-soft">{words}. Did you receive it?</p>
-        {hasPhoto && <ReceiptPhotoLink id={payment.id} />}
+        {hasPhoto && <ReceiptPhotoLink href={`/owner/payments/${payment.id}/photo`} />}
       </div>
       <AnswerButtons {...payment} />
     </Card>

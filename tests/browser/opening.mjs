@@ -244,7 +244,7 @@ async function still(browser) {
   ok("[old browser] has no View Transitions in this test", await old.page.evaluate(() => !document.startViewTransition));
   await send(old.page, "neema");
   await old.page.waitForURL("**/tenant");
-  await old.page.getByText("Welcome home").waitFor();
+  await old.page.getByText("Welcome home").locator("visible=true").waitFor();
   ok("[old browser] the page opens normally", !old.page.errors.length, old.page.errors);
   await Promise.all([reduced.context.close(), old.context.close()]);
 }

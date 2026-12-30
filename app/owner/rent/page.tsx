@@ -69,7 +69,7 @@ export default async function Rent() {
   const everyone = [...rows.owes, ...rows.confirm, ...rows.paid, ...rows.soon];
   const all = everyone.length;
   const amount = <strong className="font-semibold text-ink">TZS {money(owed)}</strong>;
-  const next = <ComingNext items={comingNext(everyone, today())} />;
+  const next = <ComingNext items={comingNext(everyone, today(), { withoutSent: all > MANY })} />;
 
   if (all > MANY) {
     const need = rows.owes.length + rows.confirm.length;
