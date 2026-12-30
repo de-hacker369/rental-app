@@ -66,6 +66,9 @@ Updated 30 December 2026.
   - Money page: a comparison needs figures from the first month of the period before (covers in lib/money.ts), for the total and for each home.
 - GitHub runs npm test and the build on every push (.github/workflows/check.yml). It uses no keys, and it is free while the repository is public. A private repository on GitHub's free plan has a monthly limit of free minutes. The browser checks are not in it: they need Docker, a practice Supabase and Playwright, which is not in package.json, and take several minutes.
 
+- "Computer design" is on the branch claude/computer-design. The plan notes and Belmont's pictures are in. Nothing is built yet: docs/last-reply.md has the questions that wait for an answer.
+- GitHub's automatic test had not started on 30 December 2026: its runs stayed "queued". Check it again before trusting it.
+
 ## Running the tests
 
 - npm test: the rent calculation, the payment form, profit and costs, the connection address, removing hidden photo data, the property form and the edit forms.

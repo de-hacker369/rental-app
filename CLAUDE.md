@@ -20,6 +20,8 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (login, Postgres, file 
 - supabase/seed.sql: the fake data
 - tests: rent calculation and permission tests
 - public/photos: sample house photos
+- docs/computer-design: Belmont's pictures of the computer pages and the new phone pages. Their figures are examples
+- docs/last-reply.md and docs/pictures: the last final reply and its pictures. At the end of every step, replace both and push them. Sample data only, no keys, passwords or email addresses, because this repository is public
 - docs/step-10: the 4 pictures of the Money page, approved by Belmont
 - public/brand: the logo and app icons from Figma. Never redraw or stretch them. Use components/logo.tsx, which shows the light or dark one
 - app/pieces: every shared piece on one page, only for the browser checks

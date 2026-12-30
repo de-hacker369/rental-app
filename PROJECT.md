@@ -57,6 +57,8 @@ A clear message on My rent when the owner corrects a payment (added 30 December 
 Electronic doors must never lock a tenant out automatically over late rent. Sources read during planning say the Land Act needs a written notice of at least 30 days, and that a landlord who locks a tenant out himself can be sued or prosecuted. https://fbattorneys.co.tz/?p=12320 and https://globallawexperts.com/news/what-are-the-rights-of-tenants-in-tanzania
 - A rent record that a tenant can share, showing rent paid on time and confirmed by the owner.
 - A one-page year report for each home.
+- A map of areas for visitors.
+- "Make an offer" for the rent.
 
 ## Name and logo
 
