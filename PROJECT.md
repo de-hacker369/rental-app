@@ -55,6 +55,8 @@ Pay inside the app (added 30 December 2026): the tenant types the amount, the M-
 A clear message on My rent when the owner corrects a payment (added 30 December 2026).
 
 Electronic doors must never lock a tenant out automatically over late rent. Sources read during planning say the Land Act needs a written notice of at least 30 days, and that a landlord who locks a tenant out himself can be sued or prosecuted. https://fbattorneys.co.tz/?p=12320 and https://globallawexperts.com/news/what-are-the-rights-of-tenants-in-tanzania
+- A rent record that a tenant can share, showing rent paid on time and confirmed by the owner.
+- A one-page year report for each home.
 
 ## Name and logo
 
@@ -177,7 +179,7 @@ Money page, how it looks and works (decided by Belmont on 30 December 2026, pict
 
 - Dashboard: one line of news above the cards, and the Profit card under the rent card. The people in the news line match "Waiting for you".
 - "All your homes together": the best home is teal, the one that slowed down most is amber, the others are grey. Tapping a home lights up its line, and tapping a month shows its amounts. With more than 4 homes, the graph shows only the best, the slowest and the tapped home. The list below shows all of them.
-- Best = highest profit in the period. Slowed down most = biggest drop against the same length of time before. If no home dropped, that label is hidden.
+- Best = highest profit in the period. Slowed down most = biggest drop against the same length of time before, of the homes with figures for all of it. If no home dropped, that label is hidden.
 - The small bars of all homes use one scale, the same above and below zero.
 - 12 months fit on a 360 px phone without tiny text.
 - Deleting a cost asks "Are you sure?". A cost's date cannot be in the future. Two taps never save a cost twice, and a lost answer works like it does for payments.
@@ -186,12 +188,18 @@ Money page, how it looks and works (decided by Belmont on 30 December 2026, pict
 - A property with rooms adds up the empty months of its rooms. The reason line names the biggest causes first.
 - No rent in the period: a clear sentence and no percentage. Nothing to compare with: "No earlier figures yet". A new owner with no homes or costs sees a friendly empty page.
 
-Edit property (after step 10):
+Edit property (after step 10, screens approved by Belmont on 30 December 2026):
 
 - The owner can fix the details of a property, add a room or photos, and change the price of an empty home.
-- He can delete a property only if it has no tenancy, payment, contract or cost.
+- He can delete a property only if it has no tenancy, payment, contract or cost. The page says which records it has. "Remove this room" follows the same rule, and the last room of a property stays.
+- A home or room also stays while an application is waiting or accepted. The page says who applied, and the owner must answer first. Viewing requests are deleted with the home, and "Are you sure?" shows how many. In step 8, a visitor whose home was deleted sees "This home is no longer available" on her private link.
+- While someone lives in a home, its rent and months per payment cannot change there. The database refuses it too. For an empty home, the page warns when someone already asked to rent it at the old price. In step 8, an application saves the rent the person applied for.
+- A house and an apartment can be swapped. Neither can become "Rooms", and rooms cannot become a house, because tenancies belong to the whole home or to one room.
+- Old receipts and contracts keep the old name of a home.
+- In "Are you sure?" for deleting, Cancel is the highlighted button and has the focus.
+- Changed photos show only after saving. The file of a removed photo is deleted then.
 - A room added later has its own start day, so the Money page does not count it as empty for months before it existed.
-- The Money page compares with the period before only when the owner has figures for that whole period. Otherwise it says "No earlier figures yet".
+- The Money page compares with the period before only when the owner has figures for that whole period. Otherwise it says "No earlier figures yet". Each home follows the same rule, and "Slowed down most" counts only homes with figures for the whole earlier period. With one home there is no "Best".
 - After a lost answer, "Add a property" never says that later changes were saved.
 
 ## Data
@@ -202,9 +210,9 @@ Edit property (after step 10):
 | phone_numbers | person, phone. Kept apart so seeing a name never shows a phone number |
 | properties | owner, name, type, area, water, electricity meter, security |
 | property_locations | property, Google Maps link. Kept apart so the public list can never read it |
-| units | property, name, bedrooms, bathrooms, parking, monthly rent, months per payment, free from, on the public list or not |
+| units | property, name, bedrooms, bathrooms, parking, monthly rent, months per payment, free from, on the public list or not, the day it was added (set by the database) |
 | photos | property or unit, file, order |
-| photo_folders | the owner and folder of photos sent before their property is saved. Cleared when it is saved, or after 2 days |
+| photo_folders | the owner and folder of photos sent before their property is saved. Cleared when it is saved, or after 2 days. A deleted property's folder comes back here until its photos are gone |
 | invites | unit, token hash, expiry, used at |
 | viewings | unit, visitor's name and phone, day, time, status, private link hash |
 | applications | unit, applicant, viewing or invite, move-in date, people, status |
@@ -298,6 +306,8 @@ Profit by month, January to December 2026: 1,870,000; 1,870,000; 1,870,000; 1,87
 | Kigamboni House | 900,000 | 1,950,000 | 3,750,000 | +150,000 | 0 |
 | Sinza Rooms | 610,000 | 1,090,000 | 3,610,000 | -1,430,000 | 5 (all rooms together) |
 | Tegeta House | -750,000 | 750,000 | 3,750,000 | -2,250,000 | 3 |
+
+Change in 12 months: Sinza -1,080,000 and Tegeta -1,650,000. Mbezi (since April 2025) and Kigamboni (since February 2025) say "No earlier figures yet". The total is still down 1,180,000.
 
 Sinza costs in 6 months: 710,000 (repairs 530,000, security 180,000), 39% of its rent. Baraka's December is "not paid", not "empty".
 

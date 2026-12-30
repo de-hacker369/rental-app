@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BackLink } from "@/components/button";
+import { BackLink, ButtonLink } from "@/components/button";
 import { Card, PhotoTop } from "@/components/cards";
 import { ListSwitch } from "@/components/list-switch";
 import { MonthLegend, MonthStrip } from "@/components/month-strip";
 import { keepLastTwoTogether } from "@/components/page-title";
 import { lateWords, owesWords, paidToWords, rentWords, roomsWords } from "@/lib/home-words";
 import { getHomes, type Home, type Tenant, type Unit } from "@/lib/homes";
+import { isId } from "@/lib/payment";
 import { only } from "@/lib/person";
 import { count, fullDate, money, shortDate, shortMonth, visitDate } from "@/lib/words";
 
@@ -58,6 +59,7 @@ function EmptyCard({ unit }: { unit: Unit }) {
         <h2 className="text-[19px] leading-[26px] font-semibold">{unit.name}</h2>
         <p className="text-base leading-[26px] font-semibold">{unit.free_from ? `Empty, free from ${fullDate(unit.free_from)}` : "Empty"}</p>
       </div>
+      {unit.addedOn && <p className="-mt-3 text-[15px] leading-5 text-soft">Added {fullDate(unit.addedOn)}</p>}
       <ListSwitch unitId={unit.id} listed={unit.on_public_list} />
       {waiting.map(({ title, words }) => (
         <div key={title} className="border-t border-line pt-3">
@@ -115,10 +117,19 @@ function Facts({ home }: { home: Home }) {
   );
 }
 
-export default async function HomePage({ params }: { params: Promise<{ id: string }> }) {
+/** On a photo, so it is a white button and not a teal one. */
+const EditLink = ({ id }: { id: string }) => (
+  <Link href={`/owner/homes/${id}/edit`} className="press flex h-12 items-center rounded-[15px] bg-card px-5 pt-1 text-[17px] font-semibold text-accent">
+    Edit
+  </Link>
+);
+
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ first?: string }> };
+
+export default async function HomePage({ params, searchParams }: Props) {
   const person = await only("owner");
-  const { id } = await params;
-  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id)) notFound();
+  const [{ id }, { first }] = await Promise.all([params, searchParams]);
+  if (!isId(id)) notFound();
   const [home] = await getHomes(person.id, id);
   if (!home) notFound(); // the same answer for a home that does not exist and one of another owner
 
@@ -129,12 +140,29 @@ export default async function HomePage({ params }: { params: Promise<{ id: strin
 
   return (
     <>
-      <PhotoTop photo={photos[0]} buttons={<BackLink href="/owner" />}>
+      <PhotoTop
+        photo={photos[0]}
+        buttons={
+          <>
+            <BackLink href="/owner" />
+            <EditLink id={id} />
+          </>
+        }
+      >
         <div className="flex flex-col gap-1.5 pt-4 pb-3">
           <h1 className="font-title text-[21px] leading-[26px] font-bold break-words">{keepLastTwoTogether(title)}</h1>
           <p className="text-base leading-[22px]">{allEmpty ? `${home.name}, ${words}` : words}</p>
         </div>
       </PhotoTop>
+      {first && (
+        <Card className="flex flex-col gap-3 pb-5!">
+          <h2 className="text-[19px] leading-[26px] font-semibold">Your first try was already saved</h2>
+          <p className="text-[17px] leading-[23px] text-soft">Its answer got lost, and then you changed something. Your later changes are not saved. This page shows what is saved.</p>
+          <ButtonLink href={`/owner/homes/${id}/edit`} className="sm:max-w-[320px]">
+            Edit this property
+          </ButtonLink>
+        </Card>
+      )}
       <div className="grid items-start gap-4 sm:grid-cols-2">
         {units.map((unit) => (unit.tenant ? <TenantCard key={unit.id} tenant={unit.tenant} unit={unit} /> : <EmptyCard key={unit.id} unit={unit} />))}
         {units.flatMap((unit) => unit.past.map((tenant) => <TenantCard key={tenant.id} tenant={tenant} unit={unit} />))}

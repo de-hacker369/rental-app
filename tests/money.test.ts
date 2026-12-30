@@ -18,8 +18,8 @@ function stay(start: string, rent: number, monthsPerPayment: number, times: numb
 }
 type Stay = ReturnType<typeof stay>;
 const home = (name: string, units: [string, number, Stay[]][], costs: Cost[] = [], addedOn = "2025-01-01"): MoneyHome => ({
-  id: name, name, type: units.length > 1 ? "rooms" : "house", addedOn, costs,
-  units: units.map(([unit, rent, tenancies]) => ({ id: `${name} ${unit}`, name: unit, rent, tenancies })),
+  id: name, name, type: units.length > 1 ? "rooms" : "house", costs,
+  units: units.map(([unit, rent, tenancies]) => ({ id: `${name} ${unit}`, name: unit, rent, addedOn, tenancies })),
 });
 
 // The fake data in PROJECT.md and supabase/seed.sql.
@@ -51,6 +51,10 @@ describe("the figures in PROJECT.md", () => {
     ["12 months", twelve, 19_200_000, 2_340_000, 16_860_000, 18_040_000, 1_405_000, "2026-06", 1_870_000, 20_400_000],
   ])("%s", (_, money, rent, costs, profit, before, average, month, best, received) => {
     expect(money).toMatchObject({ rent, costs, profit, average, received, best: { month, profit: best }, change: profit - before });
+  });
+
+  test("12 months: Mbezi and Kigamboni started later than January 2025, so only the others compare", () => {
+    expect(twelve.homes.map(({ name, change }) => [name, change]).sort()).toEqual([["Kigamboni House", null], ["Mbezi House", null], ["Sinza Rooms", -1_080_000], ["Tegeta House", -1_650_000]]);
   });
 
   test("profit by month, January to December", () => {
@@ -180,6 +184,33 @@ describe("periods and empty pages", () => {
   test("nothing to compare with", () => {
     const money = moneyFigures([home("A", [["Whole house", 100_000, [stay("2026-11-01", 100_000, 3, 1)]]], [], "2026-11-01")], 3, today);
     expect(money).toMatchObject({ anything: true, change: null, slowestHome: null, bestHome: null, profit: 200_000 });
+  });
+
+  test("a room that was added later is not empty for the months before", () => {
+    const rooms = home("Rooms", [["Room 1", 100_000, [stay("2025-01-01", 100_000, 12, 2)]], ["Room 2", 100_000, []]]);
+    rooms.units[1].addedOn = "2026-12-29";
+    const figures = moneyFigures([rooms], 6, today).homes[0];
+    expect(figures).toMatchObject({ emptyMonths: 1, countedMonths: 7, emptyNow: 0 });
+    expect(figures.months.map(({ empty }) => empty.length)).toEqual([0, 0, 0, 0, 0, 1]);
+  });
+
+  test("a new owner with one earlier month has nothing to compare with yet", () => {
+    const from = (start: string) => moneyFigures([home("A", [["Whole house", 100_000, [stay(start, 100_000, 12, 2)]]], [cost("2026-12-01", 700_000)], start)], 6, today);
+    expect(from("2026-06-01")).toMatchObject({ change: null, rentChange: null, slowestHome: null, homes: [{ change: null }] });
+    expect(from("2026-02-01")).toMatchObject({ change: null, slowestHome: null });
+    // January to June are all there, also when the first tenant came in the middle of January.
+    expect(from("2026-01-15").change).not.toBeNull();
+    expect(from("2026-01-01")).toMatchObject({ change: -700_000, slowestHome: "A" });
+  });
+
+  test("a home with half of the time before cannot be the one that slowed down most", () => {
+    const old = home("Old", [["Whole house", 100_000, [stay("2025-01-01", 100_000, 12, 2)]]], [cost("2026-12-01", 10_000)]);
+    const newer = home("Newer", [["Whole house", 900_000, [stay("2026-03-01", 900_000, 3, 1)]]], [cost("2026-12-01", 5_000_000)]);
+    const money = moneyFigures([newer, old], 6, today);
+    expect(money.slowestHome).toBe("Old");
+    expect(named(money, "Newer").change).toBeNull();
+    // The owner has figures for all of the time before, so the total compares, and it counts both homes.
+    expect(money.change).toBe(money.profit - (600_000 + 2_700_000));
   });
 
   test("no home dropped, so none slowed down", () => {

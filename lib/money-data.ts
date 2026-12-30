@@ -3,19 +3,19 @@ import type { Cost, CostType, MoneyHome } from "./money";
 import { isId } from "./payment";
 import type { Payment } from "./rent";
 import { supabaseForVisitor } from "./supabase";
-import { today } from "./today";
+import { dayAdded } from "./today";
 
 type CostRow = { id: string; unit_id: string | null; type: CostType; amount: number; spent_on: string; note: string | null };
 type PropertyRow = {
   id: string;
   name: string;
   type: MoneyHome["type"];
-  created_at: string;
   costs: CostRow[];
   units: {
     id: string;
     name: string;
     monthly_rent: number;
+    created_at: string;
     tenancies: {
       start_on: string;
       monthly_rent: number;
@@ -27,27 +27,20 @@ type PropertyRow = {
 };
 
 const costColumns = "id, unit_id, type, amount, spent_on, note";
-const columns = `id, name, type, created_at, costs (${costColumns}),
-  units (id, name, monthly_rent, tenancies (start_on, monthly_rent, months_per_payment, moved_out_on, payments (id, amount, status, corrects, paid_on)))`;
+const columns = `id, name, type, costs (${costColumns}),
+  units (id, name, monthly_rent, created_at, tenancies (start_on, monthly_rent, months_per_payment, moved_out_on, payments (id, amount, status, corrects, paid_on)))`;
 
 const toCost = ({ id, unit_id, type, amount, spent_on, note }: CostRow): Cost => ({ id, unitId: unit_id, type, amount, on: spent_on, note });
-
-/** The calendar day in Dar es Salaam. Never after the demo date. */
-function dayAdded(moment: string) {
-  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Dar_es_Salaam" }).format(new Date(moment));
-  return day < today() ? day : today();
-}
 
 /** Rent and costs of one owner's homes. The database gives costs only to their owner, and "owner_id" leaves out other owners' listed homes. */
 export async function getMoneyHomes(ownerId: string): Promise<MoneyHome[]> {
   const supabase = await supabaseForVisitor();
   const { data, error } = await supabase.from("properties").select(columns).eq("owner_id", ownerId).order("name").returns<PropertyRow[]>();
   if (error) throw new Error(`Could not read the costs (${error.code})`);
-  return data.map(({ id, name, type, created_at, units, costs }) => ({
+  return data.map(({ id, name, type, units, costs }) => ({
     id,
     name,
     type,
-    addedOn: dayAdded(created_at),
     costs: costs.map(toCost),
     units: units
       .sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }))
@@ -55,6 +48,7 @@ export async function getMoneyHomes(ownerId: string): Promise<MoneyHome[]> {
         id: unit.id,
         name: unit.name,
         rent: unit.monthly_rent,
+        addedOn: dayAdded(unit.created_at),
         tenancies: unit.tenancies.map(({ start_on, monthly_rent, months_per_payment, moved_out_on, payments }) => ({
           terms: { start: start_on, rent: monthly_rent, monthsPerPayment: months_per_payment, movedOutOn: moved_out_on ?? undefined },
           payments: payments.map(({ id, amount, status, corrects, paid_on }) => ({ id, amount, status, corrects: corrects ?? undefined, paidOn: paid_on })),

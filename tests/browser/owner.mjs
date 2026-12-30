@@ -240,7 +240,7 @@ async function addProperty(browser) {
     await route.abort();
   });
   await page.getByRole("button", { name: "Save property" }).click();
-  await page.getByText("Not saved. Check your internet").waitFor();
+  await page.getByText("We could not check if this was saved").waitFor();
   await page.unroute("**/owner/homes/new*");
   const button = page.getByRole("button", { name: "Save property" });
   await page.route("**/owner/homes/new*", async (route) => {

@@ -12,9 +12,8 @@ export type MoneyHome = {
   id: string;
   name: string;
   type: "house" | "apartment" | "rooms";
-  /** The day the owner added it to the app. */
-  addedOn: CalendarDate;
-  units: { id: string; name: string; rent: number; tenancies: { terms: Tenancy; payments: Payment[] }[] }[];
+  /** "addedOn" is the day the owner added this room or home to the app. */
+  units: { id: string; name: string; rent: number; addedOn: CalendarDate; tenancies: { terms: Tenancy; payments: Payment[] }[] }[];
   costs: Cost[];
 };
 
@@ -45,7 +44,7 @@ type Sums = {
   rent: number;
   costs: number;
   profit: number;
-  /** Profit now, minus profit in the same length of time before. Null when there are no figures from before. */
+  /** Profit now, minus profit in the same length of time before. Null when the figures do not cover that whole time. */
   change: number | null;
 };
 
@@ -80,7 +79,7 @@ export type Money = Sums & {
   homes: HomeFigures[];
   /** Highest profit. Null with only one home. */
   bestHome: string | null;
-  /** Biggest drop against the period before. Null when no home dropped. */
+  /** Biggest drop against the period before, of the homes with figures for all of it. Null when no home dropped. */
   slowestHome: string | null;
   /** False for a new owner: no rent and no costs, ever. */
   anything: boolean;
@@ -137,6 +136,9 @@ const livedIn = ({ terms }: Stay, month: Month) => terms.start.slice(0, 7) <= mo
 
 const oldest = (dates: string[]) => dates.reduce((first, date) => (date < first ? date : first));
 
+/** The figures are there for all of these months: the first tenant or cost came in the first month, or earlier. */
+const covers = (records: string[], months: Month[]) => records.length > 0 && oldest(records).slice(0, 7) <= months[0];
+
 /** Adds the costs of each type, the biggest first. */
 function byType(costs: Cost[]) {
   const sums = new Map<CostType, number>();
@@ -151,11 +153,11 @@ function homeFigures(home: MoneyHome, period: Period, today: CalendarDate) {
   const stays = units.flatMap(({ tenancies }) => tenancies);
   const records = [...stays.map(({ terms }) => terms.start), ...costs.map(({ on }) => on)];
 
-  // A home counts from the day it was added, or from its first tenant or cost when that is earlier.
+  // A room or home counts from the day it was added, or from its first tenant or cost when that is earlier.
   const since = new Map(
     units.map((unit) => {
       const own = costs.filter(({ unitId }) => unitId === unit.id || units.length === 1).map(({ on }) => on);
-      return [unit.id, oldest([home.addedOn, ...own, ...unit.tenancies.map(({ terms }) => terms.start)]).slice(0, 7)];
+      return [unit.id, oldest([unit.addedOn, ...own, ...unit.tenancies.map(({ terms }) => terms.start)]).slice(0, 7)];
     }),
   );
   const isEmpty = (unit: MoneyHome["units"][number], month: Month) => since.get(unit.id)! <= month && !unit.tenancies.some((stay) => livedIn(stay, month));
@@ -204,7 +206,8 @@ function homeFigures(home: MoneyHome, period: Period, today: CalendarDate) {
     home,
     records,
     now: sums(months),
-    before: records.some((date) => date.slice(0, 7) < months[0]) ? sums(before) : null,
+    before: sums(before),
+    covers: covers(records, before),
     byMonth,
     rest: {
       emptyMonths: empty,
@@ -242,11 +245,11 @@ export function moneyFigures(homes: MoneyHome[], period: Period, today: Calendar
   const best = byMonth.reduce((top, month) => (month.profit >= top.profit ? month : top));
   const profit = total(({ now }) => now.profit);
   const rent = total(({ now }) => now.rent);
-  const earlier = all.some(({ before }) => before);
+  const earlier = covers(all.flatMap(({ records }) => records), monthsOf(period, today, 1));
 
   // Homes with the same profit or drop: the first one by name.
   const ranked = all.toSorted((a, b) => a.home.name.localeCompare(b.home.name, "en"));
-  const drop = ({ now, before }: (typeof all)[number]) => (before ? now.profit - before.profit : 0);
+  const drop = ({ now, before, covers }: (typeof all)[number]) => (covers ? now.profit - before.profit : 0);
   const bestHome = ranked.length > 1 ? ranked.reduce((top, home) => (home.now.profit > top.now.profit ? home : top)) : null;
   const slowest = ranked.filter((home) => drop(home) < 0).reduce<(typeof all)[number] | null>((low, home) => (low && drop(low) <= drop(home) ? low : home), null);
   const payments = homes.flatMap(({ units }) => units.flatMap(({ tenancies }) => tenancies.map((stay) => stay.payments)));
@@ -257,8 +260,8 @@ export function moneyFigures(homes: MoneyHome[], period: Period, today: Calendar
     months,
     byMonth: byMonth.map((month) => ({ month: month.month, ...shillings(month) })),
     ...shillings({ rent, costs: total(({ now }) => now.costs), profit }),
-    change: earlier ? (profit - total(({ before }) => before?.profit ?? 0)) / PARTS : null,
-    rentChange: earlier ? (rent - total(({ before }) => before?.rent ?? 0)) / PARTS : null,
+    change: earlier ? (profit - total(({ before }) => before.profit)) / PARTS : null,
+    rentChange: earlier ? (rent - total(({ before }) => before.rent)) / PARTS : null,
     average: profit / period / PARTS,
     best: { month: best.month, profit: best.profit / PARTS },
     received,
@@ -266,12 +269,12 @@ export function moneyFigures(homes: MoneyHome[], period: Period, today: Calendar
     costsByType: byType(all.flatMap(({ rest }) => rest.costList)),
     homes: all
       .toSorted((a, b) => b.now.profit - a.now.profit || a.home.name.localeCompare(b.home.name, "en"))
-      .map(({ home: { id, name, type }, now, before, byMonth, rest }) => ({
+      .map(({ home: { id, name, type }, now, before, covers, byMonth, rest }) => ({
         id,
         name,
         type,
         ...shillings(now),
-        change: before && (now.profit - before.profit) / PARTS,
+        change: covers ? (now.profit - before.profit) / PARTS : null,
         months: byMonth.map((month) => ({ ...month, ...shillings(month) })),
         ...rest,
       })),

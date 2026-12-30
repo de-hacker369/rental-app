@@ -100,13 +100,62 @@ export function roomsOf({ type, rooms }: PropertyDraft) {
 }
 
 const isId = (value: unknown) => typeof value === "string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(value);
+const areWords = (values: unknown[]) => values.every((value) => typeof value === "string" && value.length <= 2000);
+
+/** The part about the whole property, ready for the database. */
+const propertyOf = ({ id, name, type, area, mapLink, water, meter, security }: DetailsDraft) => ({
+  id,
+  name: name.trim(),
+  type,
+  area: area.trim(),
+  google_maps_link: findMapLink(mapLink),
+  water: water.trim() || null,
+  electricity_meter: meter,
+  security: security.trim() || null,
+});
+
+export type DetailsDraft = Pick<PropertyDraft, "id" | "name" | "type" | "area" | "mapLink" | "water" | "meter" | "security">;
+
+/** The "Details" page of a saved property. */
+export function readDetails(sent: unknown) {
+  if (typeof sent !== "object" || sent === null) return null;
+  const draft = sent as DetailsDraft;
+  if (!isId(draft.id) || !areWords([draft.name, draft.area, draft.mapLink, draft.water, draft.security])) return null;
+  if (!types.includes(draft.type) || !["own", "shared"].includes(draft.meter)) return null;
+  if ([checkPropertyName(draft.name), checkArea(draft.area), checkMapLink(draft.mapLink), checkFact(draft.water), checkFact(draft.security)].some(Boolean)) return null;
+  return propertyOf(draft);
+}
+
+/** One room, or the whole house. */
+export type UnitDraft = Pick<PropertyDraft, "months" | "bedrooms" | "bathrooms" | "parking" | "freeFrom" | "listed"> & {
+  /** Made when the form opens, so sending a new room twice never adds two. */
+  id: string;
+  propertyId: string;
+  name: string;
+  rent: string;
+};
+
+/** Gives the parts of a room apart, because a room with a tenant keeps its price. */
+export function readUnit(sent: unknown) {
+  if (typeof sent !== "object" || sent === null) return null;
+  const draft = sent as UnitDraft;
+  if (!isId(draft.id) || !isId(draft.propertyId) || !areWords([draft.name, draft.rent, draft.bedrooms, draft.bathrooms, draft.freeFrom])) return null;
+  if (!["3", "6", "12"].includes(draft.months) || !["yes", "no"].includes(draft.parking) || typeof draft.listed !== "boolean") return null;
+  if ([checkRoomName(draft.name), checkRent(draft.rent), checkRoomCount(draft.bedrooms), checkRoomCount(draft.bathrooms), checkFreeFrom(draft.freeFrom)].some(Boolean)) return null;
+  return {
+    ids: { id: draft.id, property_id: draft.propertyId },
+    name: draft.name.trim(),
+    facts: { bedrooms: Number(draft.bedrooms), bathrooms: Number(draft.bathrooms), parking: draft.parking === "yes" },
+    price: { monthly_rent: readRent(draft.rent), months_per_payment: Number(draft.months), free_from: draft.freeFrom },
+    listed: draft.listed,
+  };
+}
 
 /** Checks what someone sent to the server, whatever it is. Gives what the database needs, or null. */
 export function readDraft(sent: unknown) {
   if (typeof sent !== "object" || sent === null) return null;
   const draft = sent as PropertyDraft;
-  const words = [draft.name, draft.area, draft.mapLink, draft.bedrooms, draft.bathrooms, draft.water, draft.security, draft.freeFrom];
-  if (!isId(draft.id) || words.some((word) => typeof word !== "string" || word.length > 2000)) return null;
+  if (!isId(draft.id) || !areWords([draft.name, draft.area, draft.mapLink, draft.bedrooms, draft.bathrooms, draft.water, draft.security, draft.freeFrom])) return null;
   if (!types.includes(draft.type) || !["3", "6", "12"].includes(draft.months)) return null;
   if (!["yes", "no"].includes(draft.parking) || !["own", "shared"].includes(draft.meter) || typeof draft.listed !== "boolean") return null;
   if (!Array.isArray(draft.rooms) || !draft.rooms.every((room) => typeof room?.name === "string" && typeof room.rent === "string")) return null;
@@ -116,16 +165,7 @@ export function readDraft(sent: unknown) {
   if (!stepOneIsRight(draft) || !stepTwoIsRight(draft)) return null;
 
   return {
-    property: {
-      id: draft.id,
-      name: draft.name.trim(),
-      type: draft.type,
-      area: draft.area.trim(),
-      google_maps_link: findMapLink(draft.mapLink),
-      water: draft.water.trim() || null,
-      electricity_meter: draft.meter,
-      security: draft.security.trim() || null,
-    },
+    property: propertyOf(draft),
     rooms: roomsOf(draft).map((room) => ({
       name: room.name.trim(),
       monthly_rent: readRent(room.rent),

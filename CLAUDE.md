@@ -32,6 +32,7 @@ Create a folder only when a step needs it.
 - npm test runs the tests
 - npm run test:browser runs the browser checks (after every step). It starts a practice copy of Supabase and never touches the real project
 - npm run build checks that it builds
+- GitHub runs npm test and npm run build on every push (.github/workflows/check.yml), without any key
 
 ## Design
 
@@ -128,8 +129,10 @@ Rules:
 ## Must follow
 
 - Write the code ourselves. Do not use website generators (WeInc, B12) while building.
-- Do one step of PLAN.md at a time, in the order written at the top of PLAN.md (step 10 and "Edit property" come before 7). Test it and show Belmont before starting the next.
+- Do one step of PLAN.md at a time, in the order written at the top of PLAN.md (step 10, "Edit property" and "Computer design" come before 7). Test it and show Belmont before starting the next.
 - Commit to Git before each step.
+- A database change must work with both the old and the new version of the app, because the online app is still the old one when the database changes. Add the new column first. Remove the old one only in a later update.
+- From now on, keep the words of new screens easy to translate into Swahili: whole sentences, each in one place, never glued together from small pieces.
 - Build each step on a separate branch. Merge it into main only after Belmont approves the step.
 - This repository is public for now, so everything committed can be read by anyone. Belmont will make it private before production.
 - Fake data only. No real names, phone numbers, TINs or ID numbers.

@@ -2,6 +2,10 @@
 
 Short notes on what went wrong and how it was fixed. Newest first.
 
+- 30 December 2026: a new database rule (the last room stays) stopped the tidy-up of an old browser check, which then left a home behind and made the next run fail too. After a new rule, run every check again, not only the new ones.
+- 30 December 2026: a check waited a fixed 0.3 seconds for a line in the server's log and failed when the computer was busy. Wait until the line is there, with a limit, never for a fixed time.
+- 30 December 2026: a page with loading shapes answers 200 before it knows that a home does not exist. Browser checks must look at the words, not only at the number.
+- 30 December 2026: in PL/pgSQL (the language of the database rules), a "case ... then" inside an "if ... then" needs brackets.
 - 30 December 2026: the fake data file could not start over any more, because a newer table (photo_folders) was missing from its first line. After adding a table, run the seed twice on the practice copy.
 - 30 December 2026: the database stopped our first change of Juma's dates, because Salim still lived there on those days. Change the tenant who left first. Everything went back by itself, because it was one transaction (all or nothing).
 - 30 December 2026: a longer dashboard moved the Confirm button below the screen, and an old check pressed at a place that was not visible. Browser checks must scroll to a button before they press it by its place.

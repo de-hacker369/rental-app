@@ -167,11 +167,53 @@ begin
     (1023, 'owner2', 'update units set on_public_list = true where property_id = {sinza}', '0'),
     (1024, 'owner2', 'update properties set name = ''Mine'' where id = {sinza}', '0'),
     (1025, 'rehema', 'update units set monthly_rent = 1 where property_id = {sinza}', '0'),
-    (1026, 'rehema', 'delete from photos where property_id = {sinza}', '0')
+    (1026, 'rehema', 'delete from photos where property_id = {sinza}', '0'),
+    -- Editing a property
+    (1100, 'owner', 'update units set monthly_rent = 160000 where id = {u32}', 'the rent stays'),
+    (1101, 'owner', 'update units set months_per_payment = 6 where id = {u32}', 'the rent stays'),
+    (1102, 'server', 'update units set monthly_rent = 1 where id = {u32}', 'the rent stays'),
+    (1103, 'owner', 'update units set monthly_rent = 550000, months_per_payment = 6 where id = {u40}', '1'),
+    (1104, 'owner', 'update units set name = ''Blue room'', bedrooms = 2 where id = {u32}', '1'),
+    (1105, 'owner2', 'update units set monthly_rent = 1 where id = {u40}', '0'),
+    (1106, 'owner', 'update units set created_at = now() where id = {u40}', 'permission denied'),
+    (1110, 'owner', 'insert into units (property_id, name, monthly_rent, months_per_payment) values ({sinza}, ''Room 4'', 150000, 3)', '1'),
+    (1111, 'owner', 'insert into units (property_id, name, monthly_rent, months_per_payment) values ({sinza}, ''Room 5'', 150000, 1)', 'violates check constraint'),
+    (1112, 'owner', 'insert into units (property_id, name, monthly_rent, months_per_payment) values ({mbezi}, ''Room 2'', 150000, 3)', 'cannot have another room'),
+    (1113, 'owner2', 'insert into units (property_id, name, monthly_rent, months_per_payment) values ({sinza}, ''Room 6'', 150000, 3)', 'row-level security'),
+    (1114, 'rehema', 'insert into units (property_id, name, monthly_rent, months_per_payment) values ({sinza}, ''Room 7'', 150000, 3)', 'row-level security'),
+    (1115, 'owner2', 'delete from units where property_id = {sinza}', '0'),
+    (1116, 'owner', 'delete from units where id = {u32}', 'violates'),
+    (1117, 'owner', 'delete from units where property_id = {sinza} and name = ''Room 4''', '1'),
+    (1118, 'owner', 'delete from units where id = {u40}', 'asked to rent'),
+    (1120, 'owner', 'select from edit_property({edit}) as saved where saved', '1'),
+    (1121, 'owner2', 'select from edit_property({edit}) as saved where saved', '0'),
+    (1122, 'rehema', 'select from edit_property({edit}) as saved where saved', '0'),
+    (1123, 'visitor', 'select edit_property({edit})', 'permission denied'),
+    (1124, 'owner', 'select edit_property({edit} || ''{"type": "house"}'')', 'cannot become rooms'),
+    (1125, 'owner', 'select edit_property({edit} || ''{"google_maps_link": "https://evil.example"}'')', 'violates check constraint'),
+    (1126, 'owner', 'select from tenancies where id = {t05} and home_name = ''Sinza Rooms''', '1'),
+    (1130, 'owner', 'select save_photos({sinza}, array[''/photos/sinza-rooms.jpg'', ''a0000000-0000-4000-8000-000000000003/11111111-1111-4111-8111-111111111111.jpg''])', 'A photo is missing'),
+    (1131, 'owner2', 'select from save_photos({sinza}, ''{}'') as saved where saved', '0'),
+    (1132, 'rehema', 'select from save_photos({sinza}, ''{}'') as saved where saved', '0'),
+    (1133, 'visitor', 'select save_photos({sinza}, ''{}'')', 'permission denied'),
+    (1134, 'owner', 'select from photos where property_id = {sinza}', '1'),
+    (1135, 'owner', 'select from save_photos({sinza}, ''{}'') as saved where saved', '1'),
+    (1140, 'owner', 'delete from properties where id = {sinza}', 'violates'),
+    (1141, 'owner2', 'delete from properties where id = {sinza}', '0'),
+    (1142, 'owner', 'delete from properties where id = {tegeta}', 'asked to rent'),
+    (1143, 'owner', 'select add_property({new} || ''{"id": "eeeeeeee-0000-4000-8000-000000000009"}'', {rooms}, ''{}'')', '1'),
+    (1144, 'owner', 'delete from units where property_id = ''eeeeeeee-0000-4000-8000-000000000009''', 'The last room stays'),
+    (1145, 'owner2', 'select from delete_property(''eeeeeeee-0000-4000-8000-000000000009'') as gone where gone', '0'),
+    (1146, 'visitor', 'select delete_property(''eeeeeeee-0000-4000-8000-000000000009'')', 'permission denied'),
+    (1147, 'owner', 'select from delete_property(''eeeeeeee-0000-4000-8000-000000000009'') as gone where gone', '1'),
+    (1148, 'owner', 'select from photo_folders where id = ''eeeeeeee-0000-4000-8000-000000000009''', '1'),
+    (1149, 'owner', 'insert into units (property_id, name, monthly_rent, months_per_payment, created_at) values ({sinza}, ''Room 8'', 150000, 3, ''2020-01-01'')', 'permission denied')
   ) as v (nr, who, sql, wanted) order by nr loop
     total := total + 1;
     q := c.sql;
     q := replace(q, '{new}', '''{"id": "eeeeeeee-0000-4000-8000-000000000001", "name": "New Rooms", "type": "rooms", "area": "Sinza", "google_maps_link": "https://maps.app.goo.gl/x"}''::jsonb');
+    q := replace(q, '{edit}', '''{"id": "a0000000-0000-4000-8000-000000000003", "name": "Sinza Garden", "type": "rooms", "area": "Sinza", "google_maps_link": "https://maps.app.goo.gl/new"}''::jsonb');
+    q := replace(q, '{tegeta}', '''a0000000-0000-4000-8000-000000000004''');
     q := replace(q, '{rooms}', '''[{"name": "Room 1", "bedrooms": 1, "bathrooms": 1, "parking": false, "monthly_rent": 150000, "months_per_payment": 3, "on_public_list": false}]''::jsonb');
     q := replace(q, '{newest}', 'id = (select p.id from payments p where p.tenancy_id = {t04} and p.corrects is null order by p.paid_on desc limit 1)');
     q := regexp_replace(q, '\{t(\d\d)\}', '''c0000000-0000-4000-8000-0000000000\1''', 'g');

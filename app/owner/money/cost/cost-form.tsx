@@ -139,7 +139,7 @@ export function CostForm({ homes, today, start, id }: CostFormProps) {
         )}
         <p className="px-1 text-balance text-[15px] leading-5 text-soft">{id ? "Your profit changes at once. Your tenants never see it." : "You can correct or delete a cost later. Your tenants never see it."}</p>
       </div>
-      {id && <SureBox ref={sure} question="This cost will be deleted, and your profit goes up by its amount. You cannot undo this." yes="Delete" onYes={() => send("deleting", () => deleteCost(id, start.homeId))} />}
+      {id && <SureBox careful ref={sure} question="This cost will be deleted, and your profit goes up by its amount. You cannot undo this." yes="Delete" onYes={() => send("deleting", () => deleteCost(id, start.homeId))} />}
     </form>
   );
 }

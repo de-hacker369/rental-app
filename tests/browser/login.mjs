@@ -309,8 +309,10 @@ async function resetProblems(browser) {
   ok("same words for: no account, sent, and refused by Supabase", nobody.words === salim.words && salim.words === tooSoon.words, [nobody, salim, tooSoon]);
   await newestLink(mail("salim"));
   ok("no email goes to someone without an account", (await emailsTo(mail("nobody-here"))).length === 0);
-  await pause(300);
-  ok("the server notes why, as a code", /Reset email not sent: over_email_send_rate_limit 429/.test(serverLog()), serverLog().slice(-400));
+  // The note comes after the answer, and later when the computer is busy.
+  const noted = () => /Reset email not sent: over_email_send_rate_limit 429/.test(serverLog());
+  for (let i = 0; i < 50 && !noted(); i++) await pause(100);
+  ok("the server notes why, as a code", noted(), serverLog().slice(-400));
 
   // Supabase sends people to the main address when it does not know the page. The tokens must not stay there.
   await pause(8200);
