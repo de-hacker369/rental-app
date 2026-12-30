@@ -45,9 +45,9 @@ second=$!
 trap 'kill $server $second 2>/dev/null || true' EXIT
 for _ in $(seq 40); do curl -s -o /dev/null http://localhost:3100 && break; sleep 0.25; done
 
-parts=${PARTS:-login screens widths owner pieces theme payments lost opening timing}
+parts=${PARTS:-login screens widths owner pieces theme payments lost money opening timing}
 # These measure movement or time, so they run alone, one after another, when the computer is quiet.
-quiet=" payments lost pieces theme opening timing "
+quiet=" payments lost money pieces theme opening timing "
 failed=0
 pids=()
 for part in $parts; do

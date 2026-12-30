@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "./button";
+import { SureBox } from "./sure-box";
 
 const HOLD = 1000;
 /** Shorter than this is a normal tap. */
@@ -22,7 +23,6 @@ export function HoldButton({ question, busy, onConfirm }: HoldButtonProps) {
   const [holding, setHolding] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const hold = useRef({ from: 0, long: false });
-  const title = useId();
   const box = useRef<HTMLDialogElement>(null);
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -73,25 +73,7 @@ export function HoldButton({ question, busy, onConfirm }: HoldButtonProps) {
       <span role="status" className="sr-only">
         {busy ? "Confirming" : ""}
       </span>
-      <dialog ref={box} aria-labelledby={title} className="m-auto w-[min(92vw,400px)] rounded-[22px] bg-card p-5 text-ink">
-        <h2 id={title} className="font-title text-[21px] leading-[27px] font-bold">
-          Are you sure?
-        </h2>
-        <p className="pt-2 pb-4 text-[17px] leading-[23px] text-soft">{question}</p>
-        <div className="flex gap-3">
-          <Button
-            onClick={() => {
-              box.current?.close();
-              onConfirm();
-            }}
-          >
-            Confirm
-          </Button>
-          <Button look="second" onClick={() => box.current?.close()}>
-            Cancel
-          </Button>
-        </div>
-      </dialog>
+      <SureBox ref={box} question={question} yes="Confirm" onYes={onConfirm} />
     </>
   );
 }

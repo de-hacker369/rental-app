@@ -78,3 +78,22 @@ export function CardPageShapes() {
     </div>
   );
 }
+
+/** For the Money page and the costs of one home: the month switch, a big card and a list. */
+export function MoneyPageShapes() {
+  return (
+    <div data-loading className="flex flex-col gap-4">
+      <LoadingWords />
+      <TitleShape />
+      <Shape className="h-14 sm:max-w-[420px]" />
+      <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
+        <Card className="flex flex-col gap-3">
+          <Shape className="h-5 w-2/5" />
+          <Shape className="h-9 w-3/5" />
+          <Shape className="h-[230px]" />
+        </Card>
+        <CardShape lines={5} />
+      </div>
+    </div>
+  );
+}

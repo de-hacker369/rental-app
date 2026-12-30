@@ -24,14 +24,14 @@ export function useChecks<Name extends string>(checks: Record<Name, Check>) {
       error: now.error,
       valid: now.valid,
       shakeCount: now.shakes,
-      onBlur(event: FocusEvent<HTMLInputElement>) {
+      onBlur(event: FocusEvent<HTMLInputElement | HTMLSelectElement>) {
         const { value, form } = event.currentTarget;
         // An empty field waits for the main button. A tap on a button or link must not move the page under the finger.
         if (!value || !form || event.relatedTarget?.closest("button, a")) return;
         const error = checks[name](value, new FormData(form));
         setFields((all) => ({ ...all, [name]: { ...(all[name] ?? none), error, valid: !error } }));
       },
-      onChange(event: ChangeEvent<HTMLInputElement>) {
+      onChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
         const { form } = event.currentTarget;
         if (!form) return;
         const values = new FormData(form);

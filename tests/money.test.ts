@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { moneyFigures, monthsOf, type Cost, type CostType, type MoneyHome } from "../lib/money";
+import { changeWords, dropReason, homeReason, monthWords, moneyNews, periodName, shareWords, shortNames, signed } from "../lib/money-words";
 import type { Payment } from "../lib/rent";
 
 const today = "2026-12-29";
@@ -11,7 +12,7 @@ const addMonths = (date: string, months: number) => {
 };
 
 /** A tenant who paid this many times, each on the first day of the months it covers. */
-function stay(start: string, rent: number, monthsPerPayment: number, times: number, movedOutOn?: string) {
+function stay(start: string, rent: number, monthsPerPayment: number, times: number, movedOutOn?: string): MoneyHome["units"][number]["tenancies"][number] {
   const payments: Payment[] = Array.from({ length: times }, (_, i) => ({ id: `p${++count}`, amount: rent * monthsPerPayment, status: "confirmed", paidOn: addMonths(start, i * monthsPerPayment) }));
   return { terms: { start, rent, monthsPerPayment, movedOutOn }, payments };
 }
@@ -117,7 +118,8 @@ describe("payments", () => {
   test("a part payment fills the oldest month first", () => {
     const money = one([paid(130_000)]);
     expect(money.byMonth.map(({ rent }) => rent)).toEqual([100_000, 30_000, 0]);
-    expect(money.homes[0].months.map(({ notPaid }) => notPaid.length)).toEqual([0, 1, 1]);
+    expect(money.homes[0].months.map(({ notPaid }) => notPaid.length)).toEqual([0, 0, 1]);
+    expect(money.homes[0].months.map(({ partPaid }) => partPaid.length)).toEqual([0, 1, 0]);
   });
 
   test("a tenant who has not paid: not paid, never empty", () => {
@@ -188,5 +190,48 @@ describe("periods and empty pages", () => {
   test("costs without any rent", () => {
     const money = moneyFigures([home("A", [["Whole house", 100_000, []]], [cost("2026-12-01", 5_000)])], 3, today);
     expect(money).toMatchObject({ anything: true, rent: 0, profit: -5_000 });
+  });
+});
+
+describe("the words", () => {
+  const reason = (name: string, money = six) => homeReason(named(money, name), money.period);
+
+  test("under each home, the biggest cause first", () => {
+    expect(reason("Mbezi House")).toBe("Empty 2 months, repairs 250,000");
+    expect(reason("Kigamboni House")).toBe("Rented all 6 months, repairs 150,000");
+    expect(reason("Sinza Rooms")).toBe("Rooms empty 5 months in total, repairs 530,000");
+    expect(reason("Tegeta House")).toBe("Empty 3 months, repairs 750,000");
+    expect(reason("Kigamboni House", twelve)).toBe("Rented all 12 months, water 300,000");
+  });
+
+  test("the news under the title and on the dashboard", () => {
+    expect(moneyNews(six)).toEqual({ month: "December", verb: "made", amount: "1,220,000", look: " Tegeta needs a look: it has been empty for 3 months." });
+    expect(moneyNews(moneyFigures(homes, 3, "2026-11-30"))).toMatchObject({ month: "November", verb: "lost", amount: "480,000" });
+    expect(dropReason(named(six, "Tegeta House"), -2_250_000, 6)).toBe("Empty for 3 months, and 750,000 in repairs");
+  });
+
+  test("what happened in one month", () => {
+    const words = (name: string, i: number) => monthWords(named(six, name).months[i], name === "Sinza Rooms");
+    expect(words("Tegeta House", 4)).toBe("empty");
+    expect(words("Mbezi House", 5)).toBe("");
+    expect(words("Sinza Rooms", 5)).toBe("Room 2 not paid");
+    expect(words("Sinza Rooms", 1)).toBe("Room 1 and Room 2 empty");
+    const left = moneyFigures([home("Home", [["Whole house", 1_000, [stay("2026-10-01", 1_000, 3, 1, "2026-10-20")]]])], 3, today);
+    expect(monthWords(left.homes[0].months[1], false)).toBe("empty, rent already paid");
+  });
+
+  test("the share of the rent", () => {
+    expect(shareWords(named(six, "Sinza Rooms"))).toEqual(["Costs took 39% of the rent.", "Most of it was repairs."]);
+    expect(shareWords(named(three, "Tegeta House"))).toEqual(["There was no rent in these months to cover the costs.", "All of it was repairs."]);
+    expect(shareWords({ rent: 1_000, costs: 0, costsByType: [] })).toEqual(["No costs in these months."]);
+    expect(shareWords({ rent: 100_000, costs: 100, costsByType: [{ type: "tax", amount: 100 }] })[0]).toBe("Costs took less than 1% of the rent.");
+  });
+
+  test("names, periods, changes and minus signs", () => {
+    expect(shortNames(["Mbezi House", "Mbezi Rooms", "Tegeta House", "Home"])).toEqual(["Mbezi House", "Mbezi Rooms", "Tegeta", "Home"]);
+    expect(periodName(six.months)).toBe("July to December 2026");
+    expect(periodName(monthsOf(6, "2027-02-01"))).toBe("September 2026 to February 2027");
+    expect([changeWords(5), changeWords(-5), changeWords(0.2), changeWords(null)].map((change) => change?.words)).toEqual(["Up 5", "Down 5", "The same", undefined]);
+    expect([signed(-480_000), signed(-0.3), signed(0)]).toEqual(["−480,000", "0", "0"]);
   });
 });

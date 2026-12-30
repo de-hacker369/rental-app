@@ -28,8 +28,10 @@ export type MonthFigures = {
   profit: number;
   /** Rooms or homes where nobody lived on any day of the month. */
   empty: string[];
-  /** Rooms or homes where someone lives, but has not paid all of the month. */
+  /** Rooms or homes where someone lives, but has paid nothing for the month. */
   notPaid: string[];
+  /** The same, but a part is paid. */
+  partPaid: string[];
   /** Nobody lived in any part of the home. */
   allEmpty: boolean;
   /** The biggest cost of the month. */
@@ -168,11 +170,17 @@ function homeFigures(home: MoneyHome, period: Period, today: CalendarDate) {
 
   const byMonth = months.map((month) => {
     const empty = units.filter((unit) => isEmpty(unit, month));
+    const owing = units.flatMap(({ name, tenancies }) => {
+      const lived = tenancies.filter((stay) => livedIn(stay, month));
+      if (!lived.some((stay) => unpaidIn(stay, month, today) > 0)) return [];
+      return [{ name, got: lived.some((stay) => rentParts(stay, month).some(({ paid }) => paid > 0)) }];
+    });
     return {
       month,
       ...sums([month]),
       empty: empty.map(({ name }) => name),
-      notPaid: units.filter(({ tenancies }) => tenancies.some((stay) => livedIn(stay, month) && unpaidIn(stay, month, today) > 0)).map(({ name }) => name),
+      notPaid: owing.filter(({ got }) => !got).map(({ name }) => name),
+      partPaid: owing.filter(({ got }) => got).map(({ name }) => name),
       allEmpty: units.length > 0 && empty.length === units.length,
       biggestCost: costsIn(month).toSorted((a, b) => b.amount - a.amount)[0] ?? null,
     };

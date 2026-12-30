@@ -8,8 +8,10 @@ const waiting = "/owner/payments/d0000000-0000-4000-8000-000000000001";
 const confirmed = sql(`select id from payments where tenancy_id = '${rehema}' and status = 'confirmed' limit 1`);
 // Neema, because the log in checks change Rehema's password at the same time.
 const neemas = sql("select p.id from payments p join tenancies t on t.id = p.tenancy_id join auth.users u on u.id = t.tenant_id where u.email = 'neema@example.com' and p.status = 'confirmed' and p.corrects is null order by p.paid_on desc limit 1");
+const cost = sql("select id from costs where note = 'New door and lock'");
 const names = {
-  [`/owner/homes/${home(1)}`]: "home-no-photo", [`/owner/homes/${home(3)}`]: "home-rooms", [`/owner/homes/${home(4)}`]: "home-empty",
+  "/owner/money?months=12": "money-12", [`/owner/money/${home(3)}`]: "costs", [`/owner/money/${home(1)}?months=12`]: "costs-12", [`/owner/money/cost?home=${home(3)}`]: "cost-new", [`/owner/money/cost/${cost}`]: "cost-edit",
+  [`/owner/homes/${home(1)}`]: "home-mbezi", [`/owner/homes/${home(3)}`]: "home-rooms", [`/owner/homes/${home(4)}`]: "home-empty",
   [waiting]: "payment-waiting", [`${waiting}/not-received`]: "not-received", [`/owner/payments/${confirmed}`]: "payment-confirmed",
   [`/owner/payments/${confirmed}/correct`]: "correct", [`/owner/payments/${confirmed}/settled`]: "settled",
   [`/owner/tenants/${rehema}`]: "tenant-payments", [`/tenant/payments/${neemas}`]: "receipt",
@@ -19,7 +21,9 @@ const pages = [
   ["visitor", ["/", "/pieces", "/pieces?view=visitor", "/log-in", "/forgot-password", "/new-password", "/account"]],
   ["owner", ["/owner", "/owner/homes", `/owner/homes/${home(3)}`, `/owner/homes/${home(4)}`, `/owner/homes/${home(1)}`, "/owner/homes/new", "/owner/homes/new?step=2", "/owner/rent", "/owner/contracts", "/owner/account"]],
   ["owner", [waiting, `${waiting}/not-received`, `/owner/payments/${confirmed}`, `/owner/payments/${confirmed}/correct`, `/owner/payments/${confirmed}/settled`, `/owner/tenants/${rehema}`]],
-  ["juma", ["/tenant", "/tenant/pay", "/tenant/contract", "/tenant/homes", "/tenant/account"]],
+  ["owner", ["/owner/money", "/owner/money?months=12", `/owner/money/${home(3)}`, `/owner/money/${home(1)}?months=12`, `/owner/money/cost?home=${home(3)}`, `/owner/money/cost/${cost}`]],
+  ["baraka", ["/tenant", "/tenant/pay", "/tenant/contract", "/tenant/homes", "/tenant/account"]],
+  ["juma", ["/tenant"]],
   ["neema", ["/tenant?paid", `/tenant?saved=${neemas}`, `/tenant/payments/${neemas}`]],
 ];
 
