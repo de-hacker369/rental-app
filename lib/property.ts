@@ -12,8 +12,8 @@ export type PropertyDraft = {
   area: string;
   mapLink: string;
   rooms: { key: number; name: string; rent: string }[];
-  /** Rent is paid every 1, 3, 6 or 12 months. */
-  months: "1" | "3" | "6" | "12";
+  /** Rent is paid every 3, 6 or 12 months, never every month. */
+  months: "3" | "6" | "12";
   /** Files that are already uploaded, in order. */
   photos: string[];
   bedrooms: string;
@@ -107,7 +107,7 @@ export function readDraft(sent: unknown) {
   const draft = sent as PropertyDraft;
   const words = [draft.name, draft.area, draft.mapLink, draft.bedrooms, draft.bathrooms, draft.water, draft.security, draft.freeFrom];
   if (!isId(draft.id) || words.some((word) => typeof word !== "string" || word.length > 2000)) return null;
-  if (!types.includes(draft.type) || !["1", "3", "6", "12"].includes(draft.months)) return null;
+  if (!types.includes(draft.type) || !["3", "6", "12"].includes(draft.months)) return null;
   if (!["yes", "no"].includes(draft.parking) || !["own", "shared"].includes(draft.meter) || typeof draft.listed !== "boolean") return null;
   if (!Array.isArray(draft.rooms) || !draft.rooms.every((room) => typeof room?.name === "string" && typeof room.rent === "string")) return null;
   const { photos } = draft;

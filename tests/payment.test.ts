@@ -19,10 +19,10 @@ describe("what a payment covers", () => {
     expect(rentDetails(rehema, [pay("a", 450_000)], "2026-12-31").daysLeft).toBe(0);
     expect(rentDetails({ ...rehema, movedOutOn: "2026-12-20" }, [pay("a", 450_000)], "2026-12-29")).toMatchObject({ daysLeft: 0, next: null });
   });
-  test("Juma owes the whole period, since the day it started", () => {
-    const juma = { start: "2026-03-19", rent: 350_000, monthsPerPayment: 3 };
-    expect(rentDetails(juma, [pay("a", 3_150_000)], "2026-12-29")).toMatchObject({ daysLeft: 0, daysLate: 10, next: { amount: 1_050_000, dueOn: "2026-12-19" } });
-    expect(rentDetails(juma, [pay("a", 3_550_000)], "2026-12-29").next).toEqual({ amount: 650_000, dueOn: "2026-12-19" });
+  test("rent that starts in the middle of a month: the whole period is owed since the day it started", () => {
+    const midMonth = { start: "2026-03-19", rent: 350_000, monthsPerPayment: 3 };
+    expect(rentDetails(midMonth, [pay("a", 3_150_000)], "2026-12-29")).toMatchObject({ daysLeft: 0, daysLate: 10, next: { amount: 1_050_000, dueOn: "2026-12-19" } });
+    expect(rentDetails(midMonth, [pay("a", 3_550_000)], "2026-12-29").next).toEqual({ amount: 650_000, dueOn: "2026-12-19" });
   });
 });
 

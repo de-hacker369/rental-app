@@ -49,16 +49,23 @@ Updated 30 December 2026.
   - sameRecord in lib/payment.ts compares a saved record with what was sent now. When they differ, the next page opens with ?saved=<id> and shows what is saved.
   - Adding a property (saveProperty in app/owner/actions.ts) has the same gap: if the answer is lost and the owner then changes something, the first version is kept but it says saved. It will be fixed in "Edit property".
   - The logo is components/logo.tsx. The PNG icons in public/brand are drawn from app-icon.svg with full corners, because phones round them.
+- Step 10 is done, approved and merged into main on 30 December 2026. Belmont tested it on a phone.
+  - The fake data changed: Juma starts on 1 February 2026 and owes nothing, Baraka pays every 3 months and owes 450,000. The database refuses rent for 1 month. The final rent rules are in PROJECT.md.
+  - lib/money.ts calculates everything (tests/money.test.ts), lib/money-words.ts writes it in words, lib/money-data.ts reads it. Amounts are exact and are rounded only in signed().
+  - Pages: owner/money, owner/money/[homeId] (costs of one home), owner/money/cost (record) and owner/money/cost/[id] (correct or delete).
+  - The graphs are our own SVG: components/homes-graph.tsx, profit-graph.tsx and home-bars.tsx. Places are percentages (lib/graph.ts), so they fit every width.
+  - The migrations three_months_or_more and costs_once are on the real project too.
+  - The database refuses a cost after the real day in Dar es Salaam. The app also refuses every day after the demo date.
 
 ## Running the tests
 
-- npm test: the rent calculation, the payment form, the connection address, removing hidden photo data and the property form.
-- npm run test:browser: every browser check, in about 4 minutes. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, owner, payments, lost, theme, opening, timing). THEME=dark PARTS="payments" takes the payment pictures in dark. widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. Pictures and logs go in test-results.
+- npm test: the rent calculation, the payment form, profit and costs, the connection address, removing hidden photo data and the property form.
+- npm run test:browser: every browser check, in about 4 minutes. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, owner, payments, lost, money, theme, opening, timing). THEME=dark PARTS="payments" takes the payment pictures in dark. widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. Pictures and logs go in test-results.
 - tests/rules.sql and tests/privacy.test.ts: the database rules, as described in step 3.
 
 ## Next
 
-1. Step 10 (Money page). Belmont sent and approved 4 pictures on 30 December 2026. Then "Edit property", 7, 8, 9, 11, 12.
+1. "Edit property", on the branch claude/edit-property. A plan and a picture of each new screen go to Belmont first, and nothing is built before the yes. Then 7, 8, 9, 11, 12.
 2. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 3. Before showing the demo to anyone, change the sample owner's email in Supabase back to owner@example.com. It is a real address only while the reset email is tested.
 
@@ -73,6 +80,8 @@ Updated 30 December 2026.
 
 ## Known problems
 
+- "Edit property": a room that is added later has no day of its own, so the Money page would count it as empty since the home was added. Give rooms their own day then.
+- The Money page counts rent paid for 3, 6 or 12 months in its own months. "Leave early" is tested in the calculation, but the button for it comes in step 9.
 - While the log in circle grows (0.4 seconds), the browser does not take taps. The page underneath is already loaded.
 - Our house photos are small (810 and 580 points wide), so on very sharp phone screens the log in photo is a little soft. Bigger photos would fix it.
 - Not drawn in Figma: the owner's Rent list, the "Sign" button, the "See receipt photo" link, the payments of one tenant, the correction page and every computer layout. See PROJECT.md.

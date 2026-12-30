@@ -2,6 +2,10 @@
 
 Short notes on what went wrong and how it was fixed. Newest first.
 
+- 30 December 2026: the fake data file could not start over any more, because a newer table (photo_folders) was missing from its first line. After adding a table, run the seed twice on the practice copy.
+- 30 December 2026: the database stopped our first change of Juma's dates, because Salim still lived there on those days. Change the tenant who left first. Everything went back by itself, because it was one transaction (all or nothing).
+- 30 December 2026: a longer dashboard moved the Confirm button below the screen, and an old check pressed at a place that was not visible. Browser checks must scroll to a button before they press it by its place.
+- 30 December 2026: rent spread by days gives endless decimals. lib/money.ts counts in whole parts of a shilling, a number that 28, 29, 30 and 31 all divide, so totals are exact.
 - 30 December 2026: a second try with changed details said "Sent" while the old details were saved. The code only checked that the payment's id existed. Belmont found it. Now it compares every detail, and the tests lose the answer on purpose and then change each detail.
 - 29 December 2026: a test for payments could not log in, because the log in checks give Rehema a new password. A test that needs one person now sets that password itself, and tests that run together use other people.
 - 29 December 2026: a test that adds a tenancy took the home off the public list and did not put it back, so another test counted wrong. Put back everything a test changes, also what the database changed by itself.

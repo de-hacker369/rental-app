@@ -35,7 +35,9 @@ function readKept(place: string, today: string): PropertyDraft {
   const fresh = newDraft(crypto.randomUUID(), today);
   try {
     const kept = JSON.parse(sessionStorage.getItem(place) ?? "null");
-    return kept?.id && Array.isArray(kept.rooms) && Array.isArray(kept.photos) ? { ...fresh, ...kept } : fresh;
+    if (!kept?.id || !Array.isArray(kept.rooms) || !Array.isArray(kept.photos)) return fresh;
+    // A form that was started before 30 December 2026 can still hold "1 month", which is no longer a choice.
+    return { ...fresh, ...kept, months: ["3", "6", "12"].includes(kept.months) ? kept.months : fresh.months };
   } catch {
     return fresh;
   }
@@ -194,7 +196,7 @@ function StepOne({ draft, set }: StepProps) {
               Add another room
             </Button>
           )}
-          <Choices label="Rent is paid every (months)" name="months" value={draft.months} options={(["1", "3", "6", "12"] as const).map((value) => ({ value, label: value }))} onChange={(months) => set({ months })} />
+          <Choices label="Rent is paid every (months)" name="months" value={draft.months} options={(["3", "6", "12"] as const).map((value) => ({ value, label: value }))} onChange={(months) => set({ months })} />
           <p className="text-[15px] leading-5 text-soft">You can change this for each tenant.</p>
         </Card>
         <Button type="submit" className="sm:col-start-2">

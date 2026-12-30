@@ -194,7 +194,7 @@ async function story(browser) {
   // The same new figures everywhere.
   await owner.getByRole("link", { name: "Back to my homes" }).click();
   await owner.getByText("TZS 4,050,000").waitFor();
-  has("dashboard after", await text(owner), ["TZS 4,050,000", "1,200,000"], ["Rehema paid"]);
+  has("dashboard after", await text(owner), ["TZS 4,050,000", "Still owed\n450,000"], ["Rehema paid"]);
   await owner.goBack();
   await owner.goBack();
   await owner.waitForTimeout(500);
@@ -428,6 +428,7 @@ async function calm(browser) {
   putBack();
   const { context, page } = await open(browser, "owner", { reducedMotion: "reduce" });
   await go(page, "/owner");
+  await confirmOf(page).evaluate((button) => button.scrollIntoView({ block: "center" }));
   const box = await confirmOf(page).boundingBox();
   await page.mouse.move(box.x + 60, box.y + 20);
   await page.mouse.down();
@@ -478,10 +479,10 @@ async function others(browser) {
   } finally {
     sql(`${clear}; update units set on_public_list = true where id = 'b0000000-0000-4000-8000-000000000050'`);
   }
-  const juma = await open(browser, "juma");
-  has("late", await go(juma.page, "/tenant"), ["10 days late", "18 December 2026", "You owe", "TZS 1,050,000", "19 December 2026"]);
-  await picture(juma.page, "late");
-  await juma.context.close();
+  const baraka = await open(browser, "baraka");
+  has("late", await go(baraka.page, "/tenant"), ["28 days late", "30 November 2026", "You owe", "TZS 450,000", "1 December 2026"]);
+  await picture(baraka.page, "late");
+  await baraka.context.close();
 }
 
 const all = {

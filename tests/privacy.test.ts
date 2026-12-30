@@ -69,7 +69,7 @@ describe.skipIf(!url || !password)("the real database", { timeout: 20_000 }, () 
   test.concurrent.each<[Person, string, number | string]>([
     // Each person can read their own data.
     ["owner", "tenancies?select=id", 11],
-    ["owner", "payments?select=id", 43],
+    ["owner", "payments?select=id", 42],
     ["owner", "costs?select=id", 34],
     ["owner", "property_locations?select=property_id", 4],
     ["owner", "viewings?select=visitor_phone", 2],
@@ -79,7 +79,7 @@ describe.skipIf(!url || !password)("the real database", { timeout: 20_000 }, () 
     ["rehema", "payments?select=id", 2],
     ["rehema", "property_locations?select=property_id", 1],
     ["rehema", "phone_numbers?select=phone", 2],
-    ["baraka", "payments?select=id", 3],
+    ["baraka", "payments?select=id", 1],
     ["joyce", "payments?select=id", 7],
     ["joyce", "contracts?select=id", 1],
     ["joyce", "tenancies?select=id&home_name=eq.Tegeta House&unit_name=eq.Whole house", 1],
@@ -217,9 +217,9 @@ describe.skipIf(!url || !password)("the real database", { timeout: 20_000 }, () 
         .reduce((total: number, p: { amount: number }) => total + p.amount, 0);
     expect(sum("confirmed", "2026-12-01")).toBe(3_600_000);
     expect(sum("waiting", "2025-01-01")).toBe(450_000);
-    expect(Object.values(owed).reduce((a, b) => a + b, 0)).toBe(1_200_000);
-    expect(owed[tenancy("02")]).toBe(1_050_000);
-    expect(owed[baraka]).toBe(150_000);
+    expect(Object.values(owed).reduce((a, b) => a + b, 0)).toBe(450_000);
+    expect(owed[tenancy("02")]).toBe(0);
+    expect(owed[baraka]).toBe(450_000);
   });
 
   test("a tenant cannot add a house photo", async () => {
@@ -240,7 +240,7 @@ describe.skipIf(!url || !password)("the real database", { timeout: 20_000 }, () 
   test("a tenant or visitor cannot add a property, and an owner cannot take the id of someone else's home", async () => {
     const values = (id: string) => ({
       property: { id, name: "Not Allowed", type: "house", area: "Nowhere", google_maps_link: "https://maps.app.goo.gl/x" },
-      rooms: [{ name: "Whole house", bedrooms: 1, bathrooms: 1, parking: false, monthly_rent: 1, months_per_payment: 1, on_public_list: false }],
+      rooms: [{ name: "Whole house", bedrooms: 1, bathrooms: 1, parking: false, monthly_rent: 1, months_per_payment: 3, on_public_list: false }],
       photo_paths: [],
     });
     for (const who of ["rehema", "visitor"] as Person[])

@@ -20,6 +20,7 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (login, Postgres, file 
 - supabase/seed.sql: the fake data
 - tests: rent calculation and permission tests
 - public/photos: sample house photos
+- docs/step-10: the 4 pictures of the Money page, approved by Belmont
 - public/brand: the logo and app icons from Figma. Never redraw or stretch them. Use components/logo.tsx, which shows the light or dark one
 - app/pieces: every shared piece on one page, only for the browser checks
 
@@ -39,6 +40,7 @@ Match the Figma file "Rental app - final glass": https://www.figma.com/design/AU
 - Cinzel for big titles and house names only. Josefin Sans for everything else, including prices and dates.
 - Main buttons #0F766E, dark menu bar #0B3B46, page #EEF5F6 with white cards, text #12363C, softer text #43626A.
 - Pink #C2255C only for rent that is owed and for errors. Light teal #7FE0D4 for "to confirm". Always show words with the colour.
+- Amber only for losses and drops. Light: shape #C98300, text #8A5200, background #FDF1D8. Dark: shape and text #FFC04D, background #4A3D22. Always with a minus sign, an arrow or a word, never colour alone.
 - Dark see-through glass, #082E3A at 65%, with blur and a thin white border. Use it only over photos: house cards, title cards and the welcome card. Light glass is for the visitor menu.
 - Colour balance, about 60-30-10: 60% page and cards, 30% dark teal (menu and glass), 10% bright teal for main buttons, links and what is selected. At most one filled teal button in each card. Never use bright teal as a big background (the log in circle, under half a second, is the only exception). Pink is only for rent owed and errors.
 - Never leave one word alone on the last line of a title. PageTitle does this, and npm run test:browser checks it.
@@ -68,7 +70,8 @@ Version 1, built at the start of step 4, before the real screens.
 
 ## Dashboards
 
-- Same spacing between all cards on a page.
+- 16 px between all cards on a page.
+- Charts are our own SVG. No chart package and no animation package. They also work with a keyboard.
 - Most important number first and biggest: rent collected this month, then what is still owed.
 - Buttons go next to the thing they act on.
 - Do not repeat a status that is the same on every row.
@@ -93,7 +96,7 @@ Use only these five, the icons and loading below, the theme change and the log i
 - Press down: every main button moves down slightly when tapped.
 - Load to check: "Send to the owner", "Send request" and "Save property" show a spinner, then a tick. Show the tick only after the server says it saved. Block a second tap while it loads.
 - Hold to confirm: the owner holds "Confirm" on a payment for about 1 second while the button fills. Letting go early cancels it. A normal tap, a keyboard press or a screen reader opens an "Are you sure?" box with Confirm and Cancel instead.
-- "Send to [tenant]" (Not received) and "Save the correction" show the same spinner, then the next page opens.
+- "Send to [tenant]" (Not received) and "Save the correction", "Save cost" and "Save the changes" show the same spinner, then the next page opens.
 - Copied: "Copy" on a private link changes to a tick and "Copied" for 2 seconds.
 - Error shake: a short shake for a wrong password or a missing payment reference, always with a written message.
 
@@ -125,7 +128,7 @@ Rules:
 ## Must follow
 
 - Write the code ourselves. Do not use website generators (WeInc, B12) while building.
-- Do one step of PLAN.md at a time, in the order written at the top of PLAN.md (step 10 comes before 7). Test it and show Belmont before starting the next.
+- Do one step of PLAN.md at a time, in the order written at the top of PLAN.md (step 10 and "Edit property" come before 7). Test it and show Belmont before starting the next.
 - Commit to Git before each step.
 - Build each step on a separate branch. Merge it into main only after Belmont approves the step.
 - This repository is public for now, so everything committed can be read by anyone. Belmont will make it private before production.
@@ -146,8 +149,8 @@ Rules:
 - Never end a tenancy automatically. Only the owner does it, with a date and a reason that the tenant can see.
 - Costs and profit are for the owner only. Block tenants and visitors in the database, not only on the screen.
 - The owner never sees or sets a tenant's password.
-- Do not build step 10 before Belmont sends a picture of it.
-- The moved out screens and the Money page are not in Figma. Show Belmont a picture of each and wait for his yes before building it.
+- Step 10 follows the 4 pictures in docs/step-10, approved by Belmont on 30 December 2026, and the Money page rules in PROJECT.md. The numbers in the pictures are older than the figures in PROJECT.md. The figures come only from lib/money.ts, which counts payments through lib/rent.ts.
+- The moved out screens are not in Figma. Show Belmont a picture of each and wait for his yes before building it.
 - "Not received" always needs a reason, and the tenant must see it.
 - Store only hashes of invite links and private viewing links. A private link opens one request and nothing else.
 - Never send the Google Maps link or the owner's phone number to a visitor whose viewing has not been accepted. Leave them out of the data, not only off the screen.

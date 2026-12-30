@@ -70,7 +70,7 @@ Final design, approved 29 December 2026: https://www.figma.com/design/AUWLaR0qpo
 - Log in (4): log in, forgot password, email sent, new password.
 - State (4): no homes found, homes could not load, no payments yet, payment not sent.
 
-The house photos are in public/photos, taken from the "Library" row in the Figma file. They are AI-made samples. The Tegeta House gallery uses tegeta-house, living-room, bedroom and kitchen. There is no photo of Mbezi House, so show a plain teal card for it.
+The house photos are in public/photos, taken from the "Library" row in the Figma file. They are AI-made samples. The Tegeta House gallery uses tegeta-house, living-room, bedroom and kitchen. Mbezi House uses mbezi-house. A home without a photo shows a plain teal card.
 
 Belmont approved these changes from Figma on 29 December 2026, so do not change them back:
 
@@ -94,7 +94,7 @@ The welcome page on a computer (step 7):
 - "I own property" and "I have an invite link" stay smaller.
 - No statistics, reviews or decoration lines.
 - The phone version stays as in Figma.
-- The Tegeta House photo is 580 pixels wide, which is too small. Ask Belmont for a wide photo before step 7, at least 2400 pixels wide.
+- The photo is "Library / Tegeta house wide B" in Figma, 1536 pixels wide. Belmont chose it on 30 December 2026: it is wide enough for the demo.
 
 The owner's "Rent" button opens one list of all his tenants (step 5): anyone who owes money first, even with 0 days late, then to confirm, then paid. Last come tenants who move in later and have not paid a full month yet, with words such as "Moves in 1 January, nothing paid yet". They are never listed under Paid. Each row shows paid until, days late and the amount owed. A part payment says so in words, such as "Part paid, owes 650,000".
 
@@ -117,11 +117,12 @@ Show Belmont a picture of each moved out screen and each Money screen, and wait 
 - Only the owner can make a correction. He must write a reason, and the tenant sees it. It belongs to the same tenancy, and each record can be corrected only once.
 - A tenant cannot edit a payment after sending it. The owner can only confirm it or mark it "Not received". He cannot change its amount, date or reference.
 - After a tenancy starts, nobody can change its rent, start date or months per payment.
+- Rent is paid for 3, 6 or 12 months at a time, never for 1 month. The database refuses 1 month too.
 - Deleting an account, property or unit never deletes payments, contracts or tenancies. A property or unit that has any cannot be deleted.
 - The role (owner or tenant) is set only by the server.
 - A current tenant can see the owner's phone number and the map link. A tenant who has moved out cannot, but still sees the home and room name on old receipts and the contract.
 - If only one room is on the public list, visitors cannot see the other rooms or their tenants.
-- Each tenant has their own payment period: every 1, 3, 6 or 12 months.
+- Each tenant has their own payment period: 3, 6 or 12 months.
 - An invite link works once, for one unit, and expires after 7 days.
 - A visitor gets a private link when they ask for a viewing. It opens the answer without an account. It is long and random, and it shows only that one request.
 - The exact location and the Apply button appear only after the owner accepts the viewing. If he declines, the visitor can choose another time. Someone with an invite link can apply without a viewing.
@@ -138,12 +139,22 @@ Moved out:
 - After move-out, days late stop counting. The unpaid amount stays.
 - The home becomes empty and can go on the public list again.
 - The tenant can still read old receipts and the contract, but cannot add payments. Unpaid rent stays on record. If he pays old rent later, the owner records it and the tenant can see it.
-- If he paid ahead, the app shows the unused amount. The two of them settle it outside the app.
+- See "The rent rules" below for paid time, leaving early and what is not refundable.
 - Payments and contracts are never deleted. The owner never sees or sets a tenant's password.
 - "Moved out" always asks "Are you sure?". The owner can undo it for 7 days, but only if the home has no new tenant. Both sides can see that it was undone, and when. The database refuses this now, so step 9 needs a careful change to its rules and a place to keep the undo.
 - The rent, dates and names in a contract must always match the tenancy. In step 9 the database fills them in from the tenancy, so nobody can type different ones.
 - When a contract's end date has passed, the dashboard asks "Has [name] moved out?" with "Moved out" and "Still living here". Nothing closes by itself. Rent keeps counting after the end date until the owner marks "Moved out".
 - "Still living here" means rent continues on the same terms. The app asks again after 30 days.
+
+The rent rules (final, decided by Belmont on 30 December 2026; rules 2 to 4 are built in step 9):
+
+1. Rent is paid for 3, 6 or 12 months.
+2. Paid time is protected. The owner cannot mark "Moved out" before the paid time ends, unless the tenant chose to leave. The database refuses it too.
+3. The tenant can leave early. She taps "I want to leave", chooses the date, sees which paid months are not refundable, and confirms. The owner sees it at once, and the home can be listed from that date.
+4. One month before the paid time ends, the app asks the tenant once: "Are you staying or leaving?" The owner sees the answer, or "No answer yet". The app does not ask a tenant who already sent or paid the next rent.
+5. After the paid time ends, a tenant who is still there and has not paid is late from day 1.
+
+The contract says the same rules in simple Swahili. The lawyer checks the words before real users, also for a home that cannot be lived in.
 
 Money page:
 
@@ -151,7 +162,7 @@ Money page:
 - The owner records a cost with a property, a unit if it is for one unit, a type, an amount, a date and a note. He can correct or delete his own costs.
 - Each property shows rent, costs, profit and empty months for the last 3, 6 or 12 months. Profit is rent minus the costs recorded here.
 - Properties are compared side by side. Each one shows whether profit went up or down against the same length of time just before.
-- For comparing, rent is spread over the months it covers. Rent that starts in the middle of a month, such as Juma's on the 19th, is split by days. Money actually received is shown separately. Only confirmed payments count.
+- For comparing, rent is spread over the months it covers. Rent that starts in the middle of a month is split by days. Money actually received is shown separately. Only confirmed payments count.
 - Results are explained in plain words, such as "Repairs took 30% of the rent".
 
 Above the profit chart, the Money page shows total profit, the monthly average and the best month, for the chosen 3, 6 or 12 months.
@@ -161,6 +172,19 @@ Tapping a property on the Money page lists its repairs and other costs: what, wh
 On the dashboard, under the rent card, a "Profit" card shows this month's net profit, a small line graph of the last 6 months, the best property and the one that slowed down. Tapping it opens the Money page.
 
 The Money page has one simple line chart of profit, month by month, for each property. Tapping a month shows the exact amount. Numbers do not count up, and there is no animation package.
+
+Money page, how it looks and works (decided by Belmont on 30 December 2026, pictures in docs/step-10):
+
+- Dashboard: one line of news above the cards, and the Profit card under the rent card. The people in the news line match "Waiting for you".
+- "All your homes together": the best home is teal, the one that slowed down most is amber, the others are grey. Tapping a home lights up its line, and tapping a month shows its amounts. With more than 4 homes, the graph shows only the best, the slowest and the tapped home. The list below shows all of them.
+- Best = highest profit in the period. Slowed down most = biggest drop against the same length of time before. If no home dropped, that label is hidden.
+- The small bars of all homes use one scale, the same above and below zero.
+- 12 months fit on a 360 px phone without tiny text.
+- Deleting a cost asks "Are you sure?". A cost's date cannot be in the future. Two taps never save a cost twice, and a lost answer works like it does for payments.
+- Paid rent fills the oldest rent month first and is spread by days. Numbers stay exact and are rounded only on the screen. Paid rent counts in the months it was paid for, also when the tenant leaves early or in the middle of a month, because it is not refundable. Such a month says "empty, rent already paid".
+- "Empty" means that no tenant lived there. If a tenant lives there but has not paid, the words are "not paid".
+- A property with rooms adds up the empty months of its rooms. The reason line names the biggest causes first.
+- No rent in the period: a clear sentence and no percentage. Nothing to compare with: "No earlier figures yet". A new owner with no homes or costs sees a friendly empty page.
 
 Edit property (after step 10):
 
@@ -192,7 +216,7 @@ Email and password belong to Supabase's own login system, not to these tables. T
 Rent is copied into the tenancy so that changing a unit's rent does not change old records.
 
 Paid until = tenancy start plus the number of full months covered by confirmed payments, minus one day.
-Days late = the demo date minus the first unpaid day. The first unpaid day is the day after "paid until", so Juma's is 19 December and he is 10 days late.
+Days late = the demo date minus the first unpaid day. The first unpaid day is the day after "paid until", so Baraka's is 1 December and the rent is 28 days late.
 Owed = rent for every payment period that has already started, minus confirmed payments. It is never below 0. A corrected payment counts with its newest amount only.
 If the tenant has moved out: owed = rent for the months started on or before the move-out date, minus confirmed payments, and days late is 0.
 The contract's end date does not stop the count. Only "Moved out" does.
@@ -207,16 +231,16 @@ The demo date is fixed at 29 December 2026 so the app matches the design.
 | Tenant | Unit | Rent a month | Pays every | Tenancy | Confirmed payments | Expected result |
 |---|---|---|---|---|---|---|
 | Asha | Mbezi House | 600,000 | 6 months | 1 Dec 2026 to 30 Nov 2027 | 3,600,000 on 1 Dec | Paid until 31 May 2027 |
-| Juma | Kigamboni House | 350,000 | 3 months | 19 Mar 2026 to 18 Mar 2027 | 3,150,000 before December | Paid until 18 Dec 2026, 10 days late, owes 1,050,000 |
+| Juma | Kigamboni House | 350,000 | 3 months | 1 Feb 2026 to 31 Jan 2027 | 1,050,000 each on 1 Feb, 1 May, 1 Aug and 1 Nov | Paid until 31 Jan 2027 |
 | Neema | Sinza Room 1 | 150,000 | 3 months | 1 Nov 2026 to 31 Oct 2027 | 450,000 on 1 Nov | Paid until 31 Jan 2027 |
-| Baraka | Sinza Room 2 | 150,000 | 1 month | 1 Sep 2026 to 31 Aug 2027 | 150,000 each for Sep, Oct and Nov | Paid until 30 Nov 2026, 28 days late, owes 150,000 for December |
+| Baraka | Sinza Room 2 | 150,000 | 3 months | 1 Sep 2026 to 31 Aug 2027 | 450,000 on 1 Sep | Paid until 30 Nov 2026, 28 days late, owes 450,000 |
 | Rehema | Sinza Room 3 | 150,000 | 3 months | 1 Oct 2026 to 30 Sep 2027 | 450,000 on 1 Oct | Paid until 31 Dec 2026, another 450,000 to confirm |
 
 Tegeta House is empty at 500,000 a month, free from 1 January 2027 and on the public list. It has one application from Daudi, whose viewing on 27 December 2026 was accepted, and one viewing request from Grace for Saturday 9 January 2027 at 10:00.
 
 All five tenants have a contract signed by both sides.
 
-Dashboard totals: collected in December 3,600,000, still owed 1,200,000 (Juma 1,050,000 and Baraka 150,000), to confirm 450,000.
+Dashboard totals: collected in December 3,600,000, still owed 450,000 (only Baraka), to confirm 450,000.
 
 A second fake owner has a Mikocheni apartment at 700,000 and one cost of 100,000 for repairs. He exists to test that owners cannot see each other's data, including costs.
 
@@ -227,7 +251,7 @@ All of them have moved out and paid everything, so the dashboard totals above do
 | Tenant | Unit | Rent a month | Pays every | Tenancy | Reason for moving out |
 |---|---|---|---|---|---|
 | Halima | Mbezi House | 600,000 | 6 months | 1 Apr 2025 to 30 Sep 2026 | Moved to another city |
-| Salim | Kigamboni House | 350,000 | 3 months | 19 Mar 2025 to 18 Mar 2026 | Contract ended |
+| Salim | Kigamboni House | 350,000 | 3 months | 1 Feb 2025 to 31 Jan 2026 | Contract ended |
 | Pendo | Sinza Room 1 | 150,000 | 3 months | 1 Jan 2025 to 30 Jun 2026 | Contract ended |
 | Zawadi | Sinza Room 2 | 150,000 | 3 months | 1 Feb 2025 to 31 Jul 2026 | Moved closer to work |
 | Musa | Sinza Room 3 | 150,000 | 3 months | 1 Jan 2025 to 30 Sep 2026 | Contract ended |
@@ -250,6 +274,29 @@ Two years of costs, so that 12 months can be compared with the 12 months before.
 | Kigamboni House | | Repairs | 150,000 | 5 Nov 2026 | Gate |
 | Tegeta House | | Repairs | 600,000 | 6 May 2025 | Kitchen |
 | Tegeta House | | Repairs | 750,000 | 10 Nov 2026 | Paint and floors before the next tenant |
+
+### Figures of the Money page
+
+With fresh fake data on 29 December 2026. Checked by a separate hand calculation on 30 December 2026.
+
+| Period | Rent | Costs | Profit | Profit before | Average | Best month | Received |
+|---|---|---|---|---|---|---|---|
+| 3 months | 2,700,000 | 1,590,000 | 1,110,000 | 4,830,000 | 370,000 | December 1,220,000 | 5,550,000 |
+| 6 months | 7,800,000 | 1,860,000 | 5,940,000 | 10,920,000 | 990,000 | September 1,720,000 | 9,000,000 |
+| 12 months | 19,200,000 | 2,340,000 | 16,860,000 | 18,040,000 | 1,405,000 | June 1,870,000 | 20,400,000 |
+
+Five months share the best amount of the 12 months. The newest one, June, is shown. The numbers in the pictures in docs/step-10 are older.
+
+Profit by month, January to December 2026: 1,870,000; 1,870,000; 1,870,000; 1,870,000; 1,570,000; 1,870,000; 1,540,000; 1,570,000; 1,720,000; 370,000; -480,000; 1,220,000.
+
+| Home | Profit 3 months | 6 months | 12 months | Change in 6 months | Empty months in 6 months |
+|---|---|---|---|---|---|
+| Mbezi House | 350,000 | 2,150,000 | 5,750,000 | -1,450,000 | 2 |
+| Kigamboni House | 900,000 | 1,950,000 | 3,750,000 | +150,000 | 0 |
+| Sinza Rooms | 610,000 | 1,090,000 | 3,610,000 | -1,430,000 | 5 (all rooms together) |
+| Tegeta House | -750,000 | 750,000 | 3,750,000 | -2,250,000 | 3 |
+
+Sinza costs in 6 months: 710,000 (repairs 530,000, security 180,000), 39% of its rent. Baraka's December is "not paid", not "empty".
 
 ## Technology
 
@@ -280,7 +327,7 @@ The free Supabase plan pauses a project after a week without use and has no auto
 - Choose an email service for password emails, add an "are you human" check, and send each visitor's real connection address to Supabase. HANDOFF.md has the details and costs.
 - Register with the Personal Data Protection Commission. A 2024 guide lists TZS 100,000 for small organisations.
 - Check the rules on storing tenants' data outside Tanzania.
-- Have a Tanzanian lawyer check the contract text and signing inside the app, and that the contract matches our rule for leaving early (the tenant owes only the months he started).
+- Have a Tanzanian lawyer check the contract text and signing inside the app, and that the contract matches the rent rules (paid time is protected, paid rent is not refundable, late from day 1), also for a home that cannot be lived in.
 - Compare our contract with the form in Government Notice 427 of 2024. https://media.tanzlii.org/media/legislation/320015/source_file/fcc8fd49f31c73d0/tz-act-gn-2024-427-publication-document.pdf
 - Ask TRA who sends the 10% rent tax for homes. The sources conflict.
 - Replace the AI-made house photos with the owners' own photos.

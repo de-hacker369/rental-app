@@ -1,4 +1,4 @@
-// The shapes come from the Figma file, except sun, moon, phone, tick and up, which are our own. The colour comes from the text around them.
+// The shapes come from the Figma file, except sun, moon, phone, tick, up and down, which are our own. The colour comes from the text around them.
 const paths = {
   home: "M3.66667 10.0833L11 3.66667L18.3333 10.0833V18.3333H13.75V12.8333H8.25V18.3333H3.66667V10.0833Z",
   rent: "M4.58333 5.5H17.4167C18.4292 5.5 19.25 6.32081 19.25 7.33333V15.5833C19.25 16.5959 18.4292 17.4167 17.4167 17.4167H4.58333C3.57081 17.4167 2.75 16.5959 2.75 15.5833V7.33333C2.75 6.32081 3.57081 5.5 4.58333 5.5ZM2.75 10.0833H19.25",
@@ -13,6 +13,8 @@ const paths = {
   camera: "M3.66667 7.33333H6.41667L8.25 4.58333H13.75L15.5833 7.33333H18.3333V17.4167H3.66667V7.33333ZM14.2083 11.9167C14.2083 13.6886 12.7719 15.125 11 15.125C9.22809 15.125 7.79167 13.6886 7.79167 11.9167C7.79167 10.1448 9.22809 8.70833 11 8.70833C12.7719 8.70833 14.2083 10.1448 14.2083 11.9167Z",
   share: "M11 13.75V3.66667M7.33333 6.875L11 3.20833L14.6667 6.875M4.58333 11.9167V18.3333H17.4167V11.9167",
   tick: "M4.5 11.5L9 16L17.5 6.5",
+  up: "M11 17.5V4.5M6 9.5L11 4.5L16 9.5",
+  down: "M11 4.5V17.5M6 12.5L11 17.5L16 12.5",
 } as const;
 
 export type IconName = keyof typeof paths;

@@ -18,6 +18,10 @@
   --edge: #bcd3d6;
   --field: #688c91; /* darker than Figma on purpose */
   --bar-edge: transparent;
+  --drop: #c98300; /* amber: losses and drops only, always with a minus sign, an arrow or a word */
+  --drop-ink: #8a5200;
+  --drop-soft: #fdf1d8;
+  --rise-soft: #e1f3f0;
 }
 
 /* Dark colours: deep teal, never pure black. The script in lib/theme.ts sets data-theme. */
@@ -37,6 +41,10 @@
     --edge: #4a7580;
     --field: #7ba3aa;
     --bar-edge: rgb(255 255 255 / 14%);
+    --drop: #ffc04d;
+    --drop-ink: #ffc04d;
+    --drop-soft: #4a3d22;
+    --rise-soft: #1b4a50;
   }
 }
 
@@ -62,6 +70,10 @@
   --color-edge: var(--edge); /* button borders */
   --color-field: var(--field); /* form field borders */
   --color-bar-edge: var(--bar-edge);
+  --color-drop: var(--drop); /* shapes only, too light for words */
+  --color-drop-ink: var(--drop-ink);
+  --color-drop-soft: var(--drop-soft);
+  --color-rise-soft: var(--rise-soft);
 
   /* The same in both themes */
   --color-teal: #0f766e; /* main buttons, always with white words */

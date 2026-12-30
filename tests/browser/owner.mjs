@@ -31,9 +31,9 @@ async function figures(browser) {
   const { context, page } = await open(browser, "owner");
   await page.getByRole("heading", { name: "Waiting for you" }).waitFor();
   const words = await text(page);
-  for (const word of ["Collected in December", "TZS 3,600,000", "450,000", "1,200,000", "6 homes, 5 rented", "Rehema paid 450,000", "M-Pesa, SAMPLE-1107", "Grace wants to visit", "Tegeta House, Sat 9 January", "Daudi wants to rent", "Juma, 10 days late", "3 rooms, 1 tenant owes rent", "TZS 150,000 each"])
+  for (const word of ["Collected in December", "TZS 3,600,000", "Still owed\n450,000", "6 homes, 5 rented", "Rehema paid 450,000", "M-Pesa, SAMPLE-1107", "Grace wants to visit", "Tegeta House, Sat 9 January", "Daudi wants to rent", "3 rooms, 1 tenant owes rent", "TZS 150,000 each"])
     ok(`dashboard: ${word}`, words.includes(word), words);
-  ok("dashboard: collected first, then the rest", order(words, ["TZS 3,600,000", "450,000", "1,200,000"]));
+  ok("dashboard: collected first, then the rest", order(words, ["TZS 3,600,000", "To confirm", "Still owed", "Profit in December"]));
   await page.getByRole("link", { name: "See the empty home" }).click();
   await page.getByRole("heading", { name: "Find the right tenant" }).waitFor();
   const empty = await text(page);
@@ -57,7 +57,7 @@ async function figures(browser) {
   await page.goto(`${U}/owner/homes/${home(3)}`);
   await page.getByRole("heading", { name: "Neema" }).or(page.getByText("Neema (sample)")).first().waitFor();
   const rooms = await text(page);
-  ok("Sinza Rooms: each tenant's rent", order(rooms, ["Neema", "Paid to 31 January", "Baraka", "Room 2, 28 days late", "Owes 150,000 for December", "Rehema", "450,000 to confirm"]), rooms);
+  ok("Sinza Rooms: each tenant's rent", order(rooms, ["Neema", "Paid to 31 January", "Baraka", "Room 2, 28 days late", "Owes 450,000", "Rehema", "450,000 to confirm"]), rooms);
   await context.close();
 }
 
@@ -66,18 +66,18 @@ async function rentList(browser) {
   await page.getByRole("link", { name: "Rent", exact: true }).click();
   await page.getByRole("heading", { name: "Who still owes rent" }).waitFor();
   const words = await text(page);
-  ok("Rent list: the order", order(words, ["Owes rent", "Juma", "Baraka", "To confirm", "Rehema", "Paid, nothing owed", "Asha", "Neema"]), words);
-  for (const word of ["2 tenants of 5, TZS 1,200,000 in all", "Owes 1,050,000", "Paid until 18 December 2026, 10 days late", "Owes 150,000 for December", "Paid until 30 November 2026, 28 days late", "450,000 to confirm", "Paid until 31 December 2026", "Paid until 31 May 2027", "Paid until 31 January 2027"])
+  ok("Rent list: the order", order(words, ["Owes rent", "Baraka", "To confirm", "Rehema", "Paid, nothing owed", "Asha", "Juma", "Neema"]), words);
+  for (const word of ["1 tenant of 5, TZS 450,000 in all", "Owes 450,000", "Paid until 30 November 2026, 28 days late", "450,000 to confirm", "Paid until 31 December 2026", "Paid until 31 May 2027", "Paid until 31 January 2027"])
     ok(`Rent list: ${word}`, words.includes(word), words);
 
-  // Juma pays 400,000 of his 1,050,000. Practice copy only: the payment goes away again.
+  // Baraka pays 200,000 of the 450,000. Practice copy only: the payment goes away again.
   sql(`insert into payments (tenancy_id, amount, method, reference, paid_on, status, recorded_by)
-    select t.id, 400000, 'Cash', 'PART-TEST', '2026-12-28', 'confirmed', t.tenant_id from tenancies t join auth.users u on u.id = t.tenant_id where u.email = 'juma@example.com'`);
+    select t.id, 200000, 'Cash', 'PART-TEST', '2026-12-28', 'confirmed', t.tenant_id from tenancies t join auth.users u on u.id = t.tenant_id where u.email = 'baraka@example.com'`);
   try {
     await page.reload();
     await page.getByText("Part paid").waitFor();
     const part = await text(page);
-    ok("Rent list: a part payment stays at the top", order(part, ["Owes rent", "Juma", "Part paid, owes 650,000", "Baraka", "Rehema"]) && part.includes("0 days late"), part);
+    ok("Rent list: a part payment stays at the top", order(part, ["Owes rent", "Baraka", "Part paid, owes 250,000", "To confirm", "Rehema"]) && part.includes("0 days late"), part);
   } finally {
     sql("set session_replication_role = replica; delete from payments where reference = 'PART-TEST'");
   }
@@ -281,10 +281,10 @@ async function outsider(browser, who, draft) {
     ok(`${who} cannot open the home of the first owner`, !/Test Rooms|Sinza|Mbezi|Neema|Baraka|maps\.app|house-photos\//.test(all.replaceAll("Sinza, Dar", "")) && (who !== "juma" || page.url().endsWith("/tenant")), page.url());
   }
   if (who === "owner2") {
-    for (const path of ["/owner", "/owner/rent", "/owner/homes"]) {
+    for (const path of ["/owner", "/owner/rent", "/owner/homes", "/owner/money"]) {
       const reply = await page.goto(U + path);
       const all = (await reply.text()) + (await page.content());
-      ok(`owner2 sees nothing of the first owner on ${path}`, !/Sinza|Juma|Tegeta|Rehema|3,600,000|1,200,000/.test(all));
+      ok(`owner2 sees nothing of the first owner on ${path}`, !/Sinza|Juma|Tegeta|Rehema|3,600,000|1,220,000/.test(all));
     }
   }
   const photo = phonePhoto().toString("base64");

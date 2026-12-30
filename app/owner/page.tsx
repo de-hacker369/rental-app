@@ -3,9 +3,12 @@ import Link from "next/link";
 import { Card, HomeCard, PhotoTop } from "@/components/cards";
 import { Icon } from "@/components/icons";
 import { PaymentToAnswer } from "@/components/payment-answer";
+import { ProfitCard } from "@/components/profit-card";
 import { RentCard } from "@/components/rent-card";
 import { homeWords, needsMeFirst, rentWords } from "@/lib/home-words";
-import { getHomes, totals } from "@/lib/homes";
+import { getHomes, rentRows, totals } from "@/lib/homes";
+import { moneyFigures } from "@/lib/money";
+import { getMoneyHomes } from "@/lib/money-data";
 import { methodWords } from "@/lib/payment-words";
 import { only } from "@/lib/person";
 import { today } from "@/lib/today";
@@ -15,7 +18,7 @@ export const metadata: Metadata = { title: "Your homes" };
 
 export default async function Dashboard() {
   const person = await only("owner");
-  const homes = await getHomes(person.id);
+  const [homes, moneyHomes] = await Promise.all([getHomes(person.id), getMoneyHomes(person.id)]);
   const { collected, toConfirm, owed, units, rented } = totals(homes);
   const empty = homes.flatMap((home) => home.units.filter((unit) => !unit.tenant).map(() => home));
   const first = needsMeFirst(homes);
@@ -27,6 +30,10 @@ export default async function Dashboard() {
       ...unit.applications.map(({ id, name, moveInOn }) => ({ id, title: `${firstName(name)} wants to rent`, words: `${home.name}, moving in ${shortDate(moveInOn)}`, later: "You can answer here from step 8." })),
     ]),
   ]);
+
+  // The same people as in the cards below: payments, visitors and people who want to rent.
+  const people = waiting.length + homes.flatMap((home) => home.waiting).length;
+  const owing = rentRows(homes).owes.length;
 
   return (
     <>
@@ -58,25 +65,42 @@ export default async function Dashboard() {
         </Card>
       ) : (
         <>
-          <div className="grid items-start gap-4 sm:grid-cols-2">
+          <p className="px-1 text-pretty text-[19px] leading-[26px]" data-news>
+            {owing ? (
+              <strong className="font-semibold">{owing === 1 ? "1 tenant owes" : `${owing} tenants owe`} rent</strong>
+            ) : (
+              "Nobody owes rent"
+            )}
+            {people ? (
+              <>
+                , and <strong className="font-semibold">{people === 1 ? "1 person" : `${people} people`}</strong> {people === 1 ? "is" : "are"} waiting for your answer.
+              </>
+            ) : (
+              ", and nobody is waiting for your answer."
+            )}
+          </p>
+          <div className="grid items-start gap-4 sm:grid-cols-2 sm:grid-rows-[auto_1fr]">
             <RentCard month={monthName(today())} collected={collected} toConfirm={toConfirm} owed={owed} />
-            {homes.flatMap((home) =>
-              home.waiting.map((payment) => <PaymentToAnswer key={payment.id} id={payment.id} tenant={payment.tenant} amount={payment.amount} words={methodWords(payment)} hasPhoto={payment.hasPhoto} />),
-            )}
-            {waiting.length > 0 && (
-              <Card>
-                <h2 className="text-[19px] leading-[26px] font-semibold">Waiting for you</h2>
-                <ul className="divide-y divide-line">
-                  {waiting.map(({ id, title, words, later }) => (
-                    <li key={id} className="py-3 last:pb-1">
-                      <h3 className="text-[17px] leading-[23px] font-semibold">{title}</h3>
-                      <p className="text-[15px] leading-5 text-soft">{words}</p>
-                      <p className="text-[15px] leading-5 text-soft">{later}</p>
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            )}
+            <ProfitCard money={moneyFigures(moneyHomes, 6, today())} className="sm:col-start-2 sm:row-span-2 sm:row-start-1" />
+            <div className="flex flex-col gap-4 empty:hidden">
+              {homes.flatMap((home) =>
+                home.waiting.map((payment) => <PaymentToAnswer key={payment.id} id={payment.id} tenant={payment.tenant} amount={payment.amount} words={methodWords(payment)} hasPhoto={payment.hasPhoto} />),
+              )}
+              {waiting.length > 0 && (
+                <Card>
+                  <h2 className="text-[19px] leading-[26px] font-semibold">Waiting for you</h2>
+                  <ul className="divide-y divide-line">
+                    {waiting.map(({ id, title, words, later }) => (
+                      <li key={id} className="py-3 last:pb-1">
+                        <h3 className="text-[17px] leading-[23px] font-semibold">{title}</h3>
+                        <p className="text-[15px] leading-5 text-soft">{words}</p>
+                        <p className="text-[15px] leading-5 text-soft">{later}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              )}
+            </div>
           </div>
 
           <section className="flex flex-col gap-1">
