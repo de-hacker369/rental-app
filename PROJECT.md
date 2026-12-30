@@ -190,6 +190,9 @@ Edit property (after step 10):
 
 - The owner can fix the details of a property, add a room or photos, and change the price of an empty home.
 - He can delete a property only if it has no tenancy, payment, contract or cost.
+- A room added later has its own start day, so the Money page does not count it as empty for months before it existed.
+- The Money page compares with the period before only when the owner has figures for that whole period. Otherwise it says "No earlier figures yet".
+- After a lost answer, "Add a property" never says that later changes were saved.
 
 ## Data
 
