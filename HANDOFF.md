@@ -80,7 +80,7 @@ Updated 31 December 2026. Steps 1 to 7, 10, "Edit property" and "Computer design
 - supabase/put-sample-data-back.sql is built and tested (npm run test:put-back). Step 7 changed it for Goba House, Kijitonyama Apartment and Joseph: the version that Belmont saved before must be replaced. It now expects 7 sample homes and 7 log ins. Belmont runs it in Supabase's SQL Editor after a tester. Never run it for Belmont.
   - It treats a home added to the owner's account after 30 December 2026, 22:00 UTC as a tester's home and removes it. If Belmont adds another home of their own, move that moment (testers_start) first.
   - It cannot undo what a tester changes or deletes in Belmont's own property. Photos that testers uploaded stay in the storage, but no page shows them.
-- Step 7 (guests) is done, approved and merged into main on 31 December 2026. Belmont tested it on a phone. GitHub's automatic test had still never run: every test passed on the practice copy instead. After the merge, the main address was opened without a log in: every guest page and every new photo worked.
+- Step 7 (guests) is done, approved and merged into main on 31 December 2026. Belmont tested it on a phone. Every test passed on the practice copy, and GitHub's automatic test was green just after the merge. After the merge, the main address was opened without a log in: every guest page and every new photo worked.
   - Pages: app/(public)/(menu) and app/(public)/homes/[id]/photos. The frame is VisitorArea in components/area.tsx.
   - lib/public-homes.ts reads the list as a stranger. lib/find-homes.ts groups, filters, sorts and counts, also in the browser. lib/areas.ts has our areas and their neighbours. lib/last-list.ts lets Back keep the filters.
   - The filters live in the address (/homes?area=Goba&type=house). homes-list.tsx keeps what it wrote until the address answers.
@@ -90,7 +90,7 @@ Updated 31 December 2026. Steps 1 to 7, 10, "Edit property" and "Computer design
   - Tegeta House has a wide banner photo on a computer, for guests and the owner (lib/wide-photo.ts).
   - The top menu of a guest on a computer has no Account. That is `only: "bottom"` in components/area.tsx.
 - Testers open https://rental-app-neon-eta.vercel.app/log-in, the main address. On 30 December 2026 it opened without a Vercel log in. The cloud environment "rental-app" may open that address, so a session can check it. Preview links stay blocked there.
-- GitHub's automatic test has never run. Its runs since 30 December 2026 stay "queued", waiting for a free GitHub computer, so it has not passed or failed. Belmont knows and does not want the workflow changed for this. Check it again before trusting it.
+- GitHub's automatic test works again since 31 December 2026. It was green for the merge of step 7 (commit 0f79621). Before that its runs only waited for a free GitHub computer, for about a day. Do not change the workflow for that. Check the newest run before each merge.
 
 ## Running the tests
 

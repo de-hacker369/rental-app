@@ -10,7 +10,7 @@ I opened it after the merge without logging in, at phone and computer size. The 
 - **Log ins:** all 7 sample log ins have a password. I changed none of them.
 
 ## Tests
-All tests passed before the merge, with a new check for the menu. GitHub's automatic test has still never run, and HANDOFF.md says so. I could not test on a real phone, in iPhone Safari or with a screen reader (it reads the page aloud for blind people).
+All tests passed before the merge, with a new check for the menu. **GitHub's automatic test has finally run, and it is green** for this merge. I could not test on a real phone, in iPhone Safari or with a screen reader (it reads the page aloud for blind people).
 
 ## What the new chat will find
 - **HANDOFF.md** has a part called "For step 8": the 8 phone screens in Figma, what the database already does, what is missing, and the open questions.
