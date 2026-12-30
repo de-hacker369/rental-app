@@ -1,31 +1,39 @@
-"Edit property" is merged into main. **GitHub's automatic test is not green yet: it has not started.** Part 1 of "Computer design" is not built yet, because I have four questions first.
+Part 1 of "Computer design" is built and pushed, but **not merged**. All tests pass here. **GitHub's automatic test has still not started**, so it has not passed or failed.
 
-## GitHub's test
-- It has waited for a free GitHub computer since my first push, more than 30 minutes ago. No test has failed, because none has run.
-- I merged because every test passed here, and Vercel built main successfully.
-- I can't see why GitHub is waiting. Please open https://github.com/de-hacker369/rental-app/actions on your phone and tell me if you see a yellow or red message. I will keep checking.
+**Preview:** https://rental-app-git-claude-computer-design-noob-f6e0.vercel.app/log-in
 
-## The pictures
-**I can open all 17**, and I looked at each one at full size. The folder is on the new branch `claude/computer-design`. Your additions to PLAN.md, the Later list and the new "last reply" rule are written.
+Vercel says the build finished, but I can't open the preview from here. The pictures are above and in docs/pictures.
 
-## What I would do differently
-1. **Late tenants:** the number on "Rent" counts everyone under "Owes rent", also someone who paid only a part. The menu and the page then always agree. The longest late comes first, as in your picture.
-2. **Boxes for rooms:** each box also gets a small mark, such as a tick for paid and "!" for owes, for people who can't tell the colours apart. "6 single houses" has no page of its own, so on a phone that row opens your list of homes.
-3. **A home that lost money:** its bar goes left from zero in amber. Your pictures don't show this, but Tegeta needs it for 3 months.
-4. **Money page:** December stays open first, as you approved before. Reasons keep the cost type, "repairs 750,000", not "paint and floors". A home's own page also gets month bars.
-5. **Rooms:** the card says "150,000 each", not "450,000 a month", so nobody thinks one room costs 450,000.
-6. **Moon button:** it switches between light and dark. "Same as my phone" stays on the account page.
-7. **Smaller computer screens:** your pictures are 1440 wide. At 900 to 1200, which includes "Desktop site" on your phone, three cards don't fit in a row, so I use two.
-8. **Not built yet:** Daudi and Grace stay under "Waiting for you" without a button until step 8. For a new owner, "Invite your tenant" says "Coming soon" until then.
-9. **Phone search:** the top bar is only for the computer. I suggest a search field on the phone's Rent page when there are more than 10 tenants.
+## What is new
+- **Computer:** the side menu, the bar on top with search and "New", and the new dashboard, Rent page and Money page. The other owner pages have the same menu and bar.
+- **Bars** replace the profit lines, on the phone too. Tap a month to see each home.
+- **Rent page:** "Coming next", and the "10 tenants need you" layout for more than 10 tenants.
+- **New owner:** the page with "Add your first home" and 3 steps.
+- **Phone menu:** a soft shape behind the open page for everyone, and the number of late tenants on the owner's "Rent".
+- **Real project:** only the owner's name changed, to "Amina (sample)". The new Sinza photo is in the app and shows on the preview.
 
-## For part 2
-The Sinza photo is 878 pixels wide, and the top of "My rent" needs about 1,130. It would look soft. Please add a wider one to Figma, at least 1,536 wide, before part 2.
+## One difference from your answer
+The app does not store if a tenant is a man or a woman. So it writes "If the tenant stays" for everyone, also for Juma.
+
+## Please try on your phone
+1. Log in as the owner. "Rent" in the menu should show a pink 1.
+2. Open the Profit card and tap November. The bar is amber, and you see each home below it.
+3. Turn on "Desktop site" in Chrome. Type "baraka" in the search and open the result.
+4. Tap the moon at the top, then tap "New".
+
+## What I tested
+- **Every old and new check**, in light and dark, at the 8 widths.
+- **0, 1, 5 and 50 tenants**, on the practice copy only. The sample tenants are removed again.
+- **The number on "Rent"** goes away as soon as the payment is confirmed.
+- **The menu** never covers the last line of a page.
+- **Privacy:** the second owner and a tenant get no names from your search.
+- **What failed on the way:** with 50 tenants, names were squeezed into very narrow columns at 980 px. I fixed it and added a check for it. Several old checks also had to learn the new layout.
+
+## What I could not test
+- The live preview
+- A real phone and iPhone Safari
+- A screen reader (it reads the page aloud for blind people)
 
 ## Questions for you
-1. **May I rename "Sample Owner" to "Amina (sample)" on the real project?** Otherwise the dashboard says "Good evening, Sample". Only the name changes, not the email or password.
-2. **The new owner's page says "A name, the rent and one photo are enough". May I change it?** The app also needs the area and the map link, and a photo is not required. I suggest: "It takes about 3 minutes. You can add photos later."
-3. **Juma's contract ends on 31 January, but the rent continues until you mark "Moved out". What should "Coming next" show?** I suggest: "Contract ends, Juma. If the tenant stays, 1,050,000 is due on 1 February."
-4. **May several "Check it" buttons in one card be filled teal, as in your picture?** Our rule allows one in each card. I suggest following your picture, only for this list.
-
-Do you say yes to building part 1 with these changes and my four suggestions, including the new name for the sample owner on the real project?
+1. Do you approve part 1, so I can start part 2, the tenant pages, on the same branch?
+2. Shall I merge part 1 into main now, or wait and merge both parts together? I suggest together, because GitHub's test may have run by then.
