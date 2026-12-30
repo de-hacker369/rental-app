@@ -12,6 +12,7 @@ import { useChecks } from "@/components/use-checks";
 import { checkAgain, checkNewPassword } from "@/lib/checks";
 import { forgetResetLink, readResetLink } from "@/lib/reset-link";
 import { saveNewPassword, type NewPasswordResult } from "../actions";
+import { Corner } from "../corner";
 
 type Tokens = { access_token: string; refresh_token: string };
 
@@ -86,7 +87,9 @@ export function NewPassword() {
   if (link === undefined) {
     return (
       <div className="flex flex-col gap-4">
-        <BackLink href="/log-in" />
+        <Corner>
+          <BackLink href="/log-in" />
+        </Corner>
         <PageTitle title="Set a new password" />
         <noscript>Turn on JavaScript in your browser, then open the link again.</noscript>
       </div>
@@ -96,9 +99,11 @@ export function NewPassword() {
   if (!opened || problem === "expired") {
     return (
       <div className="flex flex-col gap-4">
-        <BackLink href="/log-in" />
+        <Corner>
+          <BackLink href="/log-in" />
+        </Corner>
         <PageTitle title="Get a new link">This one does not work any more</PageTitle>
-        <Card className="flex flex-col gap-4">
+        <Card className="flex flex-col gap-4 sm:bg-transparent sm:p-0!">
           <p className="text-[17px] leading-[23px]">
             A link works once, for 1 hour. If you asked for more than one, only the newest works.
           </p>
@@ -110,11 +115,13 @@ export function NewPassword() {
 
   return (
     <div className="flex flex-col gap-4">
-      <BackLink href="/log-in" />
+      <Corner>
+        <BackLink href="/log-in" />
+      </Corner>
       <PageTitle title="Set a new password">
         For <span className="font-semibold break-all text-ink">{opened.email}</span>. Use at least 10 characters.
       </PageTitle>
-      <Card>
+      <Card className="sm:bg-transparent sm:p-0!">
         <form method="post" onSubmit={send} noValidate className="flex flex-col gap-3.5">
           {problem && <ErrorMessage>{problems[problem]}</ErrorMessage>}
           <input type="hidden" name="username" autoComplete="username" value={opened.email} readOnly />

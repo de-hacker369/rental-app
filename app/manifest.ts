@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Prime Rentals",
     description: "Where Comfort Meets Home",
     id: "/",
-    // Someone who is logged in goes straight on to their own pages.
-    start_url: "/log-in",
+    // The guest page. Someone who is logged in goes straight on to their own pages.
+    start_url: "/",
     scope: "/",
     // Full screen, without the address bar. So every page needs its own way back.
     display: "standalone",

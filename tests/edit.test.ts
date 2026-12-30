@@ -3,14 +3,14 @@ import { deleteQuestion, names, oldPriceWords, whyItStays } from "../lib/edit-wo
 import { readDetails, readUnit, type DetailsDraft, type UnitDraft } from "../lib/property";
 
 const id = "a0000000-0000-4000-8000-000000000003";
-const details: DetailsDraft = { id, name: " Sinza Rooms ", type: "rooms", area: "Sinza", mapLink: "Here https://maps.app.goo.gl/x", water: "", meter: "own", security: "Wall" };
+const details: DetailsDraft = { id, name: " Sinza Rooms ", type: "rooms", area: "Sinza", mapLink: "Here https://maps.app.goo.gl/x", water: "", meter: "own", security: "Wall", near: ["school", "bus stop"] };
 const unit: UnitDraft = { id: "b0000000-0000-4000-8000-000000000032", propertyId: id, name: "Room 2 ", rent: "150,000", months: "3", freeFrom: "2027-01-01", bedrooms: "1", bathrooms: "2", parking: "yes", listed: false };
 
 describe("what the server accepts", () => {
   test("details are tidied", () => {
-    expect(readDetails(details)).toEqual({ id, name: "Sinza Rooms", type: "rooms", area: "Sinza", google_maps_link: "https://maps.app.goo.gl/x", water: null, electricity_meter: "own", security: "Wall" });
+    expect(readDetails(details)).toEqual({ id, name: "Sinza Rooms", type: "rooms", area: "Sinza", google_maps_link: "https://maps.app.goo.gl/x", water: null, electricity_meter: "own", security: "Wall", near: ["bus stop", "school"] });
   });
-  test.each([null, "x", { ...details, id: "1" }, { ...details, name: " " }, { ...details, type: "castle" }, { ...details, mapLink: "https://evil.example/maps" }, { ...details, water: 5 }, { ...details, meter: "none" }, { ...details, security: "x".repeat(201) }])("wrong details are refused %#", (sent) => {
+  test.each([null, "x", { ...details, id: "1" }, { ...details, name: " " }, { ...details, type: "castle" }, { ...details, mapLink: "https://evil.example/maps" }, { ...details, water: 5 }, { ...details, meter: "none" }, { ...details, security: "x".repeat(201) }, { ...details, near: ["beach"] }, { ...details, near: ["school", "school"] }, { ...details, near: undefined }])("wrong details are refused %#", (sent) => {
     expect(readDetails(sent)).toBeNull();
   });
   test("a room keeps its price apart from its facts", () => {

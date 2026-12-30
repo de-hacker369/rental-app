@@ -4,6 +4,8 @@ import { Shake } from "./shake";
 
 type SelectFieldProps = Omit<ComponentProps<"select">, "id"> & {
   label: string;
+  /** The label is only for screen readers, because the first choice says enough. */
+  hideLabel?: boolean;
   options: { value: string; label: string }[];
   /** The words before a choice is made. */
   empty?: string;
@@ -13,11 +15,11 @@ type SelectFieldProps = Omit<ComponentProps<"select">, "id"> & {
 };
 
 /** Looks like a text field, and opens the phone's own list. */
-export function SelectField({ label, options, empty, error, shakeCount = 0, valid, ...props }: SelectFieldProps) {
+export function SelectField({ label, hideLabel = false, options, empty, error, shakeCount = 0, valid, ...props }: SelectFieldProps) {
   const id = useId();
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-base leading-[22px] font-semibold">
+      <label htmlFor={id} className={hideLabel ? "sr-only" : "text-base leading-[22px] font-semibold"}>
         {label}
       </label>
       <Shake count={shakeCount} className="relative">

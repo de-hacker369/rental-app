@@ -14,19 +14,20 @@ type NewProperty = NonNullable<ReturnType<typeof readDraft>>;
 
 /** Is the saved property the same as what was sent now, with every room and photo? Null when it is not saved, or not theirs. */
 async function sameProperty({ property, rooms, photo_paths }: NewProperty, ownerId: string) {
-  const { id, google_maps_link, ...facts } = property;
+  const { id, google_maps_link, near, ...facts } = property;
   const supabase = await supabaseForVisitor();
   const { data, error } = await supabase
     .from("properties")
-    .select(`${Object.keys(facts).join(", ")}, property_locations (google_maps_link), units (${Object.keys(rooms[0]).join(", ")}), photos (path, position)`)
+    .select(`${Object.keys(facts).join(", ")}, near, property_locations (google_maps_link), units (${Object.keys(rooms[0]).join(", ")}), photos (path, position)`)
     .eq("id", id)
     .eq("owner_id", ownerId)
-    .maybeSingle<typeof facts & { property_locations: { google_maps_link: string } | null; units: typeof rooms; photos: { path: string; position: number }[] }>();
+    .maybeSingle<typeof facts & { near: string[]; property_locations: { google_maps_link: string } | null; units: typeof rooms; photos: { path: string; position: number }[] }>();
   if (error) throw error;
   if (!data) return null;
   const photos = data.photos.sort((a, b) => a.position - b.position).map(({ path }) => path);
   return (
     sameRecord(data, facts) &&
+    data.near.join() === near.join() &&
     data.property_locations?.google_maps_link === google_maps_link &&
     data.units.length === rooms.length &&
     rooms.every((room) => data.units.some((unit) => sameRecord(unit, room))) &&

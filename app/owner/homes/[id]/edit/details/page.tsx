@@ -13,13 +13,13 @@ export default async function EditDetails({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const home = await getEditHome(person.id, id);
   if (!home) notFound();
-  const { name, type, area, mapLink, water, electricity_meter, security } = home;
+  const { name, type, area, mapLink, water, electricity_meter, security, near } = home;
 
   return (
     <>
       <BackLink href={`/owner/homes/${id}/edit`} />
       <PageTitle title={`Details of ${name}`}>Old receipts and contracts keep the old name</PageTitle>
-      <DetailsForm start={{ id, name, type, area, mapLink, water: water ?? "", meter: electricity_meter ?? "own", security: security ?? "" }} />
+      <DetailsForm start={{ id, name, type, area, mapLink, water: water ?? "", meter: electricity_meter ?? "own", security: security ?? "", near }} />
     </>
   );
 }

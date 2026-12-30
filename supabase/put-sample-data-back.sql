@@ -1,20 +1,22 @@
 -- PUT THE SAMPLE DATA BACK. Belmont runs this in Supabase's SQL Editor after a tester.
 --
--- It starts again: the 4 sample homes, their tenants, payments, contracts, visits and costs.
--- It removes: homes that testers added to the owner's account after the moment below.
+-- It starts again: the 7 sample homes of Amina and Joseph, their tenants, payments, contracts, visits and costs.
+-- It removes: homes that testers added to Amina's or Joseph's account after the moment below.
 -- It never touches: log ins, emails, passwords, and every other home. It compares those before and after,
 -- and if anything is different, it cancels everything. It does all of its work, or nothing.
 --
--- The sample data is the same as in seed.sql, without the second owner. tests/put-back.sh checks that.
+-- The sample data is the same as in seed.sql, without the "Second Owner", who lives only on the practice copy. tests/put-back.sh checks that.
 
 do $put_back$
 declare
   testers_start constant timestamptz := '2026-12-30 22:00+00';
   sample constant uuid[] := array[
     'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002',
-    'a0000000-0000-4000-8000-000000000003', 'a0000000-0000-4000-8000-000000000004'];
+    'a0000000-0000-4000-8000-000000000003', 'a0000000-0000-4000-8000-000000000004',
+    'a0000000-0000-4000-8000-000000000006', 'a0000000-0000-4000-8000-000000000007', 'a0000000-0000-4000-8000-000000000008'];
   first_day constant timestamptz := '2026-12-29 12:00+00';
   owner uuid;
+  joseph uuid;
   homes uuid[];
   kept uuid[];
   before text;
@@ -48,14 +50,18 @@ begin
   if owner is null then
     raise exception 'The sample owner was not found, so nothing was changed';
   end if;
+  select o.id into joseph from public.profiles o join auth.users a using (id) where a.email = 'joseph@example.com' and o.role = 'owner';
+  if joseph is null then
+    raise exception 'Joseph was not found, so nothing was changed';
+  end if;
   if (select count(*) from auth.users where email in ('rehema@example.com', 'asha@example.com', 'daudi@example.com', 'juma@example.com',
     'neema@example.com', 'baraka@example.com', 'halima@example.com', 'salim@example.com', 'pendo@example.com', 'zawadi@example.com',
-    'musa@example.com', 'joyce@example.com')) <> 12 then
+    'musa@example.com', 'joyce@example.com', 'salma@example.com')) <> 13 then
     raise exception 'A sample person is missing, so nothing was changed';
   end if;
 
   select sample || coalesce(array_agg(id), '{}') into homes from public.properties
-  where owner_id = owner and id::text not like 'a0000000-0000-4000-8000-%' and created_at >= testers_start;
+  where owner_id in (owner, joseph) and id::text not like 'a0000000-0000-4000-8000-%' and created_at >= testers_start;
   select coalesce(array_agg(id), '{}') into kept from public.properties where id <> all(homes);
   execute look into before using kept;
 
@@ -85,38 +91,55 @@ begin
   update public.profiles p set name = v.name from (values
     ('rehema', 'Rehema (sample)'), ('asha', 'Asha (sample)'), ('daudi', 'Daudi (sample)'), ('juma', 'Juma (sample)'),
     ('neema', 'Neema (sample)'), ('baraka', 'Baraka (sample)'), ('halima', 'Halima (sample)'), ('salim', 'Salim (sample)'),
-    ('pendo', 'Pendo (sample)'), ('zawadi', 'Zawadi (sample)'), ('musa', 'Musa (sample)'), ('joyce', 'Joyce (sample)')
+    ('pendo', 'Pendo (sample)'), ('zawadi', 'Zawadi (sample)'), ('musa', 'Musa (sample)'), ('joyce', 'Joyce (sample)'),
+    ('joseph', 'Joseph (sample)'), ('salma', 'Salma (sample)')
   ) as v (key, name) join auth.users a on a.email = v.key || '@example.com' where p.id = a.id;
   update public.profiles set name = 'Amina (sample)' where id = owner;
   insert into public.phone_numbers select a.id, v.phone from (values
     ('rehema', '0700 000 003'), ('asha', '0700 000 004'), ('daudi', '0700 000 005'), ('juma', '0700 000 007'),
     ('neema', '0700 000 008'), ('baraka', '0700 000 009'), ('halima', '0700 000 010'), ('salim', '0700 000 011'),
-    ('pendo', '0700 000 012'), ('zawadi', '0700 000 013'), ('musa', '0700 000 014'), ('joyce', '0700 000 015')
+    ('pendo', '0700 000 012'), ('zawadi', '0700 000 013'), ('musa', '0700 000 014'), ('joyce', '0700 000 015'),
+    ('joseph', '0700 000 016'), ('salma', '0700 000 017')
   ) as v (key, phone) join auth.users a on a.email = v.key || '@example.com'
   union all select owner, '0700 000 001'
   on conflict (person_id) do update set phone = excluded.phone;
 
   ---------------------------------------------------------------- homes
-  insert into public.properties (id, owner_id, name, type, area, water, electricity_meter, security, created_at) values
-    (sample[1], owner, 'Mbezi House', 'house', 'Mbezi, Dar es Salaam', 'DAWASA', 'own', 'Wall and gate', first_day),
-    (sample[2], owner, 'Kigamboni House', 'house', 'Kigamboni, Dar es Salaam', 'DAWASA and a tank', 'own', 'Wall and gate', first_day),
-    (sample[3], owner, 'Sinza Rooms', 'rooms', 'Sinza, Dar es Salaam', 'DAWASA and a tank', 'shared', 'Wall, gate and guard', first_day),
-    (sample[4], owner, 'Tegeta House', 'house', 'Tegeta, Dar es Salaam', 'DAWASA and a tank', 'own', 'Wall, gate and guard', first_day);
+  insert into public.properties (id, owner_id, name, type, area, water, electricity_meter, security, near, created_at) values
+    (sample[1], owner, 'Mbezi House', 'house', 'Mbezi, Dar es Salaam', 'DAWASA', 'own', 'Wall and gate', '{shops,school,tarmac road}', first_day),
+    (sample[2], owner, 'Kigamboni House', 'house', 'Kigamboni, Dar es Salaam', 'DAWASA and a tank', 'own', 'Wall and gate', '{shops,tarmac road}', first_day),
+    (sample[3], owner, 'Sinza Rooms', 'rooms', 'Sinza, Dar es Salaam', 'DAWASA and a tank', 'shared', 'Wall, gate and guard', '{bus stop,shops,school,hospital}', first_day),
+    (sample[4], owner, 'Tegeta House', 'house', 'Tegeta, Dar es Salaam', 'DAWASA and a tank', 'own', 'Wall, gate and guard', '{bus stop,shops,school,hospital,tarmac road}', first_day),
+    (sample[5], owner, 'Goba House', 'house', 'Goba, Dar es Salaam', 'DAWASA and a tank', 'own', 'Wall and gate', '{shops,school}', first_day),
+    (sample[6], owner, 'Kijitonyama Apartment', 'apartment', 'Kijitonyama, Dar es Salaam', 'DAWASA and a tank', 'own', 'Wall, gate and guard', '{bus stop,shops,hospital,tarmac road}', first_day),
+    (sample[7], joseph, 'Temeke Rooms', 'rooms', 'Temeke, Dar es Salaam', 'DAWASA and a tank', 'shared', 'Wall and gate', '{bus stop,shops,school}', first_day);
   insert into public.property_locations values
     (sample[1], 'https://www.google.com/maps?q=-6.72,39.21'), (sample[2], 'https://www.google.com/maps?q=-6.86,39.32'),
-    (sample[3], 'https://www.google.com/maps?q=-6.78,39.23'), (sample[4], 'https://www.google.com/maps?q=-6.66,39.17');
+    (sample[3], 'https://www.google.com/maps?q=-6.78,39.23'), (sample[4], 'https://www.google.com/maps?q=-6.66,39.17'),
+    (sample[5], 'https://www.google.com/maps?q=-6.73,39.15'), (sample[6], 'https://www.google.com/maps?q=-6.77,39.24'),
+    (sample[7], 'https://www.google.com/maps?q=-6.86,39.26');
   insert into public.units (id, property_id, name, bedrooms, bathrooms, parking, monthly_rent, months_per_payment, free_from, on_public_list, created_at) values
     ('b0000000-0000-4000-8000-000000000010', sample[1], 'Whole house', 3, 2, true, 600000, 6, null, false, first_day),
     ('b0000000-0000-4000-8000-000000000020', sample[2], 'Whole house', 2, 1, true, 350000, 3, null, false, first_day),
     ('b0000000-0000-4000-8000-000000000031', sample[3], 'Room 1', 1, 1, false, 150000, 3, null, false, first_day),
     ('b0000000-0000-4000-8000-000000000032', sample[3], 'Room 2', 1, 1, false, 150000, 3, null, false, first_day),
     ('b0000000-0000-4000-8000-000000000033', sample[3], 'Room 3', 1, 1, false, 150000, 3, null, false, first_day),
-    ('b0000000-0000-4000-8000-000000000040', sample[4], 'Whole house', 3, 2, true, 500000, 3, '2027-01-01', true, first_day);
+    ('b0000000-0000-4000-8000-000000000040', sample[4], 'Whole house', 3, 2, true, 500000, 3, '2027-01-01', true, first_day),
+    ('b0000000-0000-4000-8000-000000000060', sample[5], 'Whole house', 3, 2, true, 450000, 6, null, true, first_day),
+    ('b0000000-0000-4000-8000-000000000070', sample[6], 'Whole apartment', 2, 1, false, 650000, 3, null, true, first_day),
+    ('b0000000-0000-4000-8000-000000000081', sample[7], 'Room 1', 1, 1, false, 100000, 3, null, false, first_day),
+    ('b0000000-0000-4000-8000-000000000082', sample[7], 'Room 2', 1, 1, false, 100000, 3, null, true, first_day),
+    ('b0000000-0000-4000-8000-000000000083', sample[7], 'Room 3', 1, 1, false, 100000, 3, null, true, first_day),
+    ('b0000000-0000-4000-8000-000000000084', sample[7], 'Room 4', 1, 1, false, 100000, 3, null, true, first_day);
   insert into public.photos (property_id, path, caption, position) values
     (sample[1], '/photos/mbezi-house.jpg', 'Outside', 1), (sample[2], '/photos/kigamboni-house.jpg', 'Outside', 1),
     (sample[3], '/photos/sinza-rooms.jpg', 'Outside', 1), (sample[4], '/photos/tegeta-house.jpg', 'Outside', 1),
     (sample[4], '/photos/living-room.jpg', 'Living room', 2), (sample[4], '/photos/bedroom.jpg', 'Bedroom', 3),
-    (sample[4], '/photos/kitchen.jpg', 'Kitchen', 4);
+    (sample[4], '/photos/kitchen.jpg', 'Kitchen', 4),
+    (sample[5], '/photos/goba-house.jpg', 'Outside', 1), (sample[5], '/photos/goba-living-room.jpg', 'Living room', 2),
+    (sample[5], '/photos/goba-bedroom.jpg', 'Bedroom', 3), (sample[6], '/photos/kijitonyama-apartment.jpg', 'Outside', 1),
+    (sample[6], '/photos/kijitonyama-living-room.jpg', 'Living room', 2), (sample[7], '/photos/temeke-rooms.jpg', 'Outside', 1),
+    (sample[7], '/photos/temeke-room.jpg', 'Inside a room', 2);
 
   ---------------------------------------------------------------- tenants and what they paid
   insert into public.tenancies (id, unit_id, tenant_id, start_on, end_on, monthly_rent, months_per_payment, moved_out_on, move_out_reason)
@@ -133,7 +156,8 @@ begin
     ('08', 'pendo', '31', '2025-01-01', '2026-06-30', 150000, 3, '2026-06-30', 'Contract ended'),
     ('09', 'zawadi', '32', '2025-02-01', '2026-07-31', 150000, 3, '2026-07-31', 'Moved closer to work'),
     ('10', 'musa', '33', '2025-01-01', '2026-09-30', 150000, 3, '2026-09-30', 'Contract ended'),
-    ('11', 'joyce', '40', '2025-01-01', '2026-09-30', 500000, 3, '2026-09-30', 'Bought a house')
+    ('11', 'joyce', '40', '2025-01-01', '2026-09-30', 500000, 3, '2026-09-30', 'Bought a house'),
+    ('12', 'salma', '81', '2026-10-01', '2027-09-30', 100000, 3, null, null)
   ) as v (n, tenant, unit, start_on, end_on, rent, months, moved_out_on, reason)
   join auth.users a on a.email = v.tenant || '@example.com';
 
@@ -147,6 +171,11 @@ begin
   join public.tenancies t on t.id = ('c0000000-0000-4000-8000-0000000000' || s.n)::uuid
   cross join lateral generate_series(0, s.paid_months - 1, t.months_per_payment) as month;
 
+  -- Salma paid twice, the second time early. So she has paid until 31 March 2027.
+  insert into public.payments (tenancy_id, amount, method, reference, paid_on, status, recorded_by, created_at, answered_at)
+  select t.id, 300000, 'M-Pesa', v.reference, v.day::date, 'confirmed', t.tenant_id, v.day::date, v.day::date
+  from (values ('SAMPLE-1201', '2026-10-01'), ('SAMPLE-1202', '2026-12-20')) as v (reference, day), public.tenancies t where t.id = 'c0000000-0000-4000-8000-000000000012';
+
   -- Rehema's payment that is waiting for the owner.
   insert into public.payments (id, tenancy_id, amount, method, reference, paid_on, receipt_path, recorded_by)
   select 'd0000000-0000-4000-8000-000000000001', id, 450000, 'M-Pesa', 'SAMPLE-1107', '2026-12-29', id || '/sample-receipt.jpg', tenant_id
@@ -158,8 +187,8 @@ begin
   from public.tenancies t join public.units u on u.id = t.unit_id where u.property_id = any(sample);
   insert into public.signatures (contract_id, signer_id, signed_at)
   select c.id, s.signer, t.start_on - interval '3 days'
-  from public.contracts c join public.tenancies t on t.id = c.tenancy_id join public.units u on u.id = t.unit_id
-  cross join lateral (values (t.tenant_id), (owner)) as s (signer) where u.property_id = any(sample);
+  from public.contracts c join public.tenancies t on t.id = c.tenancy_id join public.units u on u.id = t.unit_id join public.properties p on p.id = u.property_id
+  cross join lateral (values (t.tenant_id), (p.owner_id)) as s (signer) where u.property_id = any(sample);
 
   ---------------------------------------------------------------- visits, an application and costs
   insert into public.viewings (id, unit_id, visitor_name, visitor_phone, visit_on, visit_at, status, link_hash) values

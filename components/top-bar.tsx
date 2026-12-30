@@ -55,12 +55,17 @@ function NewButton() {
   );
 }
 
-/** Only on a computer. A new owner without homes has nothing to find yet, so only the theme button shows. "See the public list" comes in step 7. */
+/** Only on a computer. A new owner without homes has nothing to find yet, so only the theme button shows. */
 export function TopBar({ facts }: { facts: MenuFacts | null }) {
   return (
     <div className="hidden min-h-12 items-center gap-3 lg:flex">
       {!!facts?.homes && <FindBox list={facts.find} shortcut className="w-full max-w-[430px]" />}
       <div className="ml-auto flex gap-3">
+        {!!facts?.homes && (
+          <Link href="/homes" className="press flex h-12 items-center rounded-[15px] border border-line bg-card px-4 pt-1 text-[17px] font-medium whitespace-nowrap text-accent">
+            See the public list
+          </Link>
+        )}
         <ThemeButton />
         {!!facts?.homes && <NewButton />}
       </div>

@@ -72,8 +72,8 @@ export function LogInForm() {
   return (
     <form method="post" onSubmit={send} noValidate className="flex flex-col gap-3">
       {problem && <ErrorMessage>{words(problem)}</ErrorMessage>}
-      <TextField label="Email" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" placeholder="name@example.com" {...field("email")} />
-      <PasswordField label="Password" autoComplete="current-password" {...password} shakeCount={shakeCount + wrongTries} />
+      <TextField start="mail" startFrom="sm" label="Email" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" placeholder="name@example.com" {...field("email")} />
+      <PasswordField start="lock" startFrom="sm" label="Password" autoComplete="current-password" {...password} shakeCount={shakeCount + wrongTries} />
       <Link href="/forgot-password" className="press -my-1 flex min-h-11 w-fit items-center pt-1 text-[17px] leading-[23px] font-semibold text-accent">
         Forgot password?
       </Link>

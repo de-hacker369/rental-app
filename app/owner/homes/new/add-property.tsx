@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { saveProperty } from "@/app/owner/actions";
+import { AreaField } from "@/components/area-field";
 import { BackLink, Button, IconButton } from "@/components/button";
 import { Card } from "@/components/cards";
 import { Choices } from "@/components/choices";
@@ -13,11 +14,13 @@ import { PhotoTiles, usePhotos } from "@/components/photo-tiles";
 import { SendButton, type SendState } from "@/components/send-button";
 import { CardPageShapes } from "@/components/skeleton";
 import { TextField } from "@/components/text-field";
+import { TickChips } from "@/components/tick-chips";
 import { useChecks } from "@/components/use-checks";
+import { areas, fullArea, tidyArea } from "@/lib/areas";
 import { whyNoAnswer } from "@/lib/no-answer";
 import {
   checkArea, checkFact, checkFreeFrom, checkMapLink, checkPropertyName, checkRent, checkRoomCount, checkRoomName,
-  findMapLink, newDraft, readRent, roomsOf, stepOneIsRight, type PropertyDraft,
+  findMapLink, nearLabel, nearThings, newDraft, readRent, roomsOf, stepOneIsRight, type PropertyDraft,
 } from "@/lib/property";
 import { money } from "@/lib/words";
 
@@ -166,7 +169,7 @@ function StepOne({ draft, set }: StepProps) {
             ]}
             onChange={(value) => set({ type: value })}
           />
-          <TextField label="Area" autoComplete="off" maxLength={100} placeholder="Sinza, Dar es Salaam" {...bind("area", draft.area, (area) => set({ area }))} />
+          <AreaField label="Area" list={areas} write={fullArea} openAtOnce maxLength={100} placeholder="Choose or type" {...bind("area", draft.area, (area) => set({ area }), tidyArea)} />
           <TextField
             label="Google Maps link"
             autoComplete="off"
@@ -280,6 +283,7 @@ function StepTwo({ draft, set, photos, done }: StepProps & { photos: ReturnType<
           <TextField label="Water (optional)" autoComplete="off" maxLength={200} placeholder="DAWASA and a tank" {...bind("water")} />
           <Choices label="Electricity meter" name="meter" value={draft.meter} options={[{ value: "own", label: "Its own LUKU" }, { value: "shared", label: "Shared" }]} onChange={(meter) => set({ meter })} />
           <TextField label="Security (optional)" autoComplete="off" maxLength={200} placeholder="Wall, gate and guard" {...bind("security")} />
+          <TickChips label="Near this home" options={nearThings.map((value) => ({ value, label: nearLabel(value) }))} chosen={draft.near} onChange={(near) => set({ near })} />
           <TextField label="Free from" type="date" {...bind("freeFrom")} />
         </Card>
         <div className="flex flex-col gap-4 sm:col-start-2">

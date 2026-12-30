@@ -4,6 +4,11 @@ import { MAX_PHOTOS } from "./photo";
 export const types = ["house", "apartment", "rooms"] as const;
 export type PropertyType = (typeof types)[number];
 
+/** What the owner can tick under "Near this home". The database knows the same five. */
+export const nearThings = ["bus stop", "shops", "school", "hospital", "tarmac road"] as const;
+export type NearThing = (typeof nearThings)[number];
+export const nearLabel = (thing: NearThing) => thing[0].toUpperCase() + thing.slice(1);
+
 export type PropertyDraft = {
   /** Made when the form opens, so sending the same form twice never makes two properties. */
   id: string;
@@ -22,6 +27,7 @@ export type PropertyDraft = {
   water: string;
   meter: "own" | "shared";
   security: string;
+  near: NearThing[];
   freeFrom: string;
   listed: boolean;
 };
@@ -41,6 +47,7 @@ export const newDraft = (id: string, today: string): PropertyDraft => ({
   water: "",
   meter: "own",
   security: "",
+  near: [],
   freeFrom: today,
   listed: false,
 });
@@ -55,7 +62,7 @@ export function checkPropertyName(value: string) {
   return value.trim() ? tooLong(value, 100) : "Type a name, such as Sinza Rooms";
 }
 export function checkArea(value: string) {
-  return value.trim() ? tooLong(value, 100) : "Type the area, such as Sinza, Dar es Salaam";
+  return value.trim() ? tooLong(value, 100) : "Choose or type the area";
 }
 export function checkMapLink(value: string) {
   if (!value.trim()) return "Paste the link from Google Maps";
@@ -103,7 +110,7 @@ const isId = (value: unknown) => typeof value === "string" && /^[0-9a-f]{8}(-[0-
 const areWords = (values: unknown[]) => values.every((value) => typeof value === "string" && value.length <= 2000);
 
 /** The part about the whole property, ready for the database. */
-const propertyOf = ({ id, name, type, area, mapLink, water, meter, security }: DetailsDraft) => ({
+const propertyOf = ({ id, name, type, area, mapLink, water, meter, security, near }: DetailsDraft) => ({
   id,
   name: name.trim(),
   type,
@@ -112,16 +119,20 @@ const propertyOf = ({ id, name, type, area, mapLink, water, meter, security }: D
   water: water.trim() || null,
   electricity_meter: meter,
   security: security.trim() || null,
+  near: nearThings.filter((thing) => near.includes(thing)),
 });
 
-export type DetailsDraft = Pick<PropertyDraft, "id" | "name" | "type" | "area" | "mapLink" | "water" | "meter" | "security">;
+/** Only our five ticks, each once. */
+const areNear = (near: unknown) => Array.isArray(near) && new Set(near).size === near.length && near.every((thing) => nearThings.includes(thing));
+
+export type DetailsDraft = Pick<PropertyDraft, "id" | "name" | "type" | "area" | "mapLink" | "water" | "meter" | "security" | "near">;
 
 /** The "Details" page of a saved property. */
 export function readDetails(sent: unknown) {
   if (typeof sent !== "object" || sent === null) return null;
   const draft = sent as DetailsDraft;
   if (!isId(draft.id) || !areWords([draft.name, draft.area, draft.mapLink, draft.water, draft.security])) return null;
-  if (!types.includes(draft.type) || !["own", "shared"].includes(draft.meter)) return null;
+  if (!types.includes(draft.type) || !["own", "shared"].includes(draft.meter) || !areNear(draft.near)) return null;
   if ([checkPropertyName(draft.name), checkArea(draft.area), checkMapLink(draft.mapLink), checkFact(draft.water), checkFact(draft.security)].some(Boolean)) return null;
   return propertyOf(draft);
 }
@@ -157,7 +168,7 @@ export function readDraft(sent: unknown) {
   const draft = sent as PropertyDraft;
   if (!isId(draft.id) || !areWords([draft.name, draft.area, draft.mapLink, draft.bedrooms, draft.bathrooms, draft.water, draft.security, draft.freeFrom])) return null;
   if (!types.includes(draft.type) || !["3", "6", "12"].includes(draft.months)) return null;
-  if (!["yes", "no"].includes(draft.parking) || !["own", "shared"].includes(draft.meter) || typeof draft.listed !== "boolean") return null;
+  if (!["yes", "no"].includes(draft.parking) || !["own", "shared"].includes(draft.meter) || typeof draft.listed !== "boolean" || !areNear(draft.near)) return null;
   if (!Array.isArray(draft.rooms) || !draft.rooms.every((room) => typeof room?.name === "string" && typeof room.rent === "string")) return null;
   const { photos } = draft;
   if (!Array.isArray(photos) || photos.length > MAX_PHOTOS || new Set(photos).size !== photos.length) return null;

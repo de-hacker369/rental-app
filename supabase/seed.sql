@@ -31,7 +31,9 @@ insert into people values
   ('pendo', 'Pendo (sample)', '0700 000 012', 'tenant'),
   ('zawadi', 'Zawadi (sample)', '0700 000 013', 'tenant'),
   ('musa', 'Musa (sample)', '0700 000 014', 'tenant'),
-  ('joyce', 'Joyce (sample)', '0700 000 015', 'tenant');
+  ('joyce', 'Joyce (sample)', '0700 000 015', 'tenant'),
+  ('joseph', 'Joseph (sample)', '0700 000 016', 'owner'),
+  ('salma', 'Salma (sample)', '0700 000 017', 'tenant');
 
 insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at, created_at, updated_at,
   raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change_token_new, email_change)
@@ -52,20 +54,24 @@ select id, name, role from people join person using (key)
 on conflict (id) do update set name = excluded.name, role = excluded.role;
 insert into public.phone_numbers select id, phone from people join person using (key);
 
-insert into public.properties (id, owner_id, name, type, area, water, electricity_meter, security)
-select v.id::uuid, person.id, v.name, v.type, v.area, v.water, v.meter, v.security
+insert into public.properties (id, owner_id, name, type, area, water, electricity_meter, security, near)
+select v.id::uuid, person.id, v.name, v.type, v.area, v.water, v.meter, v.security, v.near::text[]
 from (values
-  ('a0000000-0000-4000-8000-000000000001', 'owner', 'Mbezi House', 'house', 'Mbezi, Dar es Salaam', 'DAWASA', 'own', 'Wall and gate'),
-  ('a0000000-0000-4000-8000-000000000002', 'owner', 'Kigamboni House', 'house', 'Kigamboni, Dar es Salaam', 'DAWASA and a tank', 'own', 'Wall and gate'),
-  ('a0000000-0000-4000-8000-000000000003', 'owner', 'Sinza Rooms', 'rooms', 'Sinza, Dar es Salaam', 'DAWASA and a tank', 'shared', 'Wall, gate and guard'),
-  ('a0000000-0000-4000-8000-000000000004', 'owner', 'Tegeta House', 'house', 'Tegeta, Dar es Salaam', 'DAWASA and a tank', 'own', 'Wall, gate and guard'),
-  ('a0000000-0000-4000-8000-000000000005', 'owner2', 'Mikocheni Apartment', 'apartment', 'Mikocheni, Dar es Salaam', 'DAWASA', 'own', 'Gate and guard')
-) as v (id, owner, name, type, area, water, meter, security) join person on person.key = v.owner;
+  ('a0000000-0000-4000-8000-000000000001', 'owner', 'Mbezi House', 'house', 'Mbezi, Dar es Salaam', 'DAWASA', 'own', 'Wall and gate', '{shops,school,tarmac road}'),
+  ('a0000000-0000-4000-8000-000000000002', 'owner', 'Kigamboni House', 'house', 'Kigamboni, Dar es Salaam', 'DAWASA and a tank', 'own', 'Wall and gate', '{shops,tarmac road}'),
+  ('a0000000-0000-4000-8000-000000000003', 'owner', 'Sinza Rooms', 'rooms', 'Sinza, Dar es Salaam', 'DAWASA and a tank', 'shared', 'Wall, gate and guard', '{bus stop,shops,school,hospital}'),
+  ('a0000000-0000-4000-8000-000000000004', 'owner', 'Tegeta House', 'house', 'Tegeta, Dar es Salaam', 'DAWASA and a tank', 'own', 'Wall, gate and guard', '{bus stop,shops,school,hospital,tarmac road}'),
+  ('a0000000-0000-4000-8000-000000000005', 'owner2', 'Mikocheni Apartment', 'apartment', 'Mikocheni, Dar es Salaam', 'DAWASA', 'own', 'Gate and guard', '{}'),
+  ('a0000000-0000-4000-8000-000000000006', 'owner', 'Goba House', 'house', 'Goba, Dar es Salaam', 'DAWASA and a tank', 'own', 'Wall and gate', '{shops,school}'),
+  ('a0000000-0000-4000-8000-000000000007', 'owner', 'Kijitonyama Apartment', 'apartment', 'Kijitonyama, Dar es Salaam', 'DAWASA and a tank', 'own', 'Wall, gate and guard', '{bus stop,shops,hospital,tarmac road}'),
+  ('a0000000-0000-4000-8000-000000000008', 'joseph', 'Temeke Rooms', 'rooms', 'Temeke, Dar es Salaam', 'DAWASA and a tank', 'shared', 'Wall and gate', '{bus stop,shops,school}')
+) as v (id, owner, name, type, area, water, meter, security, near) join person on person.key = v.owner;
 
 insert into public.property_locations
 select id, 'https://www.google.com/maps?q=' || case name
   when 'Mbezi House' then '-6.72,39.21' when 'Kigamboni House' then '-6.86,39.32' when 'Sinza Rooms' then '-6.78,39.23'
-  when 'Tegeta House' then '-6.66,39.17' else '-6.76,39.25' end
+  when 'Tegeta House' then '-6.66,39.17' when 'Goba House' then '-6.73,39.15' when 'Kijitonyama Apartment' then '-6.77,39.24'
+  when 'Temeke Rooms' then '-6.86,39.26' else '-6.76,39.25' end
 from public.properties;
 
 insert into public.units (id, property_id, name, bedrooms, bathrooms, parking, monthly_rent, months_per_payment, free_from, on_public_list)
@@ -77,7 +83,13 @@ from (values
   ('32', 'Sinza Rooms', 'Room 2', 1, 1, false, 150000, 3, null, false),
   ('33', 'Sinza Rooms', 'Room 3', 1, 1, false, 150000, 3, null, false),
   ('40', 'Tegeta House', 'Whole house', 3, 2, true, 500000, 3, '2027-01-01', true),
-  ('50', 'Mikocheni Apartment', 'Whole apartment', 2, 1, false, 700000, 6, null, true)
+  ('50', 'Mikocheni Apartment', 'Whole apartment', 2, 1, false, 700000, 6, null, true),
+  ('60', 'Goba House', 'Whole house', 3, 2, true, 450000, 6, null, true),
+  ('70', 'Kijitonyama Apartment', 'Whole apartment', 2, 1, false, 650000, 3, null, true),
+  ('81', 'Temeke Rooms', 'Room 1', 1, 1, false, 100000, 3, null, false),
+  ('82', 'Temeke Rooms', 'Room 2', 1, 1, false, 100000, 3, null, true),
+  ('83', 'Temeke Rooms', 'Room 3', 1, 1, false, 100000, 3, null, true),
+  ('84', 'Temeke Rooms', 'Room 4', 1, 1, false, 100000, 3, null, true)
 ) as v (n, property, unit, bedrooms, bathrooms, parking, rent, months, free_from, listed)
 join public.properties p on p.name = v.property;
 
@@ -88,7 +100,10 @@ from (values
   ('Tegeta House', 'tegeta-house', 'Outside', 1), ('Tegeta House', 'living-room', 'Living room', 2),
   ('Tegeta House', 'bedroom', 'Bedroom', 3), ('Tegeta House', 'kitchen', 'Kitchen', 4),
   ('Kigamboni House', 'kigamboni-house', 'Outside', 1), ('Sinza Rooms', 'sinza-rooms', 'Outside', 1),
-  ('Mikocheni Apartment', 'mikocheni-apartment', 'Outside', 1)
+  ('Mikocheni Apartment', 'mikocheni-apartment', 'Outside', 1),
+  ('Goba House', 'goba-house', 'Outside', 1), ('Goba House', 'goba-living-room', 'Living room', 2), ('Goba House', 'goba-bedroom', 'Bedroom', 3),
+  ('Kijitonyama Apartment', 'kijitonyama-apartment', 'Outside', 1), ('Kijitonyama Apartment', 'kijitonyama-living-room', 'Living room', 2),
+  ('Temeke Rooms', 'temeke-rooms', 'Outside', 1), ('Temeke Rooms', 'temeke-room', 'Inside a room', 2)
 ) as v (property, file, caption, position) join public.properties p on p.name = v.property;
 
 create temporary table stays (n text, tenant text, unit text, start_on date, end_on date, rent int, months int, paid_months int, moved_out_on date, reason text);
@@ -103,7 +118,8 @@ insert into stays values
   ('08', 'pendo', '31', '2025-01-01', '2026-06-30', 150000, 3, 18, '2026-06-30', 'Contract ended'),
   ('09', 'zawadi', '32', '2025-02-01', '2026-07-31', 150000, 3, 18, '2026-07-31', 'Moved closer to work'),
   ('10', 'musa', '33', '2025-01-01', '2026-09-30', 150000, 3, 21, '2026-09-30', 'Contract ended'),
-  ('11', 'joyce', '40', '2025-01-01', '2026-09-30', 500000, 3, 21, '2026-09-30', 'Bought a house');
+  ('11', 'joyce', '40', '2025-01-01', '2026-09-30', 500000, 3, 21, '2026-09-30', 'Bought a house'),
+  ('12', 'salma', '81', '2026-10-01', '2027-09-30', 100000, 3, 0, null, null);
 
 insert into public.tenancies (id, unit_id, tenant_id, start_on, end_on, monthly_rent, months_per_payment, moved_out_on, move_out_reason)
 select ('c0000000-0000-4000-8000-0000000000' || n)::uuid, ('b0000000-0000-4000-8000-0000000000' || unit)::uuid, person.id,
@@ -119,6 +135,11 @@ select t.id, t.monthly_rent * t.months_per_payment, 'M-Pesa',
 from stays s join public.tenancies t on right(t.id::text, 2) = s.n
 cross join lateral generate_series(0, s.paid_months - 1, s.months) as month;
 
+-- Salma paid twice, the second time before the first three months were over. So she has paid until 31 March 2027.
+insert into public.payments (tenancy_id, amount, method, reference, paid_on, status, recorded_by, created_at, answered_at)
+select t.id, 300000, 'M-Pesa', v.reference, v.day::date, 'confirmed', t.tenant_id, v.day::date, v.day::date
+from (values ('SAMPLE-1201', '2026-10-01'), ('SAMPLE-1202', '2026-12-20')) as v (reference, day), public.tenancies t where t.id = 'c0000000-0000-4000-8000-000000000012';
+
 -- Rehema's payment that is waiting for the owner.
 insert into public.payments (id, tenancy_id, amount, method, reference, paid_on, receipt_path, recorded_by)
 select 'd0000000-0000-4000-8000-000000000001', id, 450000, 'M-Pesa', 'SAMPLE-1107', '2026-12-29', id || '/sample-receipt.jpg', tenant_id
@@ -132,7 +153,8 @@ from public.tenancies;
 insert into public.signatures (contract_id, signer_id, signed_at)
 select c.id, signer, t.start_on - interval '3 days'
 from public.contracts c join public.tenancies t on t.id = c.tenancy_id
-cross join lateral (values (t.tenant_id), ((select id from person where key = 'owner'))) as s (signer);
+join public.units u on u.id = t.unit_id join public.properties p on p.id = u.property_id
+cross join lateral (values (t.tenant_id), (p.owner_id)) as s (signer);
 
 -- The hashes belong to random links that nobody has.
 insert into public.viewings (id, unit_id, visitor_name, visitor_phone, visit_on, visit_at, status, link_hash) values

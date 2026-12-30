@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { photoUrl } from "./photo-url";
+import type { NearThing } from "./property";
 import { calendarMonths, collectedIn, rentDetails, rentGroup, type Payment, type RentDetails, type RentGroup } from "./rent";
 import { supabaseForVisitor } from "./supabase";
 import { dayAdded, today } from "./today";
@@ -49,12 +50,13 @@ type PropertyRow = {
   water: string | null;
   electricity_meter: "own" | "shared" | null;
   security: string | null;
+  near: NearThing[];
   property_locations: { google_maps_link: string } | null;
   photos: { path: string; position: number }[];
   units: UnitRow[];
 };
 
-const columns = `id, name, type, created_at, area, water, electricity_meter, security,
+const columns = `id, name, type, created_at, area, water, electricity_meter, security, near,
   property_locations (google_maps_link), photos (path, position),
   units (id, name, bedrooms, bathrooms, parking, monthly_rent, months_per_payment, free_from, on_public_list, created_at,
     tenancies (id, start_on, end_on, monthly_rent, months_per_payment, moved_out_on, tenant:profiles (name),

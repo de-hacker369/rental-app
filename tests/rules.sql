@@ -207,21 +207,55 @@ begin
     (1146, 'visitor', 'select delete_property(''eeeeeeee-0000-4000-8000-000000000009'')', 'permission denied'),
     (1147, 'owner', 'select from delete_property(''eeeeeeee-0000-4000-8000-000000000009'') as gone where gone', '1'),
     (1148, 'owner', 'select from photo_folders where id = ''eeeeeeee-0000-4000-8000-000000000009''', '1'),
-    (1149, 'owner', 'insert into units (property_id, name, monthly_rent, months_per_payment, created_at) values ({sinza}, ''Room 8'', 150000, 3, ''2020-01-01'')', 'permission denied')
+    (1149, 'owner', 'insert into units (property_id, name, monthly_rent, months_per_payment, created_at) values ({sinza}, ''Room 8'', 150000, 3, ''2020-01-01'')', 'permission denied'),
+    -- "Near this home": only the five ticks, only the owner. An older app that sends no ticks changes none
+    (1200, 'visitor', 'select near from properties where id = {tegeta} and cardinality(near) = 5', '1'),
+    (1201, 'owner', 'select from edit_property({edit} || ''{"near": ["school"]}'') as saved where saved', '1'),
+    (1202, 'owner', 'select from edit_property({edit}) as saved where saved', '1'),
+    (1203, 'owner', 'select from properties where id = {sinza} and near = ''{school}''', '1'),
+    (1204, 'owner', 'select edit_property({edit} || ''{"near": ["beach"]}'')', 'near_is_known'),
+    (1205, 'owner2', 'update properties set near = ''{}'' where id = {sinza}', '0'),
+    (1206, 'rehema', 'update properties set near = ''{}'' where id = {sinza}', '0'),
+    (1207, 'visitor', 'update properties set near = ''{}''', 'permission denied'),
+    (1208, 'owner', 'select add_property({new} || ''{"id": "eeeeeeee-0000-4000-8000-00000000000b", "near": ["shops", "bus stop"]}'', {rooms}, ''{}'')', '1'),
+    (1209, 'owner', 'select from properties where id = ''eeeeeeee-0000-4000-8000-00000000000b'' and cardinality(near) = 2', '1'),
+    -- Amina and Joseph never see each other's tenants, money or private details
+    (1220, 'joseph', 'select from tenancies', '1'),
+    (1221, 'joseph', 'select from payments', '2'),
+    (1222, 'joseph', 'select from costs', '0'),
+    (1223, 'joseph', 'select from property_locations', '1'),
+    (1224, 'joseph', 'select from viewings', '0'),
+    (1225, 'joseph', 'select from phone_numbers', '2'),
+    (1226, 'joseph', 'update units set monthly_rent = 1 where id = {u40}', '0'),
+    (1227, 'joseph', 'select from contracts', '1'),
+    (1228, 'owner', 'select from tenancies where tenant_id = {salma}', '0'),
+    (1229, 'owner', 'select from payments where amount = 300000', '0'),
+    (1230, 'owner', 'select from profiles where name in (''Salma (sample)'', ''Joseph (sample)'')', '0'),
+    (1231, 'owner', 'select from property_locations where property_id = {temeke}', '0'),
+    (1232, 'owner', 'update properties set name = ''Mine'' where id = {temeke}', '0'),
+    (1233, 'owner', 'select from units where property_id = {temeke}', '3'),
+    (1234, 'salma', 'select from tenancies', '1'),
+    (1235, 'salma', 'select from profiles', '2'),
+    (1236, 'salma', 'select from phone_numbers', '2'),
+    (1237, 'salma', 'select from costs', '0'),
+    (1238, 'visitor', 'select id from units where property_id = {temeke}', '3'),
+    (1239, 'visitor', 'select owner_id from properties', 'permission denied')
   ) as v (nr, who, sql, wanted) order by nr loop
     total := total + 1;
     q := c.sql;
     q := replace(q, '{new}', '''{"id": "eeeeeeee-0000-4000-8000-000000000001", "name": "New Rooms", "type": "rooms", "area": "Sinza", "google_maps_link": "https://maps.app.goo.gl/x"}''::jsonb');
     q := replace(q, '{edit}', '''{"id": "a0000000-0000-4000-8000-000000000003", "name": "Sinza Garden", "type": "rooms", "area": "Sinza", "google_maps_link": "https://maps.app.goo.gl/new"}''::jsonb');
     q := replace(q, '{tegeta}', '''a0000000-0000-4000-8000-000000000004''');
+    q := replace(q, '{temeke}', '''a0000000-0000-4000-8000-000000000008''');
     q := replace(q, '{rooms}', '''[{"name": "Room 1", "bedrooms": 1, "bathrooms": 1, "parking": false, "monthly_rent": 150000, "months_per_payment": 3, "on_public_list": false}]''::jsonb');
     q := replace(q, '{newest}', 'id = (select p.id from payments p where p.tenancy_id = {t04} and p.corrects is null order by p.paid_on desc limit 1)');
     q := regexp_replace(q, '\{t(\d\d)\}', '''c0000000-0000-4000-8000-0000000000\1''', 'g');
     q := regexp_replace(q, '\{u(\d\d)\}', '''b0000000-0000-4000-8000-0000000000\1''', 'g');
     q := replace(replace(q, '{mbezi}', '''a0000000-0000-4000-8000-000000000001'''), '{sinza}', '''a0000000-0000-4000-8000-000000000003''');
     q := replace(q, '{pay}', '''d0000000-0000-4000-8000-000000000001''');
-    select replace(replace(replace(q, '{rehema}', max(quote_literal(u.id)) filter (where email like 'rehema@%')),
+    select replace(replace(replace(replace(q, '{rehema}', max(quote_literal(u.id)) filter (where email like 'rehema@%')),
       '{owner}', max(quote_literal(u.id)) filter (where email like 'owner@%')),
+      '{salma}', max(quote_literal(u.id)) filter (where email like 'salma@%')),
       '{joyce}', max(quote_literal(u.id)) filter (where email like 'joyce@%')) into q from auth.users u;
     select u.id into id from auth.users u where email = c.who || '@example.com';
     begin

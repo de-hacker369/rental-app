@@ -1,32 +1,61 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, use, useState, type ReactNode } from "react";
 import type { MenuFacts } from "@/lib/menu-facts";
 import { useBallLanded } from "./ball-waits";
 import { BallLandsHere } from "./log-in-button";
+import { Logo } from "./logo";
 import { LateNumber, Menu, type MenuItem } from "./menu";
 import { NewestFacts } from "./menu-news";
 import { AccountLink, MenuLogo, OwnerCard, RentedCard } from "./owner-menu";
+import { ThemeButton } from "./theme-switch";
 import { TopBar } from "./top-bar";
 
-const visitorItems: MenuItem[] = [
-  { label: "Homes", icon: "home", href: "/" }, // the short front page, until step 7
-  { label: "My rent", icon: "rent", href: "/log-in" },
-  { label: "Account", icon: "user", href: "/account" },
-];
+type Looker = "owner" | "tenant" | null;
+const homes: MenuItem = { label: "Homes", icon: "home", href: "/homes" };
+/** Someone who is logged in gets a way back to their own pages. */
+const visitorItems: Record<NonNullable<Looker> | "guest", MenuItem[]> = {
+  guest: [homes, { label: "My rent", icon: "rent", href: "/log-in", only: "bottom" }, { label: "Account", icon: "user", href: "/account" }],
+  owner: [homes, { label: "My homes", icon: "key", href: "/owner" }, { label: "Account", icon: "user", href: "/owner/account" }],
+  tenant: [homes, { label: "My rent", icon: "rent", href: "/tenant" }, { label: "Account", icon: "user", href: "/tenant/account" }],
+};
 
 const page = "mx-auto flex max-w-[560px] flex-col gap-4 px-4 pt-8 pb-28 sm:max-w-[820px] sm:px-6 lg:pb-12";
 
 /** The menu and the space around a page. It hides nothing: each page checks the person itself. */
-export function VisitorArea({ children }: { children: ReactNode }) {
+export function VisitorArea({ who, children }: { who: Looker; children: ReactNode }) {
   const path = usePathname();
   useBallLanded();
-  const active = visitorItems.find((item) => item.href === path)?.label ?? visitorItems[0].label;
+  const isWelcome = path === "/";
   return (
-    <div className="lg:pt-[82px]">
-      <Menu look="top" items={visitorItems} active={active} />
-      <main className={`${page} lg:max-w-[1072px] lg:px-4 lg:pt-10`}>{children}</main>
+    <div className={isWelcome ? "" : "lg:pt-[82px]"}>
+      {/* The first page has its own buttons on a phone, so the photo stays free. */}
+      <div className={isWelcome ? "hidden lg:block" : "[&>nav]:lg:border-line [&>nav]:lg:bg-card/92"}>
+        <Menu
+          look="top"
+          items={visitorItems[who ?? "guest"]}
+          active={isWelcome ? "" : path === "/account" ? "Account" : "Homes"}
+          top={
+            <Link href="/" className="press flex h-14 items-center gap-2.5 rounded-[13px] px-2 font-title text-[20px] leading-6 font-bold">
+              <Logo part="mark" width={44} alt="" />
+              Prime Rentals
+            </Link>
+          }
+          end={
+            <>
+              {!who && (
+                <Link href="/log-in" className="press flex h-12 items-center rounded-[15px] bg-teal px-6 pt-1 text-[17px] font-semibold text-white">
+                  Log in
+                </Link>
+              )}
+              <ThemeButton />
+            </>
+          }
+        />
+      </div>
+      <main className={isWelcome ? "" : `${page} lg:max-w-[1232px] lg:px-4 lg:pt-6`}>{children}</main>
     </div>
   );
 }
@@ -35,7 +64,7 @@ const tenantItems: MenuItem[] = [
   { label: "My rent", icon: "rent", href: "/tenant", group: "Your home" },
   { label: "My home", icon: "key", href: "/tenant/my-home", only: "side" },
   { label: "Contract", icon: "doc", href: "/tenant/contract" },
-  { label: "Homes", icon: "home", href: "/tenant/homes", group: "Look around" },
+  { label: "Homes", icon: "home", href: "/homes", group: "Look around" },
   { label: "Account", icon: "user", href: "/tenant/account", only: "bottom" },
 ];
 

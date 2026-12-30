@@ -170,7 +170,7 @@ export function rentDetails(tenancy: Tenancy, payments: Payment[], today: Calend
   const toConfirm = sum(payments.filter((payment) => payment.status === "waiting"));
   const monthsSent = Math.floor((paid + toConfirm) / rent);
   const thisMonth = Math.max(0, monthsStarted(start, now) - 1);
-  const period = rent * monthsPerPayment;
+  const period = onePayment(tenancy);
   const periodsPaid = Math.floor(paid / period);
   const first = status.owed > 0 ? Math.min(thisMonth, monthsPaid) : thisMonth;
   const yearStart = Math.floor(thisMonth / 12) * 12;
@@ -225,6 +225,11 @@ export type RentGroup = "owes" | "confirm" | "paid" | "soon";
  */
 export function rentGroup({ owed, toConfirm, paidUntil }: Pick<RentDetails, "owed" | "toConfirm" | "paidUntil">): RentGroup {
   return owed > 0 ? "owes" : toConfirm > 0 ? "confirm" : paidUntil ? "paid" : "soon";
+}
+
+/** One full payment. For a new tenant this is the full amount to move in. */
+export function onePayment({ rent, monthsPerPayment }: Pick<Tenancy, "rent" | "monthsPerPayment">) {
+  return rent * monthsPerPayment;
 }
 
 /** The full months that one payment adds, and paid until after it. "before" is the confirmed money before this payment. */

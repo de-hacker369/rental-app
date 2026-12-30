@@ -1,5 +1,15 @@
 @import "tailwindcss";
 @custom-variant dark (&:where([data-theme="dark"] *));
+/* From 600 px, only for the log in pages: a screen that is wide enough for the card next to the house, or a tall one. */
+@custom-variant wide (@media (min-width: 56.25rem) and (min-aspect-ratio: 1/1));
+@custom-variant tall {
+  @media (min-width: 37.5rem) and (max-width: 56.24rem) {
+    @slot;
+  }
+  @media (min-width: 56.25rem) and (max-aspect-ratio: 9999/10000) {
+    @slot;
+  }
+}
 
 /* Light colours. "paper" keeps them in the dark theme too: contracts and printed pages stay white. */
 :root,
@@ -114,11 +124,6 @@ h3 {
     mask-image: linear-gradient(black 45%, transparent), linear-gradient(to right, transparent, black 22%, black 78%, transparent);
     mask-composite: intersect;
   }
-}
-
-.fade-side {
-  mask-image: linear-gradient(to right, transparent, black 34%, black 86%, transparent), linear-gradient(transparent, black 9%, black 84%, transparent);
-  mask-composite: intersect;
 }
 
 .paper {

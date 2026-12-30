@@ -1,6 +1,6 @@
 import "server-only";
 import { isId } from "./payment";
-import type { PropertyType } from "./property";
+import type { NearThing, PropertyType } from "./property";
 import { supabaseForVisitor } from "./supabase";
 import { firstName } from "./words";
 
@@ -25,6 +25,7 @@ type PropertyRow = {
   water: string | null;
   electricity_meter: "own" | "shared" | null;
   security: string | null;
+  near: NearThing[];
   property_locations: { google_maps_link: string } | null;
   photos: { path: string; position: number; unit_id: string | null }[];
   costs: { unit_id: string | null }[];
@@ -44,7 +45,7 @@ export type Records = {
 export type EditUnit = Omit<UnitRow, "tenancies" | "viewings" | "applications"> & Records & { tenant: string | null };
 export type EditHome = Omit<PropertyRow, "photos" | "costs" | "units" | "property_locations"> & Records & { mapLink: string; photos: string[]; units: EditUnit[] };
 
-const columns = `id, name, type, area, water, electricity_meter, security,
+const columns = `id, name, type, area, water, electricity_meter, security, near,
   property_locations (google_maps_link), photos (path, position, unit_id), costs (unit_id),
   units (id, name, bedrooms, bathrooms, parking, monthly_rent, months_per_payment, free_from,
     tenancies (id, moved_out_on, tenant:profiles (name)), viewings (id), applications (status, applicant:profiles (name)))`;
