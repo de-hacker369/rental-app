@@ -21,7 +21,7 @@ export const signWords = (state: SignState, tenant: string) => (state === "owner
 
 /** 5 of 8 rented, 2 empty, 1 waiting for a signature */
 export const rentedWords = ({ units, rented, waiting }: { units: number; rented: number; waiting: number }) =>
-  [`${rented} of ${units} rented`, `${units - rented - waiting} empty`, waiting && `${waiting} waiting for a signature`].filter(Boolean).join(", ");
+  [`${rented} of ${units} rented`, `${units - rented - waiting} empty`, waiting && `${waiting}\u00a0waiting for a signature`].filter(Boolean).join(", ");
 
 /** "yes", or why it cannot be cancelled now. The database decides with the same rules. "Not received" is not paid. */
 export function canCancel({ signed, start, statuses }: { signed: boolean; start: string; statuses: string[] }, today: string): "yes" | "waiting" | "paid" | "late" {

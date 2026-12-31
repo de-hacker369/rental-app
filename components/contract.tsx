@@ -132,14 +132,14 @@ export function ContractPage({ contract, path, lead, leadFirst = false, children
     <div className={`${two} print:block`}>
       <ContractPaper contract={contract} />
       {/* On a phone all parts stand in one column, in their own order. */}
-      <div className="flex flex-col gap-4 max-sm:contents print:hidden">
+      <div className="flex min-w-0 flex-col gap-4 max-sm:contents print:hidden">
         {lead && <div className={`flex min-w-0 flex-col gap-4 print:hidden ${leadFirst ? "max-sm:order-1" : "max-sm:order-3"}`}>{lead}</div>}
-        <Card className="flex flex-col gap-3 pb-5 max-sm:order-5 print:hidden">
+        <Card className="flex min-w-0 flex-col gap-3 pb-5 max-sm:order-5 print:hidden">
           <p className="text-[17px] leading-[23px]">Both sides see this same copy.</p>
           <PrintButton path={path} />
         </Card>
         {contract.rules.length > 0 ? <English rules={contract.rules} /> : (
-          <div className="max-sm:order-4 print:hidden">
+          <div className="min-w-0 max-sm:order-4 print:hidden">
             <Hint icon="doc">The rules were not saved with this older contract, only the main facts.</Hint>
           </div>
         )}

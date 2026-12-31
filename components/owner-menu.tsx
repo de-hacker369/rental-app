@@ -42,7 +42,7 @@ export function RentedCard({ units, rented, waiting, empty }: MenuFacts) {
           )}
         </div>
       )}
-      <p className="text-[15px] leading-5 text-white/75">{!units ? "Add your first one to begin" : waiting ? `${left ? `${left} empty, ` : ""}${waiting} waiting for a signature` : !left ? "None is empty" : empty ? `${empty} is empty` : `${left} are empty`}</p>
+      <p className="text-balance text-[15px] leading-5 text-white/75">{!units ? "Add your first one to begin" : waiting ? `${left ? `${left} empty, ` : ""}${waiting} waiting for a signature` : !left ? "None is empty" : empty ? `${empty} is empty` : `${left} are empty`}</p>
     </div>
   );
 }

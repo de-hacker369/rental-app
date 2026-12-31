@@ -40,7 +40,7 @@ export function giveTenants(many) {
         const months = late[person] ? 6 : waiting.includes(person) ? 9 : 12;
         lines.push(
           `insert into profiles (id, name, role) values ('${id(3, person)}', '${people[person]}', 'tenant')`,
-          `insert into tenancies (id, unit_id, tenant_id, home_name, unit_name, start_on, end_on, monthly_rent, months_per_payment) values ('${id(4, person)}', '${id(2, unit)}', '${id(3, person)}', '${name}', '${place}', '${start}', ('${start}'::date + interval '1 year' - interval '1 day')::date, ${rent}, 3)`,
+          `insert into tenancies (id, unit_id, tenant_id, home_name, unit_name, start_on, end_on, monthly_rent, months_per_payment, signed_at) values ('${id(4, person)}', '${id(2, unit)}', '${id(3, person)}', '${name}', '${place}', '${start}', ('${start}'::date + interval '1 year' - interval '1 day')::date, ${rent}, 3, now())`,
           `insert into payments (tenancy_id, amount, method, reference, paid_on, status, recorded_by) values ('${id(4, person)}', ${rent * months}, 'M-Pesa', 'OLD-${person}', '${start}', 'confirmed', '${id(3, person)}')`,
         );
         if (many > 1 && waiting.includes(person))

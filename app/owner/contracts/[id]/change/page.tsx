@@ -7,7 +7,6 @@ import { Hint, Rows, two } from "@/components/visit-pieces";
 import { Card } from "@/components/cards";
 import { getContract } from "@/lib/contracts";
 import { isId } from "@/lib/payment";
-import { homePlace } from "@/lib/payment-words";
 import { only } from "@/lib/person";
 import { today } from "@/lib/today";
 import { count, firstName, fullDate, money } from "@/lib/words";

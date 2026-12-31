@@ -213,7 +213,7 @@ async function house(browser) {
   await button(owner.page, "Cancel this move-in").click();
   has("owner: the cancel asks first", clean(await owner.page.getByRole("dialog").innerText()), ["Are you sure?", "Zuhura loses Goba House, and it is free again.", "No, keep it"]);
   await owner.page.getByRole("dialog").getByRole("button", { name: "Yes, cancel it" }).click();
-  await owner.page.getByText("Zuhura is not coming").waitFor();
+  await owner.page.getByRole("heading", { name: "Zuhura is not coming" }).waitFor();
   await go(page, "/tenant");
   has("tenant: the cancel is visible", await text(page), ["Not this time, Zuhura", "The owner cancelled your move-in to Goba House. You owe nothing.", "The roof needs work first", "Other homes"]);
   await go(page, `/homes/${home(6)}`);
@@ -287,8 +287,13 @@ async function rooms(browser) {
   has("rooms: the box names the room", clean(await joseph.page.getByRole("dialog").innerText()), ["Hassan moves into Room 3, Temeke Rooms on 4 January 2027"]);
   await joseph.page.getByRole("dialog").getByRole("button", { name: "Accept" }).click();
   await joseph.page.waitForURL("**?now=1");
+  await link(joseph.page, "Read and sign").click();
+  await joseph.page.waitForURL("**/contracts/*");
+  has("rooms: the contract names the room", await text(joseph.page), ["Hassan's contract", "Temeke Rooms, Chumba 3", "4 Januari 2027"]);
+  await button(joseph.page, "Sign").click();
+  await joseph.page.getByRole("dialog").getByRole("button", { name: "Sign" }).click();
   await joseph.page.getByRole("heading", { name: "Tell Hassan" }).waitFor();
-  has("rooms: the message names the room", await text(joseph.page), ["Hello Hassan, Room 3, Temeke Rooms is yours from 4 January 2027."]);
+  has("rooms: the message names the room", await text(joseph.page), ["Hello Hassan", "Room 3, Temeke Rooms"]);
   await go(second.page, "/tenant");
   has("rooms: the other one keeps the chance", await text(second.page), ["Application sent, Peter", "The owner has not answered yet"]);
 

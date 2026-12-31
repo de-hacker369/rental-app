@@ -24,7 +24,7 @@ describe("who signs next", () => {
   });
   test("the words", () => {
     expect([signWords("owner", "Daudi (sample)"), signWords("tenant", "Daudi (sample)"), signWords("late", "Daudi (sample)")]).toEqual(["You sign first", "Daudi signs now", "Not signed in time"]);
-    expect(rentedWords({ units: 8, rented: 5, waiting: 1 })).toBe("5 of 8 rented, 2 empty, 1 waiting for a signature");
+    expect(rentedWords({ units: 8, rented: 5, waiting: 1 })).toBe("5 of 8 rented, 2 empty, 1\u00a0waiting for a signature");
     expect(rentedWords({ units: 8, rented: 5, waiting: 0 })).toBe("5 of 8 rented, 3 empty");
   });
 });

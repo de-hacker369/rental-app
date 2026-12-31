@@ -1,6 +1,6 @@
 # Handoff
 
-Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved and on main.** The small security step and the lock on the testers' log ins are on main too, see "Security step". The plan of step 9 (contracts and moving out) is approved. **Part 1, reading contracts, is approved and on main.** Do not build part 2, and do not change the real database for it, before Belmont says yes.
+Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved and on main.** The small security step and the lock on the testers' log ins are on main too, see "Security step". The plan of step 9 (contracts and moving out) is approved. **Part 1, reading contracts, is approved and on main.** **Part 2, sign first, then pay, is built and tested on the practice copy, on the branch claude/gifted-johnson-g7rlin.** Do not change the real database and do not merge before Belmont says yes.
 
 ## Done
 
@@ -101,9 +101,9 @@ Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design
 
 ## Next
 
-1. Step 9, in four parts. Belmont's answers are in PROJECT.md, "Contracts and moving out", with what to show before each part. The pictures are in docs/step-9, and the plan itself is docs/last-reply.md in commit "Plan step 9". Part 1 is merged. Part 2 waits for Belmont's yes to four pictures and the list of database changes, both in docs/last-reply.md on the branch claude/gifted-johnson-g7rlin. Ask again before each change in the real database.
-   - Found while planning: with today's rules a new tenancy counts rent from the move-in day, also when nobody has signed, and cancel_move_in stops after that day. Part 2 must change both (question 4).
-   - contracts.tenancy_id and tenancies.application_id are unique. A change of terms makes a new tenancy and a new contract in one action, so the second one needs a solution for the application.
+1. Step 9, in four parts. Belmont's answers are in PROJECT.md, "Contracts and moving out", with what to show before each part. The pictures are in docs/step-9, and the plan itself is docs/last-reply.md in commit "Plan step 9". Part 1 is merged. Part 2 is built on the practice copy and waits for Belmont's yes to change the real database. See "Step 9, part 2". Ask again before each change in the real database.
+   - **When Belmont says yes to the database:** count again that every active tenancy has a contract, take the before picture (own property, all accounts, all log ins), apply supabase/migrations/20261231180000_sign_first.sql, compare, and give the file the number that the real project gives it. Then the preview works and Belmont can test on a phone. Merge only after a second yes.
+   - After the merge, a later update can remove cancel_move_in. Only the app that was online before part 2 uses it.
    - Owners can still write moved_out_on, move_out_reason and still_living_on directly. Part 3 must turn that into functions.
    - On the real project all 6 active and all 6 moved out tenancies have one contract, signed by both (checked on 31 December 2026, after "Put sample data back"). Check it again before part 2 goes live.
 2. After step 9: Swahili and English, "Movement on the guest pages", 11, 12.
@@ -117,8 +117,20 @@ Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design
 - **The database rules did not change.** The names, the area and the 9 rules in both languages are now in contracts.terms, so far only in the sample data (seed.sql and put-sample-data-back.sql). A test compares both files with the table in PROJECT.md. The page never shows a text that was not saved with the contract: an older one shows its main facts and a line that says so.
 - On the real project the contracts get their text when Belmont runs the new put-sample-data-back.sql. Its result has one new number, contracts_on_other_homes.
 - Printing is window.print() with a print style in app/globals.css: one white A4 page, without menu or buttons. Checked as a PDF in Chromium, and by Belmont on an Android phone. Not yet on an iPhone. Developers report that on some versions of iOS 27 it does nothing in an app on the home screen, without an error. components/print-button.tsx notices that no print screen opened and shows a short help with a link to copy.
-- Someone accepted in the app now (step 8) has no contract until part 2. The list and the tenant's page say so.
 - tests/browser/contracts.mjs checks all of this.
+
+## Step 9, part 2 (sign first, then pay, on the branch, practice copy only)
+
+- **One tenancy, several versions of the contract.** contracts.version, and tenancies.contract_version is the newest. tenancies.signed_at is the moment of the second signature: until then nothing counts, no rent and no payment. tenancies.cancelled_by says who cancelled, and move_out_reason why.
+- **Four questions of the database do everything:** accept_application (also writes version 1), sign_contract, change_contract and cancel_tenancy. Each does its work all at once or not at all, and answers with one word when someone else was faster. Nobody can write contracts or signatures directly.
+- lib/signing.ts: who signs next, what can be cancelled, and the words for the one who was too late. lib/my-contract.ts: what the tenant sees. app/contract-actions.ts: the server side for both.
+- Owner: the page of the application shows the state (you sign, the tenant signs, not signed in time, signed by both, cancelled). owner/contracts/[id] signs, owner/contracts/[id]/change makes a new version, owner/tenants/[id]/cancel cancels. owner/tenants/[id] opens only after both have signed.
+- Tenant: app/tenant/before.tsx is My rent until the first payment. tenant/contract/[id] signs and shows what is different. tenant/cancel is "Cancel your contract", and before signing "I do not want this home".
+- lib/homes.ts: a unit has a tenant (signed by both), or someone coming (accepted, not signed by both), or nobody. Someone coming is not rented and not empty.
+- **The old app with the new database** keeps working. It has no Sign button, so someone who is accepted between the database change and the merge can pay only after the merge.
+- put-sample-data-back.sql did not have to change. tests/put-back.sh now also tries it with changed, half signed and signed contracts.
+- Tests: tests/signing.test.ts, tests/visits.sql and visits.sh (the database, also two people at once), tests/browser/signing.mjs, same-moment.mjs and widths-signing.mjs. visit-states.mjs has signStates(), one room in every step.
+- Two new Swahili lines wait for someone who speaks it very well: "Mkataba umefutwa, [date]" (cancelled) and "Mkataba huu umebadilishwa, hautumiki tena" (changed, no longer counts).
 
 ## Security step (merged on 31 December 2026)
 
