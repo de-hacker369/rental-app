@@ -1,0 +1,37 @@
+# Looks for packages with a known safety problem, and for packages that were changed after their maker signed them.
+# It runs on every push and every Monday, because a package can be found unsafe long after we added it. It is free and uses no secret keys.
+# A red cross here does not stop the app. It means: ask Claude to update that package.
+name: Safe packages
+
+on:
+  push:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Packages that the app itself uses
+        run: npm audit --omit=dev --audit-level=moderate
+      - name: Tools that we only use while building
+        run: npm audit --audit-level=high
+      - run: npm ci --ignore-scripts
+      - name: Every package is the one its maker published
+        run: npm audit signatures
