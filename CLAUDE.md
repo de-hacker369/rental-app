@@ -178,10 +178,12 @@ Rules:
 - Store money as whole shillings. Use DEMO_TODAY=2026-12-29 for the demo date.
 - Never delete a confirmed payment or edit a signed contract.
 - Dates follow the day of the app, also in the database: private.today() reads private.settings, which holds the same day as DEMO_TODAY. Never use now() for a day that the app shows. The end of an invite and the limits use real time.
-- An application is accepted only through accept_application in the database: tenancy, public list and the other applications together, all or nothing. Nobody can set "accepted" directly. Declining, answering a visit and cancelling a move-in also have their own function.
+- An application is accepted only through accept_application in the database: tenancy, contract, public list and the other applications together, all or nothing. Nobody can set "accepted" directly. Declining, answering a visit and cancelling a move-in also have their own function.
 - One person gets one home. One accepted visit or one invite makes at most one account and one application, and trying again after a stop halfway must work.
+- Contracts and signatures are written only by accept_application, change_contract, sign_contract and cancel_tenancy in the database. Nobody writes them directly. A tenancy that is not signed by both counts nowhere as rented or as empty: it is "waiting for a signature".
+- tenancies has one link to profiles (the tenant). A second one breaks every page that reads "tenant:profiles (name)".
 - "Went to someone else" only when it is true. "Visit" and the date, never "Saw the house".
-- Keep these in the database, not only on the screen: a tenancy's rent, start date and months per payment never change; a sent payment's amount, date and reference never change; each payment record is corrected at most once, by the owner, with a reason.
+- Keep these in the database, not only on the screen: a tenancy's rent, start date and months per payment change only until both have signed, only together with a new version of the contract, and never after that; a sent payment's amount, date and reference never change; each payment record is corrected at most once, by the owner, with a reason.
 - Never delete a payment, contract or tenancy because an account, property or unit is deleted. Refuse the delete.
 - The role (owner or tenant) is set only by the server. Never trust a role sent by the person signing up.
 - "Moved out" always asks "Are you sure?". The owner can undo it for 7 days, only if the home has no new tenant, and both sides can see that it was undone.
