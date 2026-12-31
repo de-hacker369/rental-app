@@ -172,7 +172,7 @@ Before and after, I compare your own property, all accounts, all log ins and eve
 ## 5. "Put sample data back" changes this time
 
 - Until you say yes: keep using your saved query. The new one does not work yet.
-- After the change: the saved one stops with an error and changes nothing. Replace it then with the new one. I send you the link at that moment.
+- After the change: the saved one stops with an error as soon as someone was marked "Moved out", and then puts nothing back. Replace it with the new one. I send you the link at that moment.
 
 ## 6. Your phone test, for after the database change
 

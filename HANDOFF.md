@@ -106,7 +106,7 @@ Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design
 - Old rent: the page makes the id of the next record from the tenancy and the number of records. So two phones that record the same money at once save it only once.
 - Tests: tests/moved-out.sql, tests/sums.mjs (the database against lib/rent.ts), tests/moved-out.test.ts, and moved-out and widths-moved-out in the browser checks.
 - The preview uses the real database, so the pages of part 3 do not work there before the migration.
-- After the migration, Belmont must replace the saved "Put sample data back" query. The old one stops with an error and changes nothing, because of the new table. The new one does not work before the migration.
+- After the migration, Belmont must replace the saved "Put sample data back" query. The old one stops with an error and changes nothing as soon as someone was marked "Moved out" (tried on the practice copy). The new one does not work before the migration.
 - Order: Belmont's yes, compare before, migrate, compare after, check the online app, send the preview link and the phone test, second yes, merge.
 
 ## Next
