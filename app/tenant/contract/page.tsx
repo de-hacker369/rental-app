@@ -5,6 +5,7 @@ import { ButtonLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { Icon } from "@/components/icons";
 import { MyTop } from "@/components/my-top";
+import { keepLastTwoTogether } from "@/components/page-title";
 import { heading, Message, Rows, two } from "@/components/visit-pieces";
 import { getHomeState } from "@/lib/applicant";
 import { shortArea, timeLeft } from "@/lib/contract-words";
@@ -26,7 +27,7 @@ function TimeCard({ contract }: { contract: Contract }) {
   return (
     <Card className="flex flex-col gap-3 pb-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="text-[25px] leading-8 font-semibold">{movedOutOn ? "This contract has ended" : words}</h2>
+        <h2 className="text-[25px] leading-8 font-semibold text-balance">{keepLastTwoTogether(movedOutOn ? "Contract has ended" : words)}</h2>
         <p className={`text-[17px] leading-[23px] font-semibold ${signed ? "text-accent" : ""}`}>{signed ? "Signed by both" : "Not signed by both yet"}</p>
       </div>
       {!movedOutOn && (

@@ -68,18 +68,18 @@ export const swahiliFacts = (terms: Terms): [label: string, value: string][] => 
   ["Malipo ya kwanza", `TZS\u00a0${money(terms.rent * terms.monthsPerPayment)}`],
 ];
 
-/** How long the contract still runs, and how much of it has passed (0 to 1). */
+/** When the contract ends. It always starts with "Contract", because My rent says "2 days left" about the paid time. Also how much of it has passed (0 to 1). */
 export function timeLeft({ start, end }: Pick<Terms, "start" | "end">, today: string) {
   const days = toDayNumber(end) - toDayNumber(today);
   const passed = Math.min(1, Math.max(0, (toDayNumber(today) - toDayNumber(start)) / (toDayNumber(end) - toDayNumber(start) + 1)));
-  if (start > today) return { words: `Starts on ${fullDate(start)}`, passed: 0, ended: false };
-  if (days < 0) return { words: "This contract has ended", passed: 1, ended: true };
-  if (days === 0) return { words: "Last day today", passed, ended: false };
-  if (days <= SOON) return { words: `${count(days, "day")} left`, passed, ended: false };
+  if (start > today) return { words: `Contract starts on ${fullDate(start)}`, passed: 0, ended: false };
+  if (days < 0) return { words: "Contract has ended", passed: 1, ended: true };
+  if (days === 0) return { words: "Contract ends today", passed, ended: false };
+  if (days <= SOON) return { words: `Contract ends in ${count(days, "day")}`, passed, ended: false };
   // Whole months until the day after the last day.
   const after = new Date((toDayNumber(end) + 1) * 86_400_000).toISOString().slice(0, 10);
   const months = (Number(after.slice(0, 4)) - Number(today.slice(0, 4))) * 12 + Number(after.slice(5, 7)) - Number(today.slice(5, 7)) - (after.slice(8) < today.slice(8) ? 1 : 0);
-  return { words: `${count(months, "month")} left`, passed, ended: false };
+  return { words: `Contract ends in ${count(months, "month")}`, passed, ended: false };
 }
 
 /** Ends in 33 days. The day itself stands next to it. */

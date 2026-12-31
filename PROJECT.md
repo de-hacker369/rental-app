@@ -258,6 +258,7 @@ In rule 1 the number is the months per payment of that contract.
 Part 1, read contracts:
 
 - In "Signed by both", the contract that ends first is at the top. One that ends within 60 days has its own card.
+- The tenant's page says "Contract ends in 9 months", and never "9 months left", because My rent says "2 days left" about the paid time. The same style for days, today, not started and ended.
 - Printing uses the phone's own print screen, which also saves a PDF. Belmont tests it in the browser and in the app opened from the home screen.
 
 Part 2, sign first, then pay:

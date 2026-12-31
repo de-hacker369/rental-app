@@ -70,15 +70,15 @@ describe("the list", () => {
 describe("how long it still runs", () => {
   const left = (start: string, end: string, now = today) => timeLeft({ start, end }, now).words;
   test("whole months, and days when it is close", () => {
-    expect(left("2026-10-01", "2027-09-30")).toBe("9 months left");
-    expect(left("2026-12-01", "2027-11-30")).toBe("11 months left");
-    expect(left("2026-02-01", "2027-01-31")).toBe("33 days left");
-    expect(left("2026-01-01", "2026-12-30")).toBe("1 day left");
-    expect(left("2025-12-30", today)).toBe("Last day today");
-    expect(left("2025-01-01", "2025-12-31")).toBe("This contract has ended");
-    expect(left("2027-01-15", "2028-01-14")).toBe("Starts on 15 January 2027");
-    expect(left("2026-12-29", "2027-12-28")).toBe("12 months left");
-    expect(left("2026-03-31", "2027-03-30", "2026-12-31")).toBe("3 months left");
+    expect(left("2026-10-01", "2027-09-30")).toBe("Contract ends in 9 months");
+    expect(left("2026-12-01", "2027-11-30")).toBe("Contract ends in 11 months");
+    expect(left("2026-02-01", "2027-01-31")).toBe("Contract ends in 33 days");
+    expect(left("2026-01-01", "2026-12-30")).toBe("Contract ends in 1 day");
+    expect(left("2025-12-30", today)).toBe("Contract ends today");
+    expect(left("2025-01-01", "2025-12-31")).toBe("Contract has ended");
+    expect(left("2027-01-15", "2028-01-14")).toBe("Contract starts on 15 January 2027");
+    expect(left("2026-12-29", "2027-12-28")).toBe("Contract ends in 12 months");
+    expect(left("2026-03-31", "2027-03-30", "2026-12-31")).toBe("Contract ends in 3 months");
   });
   test("the bar goes from empty to full", () => {
     expect(timeLeft({ start: "2026-10-01", end: "2027-09-30" }, today).passed).toBeCloseTo(89 / 365);

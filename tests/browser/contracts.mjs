@@ -140,7 +140,7 @@ async function button(browser) {
 
 async function tenants(browser) {
   const rehema = await open(browser, "rehema", phone);
-  has("tenant: my contract", await go(rehema.page, "/tenant/contract"), ["Your place at Sinza", "Room 3, Sinza Rooms", "9 months left", "Signed by both", "1 October 2026", "30 September 2027", "TZS 150,000 a month", "Every 3 months", "30 days written notice"], ["Coming soon", "I want to leave", "Old contracts"]);
+  has("tenant: my contract", await go(rehema.page, "/tenant/contract"), ["Your place at Sinza", "Room 3, Sinza Rooms", "Contract ends in 9 months", "Signed by both", "1 October 2026", "30 September 2027", "TZS 150,000 a month", "Every 3 months", "30 days written notice"], ["Coming soon", "I want to leave", "Old contracts"]);
   await rehema.page.getByRole("link", { name: "Read the whole contract" }).click();
   await rehema.page.waitForURL("**/tenant/contract/*");
   await rehema.page.getByRole("heading", { name: "Your contract" }).waitFor();
@@ -156,10 +156,37 @@ async function tenants(browser) {
   await rehema.context.close();
 
   const joyce = await open(browser, "joyce");
-  has("moved out: still there", await go(joyce.page, "/tenant/contract"), ["Your old place at Tegeta", "This contract has ended", "You moved out on 30 September 2026.", "Read the whole contract"], ["left"]);
+  has("moved out: still there", await go(joyce.page, "/tenant/contract"), ["Your old place at Tegeta", "Contract has ended", "You moved out on 30 September 2026.", "Read the whole contract"], ["left"]);
   await go(joyce.page, `/tenant/contract/${idOf("joyce")}`);
   has("moved out: can read it", clean(await joyce.page.locator("main").innerText()), ["Joyce amesaini", "Tegeta House, Tegeta", ...rules.slice(1)]);
   await joyce.context.close();
+}
+
+/** "Contract ends in 9 months" and the same for days, today, not started and ended: at every width, light and dark. */
+async function ending(browser) {
+  const id = idOf("rehema");
+  const { context, page } = await open(browser, "rehema");
+  for (const [start, end, words, not = []] of [
+    ["2026-10-01", "2027-09-30", "Contract ends in 9 months"],
+    ["2026-02-01", "2027-01-31", "Contract ends in 33 days"],
+    ["2026-01-01", "2026-12-30", "Contract ends in 1 day", ["1 days"]],
+    ["2025-12-30", "2026-12-29", "Contract ends today"],
+    ["2027-01-15", "2028-01-14", "Contract starts on 15 January 2027"],
+    ["2025-12-01", "2026-11-30", "Contract has ended"],
+  ]) {
+    sql(`alter table contracts disable trigger change_contract; update contracts set terms = terms || '{"start": "${start}", "end": "${end}"}' where id = '${id}'; alter table contracts enable trigger change_contract`);
+    has(`ending: ${words}`, await go(page, "/tenant/contract"), [words, "Signed by both"], ["left", ...not]);
+    for (const theme of ["light", "dark"]) {
+      await page.emulateMedia({ colorScheme: theme });
+      for (const width of [390, 600, 768, 900, 980, 1024, 1280, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await look(page, `ending: ${words}, ${width} ${theme}`);
+      }
+    }
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.screenshot({ path: `${OUT}/ending-${end}.png` });
+  }
+  await context.close();
 }
 
 /** Last, because these change the data. */
@@ -195,4 +222,5 @@ async function changes(browser) {
 }
 
 await run([owner, printing, button, tenants]);
+await run([ending], freshData);
 await run([changes], freshData);
