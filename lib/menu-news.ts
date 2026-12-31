@@ -9,6 +9,7 @@ export function menuFacts(homes: Home[]): MenuFacts {
   const empty = homes.flatMap((home) => home.units.filter(({ tenant }) => !tenant).map(({ name }) => (home.units.length > 1 ? `${name} in ${home.name}` : home.name)));
   return {
     owing: rows.owes.length,
+    asks: homes.flatMap((home) => home.units.flatMap(({ viewings, applications }) => [...viewings, ...applications])).length,
     homes: homes.length,
     units,
     rented,

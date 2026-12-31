@@ -25,6 +25,14 @@ const config: NextConfig = {
         ],
       },
       { source: "/new-password", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
+      // A private link never goes to another website, and search engines leave it out.
+      ...["/visit/:path*", "/join/:path*"].map((source) => ({
+        source,
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      })),
     ];
   },
 };

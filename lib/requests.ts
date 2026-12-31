@@ -1,0 +1,98 @@
+import "server-only";
+import { getPhone } from "./person";
+import { supabaseForVisitor } from "./supabase";
+import type { HomeFacts } from "./visits";
+
+// Visits and applications for one owner. The database gives only what belongs to this owner's homes.
+
+type Status = "waiting" | "accepted" | "declined";
+type UnitRow = {
+  id: string;
+  name: string;
+  bedrooms: number;
+  bathrooms: number;
+  parking: boolean;
+  monthly_rent: number;
+  months_per_payment: number;
+  free_from: string | null;
+  on_public_list: boolean;
+  tenancies: { moved_out_on: string | null }[];
+};
+type Place = UnitRow & { property: { id: string; name: string; type: HomeFacts["type"]; area: string; photos: { path: string; position: number }[]; units: UnitRow[] } };
+export type VisitRow = { id: string; visitor_name: string; visitor_phone: string; visit_on: string; visit_at: string; status: Status; closed: "taken" | null; created_at: string; unit: Place };
+export type ApplicationRow = {
+  id: string;
+  applicant_id: string;
+  move_in_on: string;
+  people: number;
+  status: Status;
+  closed: "taken" | "other home" | null;
+  monthly_rent: number;
+  months_per_payment: number;
+  created_at: string;
+  applicant: { name: string } | null;
+  visit: { visit_on: string } | null;
+  /** One, after a yes. */
+  tenancy: { id: string; start_on: string; moved_out_on: string | null; cancelled_at: string | null; unit: { name: string } | null; payments: { status: string }[] } | null;
+  unit: Place;
+};
+
+const unit = "id, name, bedrooms, bathrooms, parking, monthly_rent, months_per_payment, free_from, on_public_list, tenancies (moved_out_on)";
+const place = `unit:units (${unit}, property:properties (id, name, type, area, photos (path, position), units (${unit})))`;
+const visitColumns = `id, visitor_name, visitor_phone, visit_on, visit_at, status, closed, created_at, ${place}`;
+const applicationColumns = `id, applicant_id, move_in_on, people, status, closed, monthly_rent, months_per_payment, created_at, applicant:profiles (name), visit:viewings (visit_on),
+  tenancy:tenancies (id, start_on, moved_out_on, cancelled_at, unit:units (name), payments (status)), ${place}`;
+
+function check<Data>({ data, error }: { data: Data; error: { code: string } | null }) {
+  if (error) throw new Error(`Could not read the requests (${error.code})`);
+  return data as NonNullable<Data>;
+}
+
+export async function getRequests() {
+  const supabase = await supabaseForVisitor();
+  const [visits, applications] = await Promise.all([
+    supabase.from("viewings").select(visitColumns).order("visit_on").order("visit_at").returns<VisitRow[]>(),
+    supabase.from("applications").select(applicationColumns).order("created_at").returns<ApplicationRow[]>(),
+  ]);
+  return { visits: check(visits), applications: check(applications) };
+}
+
+/** Null when it does not exist or belongs to another owner. */
+export async function getVisit(id: string) {
+  const supabase = await supabaseForVisitor();
+  const { data, error } = await supabase.from("viewings").select(visitColumns).eq("id", id).maybeSingle<VisitRow>();
+  return check({ data: [data], error })[0];
+}
+
+export async function getApplication(id: string) {
+  const supabase = await supabaseForVisitor();
+  const [found, rooms] = await Promise.all([
+    supabase.from("applications").select(applicationColumns).eq("id", id).maybeSingle<ApplicationRow>(),
+    supabase.rpc("rooms_for_application", { p_application: id }).overrideTypes<{ id: string; name: string; in_time: boolean }[], { merge: false }>(),
+  ]);
+  const [application] = check({ data: [found.data], error: found.error });
+  if (!application) return null;
+  return { application, rooms: check(rooms) as { id: string; name: string; in_time: boolean }[], phone: await getPhone(application.applicant_id) };
+}
+
+const isEmpty = ({ tenancies }: UnitRow) => tenancies.every(({ moved_out_on }) => moved_out_on);
+
+/** What can still be said about this home: it is free on the public list, it is free but hidden, or all of its rooms went to someone. */
+export function homeNow(asked: Place): "listed" | "hidden" | "rented" {
+  const same = asked.property.units.filter(
+    (one) =>
+      one.id === asked.id ||
+      (one.monthly_rent === asked.monthly_rent && one.months_per_payment === asked.months_per_payment && one.bedrooms === asked.bedrooms && one.bathrooms === asked.bathrooms && one.parking === asked.parking),
+  );
+  const empty = same.filter(isEmpty);
+  return empty.some(({ on_public_list }) => on_public_list) ? "listed" : empty.length ? "hidden" : "rented";
+}
+
+/** For the box with the home. */
+export const boxOf = ({ property, bedrooms, bathrooms, parking }: Place) => ({
+  name: property.name,
+  bedrooms,
+  bathrooms,
+  parking,
+  photos: property.photos.sort((a, b) => a.position - b.position).map(({ path }) => path),
+});

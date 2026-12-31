@@ -6,5 +6,6 @@ export function whatsAppNumber(phone: string) {
   if (digits.startsWith("0")) return `255${digits.slice(1)}`;
   return digits.length <= 9 ? `255${digits}` : digits;
 }
-export const whatsAppLink = (phone: string) => `https://wa.me/${whatsAppNumber(phone)}`;
+/** With a text, WhatsApp opens with that message ready. The person sends it themselves. */
+export const whatsAppLink = (phone: string, text?: string) => `https://wa.me/${whatsAppNumber(phone)}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 export const callLink = (phone: string) => `tel:${phone.replace(/[^+\d]/g, "")}`;

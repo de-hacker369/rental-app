@@ -1,6 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { checkPhone } from "./checks";
 import { supabaseForVisitor } from "./supabase";
 
 export type Role = "owner" | "tenant";
@@ -39,6 +40,17 @@ export async function only(role: Role): Promise<Person> {
   if (!person) redirect("/log-in");
   if (person.role !== role) redirect(`/${person.role}`);
   return person;
+}
+
+/** The phone number in the account. Someone who has none yet can add it on a form. A number that is there never changes here. */
+export async function phoneOrAdd(personId: string, typed: string) {
+  const phone = await getPhone(personId);
+  if (phone || checkPhone(typed)) return phone;
+  const supabase = await supabaseForVisitor();
+  const { error } = await supabase.from("phone_numbers").insert({ person_id: personId, phone: typed });
+  if (!error) return typed;
+  if (error.code === "23505") return getPhone(personId); // another tap was faster
+  throw new Error(`Could not add the phone number (${error.code})`);
 }
 
 export async function getPhone(personId: string) {

@@ -11,3 +11,12 @@ export function MenuNews({ facts }: { facts: MenuFacts }) {
   useEffect(() => tell(facts), [tell, facts]);
   return null;
 }
+
+export const NewestHome = createContext<(has: boolean) => void>(() => {});
+
+/** "My rent" knows if the tenant has a home now, and tells the menu. */
+export function HomeNews({ has }: { has: boolean }) {
+  const tell = useContext(NewestHome);
+  useEffect(() => tell(has), [tell, has]);
+  return null;
+}

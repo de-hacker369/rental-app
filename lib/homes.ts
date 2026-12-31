@@ -120,7 +120,8 @@ function toTenant(row: TenancyRow, now: string): Tenant {
 }
 
 function toUnit({ tenancies, viewings, applications, monthly_rent, created_at, ...unit }: UnitRow, homeCreatedAt: string, now: string): Unit {
-  const people = tenancies.map((row) => toTenant(row, now));
+  // Not a move-in that was cancelled: it "ended" the day before it started.
+  const people = tenancies.filter(({ start_on, moved_out_on }) => !moved_out_on || moved_out_on >= start_on).map((row) => toTenant(row, now));
   const tenant = people.find((person) => !person.movedOut) ?? null;
   return {
     ...unit,

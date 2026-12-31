@@ -70,7 +70,7 @@ async function journey(browser) {
 
   await page.getByRole("link", { name: "Temeke Rooms" }).click();
   await page.getByRole("heading", { name: /Come home to\sTemeke/ }).waitFor();
-  has("a home", await text(page), ["3 rooms free", "TZS 100,000", "To move in, 3 months", "TZS 300,000", "Shared meter", "Near this home", "Bus stop", "Shops", "School", "Asking to visit: coming soon"], ["Hospital", "Tarmac road", "Joseph", "Salma", "Call", "WhatsApp", "map"]);
+  has("a home", await text(page), ["3 rooms free", "TZS 100,000", "To move in, 3 months", "TZS 300,000", "Shared meter", "Near this home", "Bus stop", "Shops", "School", "Ask to visit"], ["Hospital", "Tarmac road", "Joseph", "Salma", "Call", "WhatsApp", "map"]);
   await page.getByRole("button", { name: "Back" }).click();
   await page.waitForURL("**/homes?area=Temeke&type=rooms");
   ok("Back keeps the area and the type", true);

@@ -7,6 +7,9 @@ db=postgresql://postgres:postgres@127.0.0.1:24322/postgres
 run() { psql $db -Xq -v ON_ERROR_STOP=1 "$@"; }
 failed=0
 check() { if [ "$2" = "$3" ]; then echo "PASS $1"; else echo "FAIL $1"; diff <(echo "$2") <(echo "$3") | head -12; failed=1; fi; }
+# Accounts made by applying. 1 to 3 go away. 4 to 6 are linked to the own home, and 7 was not made by applying.
+person() { echo "'93000000-0000-4000-8000-00000000000$1'"; }
+going="$(person 1), $(person 2), $(person 3)" staying="$(person 4), $(person 5), $(person 6), $(person 7)"
 own=f0000000-0000-4000-8000-000000000001 added=f0000000-0000-4000-8000-000000000002
 
 # All sample data in words, without random ids, link hashes and the moment it was made.
@@ -14,28 +17,32 @@ sample() { run -At <<'SQL'
 create temporary view home as select * from public.properties where id::text like 'a0000000-0000-4000-8000-%' and id <> 'a0000000-0000-4000-8000-000000000005';
 create temporary view room as select u.* from public.units u join home h on h.id = u.property_id;
 create temporary view stay as select t.* from public.tenancies t join room r on r.id = t.unit_id;
-select 'person', a.email, p.name, p.role, n.phone from auth.users a join public.profiles p using (id) left join public.phone_numbers n on n.person_id = p.id where p.name <> 'Second Owner' order by 2;
+select 'person', a.email, p.name, p.role, n.phone from auth.users a join public.profiles p using (id) left join public.phone_numbers n on n.person_id = p.id where p.name <> 'Second Owner' and a.email not like 'new%' order by 2;
 select 'home', to_jsonb(h) - 'created_at', l.google_maps_link from home h join public.property_locations l on l.property_id = h.id order by h.id;
 select 'unit', to_jsonb(r) - 'created_at' from room r order by id;
 select 'photo', to_jsonb(p) - 'id' from public.photos p join home h on h.id = p.property_id order by path;
 select 'stay', to_jsonb(s) - 'created_at' from stay s order by id;
 select 'payment', to_jsonb(p) - 'id' - 'created_at' - 'answered_at', case when p.status = 'waiting' then p.id::text else p.created_at || ' ' || p.answered_at end from public.payments p join stay s on s.id = p.tenancy_id order by p.reference;
 select 'contract', c.terms, g.signer_id, g.signed_at from public.contracts c join stay s on s.id = c.tenancy_id join public.signatures g on g.contract_id = c.id order by s.id, g.signer_id;
-select 'visit', to_jsonb(v) - 'created_at' - 'link_hash' from public.viewings v join room r on r.id = v.unit_id order by v.id;
+select 'visit', to_jsonb(v) - 'created_at' - 'link_hash' - 'answered_at' from public.viewings v join room r on r.id = v.unit_id order by v.id;
 select 'application', to_jsonb(a) - 'id' - 'created_at' from public.applications a join room r on r.id = a.unit_id;
 select 'cost', to_jsonb(c) - 'id' - 'created_at' from public.costs c join home h on h.id = c.property_id order by spent_on, note;
 SQL
 }
 # Everything that must stay the same: log ins, the made-up own home and the second owner's home.
 others() { run -At <<SQL
-select id, email, encrypted_password, email_confirmed_at from auth.users order by id;
-select i.id, i.user_id, i.identity_data from auth.identities i order by i.id;
+select id, email, encrypted_password, email_confirmed_at from auth.users where id not in ($going) order by id;
+select i.id, i.user_id, i.identity_data from auth.identities i where user_id not in ($going) order by i.id;
+select * from public.profiles where id in ($staying) order by id;
 select * from public.properties where id in ('$own', 'a0000000-0000-4000-8000-000000000005') order by id;
 select * from public.property_locations where property_id in ('$own', 'a0000000-0000-4000-8000-000000000005') order by 1;
 select * from public.units where property_id in ('$own', 'a0000000-0000-4000-8000-000000000005') order by id;
 select * from public.photos where property_id in ('$own', 'a0000000-0000-4000-8000-000000000005') order by id;
 select * from public.costs where property_id in ('$own', 'a0000000-0000-4000-8000-000000000005') order by id;
-select v.* from public.viewings v join public.units u on u.id = v.unit_id where property_id = '$own';
+select v.* from public.viewings v join public.units u on u.id = v.unit_id where property_id = '$own' order by id;
+select a.* from public.applications a join public.units u on u.id = a.unit_id where property_id = '$own' order by id;
+select t.* from public.tenancies t join public.units u on u.id = t.unit_id where property_id = '$own' order by id;
+select i.* from public.invites i join public.units u on u.id = i.unit_id where property_id = '$own' order by id;
 SQL
 }
 everything() { sample; others; run -At -c "select id, name from public.properties order by id" -c "select id, status from public.payments order by id"; }
@@ -69,15 +76,29 @@ insert into payments (tenancy_id, amount, method, reference, paid_on, recorded_b
 update profiles set name = 'Other name' where id = (select id from auth.users where email = 'joseph@example.com');
 update viewings set status = 'declined' where visitor_name = 'Grace (sample)';
 update applications set status = 'declined';
+-- People who applied: for a sample home (1 waiting, 2 accepted with a payment, 3 stopped halfway), for a sample home and the own home (4 applied, 5 lives there),
+-- for the own home (6), and an account that has nothing to do with applying (7).
+insert into auth.users (id, instance_id, aud, role, email, encrypted_password, created_at) select ('93000000-0000-4000-8000-00000000000' || n)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'new' || n || '@example.com', 'secret', '2026-12-31 10:00+00' from generate_series(1, 7) n;
+insert into auth.identities (id, provider_id, user_id, provider, identity_data) select gen_random_uuid(), id::text, id, 'email', '{}' from auth.users where email like 'new%';
+insert into private.account_places (source_id, account_id, property_id) select gen_random_uuid(), ('93000000-0000-4000-8000-00000000000' || n)::uuid, case n when 6 then '$own' else 'a0000000-0000-4000-8000-000000000006' end::uuid from generate_series(1, 6) n;
+insert into invites (id, unit_id, token_hash) select ('94000000-0000-4000-8000-0000000000' || n)::uuid, case when n < 20 then 'b0000000-0000-4000-8000-000000000060' else (select id from units where property_id = '$own' and name = 'Room 2') end::uuid, encode(extensions.gen_random_bytes(32), 'hex') from unnest(array[11, 12, 14, 15, 24, 25, 26]) n;
+insert into applications (id, unit_id, applicant_id, invite_id, move_in_on, people) select ('95000000' || substr(id::text, 9))::uuid, unit_id, ('93000000-0000-4000-8000-00000000000' || right(id::text, 1))::uuid, id, '2027-01-10', 1 from invites where id::text like '94000000%';
+insert into tenancies (unit_id, tenant_id, start_on, end_on, monthly_rent, months_per_payment, application_id) values ('b0000000-0000-4000-8000-000000000060', $(person 2), '2027-01-10', '2028-01-09', 450000, 6, '95000000-0000-4000-8000-000000000012');
+insert into tenancies (unit_id, tenant_id, start_on, end_on, monthly_rent, months_per_payment, application_id) select unit_id, $(person 5), '2027-01-10', '2028-01-09', 111000, 3, id from applications where id = '95000000-0000-4000-8000-000000000025';
+insert into payments (tenancy_id, amount, method, paid_on, recorded_by) select id, 5, 'Cash', '2026-12-29', tenant_id from tenancies where tenant_id = $(person 2);
 update profiles set name = 'New name' where id = (select id from auth.users where email = 'rehema@example.com');
 update phone_numbers set phone = '0700 000 098' where person_id = (select id from auth.users where email = 'juma@example.com');
 SQL
 }
-clean() { run -c "delete from properties where name = 'Tester home of Joseph'"; run -c "alter table payments disable trigger never_delete; alter table tenancies disable trigger never_delete;
+clean() { run -c "alter table payments disable trigger never_delete; alter table tenancies disable trigger never_delete;
+  delete from payments where recorded_by in ($going, $staying); delete from tenancies where tenant_id in ($going, $staying);
+  alter table payments enable trigger never_delete; alter table tenancies enable trigger never_delete;
+  delete from applications where applicant_id in ($going, $staying); delete from invites where id::text like '94000000%'; delete from auth.users where id in ($going, $staying); delete from private.account_places";
+  run -c "delete from properties where name = 'Tester home of Joseph'"; run -c "alter table payments disable trigger never_delete; alter table tenancies disable trigger never_delete;
   delete from payments where tenancy_id in (select t.id from tenancies t join units u on u.id = t.unit_id where u.property_id = '$added'); delete from tenancies where unit_id in (select id from units where property_id = '$added');
   alter table payments enable trigger never_delete; alter table tenancies enable trigger never_delete;
   delete from costs where property_id in ('$own', '$added'); delete from properties where id in ('$own', '$added')"; run -f supabase/seed.sql; }
-back() { run -f supabase/put-sample-data-back.sql; }
+back() { run "$@" -f supabase/put-sample-data-back.sql; }
 
 clean
 fresh=$(sample)
@@ -88,12 +109,15 @@ logins=$(others)
 answer=$(back -At 2>&1); echo "     $answer"
 check "the sample data is exactly as in seed.sql" "$fresh" "$(sample)"
 check "log ins, the own home and the second owner did not change" "$logins" "$(others)"
+check "accounts made by applying for a sample home are gone" "0" "$(run -At -c "select count(*) from auth.users where id in ($going)")"
+check "the others stay: 15 first ones, the second owner and 4 linked to another home or not made by applying" "16 4" "$(run -At -c "select concat_ws(' ', count(*) filter (where email not like 'new%'), count(*) filter (where id in ($staying))) from auth.users")"
+check "it counts 1 visit, 3 applications and 1 tenant on the own home" "3|1|3|1" "$(cut -d'|' -f6-9 <<<"$answer")"
 check "the testers' homes are gone, and nothing else" "$(run -At -c "select count(*) from properties")" "9"
 check "a confirmed payment still cannot be deleted" "$(run -At -c "delete from payments where status = 'confirmed'" 2>&1 | grep -c ERROR)" "1"
 back >/dev/null; check "a second time gives the same" "$fresh$logins" "$(sample)$(others)"
 
 # If anything else would change, everything is cancelled.
-for harm in "update public.units set monthly_rent = monthly_rent + 1 where property_id = '$own'" "update auth.users set encrypted_password = 'x' where email = 'rehema@example.com'" "delete from public.costs where property_id = '$own'"; do
+for harm in "update public.units set free_from = '2027-05-05' where property_id = '$own'" "update auth.users set encrypted_password = 'x' where email = 'rehema@example.com'" "delete from public.costs where property_id = '$own'" "delete from auth.users where id = $(person 7)" "update public.applications set people = 9 where applicant_id = $(person 4)" "delete from auth.users where email = 'daudi@example.com'"; do
   clean; mess
   run -c "create function public.harm() returns trigger language plpgsql security definer as \$\$ begin $harm; return null; end \$\$; create trigger harm after insert on public.viewings for each statement execute function public.harm()"
   before=$(everything); said=$(back 2>&1)

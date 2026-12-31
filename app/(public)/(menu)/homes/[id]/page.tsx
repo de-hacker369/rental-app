@@ -6,10 +6,12 @@ import { Card, GlassCard } from "@/components/cards";
 import { HeroPhoto } from "@/components/hero-photo";
 import { HomeResult } from "@/components/home-result";
 import { Icon } from "@/components/icons";
+import { OtherHomes } from "@/components/other-homes";
 import { keepLastTwoTogether, PageTitle } from "@/components/page-title";
-import { each, filterHomes, noFilters, roomsFree, sizeWords, whenFree } from "@/lib/find-homes";
+import { each, roomsFree, sizeWords, whenFree } from "@/lib/find-homes";
 import { isId } from "@/lib/payment";
 import { nearLabel } from "@/lib/property";
+import { getPersonOrVisitor } from "@/lib/person";
 import { getListings } from "@/lib/public-homes";
 import { count, money } from "@/lib/words";
 import { BackToList } from "./back-to-list";
@@ -23,30 +25,15 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ room?: s
 
 export default async function GuestHome({ params, searchParams }: Props) {
   const [{ id }, { room }] = await Promise.all([params, searchParams]);
-  const here = isId(id) ? await getListings(id) : [];
+  const [here, person] = await Promise.all([isId(id) ? getListings(id) : [], getPersonOrVisitor()]);
   const home = here.find((one) => one.id === room) ?? here[0];
 
   if (!home) {
-    const others = filterHomes(await getListings(), noFilters).slice(0, 3);
     return (
       <>
         <BackToList />
         <PageTitle title="This home is not free now" />
-        {others.length > 0 && (
-          <>
-            <h2 className={`px-1 ${heading}`}>Other homes</h2>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {others.map((other) => (
-                <li key={other.id}>
-                  <HomeResult home={other} />
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-        <ButtonLink look="second" href="/homes" className="sm:max-w-[320px]">
-          See all homes
-        </ButtonLink>
+        <OtherHomes />
       </>
     );
   }
@@ -62,8 +49,18 @@ export default async function GuestHome({ params, searchParams }: Props) {
     ["Free from", whenFree(home)],
   ];
   const visit = (
-    <Card>
-      <p className="text-[17px] leading-[23px] font-semibold">Asking to visit: coming soon</p>
+    <Card className="flex flex-col gap-3 pb-5!">
+      <h2 className={heading}>Come and see it</h2>
+      {person?.role === "owner" ? (
+        <p className="-mt-1 text-pretty text-[17px] leading-[23px] text-soft">Here a guest can ask to visit.</p>
+      ) : (
+        <>
+          <p className="-mt-1 text-pretty text-[17px] leading-[23px] text-soft">Choose a day and a time. You need no account.</p>
+          <ButtonLink href={`/homes/${id}/visit?room=${home.id}`} className="[&>svg]:-mt-1">
+            <Icon name="calendar" /> Ask to visit
+          </ButtonLink>
+        </>
+      )}
     </Card>
   );
   const row = "flex items-baseline justify-between gap-4 py-3";

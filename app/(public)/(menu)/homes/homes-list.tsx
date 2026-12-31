@@ -17,6 +17,7 @@ import { areas as allAreas, meantArea } from "@/lib/areas";
 import { areasNear, areasNow, countHomes, type Filters, filterHomes, homesWords, type Listing, lowestRent, noFilters, readFilters, writeFilters } from "@/lib/find-homes";
 import { rememberList } from "@/lib/last-list";
 import { money } from "@/lib/words";
+import { RememberedVisits } from "./remembered-visits";
 
 const kinds: { value: Filters["type"]; label: string }[] = [
   { value: "", label: "All" },
@@ -239,6 +240,7 @@ export function HomesList({ homes }: { homes: Listing[] }) {
             </div>
           )}
         </div>
+        <RememberedVisits />
         {!!homes.length && (
           <div className="lg:hidden">
             <Choices label="Type" hideLabel name="kind" wrap value={filters.type} options={kinds} onChange={(type) => set({ type })} />

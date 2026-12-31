@@ -1,0 +1,77 @@
+#!/bin/bash
+# Visits and applications in the database, on the practice copy only: npm run test:visits
+# First every rule, one step after another. Then two taps and two phones at the same moment.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+db=postgresql://postgres:postgres@127.0.0.1:24322/postgres
+run() { psql $db -Xq -v ON_ERROR_STOP=1 "$@"; }
+failed=0
+check() { if [ "$2" = "$3" ]; then echo "PASS $1"; else echo "FAIL $1: wanted \"$2\", got \"$3\""; failed=1; fi; }
+
+for file in rules visits; do
+  report=$(run -f tests/$file.sql 2>&1 | grep -v CONTEXT)
+  echo "$report" | sed 's/.*REPORT/'"$file"'/' | cut -c1-300
+  grep -q ' 0 failed' <<<"$report" || failed=1
+done
+
+E='b0000000-0000-4000-8000-0000000000'
+code() { printf '%s%043d' "$1" 0 | cut -c1-43; }
+as() { # as <email name> <question>: the answer, as that person
+  run -At -c "begin" -c "select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated')::text, true) is null from auth.users where email = '$1@example.com'" -c "set local role authenticated" -c "$2" -c "commit" 2>&1 | grep -v '^f$' | tail -1
+}
+# Everyone waits behind a lock, and starts at the same moment when it opens.
+together() { # together <name> <question> [<name> <question>]...
+  run -c "begin" -c "select pg_advisory_xact_lock(hashtextextended('homes', 0))" -c "select pg_sleep(0.7)" -c "commit" >/dev/null &
+  sleep 0.2
+  local n=0 dir; dir=$(mktemp -d)
+  while [ $# -gt 0 ]; do as "$1" "$2" >"$dir/$n" & n=$((n + 1)); shift 2; done
+  wait
+  cat "$dir"/* | sort | tr '\n' ' ' | sed 's/ $//'; rm -r "$dir"
+}
+fresh() {
+  run -f supabase/seed.sql
+  run -c "delete from auth.users where email like 'phone%@example.com'" -c "insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data) select gen_random_uuid(), '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'phone' || n || '@example.com', '{\"name\": \"New\"}' from generate_series(1, 2) n" \
+    -c "insert into phone_numbers select id, '0711 000 009' from auth.users where email like 'phone%@example.com'"
+}
+invite() { as "$1" "select make_invite('$E$2', '$(code "$3")') is not null" >/dev/null; }
+apply() { echo "select send_application('invite', '$(code "$1")', '2027-01-15', 1, $2, $3, null, null)"; }
+of() { echo "(select id from applications where unit_id = '$E$1' and applicant_id = (select id from profiles where id = applicant_id and name = 'New') order by created_at limit 1)"; }
+count() { run -At -c "select count(*) from $1"; }
+
+fresh; invite owner 60 A
+check "two taps on Send application make one application" "sent sent" "$(together phone1 "$(apply A 450000 6)" phone1 "$(apply A 450000 6)")"
+check "it is there once" "1" "$(count "applications where unit_id = '${E}60'")"
+check "two taps on Accept both say yes" "done done" "$(together owner "select accept_application($(of 60), '${E}60')" owner "select accept_application($(of 60), '${E}60')")"
+check "and make one tenancy" "1" "$(count "tenancies where unit_id = '${E}60'")"
+check "two taps on Cancel both say yes" "done done" "$(together owner "select cancel_move_in((select id from tenancies where unit_id = '${E}60'))" owner "select cancel_move_in((select id from tenancies where unit_id = '${E}60'))")"
+
+fresh; invite owner 60 A
+check "two people with one invite: one gets in" "sent used" "$(together phone1 "$(apply A 450000 6)" phone2 "$(apply A 450000 6)")"
+
+fresh; invite owner 60 A; as phone1 "$(apply A 450000 6)" >/dev/null; invite owner 60 B; as phone2 "$(apply B 450000 6)" >/dev/null
+mine() { echo "(select a.id from applications a where a.applicant_id = '$(run -At -c "select id from auth.users where email = '$1@example.com'")' and unit_id = '$E$2')"; }
+check "two phones accept two people for one home: one wins" "answered done" "$(together owner "select accept_application($(mine phone1 60), '${E}60')" owner "select accept_application($(mine phone2 60), '${E}60')")"
+check "one tenancy" "1" "$(count "tenancies where unit_id = '${E}60'")"
+check "one accepted, one declined because the home is taken" "accepted declined-taken" "$(run -At -c "select string_agg(concat_ws('-', status, closed), ' ' order by status) from applications where unit_id = '${E}60'")"
+
+fresh; invite owner 60 A; invite joseph 82 B; as phone1 "$(apply A 450000 6)" >/dev/null; as phone1 "$(apply B 100000 3)" >/dev/null
+check "two owners accept the same person: one wins, the other reads why" "done has home" "$(together owner "select accept_application($(mine phone1 60), '${E}60')" joseph "select accept_application($(mine phone1 82), '${E}82')")"
+check "one home for that person" "1" "$(count "tenancies t join auth.users u on u.id = t.tenant_id where u.email = 'phone1@example.com'")"
+
+fresh; invite owner 60 A; as phone1 "$(apply A 450000 6)" >/dev/null
+check "accept and decline at once: one answer stays" "answered done" "$(together owner "select accept_application($(mine phone1 60), '${E}60')" owner "select decline_application($(mine phone1 60))")"
+
+fresh; invite owner 60 A; as phone1 "$(apply A 450000 6)" >/dev/null; as owner "select accept_application($(mine phone1 60), '${E}60')" >/dev/null
+home=$(run -At -c "select id from tenancies where unit_id = '${E}60'")
+together owner "select cancel_move_in('$home')" phone1 "with sent as (insert into payments (tenancy_id, amount, method, paid_on) values ('$home', 5000, 'Cash', '2026-12-29') returning 1) select 'sent'" >/dev/null
+check "a payment and a cancel at the same moment never both count" "1" "$(run -At -c "select (cancelled_at is not null)::int + (select count(*) from payments where tenancy_id = t.id) from tenancies t where id = '$home'")"
+
+# All or nothing: when the last part of accepting fails, no part stays.
+fresh; invite owner 60 A; as phone1 "$(apply A 450000 6)" >/dev/null; invite owner 60 B; as phone2 "$(apply B 450000 6)" >/dev/null
+run -c "create function public.harm() returns trigger language plpgsql as \$\$ begin if new.closed = 'taken' then raise exception 'broken'; end if; return new; end \$\$" -c "create trigger harm before update on public.applications for each row execute function public.harm()"
+as owner "select accept_application($(mine phone1 60), '${E}60')" >/dev/null
+check "a failure at the end keeps nothing" "0 true waiting waiting" "$(run -At -c "select concat_ws(' ', (select count(*) from tenancies where unit_id = '${E}60'), (select on_public_list::text from units where id = '${E}60'), (select string_agg(status, ' ') from applications where unit_id = '${E}60'))")"
+run -c "drop trigger harm on public.applications" -c "drop function public.harm()"
+fresh; run -c "delete from auth.users where email like 'phone%@example.com'"
+[ $failed = 0 ] && echo "All good" || echo "Something failed"
+exit $failed

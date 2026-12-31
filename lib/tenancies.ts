@@ -123,12 +123,15 @@ function toView(row: TenancyRow): TenancyView {
   };
 }
 
-/** A tenant's own tenancies: where they live now first, then the newest. */
+/** The owner cancelled it before the move-in day. The database then "ends" it the day before it starts, so nothing is owed. */
+export const isCancelled = ({ start, movedOutOn }: Pick<TenancyView, "start" | "movedOutOn">) => movedOutOn !== null && movedOutOn < start;
+
+/** A tenant's own tenancies: where they live now first, then the newest. Not the ones that were cancelled. */
 export async function getMyTenancies(tenantId: string): Promise<TenancyView[]> {
   const supabase = await supabaseForVisitor();
   const { data, error } = await supabase.from("tenancies").select(columns).eq("tenant_id", tenantId).order("start_on", { ascending: false }).returns<TenancyRow[]>();
   if (error) throw new Error(`Could not read the rent (${error.code})`);
-  return data.map(toView).sort((a, b) => Number(a.movedOutOn !== null) - Number(b.movedOutOn !== null));
+  return data.map(toView).filter((tenancy) => !isCancelled(tenancy)).sort((a, b) => Number(a.movedOutOn !== null) - Number(b.movedOutOn !== null));
 }
 
 /** One tenancy, for its owner. The database gives nothing when it belongs to another owner. */

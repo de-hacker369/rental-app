@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { BackLink, ButtonLink } from "@/components/button";
 import { Card } from "@/components/cards";
@@ -63,16 +64,7 @@ const Top = ({ children }: { children?: ReactNode }) => (
 export default async function MyHomePage() {
   const person = await only("tenant");
   const home = await getMyHome(person.id);
-  if (!home) {
-    return (
-      <>
-        <Top>You have no home here yet</Top>
-        <Card>
-          <p className="text-[17px] leading-[23px]">When an owner gives you a home, you see it here.</p>
-        </Card>
-      </>
-    );
-  }
+  if (!home) redirect("/tenant"); // someone who only applied has no home yet
 
   const { owner, movedOutOn, facts, photo, area, mapLink } = home;
   const place = homePlace(home);

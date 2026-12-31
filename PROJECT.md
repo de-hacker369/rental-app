@@ -62,7 +62,7 @@ Decided by Belmont on 30 December 2026.
 - The full amount to move in is only the rent for the first months.
 - Rooms of one property with the same price, size and payment months are one card.
 - On a computer, a guest has "Log in" at the top and no "Account". Someone who is logged in has "Account" there. On a phone, a guest still has the Account button, for the theme.
-- A home page says "Asking to visit: coming soon" until step 8.
+- A home page has "Come and see it" with "Ask to visit". The rules are under "Visits and applications".
 
 ## Later
 
@@ -73,6 +73,12 @@ Saved homes, asking to renew a contract, repairs, caretaker login, automatic rem
 Pay inside the app (added 30 December 2026): the tenant types the amount, the M-Pesa or Airtel window opens on her phone, she enters her PIN there, and the app records the real amount by itself. Our app never sees the PIN. It needs a registered business and a payment company such as ClickPesa, Azampay or Selcom, it has a fee for each payment, and we must decide how the money reaches each owner. "Confirm" stays for cash and bank payments.
 
 A clear message on My rent when the owner corrects a payment (added 30 December 2026).
+
+Invite someone who already lives in the home, with a move-in day in the past (added 31 December 2026). It needs its own rules for old rent. Recommended before the first real owner.
+
+Automatic messages by email about visits and applications (added 31 December 2026). They need our own web address.
+
+Owners choose their own times for visits (added 31 December 2026).
 
 Electronic doors must never lock a tenant out automatically over late rent. Sources read during planning say the Land Act needs a written notice of at least 30 days, and that a landlord who locks a tenant out himself can be sued or prosecuted. https://fbattorneys.co.tz/?p=12320 and https://globallawexperts.com/news/what-are-the-rights-of-tenants-in-tanzania
 - A rent record that a tenant can share, showing rent paid on time and confirmed by the owner.
@@ -115,7 +121,7 @@ The welcome page on a computer (step 7):
 
 - One wide house photo fills the screen, with the light glass menu on top of it.
 - The title, one short line, the search and one main button, "Find a home", line up on the left inside the dark glass card. The house stays visible.
-- "I have an invite link" is hidden until invites work. "I own property" and "List your home" are hidden.
+- "I have an invite link" stays off, because the link opens the right page by itself. "I own property" and "List your home" are hidden.
 - Rooms of one property with the same price show as one card on the public list, such as "9 rooms free, 125,000 each".
 - No statistics, reviews or decoration lines.
 - The phone version stays as in Figma.
@@ -196,6 +202,33 @@ Tapping a property on the Money page lists its repairs and other costs: what, wh
 
 On the dashboard, under the rent card, a "Profit" card shows this month's net profit, a bar for each of the last 6 months, the best property and the one that slowed down. Tapping it opens the Money page.
 
+Visits and applications (step 8, decided by Belmont on 31 December 2026, pictures in docs/step-8):
+
+- We say "visit", not "viewing".
+- Every home has the same times: the next 5 days, or another day up to 30 days ahead, at 10:00, 14:00 or 16:00.
+- A guest who asks gets a private link. The phone remembers it on the list of homes, with a small "Remove from this phone".
+- After the owner accepts a visit, the link shows the map and the owner's phone number, with Call and WhatsApp. Both disappear 30 days after the visit day, and also when the home is taken or the application is declined.
+- After a "no", the same link lets the guest choose another time. A deleted home leaves only the scrambled code of its links, so they say "This home is no longer available".
+- Accepting a visit or an application, and also declining one, gives the owner a WhatsApp message that is ready to send. The owner sends it.
+- Our own server makes the account of someone who applies, and only with an accepted visit or an invite that works. Normal sign-up stays off. Nobody checks the email address yet. If the email already has an account, the form says to log in.
+- One accepted visit or one invite makes at most one account and one application. If sending stops halfway, trying again continues with the same account.
+- An application keeps the rent and the months that the person saw. The owner sees it when the price has changed since then.
+- Accepting an application is one action in the database: the tenancy starts, the home leaves the public list and the other applications are declined, all or nothing. No owner can set "accepted" in another way.
+- One person gets one home. When an owner accepts, the other waiting applications of that person are closed, also at other owners. A second accept is refused with clear words. Someone who rents can ask to visit, but cannot apply for a second home yet.
+- Rooms of one property with the same price: the guest asks for a room, and the owner chooses which one. The others who applied keep their chance until the last one is gone.
+- A declined person reads "went to someone else" only when that is true. Otherwise the words are kind and say nothing about another person.
+- "Visit" and the date, never "Saw the house", because the visit may not have happened.
+- The tenancy runs for 1 year. The new tenant sees My rent, the move-in day and the first payment, and can add a payment. In step 9 the order becomes: sign first, then pay.
+- "Cancel this move-in": until and on the move-in day, if nothing was paid. A payment that is waiting blocks it too: the owner answers that first. It stays on record, the tenant sees it, and the home is free again, on the public list if it was there before.
+- If the move-in day has passed before the owner answers, accepting is refused. The owner declines and sends an invite link.
+- Someone who only applied has no home yet, so the menu does not show "My home" and "Contract".
+- Visits, move-in and cancelling follow the day of the app (29 December 2026 in the demo). The database keeps that day in private.settings. The 7 days of an invite and the limits count in real time.
+- Limits: one waiting request for each phone number and home, 5 a day for each phone number, 20 a day for each internet connection.
+- An owner who is logged in cannot ask to visit.
+- A tenant who is logged in asks to visit with the name and phone number of the account, and chooses only the day and the time. The server ignores any other name or number. An account without a phone number is asked only for that, and keeps it. The same holds for Apply and invite links.
+- "Not you? Log out" on these forms logs out and comes back to the same form. "Choose another time" keeps the name of the first request.
+- Belmont's own property stays on the public list. This is Belmont's final decision (31 December 2026): they know that people with the link can see it and ask to visit. Never ask to switch it off, and never remind Belmont about it.
+
 The Money page has one bar of profit for each month, on the phone and the computer, amber below zero. Tapping a month shows each home. The page of one home has its own bars. Numbers do not count up, and there is no animation package.
 
 Computer design, part 1, the owner (decided by Belmont on 30 December 2026, pictures in docs/computer-design):
@@ -247,14 +280,16 @@ Edit property (after step 10, screens approved by Belmont on 30 December 2026):
 | units | property, name, bedrooms, bathrooms, parking, monthly rent, months per payment, free from, on the public list or not, the day it was added (set by the database) |
 | photos | property or unit, file, order |
 | photo_folders | the owner and folder of photos sent before their property is saved. Cleared when it is saved, or after 2 days. A deleted property's folder comes back here until its photos are gone |
-| invites | unit, token hash, expiry, used at |
-| viewings | unit, visitor's name and phone, day, time, status, private link hash |
-| applications | unit, applicant, viewing or invite, move-in date, people, status |
-| tenancies | unit, tenant, home and room name (copied, for old receipts), start, end, rent, months per payment, moved out on, move-out reason, date the owner last said "Still living here" |
+| invites | unit, token hash, expiry, used at, stopped at (a newer link replaced it) |
+| viewings | unit, visitor's name and phone, day, time, status, answered at, why it closed, private link hash |
+| applications | unit, applicant, viewing or invite, move-in date, people, the rent and months the person saw, status, answered at, why it closed (the home was taken, or the person got another home) |
+| tenancies | unit, tenant, home and room name (copied, for old receipts), start, end, rent, months per payment, moved out on, move-out reason, date the owner last said "Still living here", the application it came from, cancelled at |
 | payments | tenancy, amount, method, reference, date paid, receipt photo (optional), status (waiting, confirmed, not received), reason, corrects, who recorded it (the tenant, or the owner after move-out) |
 | contracts | tenancy, the terms as agreed, status |
 | signatures | contract, who signed, when |
 | costs | property, unit (optional), type, amount, date, note. Only the property's owner can read or change it, and the unit must belong to that property |
+
+Private tables that nobody can read through the app: settings (the day of the app), visit_tries (scrambled phone numbers and connections, for the limits), account_places (which account was made for which visit or invite, and for which home) and closed_links (the scrambled codes of links whose home was deleted).
 
 Email and password belong to Supabase's own login system, not to these tables. The private table login_tries counts wrong log in tries with scrambled emails and connection addresses, deleted after a day: 5 in 15 minutes for the same email and connection, 20 in 1 hour for the same email, and 30 in 15 minutes for the same connection. A password reset link works once, for 1 hour, in any browser, and saving a new password logs out other devices.
 
@@ -375,6 +410,8 @@ The free Supabase plan pauses a project after a week without use and has no auto
 
 ## Before real users
 
+- When someone makes an account: a tick to agree to our terms and privacy rules. The lawyer checks the text (added 31 December 2026).
+- Turn off the demo day in both places: DEMO_TODAY in Vercel's settings and app_day in private.settings. The app also needs one small change first, see HANDOFF.md: an empty DEMO_TODAY still means 29 December 2026.
 - Choose an email service for password emails, add an "are you human" check, and send each visitor's real connection address to Supabase. HANDOFF.md has the details and costs.
 - Register with the Personal Data Protection Commission. A 2024 guide lists TZS 100,000 for small organisations.
 - Check the rules on storing tenants' data outside Tanzania.

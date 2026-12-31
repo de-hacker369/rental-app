@@ -7,9 +7,9 @@ import { Tag } from "./money-pieces";
 import { PageTitle } from "./page-title";
 
 const steps = [
-  { title: "Add a home", words: "A house, an apartment or rooms.", later: false },
-  { title: "Invite your tenant", words: "Send one link on WhatsApp. An empty home can go on the public list instead.", later: true },
-  { title: "See the rent arrive", words: "Your tenant sends the payment, you confirm it, and both of you keep the receipt.", later: false },
+  { title: "Add a home", words: "A house, an apartment or rooms." },
+  { title: "Invite your tenant", words: "Send one link on WhatsApp. An empty home can go on the public list instead." },
+  { title: "See the rent arrive", words: "Your tenant sends the payment, you confirm it, and both of you keep the receipt." },
 ];
 const example = [62, 66, 80, 74, 90, 100];
 
@@ -35,7 +35,7 @@ export function NewOwner({ name }: { name: string }) {
         <Card className="flex flex-col pb-5">
           <h2 className="pb-3 text-[19px] leading-[26px] font-semibold">How it works</h2>
           <ol className="divide-y divide-line border-t border-line">
-            {steps.map(({ title, words, later }, i) => (
+            {steps.map(({ title, words }, i) => (
               <li key={title} className="flex gap-4 py-5">
                 <span aria-hidden="true" className={`flex size-10 shrink-0 items-center justify-center rounded-full pt-1 text-[17px] leading-none font-semibold ${i ? "bg-page text-accent" : "bg-teal text-white"}`}>
                   {i + 1}
@@ -43,7 +43,6 @@ export function NewOwner({ name }: { name: string }) {
                 <div className="flex flex-col items-start gap-1">
                   <h3 className="text-[18px] leading-6 font-semibold">{title}</h3>
                   <p className="text-pretty text-base leading-[22px] text-soft">{words}</p>
-                  {later && <Tag>Coming soon</Tag>}
                 </div>
               </li>
             ))}

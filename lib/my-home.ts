@@ -38,7 +38,9 @@ export const getMyHome = cache(async (tenantId: string): Promise<MyHome | null> 
   const supabase = await supabaseForVisitor();
   const { data, error } = await supabase.from("tenancies").select(columns).eq("tenant_id", tenantId).order("start_on", { ascending: false }).returns<Row[]>();
   if (error) throw new Error(`Could not read the home (${error.code})`);
-  const row = data.find(({ moved_out_on }) => !moved_out_on) ?? data[0];
+  // A move-in that was cancelled "ended" before it started. It was never a home.
+  const real = data.filter(({ start_on, moved_out_on }) => !moved_out_on || moved_out_on >= start_on);
+  const row = real.find(({ moved_out_on }) => !moved_out_on) ?? real[0];
   if (!row) return null;
 
   // Nothing about the home of someone who moved out, also when it is on the public list now.

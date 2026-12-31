@@ -36,8 +36,8 @@ export function WaitingCard({ homes }: { homes: Home[] }) {
   const payments = homes.flatMap(({ waiting }) => waiting);
   const asks = homes.flatMap((home) =>
     home.units.flatMap((unit) => [
-      ...unit.applications.map(({ id, name, moveInOn }) => ({ id, name, title: `${firstName(name)} wants to rent`, words: `${home.name}, moving in ${shortDate(moveInOn)}` })),
-      ...unit.viewings.map(({ id, name, visitOn }) => ({ id, name, title: `${firstName(name)} wants to visit`, words: `${home.name}, ${visitDate(visitOn)}` })),
+      ...unit.applications.map(({ id, name, moveInOn }) => ({ id, href: `/owner/requests/applications/${id}`, name, title: `${firstName(name)} wants to rent`, words: `${home.name}, moving in ${shortDate(moveInOn)}` })),
+      ...unit.viewings.map(({ id, name, visitOn }) => ({ id, href: `/owner/requests/visits/${id}`, name, title: `${firstName(name)} wants to visit`, words: `${home.name}, ${visitDate(visitOn)}` })),
     ]),
   );
   const people = payments.length + asks.length;
@@ -77,13 +77,19 @@ export function WaitingCard({ homes }: { homes: Home[] }) {
             </Link>
           </li>
         )}
-        {asks.slice(0, MOST).map(({ id, ...ask }) => (
+        {asks.slice(0, MOST).map(({ id, href, ...ask }) => (
           <li key={id}>
-            <Row {...ask} />
+            <Link href={href} className="press block">
+              <Row {...ask} end={<span className="self-center text-accent"><Icon name="next" /></span>} />
+            </Link>
           </li>
         ))}
         {asks.length > MOST && <li className="py-3.5 text-[15px] leading-5 text-soft">{asks.length - MOST === 1 ? "1 more person asked" : `${asks.length - MOST} more people asked`}</li>}
-        {asks.length > 0 && <li className="py-3 text-[15px] leading-5 text-soft">Answering visits and applications: coming soon.</li>}
+        <li>
+          <Link href="/owner/requests" className="press flex min-h-12 items-center justify-between pt-1 text-[17px] font-semibold text-accent">
+            All requests <Icon name="next" />
+          </Link>
+        </li>
       </ul>
     </Card>
   );

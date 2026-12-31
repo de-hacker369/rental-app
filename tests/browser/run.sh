@@ -32,6 +32,8 @@ delete from auth.sessions;
 update auth.users set encrypted_password = extensions.crypt(:'password', extensions.gen_salt('bf', 10));
 SQL
 curl -s -X DELETE http://127.0.0.1:24324/api/v1/messages >/dev/null
+# Pictures or a stopped run can leave their own requests behind, so every run starts with fresh sample data.
+node -e 'import("./tests/browser/tools.mjs").then(({ freshData }) => freshData())' "$out"
 
 for port in 3100 3101; do
   if curl -s -o /dev/null -m 2 "http://localhost:$port"; then echo "Port $port is in use. Stop the old server first."; exit 1; fi
@@ -45,9 +47,9 @@ second=$!
 trap 'kill $server $second 2>/dev/null || true' EXIT
 for _ in $(seq 40); do curl -s -o /dev/null http://localhost:3100 && break; sleep 0.25; done
 
-parts=${PARTS:-login screens widths owner tenant pieces theme payments lost money edit desk opening timing guests free}
-# These measure movement or time, so they run alone, one after another, when the computer is quiet.
-quiet=" guests free payments lost money edit desk pieces theme opening timing "
+parts=${PARTS:-login screens widths owner tenant pieces theme payments lost money edit desk opening timing guests free visits own-name widths-visits}
+# These measure movement or time, or change the data, so they run alone, one after another, when the computer is quiet.
+quiet=" guests free payments lost money edit desk pieces theme opening timing visits own-name widths-visits "
 failed=0
 pids=()
 for part in $parts; do

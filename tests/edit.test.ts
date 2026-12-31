@@ -37,9 +37,9 @@ describe("why something stays", () => {
     expect(whyItStays("Room 1", none, true)).toContain("only room");
     expect(whyItStays("Room 4", { ...none, viewings: 3 })).toBeNull();
   });
-  test("the number of viewing requests, and names once", () => {
+  test("the number of visit requests, and names once", () => {
     expect(deleteQuestion("Ubungo House", 0)).toBe("Ubungo House, its photos and its public listing will be deleted. You cannot undo this.");
-    expect(deleteQuestion("Ubungo House", 2)).toContain("2 viewing requests will be deleted too.");
+    expect(deleteQuestion("Ubungo House", 2)).toContain("2 visit requests will be deleted too.");
     expect(names(["Daudi", "Daudi"])).toBe("Daudi");
     expect(oldPriceWords(500_000, ["Daudi"])).toBe("It was 500,000. Daudi asked to rent it at that price.");
   });
