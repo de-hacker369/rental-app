@@ -161,6 +161,7 @@ async function accepted(...signers) {
   for (const who of signers) await act(who, "contract-actions signContract", "/account", [contract]);
   return { tenancy, contract };
 }
+const barakaLeft = () => act("owner", "owner/moved-out-actions markMovedOut", "/owner/tenants/x/moved-out", [tenancy("04"), "2026-12-28", "Rent was not paid", ""]);
 const invite = () => sql(`insert into invites (unit_id, token_hash, expires_at) values ('${unit(60)}', encode(sha256('${token("i")}'), 'hex'), now() + interval '7 days')`);
 const aCost = () => sql(`insert into costs (id, property_id, type, amount, spent_on) values ('${newId}', '${home(3)}', 'repairs', 1000, '2026-12-01')`);
 const strangers = ["visitor", "rehema", "owner2"];
@@ -197,6 +198,10 @@ const forms = [
   { name: "contract-actions changeContract", who: "owner", path: "/owner/contracts/x/change", values: async () => ({ args: [(await accepted("owner")).contract, { start: "2027-01-20", rent: "480,000", months: "6" }] }), saves: "now=change", wrong: [...strangers, "daudi"] },
   { name: "contract-actions cancelTenancy", who: "owner", path: "/owner/tenants/x/cancel", values: async () => ({ args: [(await accepted("owner")).tenancy, "My plans changed", false] }), saves: "now=cancel", wrong: strangers },
   { name: "contract-actions cancelTenancy", who: "daudi", path: "/tenant/cancel", values: async () => ({ args: [(await accepted("owner", "daudi")).tenancy, "My job moved", true] }), saves: "now=cancel", wrong: strangers },
+  { name: "owner/moved-out-actions markMovedOut", who: "owner", path: "/owner/tenants/x/moved-out", values: () => ({ args: [tenancy("04"), "2026-12-28", "Rent was not paid", ""] }), saves: "now=out", wrong: [...strangers, "baraka"] },
+  { name: "owner/moved-out-actions undoMovedOut", who: "owner", path: "/owner/tenants/x", values: async () => (await barakaLeft(), { args: [tenancy("04")] }), saves: "now=undone", wrong: [...strangers, "baraka"] },
+  { name: "owner/moved-out-actions recordOldRent", who: "owner", path: "/owner/tenants/x/old-rent", values: async () => (await barakaLeft(), { args: [tenancy("04"), { id: newId, amount: "50,000", method: "M-Pesa", reference: "OLD-1", paidOn: "2026-12-29" }] }), saves: "now=old-", wrong: [...strangers, "baraka"] },
+  { name: "owner/moved-out-actions stillLivingHere", who: "joseph", path: "/owner", values: () => ({ args: [tenancy("12")] }), saves: "now=still", wrong: [...strangers, "owner"] },
   { name: "owner/requests makeInvite", who: "owner", path: `/owner/homes/${home(6)}`, values: () => ({ args: [unit(60), token("m")] }), saves: "until", wrong: strangers },
 ];
 
@@ -221,7 +226,7 @@ async function everyForm() {
   ok("every form of the app is in this test", !missing.length && Object.keys(actions).length > 25, missing);
   const writing = globSync("app/**/route.ts").filter((file) => /export (async function|const) (POST|PUT|PATCH|DELETE)/.test(readFileSync(file, "utf8")));
   ok("every address that takes a file is in this test", writing.sort().join() === "app/owner/photos/route.ts,app/tenant/receipts/route.ts", writing);
-  for (const who of ["owner", "owner2", "rehema", "baraka", "daudi"]) await logIn(who);
+  for (const who of ["owner", "owner2", "rehema", "baraka", "daudi", "joseph"]) await logIn(who);
   await clearFiles();
   for (const form of forms) await twice(form);
   for (const file of files) {
@@ -254,10 +259,12 @@ const mayAdd = {
 };
 const mayChange = {
   costs: "amount note property_id spent_on type unit_id", payments: "reason status", phone_numbers: "phone", photos: "caption position", profiles: "name",
-  properties: "area electricity_meter name near security type water", property_locations: "google_maps_link", tenancies: "move_out_reason moved_out_on still_living_on",
+  properties: "area electricity_meter name near security type water", property_locations: "google_maps_link",
   units: "bathrooms bedrooms free_from monthly_rent months_per_payment name on_public_list parking",
 };
-const allOf = (table) => mayChange[table] ?? "terms"; // contracts: nobody may write them, and it is tried anyway
+/** Nobody may write these, and it is tried anyway. */
+const never = { contracts: "terms", tenancies: "move_out_reason moved_out_on still_living_on", move_outs: "undone_at reason" };
+const allOf = (table) => mayChange[table] ?? never[table];
 /** The rows of the first owner and those tenants. The others may not change any of them. */
 const amina = `select id from properties where owner_id = '${idOf.owner}'`;
 const theirs = {
@@ -269,6 +276,7 @@ const theirs = {
   profiles: ["id", `select id from auth.users where email in ('owner@example.com', 'baraka@example.com')`],
   properties: ["id", amina],
   property_locations: ["property_id", amina],
+  move_outs: ["id", "select gen_random_uuid()"],
   tenancies: ["id", `select t.id from tenancies t join units u on u.id = unit_id where property_id in (${amina})`],
   units: ["id", `select id from units where property_id in (${amina})`],
 };
@@ -336,7 +344,7 @@ async function everyTable() {
       units: { property_id: home(3), name: "Room 8", monthly_rent: 1000, months_per_payment: 3 }, costs: { property_id: home(3), type: "repairs", amount: 1, spent_on: "2026-12-01" },
       photos: { property_id: home(3), path: "/photos/kitchen.jpg", position: 9 }, property_locations: { property_id: home(3), google_maps_link: "https://maps.app.goo.gl/x" }, photo_folders: { id: home(3) },
       payments: { tenancy_id: tenancy("04"), amount: 1000, method: "Cash", paid_on: "2026-12-01" }, contracts: { tenancy_id: tenancy("04"), terms: {} },
-      signatures: { contract_id: contract, signer_id: idOf.baraka }, phone_numbers: { person_id: idOf.baraka, phone: "0799 999 999" },
+      move_outs: { tenancy_id: tenancy("04"), moved_out_on: "2026-12-28", reason: "x" }, signatures: { contract_id: contract, signer_id: idOf.baraka }, phone_numbers: { person_id: idOf.baraka, phone: "0799 999 999" },
     };
     for (const [table, body] of Object.entries(others)) tries.push(() => ask(who, "POST", `/rest/v1/${table}`, body).then(({ status, text }) => (status >= 400 ? null : `${table}: ${status} ${text}`)));
     const saved = await all(tries);
