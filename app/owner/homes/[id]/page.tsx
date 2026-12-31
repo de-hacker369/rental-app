@@ -4,6 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BackLink, ButtonLink } from "@/components/button";
 import { Card, PhotoTop } from "@/components/cards";
+import { Icon } from "@/components/icons";
+import { InviteCard } from "@/components/invite-card";
 import { ListSwitch } from "@/components/list-switch";
 import { MonthLegend, MonthStrip } from "@/components/month-strip";
 import { keepLastTwoTogether } from "@/components/page-title";
@@ -50,8 +52,8 @@ function TenantCard({ tenant, unit }: { tenant: Tenant; unit: Unit }) {
 function EmptyCard({ unit, homeId }: { unit: Unit; homeId: string }) {
   const { viewings, applications } = unit;
   const waiting = [
-    viewings.length && { title: count(viewings.length, "viewing request"), words: viewings.map(({ name, visitOn }) => `${name}, ${visitDate(visitOn)}`) },
-    applications.length && { title: count(applications.length, "application"), words: applications.map(({ name, moveInOn }) => `${name}, moving in ${shortDate(moveInOn)}`) },
+    viewings.length && { title: count(viewings.length, "visit request"), rows: viewings.map(({ id, name, visitOn }) => ({ href: `/owner/requests/visits/${id}`, words: `${name}, ${visitDate(visitOn)}` })) },
+    applications.length && { title: count(applications.length, "application"), rows: applications.map(({ id, name, moveInOn }) => ({ href: `/owner/requests/applications/${id}`, words: `${name}, moving in ${shortDate(moveInOn)}` })) },
   ].filter((item) => item !== 0);
 
   return (
@@ -67,13 +69,16 @@ function EmptyCard({ unit, homeId }: { unit: Unit; homeId: string }) {
           See it as a guest<span className="sr-only">: {unit.name}</span>
         </Link>
       )}
-      {waiting.map(({ title, words }) => (
+      {waiting.map(({ title, rows }) => (
         <div key={title} className="border-t border-line pt-3">
           <h3 className="text-[17px] leading-[23px] font-semibold">{title}</h3>
-          {words.map((line) => (
-            <p key={line} className="text-[15px] leading-5 text-soft">
-              {line}
-            </p>
+          {rows.map(({ href, words }) => (
+            <Link key={href} href={href} className="press flex min-h-11 items-center justify-between gap-3 text-[15px] leading-5 text-soft">
+              <span className="min-w-0 pt-0.5 wrap-anywhere">{words}</span>
+              <span className="text-accent">
+                <Icon name="next" />
+              </span>
+            </Link>
           ))}
         </div>
       ))}
@@ -141,6 +146,7 @@ export default async function HomePage({ params, searchParams }: Props) {
   if (!home) notFound(); // the same answer for a home that does not exist and one of another owner
 
   const { units, photos } = home;
+  const empty = units.filter(({ tenant }) => !tenant);
   const allEmpty = units.every(({ tenant }) => !tenant);
   const title = allEmpty ? "Find the right tenant" : `Welcome to ${home.name}`;
   const words = units.length === 1 ? rentWords(home) : `${roomsWords(home)}, ${rentWords(home).replace("From", "from")}${units.length ? " a month" : ""}`;
@@ -170,8 +176,9 @@ export default async function HomePage({ params, searchParams }: Props) {
           </ButtonLink>
         </Card>
       )}
-      <div className="grid items-start gap-4 sm:grid-cols-2">
+      <div className="grid items-start gap-4 *:min-w-0 sm:grid-cols-2">
         {units.map((unit) => (unit.tenant ? <TenantCard key={unit.id} tenant={unit.tenant} unit={unit} /> : <EmptyCard key={unit.id} unit={unit} homeId={id} />))}
+        {empty.length > 0 && <InviteCard home={home.name} units={empty.map(({ id: unitId, name, rent }) => ({ id: unitId, name, rent }))} />}
         {units.flatMap((unit) => unit.past.map((tenant) => <TenantCard key={tenant.id} tenant={tenant} unit={unit} />))}
         <Facts home={home} />
         {photos.length > 1 && (

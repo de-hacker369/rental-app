@@ -7,18 +7,19 @@ type SureBoxProps = {
   ref: Ref<HTMLDialogElement>;
   question: string;
   yes: string;
+  no?: string;
   onYes: () => void;
   /** For deleting: Cancel is the main button and gets the focus, so a quick tap or Enter deletes nothing. */
   careful?: boolean;
 };
 
 /** The "Are you sure?" box. Open it with ref.current.showModal(). */
-export function SureBox({ ref, question, yes, onYes, careful = false }: SureBoxProps) {
+export function SureBox({ ref, question, yes, no = "Cancel", onYes, careful = false }: SureBoxProps) {
   const title = useId();
   const close = (button: HTMLElement) => button.closest("dialog")?.close();
   const cancel = (
     <Button key="cancel" look={careful ? "main" : "second"} onClick={(event) => close(event.currentTarget)}>
-      Cancel
+      {no}
     </Button>
   );
   // The browser puts the focus on the first button.

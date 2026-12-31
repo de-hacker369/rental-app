@@ -7,8 +7,8 @@ import type { MenuFacts } from "@/lib/menu-facts";
 import { useBallLanded } from "./ball-waits";
 import { BallLandsHere } from "./log-in-button";
 import { Logo } from "./logo";
-import { LateNumber, Menu, type MenuItem } from "./menu";
-import { NewestFacts } from "./menu-news";
+import { LateNumber, Menu, WaitingNumber, type MenuItem } from "./menu";
+import { NewestFacts, NewestHome } from "./menu-news";
 import { AccountLink, MenuLogo, OwnerCard, RentedCard } from "./owner-menu";
 import { ThemeButton } from "./theme-switch";
 import { TopBar } from "./top-bar";
@@ -74,39 +74,46 @@ const ReadOwner = ({ owner }: { owner: Promise<Owner> }) => {
   return found && <OwnerCard owner={found} />;
 };
 
-export function TenantArea({ name, owner, children }: { name: string; owner: Promise<Owner>; children: ReactNode }) {
+/** Someone who only applied has no home yet, so "My home" and "Contract" are not in the menu. */
+export function TenantArea({ name, owner, hasHome, children }: { name: string; owner: Promise<Owner>; hasHome: boolean; children: ReactNode }) {
   const path = usePathname();
   useBallLanded();
+  // The owner can say yes while this menu is open. The page that shows the new home then tells it.
+  const [newest, setNewest] = useState<boolean | null>(null);
+  const items = (newest ?? hasHome) ? tenantItems : tenantItems.filter(({ href }) => href !== "/tenant/my-home" && href !== "/tenant/contract");
   // Payments and receipts belong to My rent. On a phone, My home opens from there too.
   const active = tenantItems.find((item) => item.href === path)?.label ?? "My rent";
   return (
-    <div className="lg:pl-[228px] xl:pl-[264px]">
-      <BallLandsHere />
-      <Menu
-        look="side"
-        items={tenantItems}
-        active={active}
-        activeAtBottom={active === "My home" ? "My rent" : active}
-        top={<MenuLogo />}
-        end={
-          <>
-            <Suspense fallback={null}>
-              <ReadOwner owner={owner} />
-            </Suspense>
-            <AccountLink name={name} on={active === "Account"} href="/tenant/account" words="Tenant account" />
-          </>
-        }
-      />
-      <main className={`${page} lg:max-w-[1180px] lg:pt-4`}>{children}</main>
-    </div>
+    <NewestHome value={setNewest}>
+      <div className="lg:pl-[228px] xl:pl-[264px]">
+        <BallLandsHere />
+        <Menu
+          look="side"
+          items={items}
+          active={active}
+          activeAtBottom={active === "My home" ? "My rent" : active}
+          top={<MenuLogo />}
+          end={
+            <>
+              <Suspense fallback={null}>
+                <ReadOwner owner={owner} />
+              </Suspense>
+              <AccountLink name={name} on={active === "Account"} href="/tenant/account" words="Tenant account" />
+            </>
+          }
+        />
+        <main className={`${page} lg:max-w-[1180px] lg:pt-4`}>{children}</main>
+      </div>
+    </NewestHome>
   );
 }
 
-/** Which button lights up. Tenants and payments belong to Rent. On a phone, Money opens from Homes. */
+/** Which button lights up. Tenants and payments belong to Rent. On a phone, Money and Requests open from Homes. */
 function ownerSection(path: string) {
   const [, , part] = path.split("/");
   if (part === "rent" || part === "tenants" || part === "payments") return "Rent";
   if (part === "money") return "Money";
+  if (part === "requests") return "Requests";
   if (part === "contracts") return "Contracts";
   return part === "account" ? "Account" : "Homes";
 }
@@ -137,6 +144,7 @@ export function OwnerArea({ name, facts, children }: { name: string; facts: Prom
   const items: MenuItem[] = [
     { label: "Homes", icon: "home", href: "/owner", group: "Every day" },
     { label: "Rent", icon: "rent", href: "/owner/rent", badge: show((facts) => facts && <LateNumber count={facts.owing} />) },
+    { label: "Requests", icon: "calendar", href: "/owner/requests", only: "side", badge: show((facts) => facts && <WaitingNumber count={facts.asks} />) },
     { label: "Money", icon: "money", href: "/owner/money", group: "Records", only: "side" },
     { label: "Contracts", icon: "doc", href: "/owner/contracts" },
     { label: "Account", icon: "user", href: "/owner/account", only: "bottom" },
@@ -150,7 +158,7 @@ export function OwnerArea({ name, facts, children }: { name: string; facts: Prom
           look="side"
           items={items}
           active={active}
-          activeAtBottom={active === "Money" ? "Homes" : active}
+          activeAtBottom={active === "Money" || active === "Requests" ? "Homes" : active}
           top={<MenuLogo />}
           end={
             <>

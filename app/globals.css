@@ -425,6 +425,21 @@ dialog::backdrop {
   }
 }
 
+/* The pin of the exact location drops once when it first appears. */
+@media (prefers-reduced-motion: no-preference) {
+  .pin-drop {
+    display: block;
+    animation: pin-drop 260ms ease-in both;
+  }
+}
+
+@keyframes pin-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
 /* The left edge of a photo that is smaller than its place melts into the blurred one behind it. */
 .hero-photo {
   mask-image: linear-gradient(to right, transparent, black 90px);

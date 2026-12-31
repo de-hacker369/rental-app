@@ -10,6 +10,7 @@ import { PasswordField } from "@/components/password-field";
 import { TextField } from "@/components/text-field";
 import { useChecks } from "@/components/use-checks";
 import { checkEmail, checkOldPassword } from "@/lib/checks";
+import { placeToApply } from "@/lib/apply-place";
 import { logIn, type LogInResult } from "../actions";
 
 type Problem = Exclude<LogInResult, { role: string }> | "internet";
@@ -49,7 +50,7 @@ export function LogInForm() {
         result = "internet";
       }
       if (result !== "internet" && "role" in result) {
-        const page = `/${result.role}`;
+        const page = (result.role === "tenant" && placeToApply()) || `/${result.role}`;
         aimBall(form);
         startBall();
         // The ball keeps turning until the page is ready, then grows to open it.

@@ -94,3 +94,14 @@ export function LateNumber({ count }: { count: number }) {
     </span>
   );
 }
+
+/** People who wait for an answer. Aqua, because pink is only for rent that is owed. */
+export function WaitingNumber({ count }: { count: number }) {
+  if (!count) return null;
+  return (
+    <span className="ml-auto flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-aqua px-1.5 pt-0.5 text-sm leading-none font-semibold text-[#12363c]">
+      <span aria-hidden="true">{count > 99 ? "99+" : count}</span>
+      <span className="sr-only"> {count === 1 ? "1 person is waiting for your answer" : `${count} people are waiting for your answer`}</span>
+    </span>
+  );
+}

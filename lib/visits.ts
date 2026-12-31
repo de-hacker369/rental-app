@@ -1,0 +1,93 @@
+// Visits, invites and applications: the checks and the words. Works in the browser and on the server.
+import { toDayNumber } from "./rent";
+import { firstName, fullDate, money, shortDate, visitDate } from "./words";
+
+/** What a private link and an application may show of a home. Never the map, the phone number or who lives there. */
+export type HomeFacts = {
+  homeId: string;
+  unitId: string;
+  name: string;
+  type: "house" | "apartment" | "rooms";
+  area: string;
+  bedrooms: number;
+  bathrooms: number;
+  parking: boolean;
+  rent: number;
+  months: number;
+  freeFrom: string;
+  listed: boolean;
+  photos: string[];
+};
+export type Contacts = { map: string | null; owner: string; phone: string | null };
+export type VisitLink =
+  | { state: "gone" | "unknown" }
+  | {
+      state: "waiting" | "accepted" | "declined";
+      name: string;
+      day: string;
+      time: string;
+      /** The home went to someone else then, but it is free again now. */
+      taken: boolean;
+      applied: "waiting" | "accepted" | "declined" | null;
+      contacts: Contacts | null;
+      home: HomeFacts;
+    };
+export type InviteLink = { state: "used" | "ended" | "stopped" | "taken" | "gone" | "unknown" } | { state: "ok"; until: string; owner: string; room: string; home: HomeFacts };
+export type MyApplication = {
+  id: string;
+  status: "waiting" | "accepted" | "declined";
+  moveIn: string;
+  people: number;
+  rent: number;
+  months: number;
+  owner: string;
+  someoneElse: boolean;
+  otherHome: boolean;
+  cancelled: boolean;
+  home: HomeFacts;
+};
+
+/** 32 random bytes, made by the phone. The database keeps only a scrambled form, so a link cannot be read back. */
+export function newToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replace("=", "");
+}
+export const isToken = (value: unknown): value is string => typeof value === "string" && /^[\w-]{43}$/.test(value);
+
+export const visitTimes = ["10:00", "14:00", "16:00"] as const;
+export const addDays = (day: string, days: number) => new Date((toDayNumber(day) + days) * 86_400_000).toISOString().slice(0, 10);
+/** The first days to choose from. Later ones are under "Another day". */
+export const nextDays = (today: string) => [1, 2, 3, 4, 5].map((days) => addDays(today, days));
+export const lastVisitDay = (today: string) => addDays(today, 30);
+export const lastMoveIn = (first: string) => addDays(first, 90);
+
+const isDay = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().startsWith(value);
+
+export function checkDay(value: string, first: string, last: string) {
+  if (!isDay(value)) return "Choose a day";
+  if (value < first) return `Choose ${shortDate(first)} or later`;
+  if (value > last) return `Choose ${shortDate(last)} or earlier`;
+}
+export const checkVisitDay = (value: string, today: string) => checkDay(value, addDays(today, 1), lastVisitDay(today));
+
+export function checkPeople(value: string) {
+  if (!value.trim()) return "How many people?";
+  if (!/^\d{1,2}$/.test(value.trim()) || Number(value) < 1 || Number(value) > 50) return "Type a number from 1 to 50";
+}
+export const checkTick = (value: string) => (value ? undefined : "Tick this first");
+
+/** "Tegeta House", or "Room 2, Temeke Rooms". */
+export const placeWords = (home: string, room: string) => (/^Whole /.test(room) ? home : `${room}, ${home}`);
+
+// The ready WhatsApp messages. Each one is a whole sentence in one place, so it is easy to translate.
+export const messages = {
+  visitAccepted: (name: string, home: string, day: string, time: string) => `Hello ${firstName(name)}, you can visit ${home} on ${visitDate(day)} at ${time}. Open your private link to see where it is.`,
+  visitDeclined: (name: string, home: string, day: string, time: string) => `Hello ${firstName(name)}, I cannot show you ${home} on ${visitDate(day)} at ${time}. Open your private link to choose another time.`,
+  visitTaken: (name: string, home: string) => `Hello ${firstName(name)}, ${home} went to someone else. Thank you for asking. Other homes are on the same website.`,
+  visitClosed: (name: string, home: string) => `Hello ${firstName(name)}, ${home} is no longer available. Thank you for asking. Other homes are on the same website.`,
+  accepted: (name: string, home: string, day: string) => `Hello ${firstName(name)}, ${home} is yours from ${fullDate(day)}. Log in to see your rent and the first payment.`,
+  declined: (name: string, home: string) => `Hello ${firstName(name)}, thank you for applying for ${home}. This time I cannot say yes. I wish you luck with your next home.`,
+  taken: (name: string, home: string) => `Hello ${firstName(name)}, thank you for applying for ${home}. It went to someone else. I wish you luck with your next home.`,
+  cancelled: (name: string, home: string, day: string) => `Hello ${firstName(name)}, I cancelled your move-in to ${home} on ${fullDate(day)}. You owe nothing.`,
+  invite: (home: string, rent: number, link: string, until: string) => `Hello, you can apply for ${home} here, TZS ${money(rent)} a month. The link works once, until ${fullDate(until)}: ${link}`,
+};

@@ -6,18 +6,22 @@ import { ErrorMessage } from "@/components/error-message";
 import { Fold } from "@/components/fold";
 import { HeroPhoto } from "@/components/hero-photo";
 import { Icon, RentIcon } from "@/components/icons";
-import { keepLastTwoTogether, PageTitle } from "@/components/page-title";
+import { keepLastTwoTogether } from "@/components/page-title";
+import { HomeNews } from "@/components/menu-news";
 import { PaymentList } from "@/components/payment-pieces";
 import { PaymentSteps } from "@/components/payment-steps";
 import { ThemeButton } from "@/components/theme-switch";
 import { YearStrip } from "@/components/year-strip";
 import { lateWords } from "@/lib/home-words";
+import { getMyApplications } from "@/lib/applicant";
 import { getMyHome } from "@/lib/my-home";
 import { homePlace, methodWords } from "@/lib/payment-words";
 import { only } from "@/lib/person";
 import { getMyTenancies, type TenancyView } from "@/lib/tenancies";
 import { today } from "@/lib/today";
 import { count, firstName, fullDate, money, shortMonth } from "@/lib/words";
+
+import { ApplicationList, Applied } from "./applied";
 
 export const metadata: Metadata = { title: "My rent" };
 
@@ -224,16 +228,15 @@ function Top({ title, place, area, photo, movedOut }: { title: string; place: st
 export default async function MyRent({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const person = await only("tenant");
   const { saved } = await searchParams;
-  const [[tenancy, ...older], home] = await Promise.all([getMyTenancies(person.id), getMyHome(person.id)]);
+  const [[tenancy, ...older], home, applications] = await Promise.all([getMyTenancies(person.id), getMyHome(person.id), getMyApplications()]);
   const name = firstName(person.name);
+  const news = <HomeNews has={Boolean(tenancy)} />;
 
   if (!tenancy) {
     return (
       <>
-        <PageTitle title={`Welcome, ${name}`}>You have no home here yet</PageTitle>
-        <Card>
-          <p className="text-[17px] leading-[23px]">When an owner gives you a home, your rent, payments and receipts show here.</p>
-        </Card>
+        {news}
+        <Applied name={name} applications={applications} />
       </>
     );
   }
@@ -241,8 +244,11 @@ export default async function MyRent({ searchParams }: { searchParams: Promise<{
   const { payments, movedOutOn } = tenancy;
   // The form sends the tenant here when the first try was already saved, with other details.
   const first = payments.find(({ id }) => id === saved);
+  // Someone who moved out can apply for a new home. It shows above the old one.
+  const looking = movedOutOn ? applications.filter(({ moveIn, status }) => status !== "accepted" && moveIn > movedOutOn) : [];
   return (
     <>
+      {news}
       <Top title={movedOutOn ? `Hello again, ${name}` : `Welcome home, ${name}`} place={homePlace(tenancy)} area={home?.area ?? null} photo={tenancy.photo} movedOut={movedOutOn !== null} />
       {first && (
         <ErrorMessage>
@@ -250,6 +256,7 @@ export default async function MyRent({ searchParams }: { searchParams: Promise<{
           {first.status === "waiting" && " If something is wrong, ask the owner to tap \"Not received\". Then you can send it again."}
         </ErrorMessage>
       )}
+      <ApplicationList title="Your applications" applications={looking} />
       <div className={`grid gap-4 sm:grid-flow-dense sm:grid-cols-2 lg:grid-cols-5 ${movedOutOn ? "items-start" : ""}`}>
         {movedOutOn ? (
           <div className="lg:col-span-2">

@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { checkAgain, checkEmail, checkNewPassword, checkOldPassword } from "@/lib/checks";
-import { forgetTry, startTry } from "@/lib/login-limits";
+import { forgetTry, startTry, visitorAddress } from "@/lib/login-limits";
 import type { Role } from "@/lib/person";
 import { settings, supabaseForVisitor } from "@/lib/supabase";
 
@@ -35,10 +35,7 @@ async function tryToLogIn(email: string, password: string): Promise<LogInResult>
   if (checkEmail(email) || checkOldPassword(password) || password.length > 1000) return { problem: "wrong" };
 
   try {
-    // On Vercel these are set by Vercel itself, so a visitor cannot invent them.
-    const from = await headers();
-    const address = from.get("x-real-ip") ?? from.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
-    const started = await startTry(email, address);
+    const started = await startTry(email, await visitorAddress());
     if ("waitMinutes" in started) return { problem: "wait", minutes: started.waitMinutes };
 
     const supabase = await supabaseForVisitor();

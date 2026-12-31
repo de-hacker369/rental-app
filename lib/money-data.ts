@@ -49,7 +49,8 @@ export async function getMoneyHomes(ownerId: string): Promise<MoneyHome[]> {
         name: unit.name,
         rent: unit.monthly_rent,
         addedOn: dayAdded(unit.created_at),
-        tenancies: unit.tenancies.map(({ start_on, monthly_rent, months_per_payment, moved_out_on, payments }) => ({
+        // A move-in that was cancelled never counted: it "ended" the day before it started.
+        tenancies: unit.tenancies.filter(({ start_on, moved_out_on }) => !moved_out_on || moved_out_on >= start_on).map(({ start_on, monthly_rent, months_per_payment, moved_out_on, payments }) => ({
           terms: { start: start_on, rent: monthly_rent, monthsPerPayment: months_per_payment, movedOutOn: moved_out_on ?? undefined },
           payments: payments.map(({ id, amount, status, corrects, paid_on }) => ({ id, amount, status, corrects: corrects ?? undefined, paidOn: paid_on })),
         })),
