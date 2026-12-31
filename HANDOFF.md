@@ -1,6 +1,6 @@
 # Handoff
 
-Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved and on main.** The small security step and the lock on the testers' log ins are on main too, see "Security step". The plan of step 9 (contracts and moving out) is approved. **Part 1, reading contracts, is approved and on main.** **Part 2, sign first, then pay, is built and tested on the practice copy, on the branch claude/gifted-johnson-g7rlin.** The real database is changed for it. Do not merge before Belmont says yes.
+Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved and on main.** The small security step and the lock on the testers' log ins are on main too, see "Security step". The plan of step 9 (contracts and moving out) is approved. **Part 1, reading contracts, is approved and on main.** **Part 2, sign first, then pay, is approved and on main.** Belmont tested it on an Android phone on 31 December 2026, also with an invite link.
 
 ## Done
 
@@ -101,12 +101,12 @@ Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design
 
 ## Next
 
-1. Step 9, in four parts. Belmont's answers are in PROJECT.md, "Contracts and moving out", with what to show before each part. The pictures are in docs/step-9, and the plan itself is docs/last-reply.md in commit "Plan step 9". Part 1 is merged. Part 2 is built, the real database is ready, and it waits for Belmont's phone test. See "Step 9, part 2". Ask again before each change in the real database.
+1. Step 9, in four parts. Belmont's answers are in PROJECT.md, "Contracts and moving out", with what to show before each part. The pictures are in docs/step-9, and the plan itself is docs/last-reply.md in commit "Plan step 9". Parts 1 and 2 are merged. **Next: part 3, moved out. Belmont asked for a plan first (docs/last-reply.md). Do not build it before the yes.** See "Step 9, part 2". Ask again before each change in the real database.
    - **The real database is changed** (31 December 2026, migration 20261231210123, with Belmont's yes). Before and after: 23 fingerprints of all records are the same, 15 accounts, 12 tenancies and 12 contracts, all signed by both. All rules are the same as on the practice copy. The app that was online kept working.
-   - **Now Belmont tests on the preview.** The phone test is in docs/last-reply.md. Merge only after Belmont's second yes.
-   - After the merge, a later update can remove cancel_move_in. Only the app that was online before part 2 uses it.
+   - Belmont tests on a phone only, and wants as few Supabase commands as possible in each test.
+   - A later update can remove cancel_move_in. Only the app that was online before part 2 used it.
    - Owners can still write moved_out_on, move_out_reason and still_living_on directly. Part 3 must turn that into functions.
-   - On the real project all 6 active and all 6 moved out tenancies have one contract, signed by both (checked on 31 December 2026, after "Put sample data back"). Check it again before part 2 goes live.
+   - On the real project all 6 active and all 6 moved out tenancies have one contract, signed by both (checked on 31 December 2026, after "Put sample data back"). Checked again just before the merge of part 2.
 2. After step 9: Swahili and English, "Movement on the guest pages", 11, 12.
 3. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 4. The first testers are Belmont's family. Before anyone outside the family gets the link, remind Belmont of the list "Before sharing outside the family" in PLAN.md.
@@ -120,7 +120,7 @@ Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design
 - Printing is window.print() with a print style in app/globals.css: one white A4 page, without menu or buttons. Checked as a PDF in Chromium, and by Belmont on an Android phone. Not yet on an iPhone. Developers report that on some versions of iOS 27 it does nothing in an app on the home screen, without an error. components/print-button.tsx notices that no print screen opened and shows a short help with a link to copy.
 - tests/browser/contracts.mjs checks all of this.
 
-## Step 9, part 2 (sign first, then pay, on the branch)
+## Step 9, part 2 (sign first, then pay, on main)
 
 - **One tenancy, several versions of the contract.** contracts.version, and tenancies.contract_version is the newest. tenancies.signed_at is the moment of the second signature: until then nothing counts, no rent and no payment. tenancies.cancelled_by says who cancelled, and move_out_reason why.
 - **Four questions of the database do everything:** accept_application (also writes version 1), sign_contract, change_contract and cancel_tenancy. Each does its work all at once or not at all, and answers with one word when someone else was faster. Nobody can write contracts or signatures directly.
@@ -218,6 +218,14 @@ Belmont decided on 31 December 2026 that these come later, not before the first 
 - A warning email when a password or an email changes. Supabase can send both ("Password changed" and "Email address changed" under the email templates). It needs our own email service first, see below.
 - A second code at log in for owners, from an app on the phone. Supabase has it (MFA with an authenticator app). It needs our own pages, a rule in the database that asks for the second code, and a way back in for someone who loses the phone.
 - Take the lock off the testers' log ins (supabase/remove-lock.sql) and remove the sample people, when the testing is over.
+
+**"Delete my account" (rules decided by Belmont on 31 December 2026, nothing is built).**
+- For tenants, landlords and people who only applied.
+- First the password, then "Are you sure?". After that there are 30 days to change your mind.
+- A tenant must have moved out. A landlord cannot have tenants living in the homes.
+- What stays: payments, contracts, receipts and the name on the contract.
+- What goes: the password and the settings, and the email and phone number after the 30 days. If rent is still owed, the email and phone number go when it is settled.
+- The privacy notice says this in simple Swahili and English. A lawyer decides how many years the records stay.
 
 **The rest.**
 - Turn off the demo day in both places, at the same moment. If only one is done, the app and the database use different days:

@@ -471,6 +471,11 @@ The free Supabase plan pauses a project after a week without use and has no auto
 ## Before real users
 
 - When someone makes an account: a tick to agree to our terms and privacy rules. The lawyer checks the text (added 31 December 2026).
+- "Delete my account", for tenants, landlords and people who only applied (rules decided by Belmont on 31 December 2026):
+  - First the password, then "Are you sure?", then 30 days to change your mind.
+  - A tenant must have moved out. A landlord cannot have tenants living in the homes.
+  - Payments, contracts, receipts and the name on the contract stay. The password and the settings are removed. The email and phone number are removed after the 30 days, or, if rent is still owed, when it is settled.
+  - The privacy notice says this in simple Swahili and English. A lawyer decides how many years the records stay.
 - A nightly backup, two browser protections (Content-Security-Policy and Permissions-Policy), the old password or an email code before a password change, a yes from both the old and the new email address, a warning email when a password or email changes, and a second code at log in for owners. Belmont decided on 31 December 2026 to build these later. HANDOFF.md has the plan for each.
 - Take the lock off the testers' log ins, and remove the sample people.
 - Turn off the demo day in both places: DEMO_TODAY in Vercel's settings and app_day in private.settings. The app also needs one small change first, see HANDOFF.md: an empty DEMO_TODAY still means 29 December 2026.
