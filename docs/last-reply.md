@@ -1,171 +1,196 @@
-# Part 2 is online, and the plan for part 3: moved out
+# Step 9, part 3: moved out
 
-Part 2 is merged. Part 3 is only a plan: nothing is built, and your real database is not changed.
+Part 3 works on the practice copy (a separate test database with only fake people). It is not merged, and your real database is not changed.
 
-## 1. Part 2 is on the main address
+## 1. Your four additions
 
-- https://rental-app-neon-eta.vercel.app has the new version. GitHub's tests are green.
-- 7 pages for guests open without errors. A made-up log in gets the normal "not right" message. Without a log in, nobody can open a contract, change one or cancel one.
-- Just before the merge I looked in the real database: all 6 active tenancies have a contract, and nobody waits for a signature.
-- I have no passwords, so I could not look inside as Amina there.
+1. **Undo after old rent:** Amina and Baraka both read: paid until 31 December 2026, owes TZS 300,000, and "paid TZS 150,000 of the TZS 450,000 for 1 December 2026 to 28 February 2027". It is step 4 of your phone test.
+2. **The phone number:** a tenant who left sees it while undo is possible, and as long as rent is owed. Never the map.
+3. **Old rent:** a part is fine. 0 is refused, and so is more than what is owed.
+4. **Accepted visits:** after an undo, a visit you already accepted for that day or later also reads "The tenant is staying". You get a list of these people, with a ready WhatsApp message for each.
 
-## 2. "Delete my account"
+When another room in the same building is still free, their visit or application stays open.
 
-Your rules are in PROJECT.md and HANDOFF.md, under "Before real users". Nothing is built.
+## 2. The real pages
 
-## 3. What part 3 does
+Fake people only. Phone: light left, dark right. Computer: light above, dark below.
 
-- The owner marks "Moved out" with a day and a reason, and can undo it for 7 days.
-- The owner records old rent that someone pays after leaving.
-- When a contract has ended, the first page asks "Has ... moved out?"
-- "Remind on WhatsApp" for late rent.
+**1. Baraka owes rent**
 
-**What part 3 cannot do yet:** a tenant who leaves before the paid time ends. That needs "I want to leave", which is part 4.
+"Remind on WhatsApp" has a ready message. "Baraka moved out" is at the bottom.
 
-## 4. What changes from the approved pictures
+![Phone](pictures/01-late-tenant-phone.jpg)
+![Computer](pictures/01-late-tenant-computer.jpg)
 
-Pictures 18, 20, 23 and 25 stay as you approved them. These are drawings, not the real app. Phone: light left, dark right. Computer: light above, dark below.
+**2. Joseph's first page asks about Salma**
 
-**1. The day is empty at first (changes 19)**
+Only after the contract and the paid time have both ended.
 
-The owner chooses it. Picture 19 filled it in. One wrong day can cost a tenant a whole month: if Juma left on 31 January and the page says 1 February, Juma owes 350,000 more.
+![Phone](pictures/02-question-phone.jpg)
+![Computer](pictures/02-question-computer.jpg)
 
-![Phone](step-9/35-day-phone.jpg)
-![Computer](step-9/35-day-computer.jpg)
+**3. The day and the reason**
 
-**2. A payment waits for an answer (new)**
+The day is empty at first. What Baraka still owes changes with the day you choose.
 
-This is your rule: answer the payment first.
+![Phone](pictures/03-form-phone.jpg)
+![Computer](pictures/03-form-computer.jpg)
 
-![Phone](step-9/36-payment-first-phone.jpg)
-![Computer](step-9/36-payment-first-computer.jpg)
+**4. Are you sure?**
 
-**3. The paid time has not ended (changes 22)**
+![Phone](pictures/04-are-you-sure-phone.jpg)
+![Computer](pictures/04-are-you-sure-computer.jpg)
 
-The WhatsApp message about "I want to leave" is gone, because that button comes in part 4. The message comes back then. It also says "from 31 May", not "after 31 May", because the last paid day itself is allowed.
+**5. A payment waits, so answer it first**
 
-![Phone](step-9/37-paid-time-phone.jpg)
-![Computer](step-9/37-paid-time-computer.jpg)
+![Phone](pictures/05-first-answer-phone.jpg)
+![Computer](pictures/05-first-answer-computer.jpg)
 
-**4. After saving (changes 21)**
+**6. Amina, after "Moved out"**
 
-New words: after an undo, the room leaves the public list again. Everything else is the same.
+![Phone](pictures/06-owner-after-phone.jpg)
+![Computer](pictures/06-owner-after-computer.jpg)
 
-![Phone](step-9/38-undo-phone.jpg)
-![Computer](step-9/38-undo-computer.jpg)
+**7. Baraka, after "Moved out"**
 
-**5. What Amina sees after an undo (new)**
+With the button to ask Amina.
 
-The owner reads the same news as the tenant. Only the tenant's page was drawn before.
+![Phone](pictures/07-tenant-after-phone.jpg)
+![Computer](pictures/07-tenant-after-computer.jpg)
 
-![Phone](step-9/39-undone-phone.jpg)
-![Computer](step-9/39-undone-computer.jpg)
+**8. Old rent, also in parts**
 
-**6. What Baraka sees after moving out (changes 24)**
+The page counts what is left.
 
-Picture 24 said "Talk to Amina", but Amina's number is hidden from that moment. So there is a WhatsApp button now. See question 3.
+![Phone](pictures/08-old-rent-phone.jpg)
+![Computer](pictures/08-old-rent-computer.jpg)
 
-![Phone](step-9/40-tenant-moved-out-phone.jpg)
-![Computer](step-9/40-tenant-moved-out-computer.jpg)
+**9. Baraka's old home: the number, never the map**
 
-**7. "Has Salma moved out?" on Joseph's first page (new sample)**
+![Phone](pictures/09-tenant-home-phone.jpg)
+![Computer](pictures/09-tenant-home-computer.jpg)
 
-This is how you can test the question without changing the day. See question 1. The other cards stay under it.
+**10. Undo asks first, and says what is owed again**
 
-![Phone](step-9/41-question-phone.jpg)
-![Computer](step-9/41-question-computer.jpg)
+![Phone](pictures/10-undo-phone.jpg)
+![Computer](pictures/10-undo-computer.jpg)
 
-**8. The same question on 1 February (changes 26)**
+**11. Amina after the undo: your point 1**
 
-Now 4 tenants owe 2,400,000, the same as lib/rent.ts.
+Paid until 31 December, and 300,000 of the 3 months still owed.
 
-![Phone](step-9/42-question-february-phone.jpg)
-![Computer](step-9/42-question-february-computer.jpg)
+![Phone](pictures/11-owner-undone-phone.jpg)
+![Computer](pictures/11-owner-undone-computer.jpg)
 
-### Small things without a picture
+**12. Baraka after the undo: the same numbers**
 
-- When two phones do something at the same moment, one wins and the other reads what happened. For example: Baraka sends a payment while Amina taps "Moved out".
-- Undo is refused when the home has a new tenant, or when the person already has another home.
-- After an undo, guests who asked for that home get a kind answer: "The tenant is staying."
-- "Amina undid it" stays on My rent for 30 days, and always on the contract page.
-- The contract page of someone who left gets a link to all their payments. Today you can't open them when nothing is owed.
+![Phone](pictures/12-tenant-undone-phone.jpg)
+![Computer](pictures/12-tenant-undone-computer.jpg)
 
-## 5. Every change in the real database
+**13. A guest whose visit was already accepted: your point 4**
 
-There are 17. No rent, payment, contract, account or photo changes. Your own property has no tenants, so nothing there is touched.
+The map and the number are gone too.
 
-**New (7)**
+![Phone](pictures/13-guest-phone.jpg)
+![Computer](pictures/13-guest-computer.jpg)
+
+**14. The paid time is protected**
+
+![Phone](pictures/14-paid-time-phone.jpg)
+![Computer](pictures/14-paid-time-computer.jpg)
+
+## 3. Test results
+
+**Your three extra tests**
+
+| Test | Result |
+|---|---|
+| Undo on day 7 | Works |
+| Undo on day 8 | Refused: "The 7 days to undo this are over." The same when midnight passes while the page is open |
+| A new tenant accepted at the same moment as an undo | One wins, in both orders and exactly together. The other gets a clear message |
+| Old rent on two phones at once, the same payment | Saved once |
+| Old rent on two phones at once, different amounts | One is saved. The other phone reads what was saved, and that its own was not |
+
+**Everything else**
+
+- All browser checks pass, with every page at the 8 widths in light and dark. 357 smaller tests, 629 database checks and the build pass too.
+- "Paid until" and "still owed" are now also calculated in the database. A test compared them with lib/rent.ts in 400 made-up cases: always the same.
+- On 1 February 2027 the first page says "4 tenants owe 2,400,000" and asks about Juma. "Still living here" makes it ask again after 30 days, not after 29.
+- Another owner, another tenant and a stranger can't use or read any of this.
+- "Put sample data back" works, also twice in a row, and leaves other homes alone.
+- **The app that is online now** also works with the new database.
+
+**Mistakes the tests found, now fixed**
+
+- The page after "Moved out" crashed.
+- The question about Salma came one day too late.
+- Two phones could save the same part of old rent in cash twice.
+
+**Not tested:** a real phone, and WhatsApp itself. That is your phone test.
+
+## 4. Exactly what will change in the real database
+
+There are 20 changes. The plan had 17. The extra ones are marked "added", with the reason. No existing rent, payment, contract, account, log in, photo or home changes. The new table starts empty.
+
+**New (10)**
 
 | | What | Why |
 |---|---|---|
 | 1 | A table "move outs": day, reason, when it was marked, when it was undone | Both sides can see that it was undone |
 | 2 | A rule for who reads it: only that owner and that tenant | Nobody else sees it, and nobody writes in it directly |
 | 3 | A guard on it: never deleted, and undone only once | It is a record |
-| 4 | A calculation of "paid until" | The database can protect paid time by itself. A test compares it with the app |
-| 5 | The action "Moved out" | Checks the day, the reason, the paid time and waiting payments, all or nothing |
-| 6 | The action "Undo" | Checks the 7 days and that nobody new has the home, and takes it off the public list |
-| 7 | The action "Still living here" | Saves the day, so the app asks again after 30 days |
+| 4 | A calculation of what is paid, and until when | Protects paid time |
+| 5 | **Added:** a calculation of what someone who left still owes | Your points 2 and 3 |
+| 6 | **Added:** one check for "can this still be undone?" | The button and the page then always give the same answer |
+| 7 | The action "Moved out" | Checks the day, the reason, the paid time and waiting payments, all or nothing |
+| 8 | The action "Undo" | Checks the 7 days and that nobody new has the home, takes it off the public list, and gives the kind answers |
+| 9 | The action "Still living here" | Saves the day, so the app asks again after 30 days |
+| 10 | A question "what can someone see after moving out?" | The phone number, only while undo is possible or rent is owed. In the plan this was a change to an old rule. A separate question is safer, because the old rule stays closed |
 
 **Changed (7)**
 
 | | What | Why |
 |---|---|---|
-| 8 | The guard on tenancies | Today it refuses every undo, and it allows "Moved out" inside paid time |
-| 9 | The guard on payments | Refuses a payment that arrives just after "Moved out", and old rent that is more than what is owed |
-| 10 | Visits: a new reason "the tenant is staying" | For the kind answer after an undo |
-| 11 | Applications: the same new reason | The same |
-| 12 | What a guest reads through the private link | Shows that answer |
-| 13 | What someone who applied reads | Shows that answer |
-| 14 | Who sees the owner's phone number | Also a tenant who left, while undo is possible (question 3) |
+| 11 | The guard on tenancies | Allows a real undo, and protects paid time |
+| 12 | The guard on payments | Refuses a payment sent after "Moved out", and old rent that is more than what is owed |
+| 13 | **Added:** the guard on answers | An accepted visit can be closed, only when the tenant stays (your point 4) |
+| 14 | Visits: a new reason "the tenant is staying" | For the kind answer |
+| 15 | Applications: the same new reason | The same |
+| 16 | What a guest reads through the private link | Shows that answer |
+| 17 | What someone who applied reads | Shows that answer |
 
 **Closed (3)**
 
 | | What | Why |
 |---|---|---|
-| 15 | The rule that lets owners change a tenancy directly | Only actions 5, 6 and 7 may do it |
-| 16 | The right to write the move-out day, the reason and "still living here" directly | The same |
-| 17 | The old action "Cancel this move-in" from step 8 | The app does not use it any more |
+| 18 | The rule that lets owners change a tenancy directly | Only actions 7, 8 and 9 may do it |
+| 19 | The right to write the move-out day, the reason and "still living here" directly | The same |
+| 20 | The old action "Cancel this move-in" from step 8 | The app does not use it any more |
 
-The app that is online now keeps working with all 17, because it uses none of the things I close. I will test that before I ask for your yes to change the real database.
+Before and after, I compare your own property, all accounts, all log ins and every record, and stop if anything else is different.
 
-## 6. Your phone test, with one command
+## 5. "Put sample data back" changes this time
 
-You need **one** Supabase command: "Put sample data back". You run it once before the test, and once after it. I send you the new version, because question 1 changes it. You log in as Amina, Baraka and Joseph, with the passwords from the last time you ran the password command. If you don't have them any more, run that command once too.
+- Until you say yes: keep using your saved query. The new one does not work yet.
+- After the change: the saved one stops with an error and changes nothing. Replace it then with the new one. I send you the link at that moment.
+
+## 6. Your phone test, for after the database change
+
+**The preview can't show part 3 yet**, because it uses the real database. Please wait until I send you the link.
+
+You need one command, "Put sample data back", once before and once after. You log in as Amina, Baraka and Joseph.
 
 | | Who | What you do | What you must see |
 |---|---|---|---|
 | 1 | Amina | Rent, Baraka, "Baraka moved out", 28 December, "Rent was not paid" | Baraka still owes 150,000, and Room 2 is empty |
-| 2 | Baraka | Log in | "You moved out on 28 December 2026", and the reason |
-| 3 | Amina | "Record old rent", 150,000 | Nothing owed |
-| 4 | Amina | "Undo" | Baraka lives there again, and is paid until 31 December |
-| 5 | Baraka | Load the page again | "Amina undid it" |
-| 6 | Amina | Try "Baraka moved out" again | Only from 31 December, because the paid time is protected |
+| 2 | Baraka | Log in | "You moved out on 28 December 2026", the reason, and "Ask Amina on WhatsApp" |
+| 3 | Amina | "Record old rent", first 100,000, then 50,000 | First "Owes TZS 50,000", then "Nothing owed" |
+| 4 | Amina | "Undo", "Yes, undo it" | Baraka lives there again, is paid until 31 December, and **still owes 300,000 of the 3 months** |
+| 5 | Baraka | Load the page again | "Amina undid it on the same day", and the same 300,000 |
+| 6 | Amina | Tap "Baraka moved out" again | Only from 31 December, because the paid time is protected |
 | 7 | Amina | The same for Rehema | "First answer Rehema's payment" |
 | 8 | Joseph | Log in, tap "Still living here" | The question about Salma goes away |
 
-I test the things you can't see on a phone: the end of the 7 days, 30 days later, 1 February, and two people at the same moment.
+## 7. My question
 
-## 7. My questions
-
-You can write "yes to all", or only the numbers you want different.
-
-**1. May I change Salma in the sample data, so you can test "Has Salma moved out?" without changing the day?**
-I suggest yes. Salma's contract would run from 29 December 2025 to 28 December 2026, so it ended yesterday, and Salma owes 300,000 since today. Joseph's figures change. Amina's stay the same. Without this, you need two more commands: one to change the day, and one to put it back.
-
-**2. May the app keep its day as it is now, and move "the day comes only from the database" to part 4?**
-I suggest yes. You decided it for part 3, but with question 1 you don't need it for this test. It touches almost every page, so part 3 is smaller and safer without it.
-
-**3. May a tenant who left still see the owner's phone number while undo is possible?**
-I suggest yes, only the number and not the map. Your rule today hides it at once. But if "Moved out" was a mistake, the tenant must be able to reach the owner.
-
-**4. May the 7 days follow the day of the app?**
-I suggest yes. Before, I told you real time. That was wrong: the page would say "until 5 January 2027", while the app stopped it on another day. In the demo the day stands still, so undo stays open there. For real users it is the same as real time.
-
-**5. May the app ask "Has ... moved out?" only when both the contract and the paid time have ended?**
-I suggest yes. Someone who paid for more months is staying, and "Moved out" would be refused anyway.
-
-**6. May old rent never be more than what is still owed?**
-I suggest yes. It stops typing mistakes, such as 1,500,000 instead of 150,000.
-
-**7. Are the 8 pictures good, and may I build part 3 on the practice copy?**
-I ask you again before I change the real database, and again before the merge.
+May I change your real Supabase database for part 3 of step 9, with these 20 changes? I merge only after your phone test and a second yes.

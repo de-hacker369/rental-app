@@ -189,6 +189,7 @@ Rules:
 - The role (owner or tenant) is set only by the server. Never trust a role sent by the person signing up.
 - "Moved out" always asks "Are you sure?". The owner can undo it for 7 days, only if the home has no new tenant, and both sides can see that it was undone.
 - The rent, dates and names in a contract always match the tenancy.
+- "Moved out", undo and "Still living here" are written only by mark_moved_out, undo_moved_out and still_living_here in the database. Nobody writes them directly. A tenant who left gets the owner's phone number only from after_moving_out, and never the map. The database counts "paid until" and "still owed" too: when lib/rent.ts changes, change those as well. npm run test:visits compares them.
 - Never end a tenancy automatically. Only the owner does it, with a date and a reason that the tenant can see.
 - Costs and profit are for the owner only. Block tenants and visitors in the database, not only on the screen.
 - The owner never sees or sets a tenant's password.

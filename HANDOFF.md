@@ -99,14 +99,23 @@ Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design
 - npm run test:visits: visits and applications in the database, with two taps, two phones and two owners at the same moment. npm run test:put-back: the "Put sample data back" command.
 - tests/rules.sql and tests/privacy.test.ts: the database rules, as described in step 3.
 
+## Step 9, part 3: moved out (built, not merged, real database not changed)
+
+- The migration is supabase/migrations/20261231233000_moved_out.sql, with 20 changes (listed in docs/last-reply.md). When it is on the real project, give the file the number that the real project gives it.
+- Pages: owner/tenants/[id] (both for someone who lives there and someone who left), its moved-out and old-rent pages, and the question on the first page (components/moved-out-question.tsx). The forms are components/moved-out-forms.tsx, the server functions app/owner/moved-out-actions.ts and the rules lib/moved-out.ts.
+- Old rent: the page makes the id of the next record from the tenancy and the number of records. So two phones that record the same money at once save it only once.
+- Tests: tests/moved-out.sql, tests/sums.mjs (the database against lib/rent.ts), tests/moved-out.test.ts, and moved-out and widths-moved-out in the browser checks.
+- The preview uses the real database, so the pages of part 3 do not work there before the migration.
+- After the migration, Belmont must replace the saved "Put sample data back" query. The old one stops with an error and changes nothing, because of the new table. The new one does not work before the migration.
+- Order: Belmont's yes, compare before, migrate, compare after, check the online app, send the preview link and the phone test, second yes, merge.
+
 ## Next
 
-1. Step 9, in four parts. Belmont's answers are in PROJECT.md, "Contracts and moving out", with what to show before each part. The pictures are in docs/step-9, and the plan itself is docs/last-reply.md in commit "Plan step 9". Parts 1 and 2 are merged. **Next: part 3, moved out. The plan is written. Do not build it before Belmont's yes.** See "Step 9, part 2". Ask again before each change in the real database.
+1. Step 9, in four parts. Belmont's answers are in PROJECT.md, "Contracts and moving out", with what to show before each part. The pictures are in docs/step-9, and the plan itself is docs/last-reply.md in commit "Plan step 9". Parts 1 and 2 are merged. **Part 3, moved out, is built and tested on the practice copy, on branch claude/gifted-johnson-g7rlin. Next: Belmont's yes for the real database.** See "Step 9, part 3". See "Step 9, part 2". Ask again before each change in the real database.
    - **The real database is changed** (31 December 2026, migration 20261231210123, with Belmont's yes). Before and after: 23 fingerprints of all records are the same, 15 accounts, 12 tenancies and 12 contracts, all signed by both. All rules are the same as on the practice copy. The app that was online kept working.
    - **The plan of part 3 is docs/last-reply.md** (commit "Plan step 9, part 3"), with 8 pictures, 17 database changes and 7 questions. When building the sample data for question 1: give Salma's payments their own insert, because the SAMPLE numbers of the others are counted in order.
    - Belmont tests on a phone only, and wants as few Supabase commands as possible in each test.
    - A later update can remove cancel_move_in. Only the app that was online before part 2 used it.
-   - Owners can still write moved_out_on, move_out_reason and still_living_on directly. Part 3 must turn that into functions.
    - On the real project all 6 active and all 6 moved out tenancies have one contract, signed by both (checked on 31 December 2026, after "Put sample data back"). Checked again just before the merge of part 2.
 2. After step 9: Swahili and English, "Movement on the guest pages", 11, 12.
 3. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
@@ -253,7 +262,6 @@ Belmont decided on 31 December 2026 that these come later, not before the first 
 - The first signature locks a contract. If the other side then wants a change, step 9 needs a way to start a new contract.
 - Supabase's free email service only sends to members of the Supabase team (Belmont's own email), only a few an hour, and does not let us change the wording of the emails.
 - Counting wrong passwords inside Supabase needs a paid plan, so the app counts them itself. Someone who guesses on purpose can lock another person out for up to an hour. The reset link still works then.
-- Step 9: the database does not allow "Moved out" to be undone yet, and an owner can still write contract terms that differ from the tenancy. Both rules need a migration.
 - Supabase's security check also warns about 10 functions of step 8 that people can call (2 of them without a log in: read_visit and read_invite). That is on purpose: each one checks who is asking or the secret code first. It gives one other warning: leaked password protection is off. It needs the paid plan. We ask for at least 10 characters instead. It also notes that private.login_tries has no rules. That is on purpose: nobody may read it.
 - Preview links on Vercel ask for a Vercel log in by default, so for now only Belmont can open them. A reset link opened inside Gmail meets that page first and may lose its tokens. Turn the Vercel log in off for previews while testing, or test on the main address.
 - An owner who skips our app and sends a photo straight to Supabase's storage with their own log in can still store hidden data in their own photo. Our app never does this.

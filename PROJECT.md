@@ -153,7 +153,7 @@ Show Belmont a picture of each moved out screen and each Money screen, and wait 
 - Rent is paid for 3, 6 or 12 months at a time, never for 1 month. The database refuses 1 month too.
 - Deleting an account, property or unit never deletes payments, contracts or tenancies. A property or unit that has any cannot be deleted.
 - The role (owner or tenant) is set only by the server.
-- A current tenant can see the owner's phone number and the map link. A tenant who has moved out never sees the map, and sees the phone number only while undo is possible or rent is still owed. They still sees the home and room name on old receipts and the contract.
+- A current tenant can see the owner's phone number and the map link. A tenant who has moved out never sees the map, and sees the phone number only while undo is possible or rent is still owed. They still see the home and room name on old receipts and the contract.
 - If only one room is on the public list, visitors cannot see the other rooms or their tenants.
 - Each tenant has their own payment period: 3, 6 or 12 months.
 - An invite link works once, for one unit, and expires after 7 days.
@@ -174,7 +174,7 @@ Moved out:
 - The tenant can still read old receipts and the contract, but cannot add payments. Unpaid rent stays on record. If he pays old rent later, the owner records it and the tenant can see it.
 - See "The rent rules" below for paid time, leaving early and what is not refundable.
 - Payments and contracts are never deleted. The owner never sees or sets a tenant's password.
-- "Moved out" always asks "Are you sure?". The owner can undo it for 7 days, but only if the home has no new tenant. Both sides can see that it was undone, and when. The database refuses this now, so step 9 needs a careful change to its rules and a place to keep the undo.
+- "Moved out" always asks "Are you sure?". The owner can undo it for 7 days, but only if the home has no new tenant. Both sides can see that it was undone, and when. The table move_outs keeps every "Moved out" and every undo (step 9, part 3).
 - The rent, dates and names in a contract must always match the tenancy. In step 9 the database fills them in from the tenancy, so nobody can type different ones.
 - When a contract's end date has passed, the dashboard asks "Has [name] moved out?" with "Moved out" and "Still living here". Nothing closes by itself. Rent keeps counting after the end date until the owner marks "Moved out".
 - "Still living here" means rent continues on the same terms. The app asks again after 30 days.
