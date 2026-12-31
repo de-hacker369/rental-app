@@ -2,8 +2,10 @@
 --
 -- It starts again: the 7 sample homes of Amina and Joseph, their tenants, payments, contracts, visits and costs.
 -- It removes: homes that testers added to Amina's or Joseph's account after the moment below.
--- It never touches: log ins, emails, passwords, and every other home. It compares those before and after,
+-- It also removes accounts that were made by applying for a sample home, but only when nothing links them to another home.
+-- It never touches: the 15 first accounts, every other log in, email and password, and every other home. It compares those before and after,
 -- and if anything is different, it cancels everything. It does all of its work, or nothing.
+-- The last numbers count what is on homes that are not sample homes. It only counts them.
 --
 -- The sample data is the same as in seed.sql, without the "Second Owner", who lives only on the practice copy. tests/put-back.sh checks that.
 
@@ -19,12 +21,14 @@ declare
   joseph uuid;
   homes uuid[];
   kept uuid[];
+  first_people uuid[];
+  leaving uuid[]; -- the accounts that go away
   before text;
   after text;
   look constant text := $look$
     select md5(concat_ws('/',
-      (select string_agg(concat_ws(' ', x.id, x.email, x.encrypted_password, x.email_confirmed_at, x.banned_until, x.deleted_at), ',' order by x.id) from auth.users x),
-      (select string_agg(x::text, ',' order by x.id) from auth.identities x),
+      (select string_agg(concat_ws(' ', x.id, x.email, x.encrypted_password, x.email_confirmed_at, x.banned_until, x.deleted_at), ',' order by x.id) from auth.users x where x.id <> all($2)),
+      (select string_agg(x::text, ',' order by x.id) from auth.identities x where x.user_id <> all($2)),
       (select string_agg(x::text, ',' order by x.id) from public.properties x where x.id = any($1)),
       (select string_agg(x::text, ',' order by x.property_id) from public.property_locations x where x.property_id = any($1)),
       (select string_agg(x::text, ',' order by x.id) from public.units x where x.property_id = any($1)),
@@ -42,8 +46,9 @@ declare
 begin
   -- Testers wait a moment, so nobody can save something in the middle.
   set local lock_timeout = '10s';
+  perform private.one_line();
   lock table public.properties, public.units, public.photos, public.property_locations, public.tenancies, public.payments, public.contracts,
-    public.signatures, public.costs, public.viewings, public.applications, public.invites in access exclusive mode;
+    public.signatures, public.costs, public.viewings, public.applications, public.invites, private.account_places in access exclusive mode;
 
   -- A home with tenants cannot be deleted in the app, so the first sample home always shows who the owner is.
   select p.owner_id into owner from public.properties p join public.profiles o on o.id = p.owner_id and o.role = 'owner' where p.id = sample[1];
@@ -54,16 +59,29 @@ begin
   if joseph is null then
     raise exception 'Joseph was not found, so nothing was changed';
   end if;
-  if (select count(*) from auth.users where email in ('rehema@example.com', 'asha@example.com', 'daudi@example.com', 'juma@example.com',
+  select array_agg(id) || owner || joseph into first_people from auth.users where email in ('rehema@example.com', 'asha@example.com', 'daudi@example.com', 'juma@example.com',
     'neema@example.com', 'baraka@example.com', 'halima@example.com', 'salim@example.com', 'pendo@example.com', 'zawadi@example.com',
-    'musa@example.com', 'joyce@example.com', 'salma@example.com')) <> 13 then
+    'musa@example.com', 'joyce@example.com', 'salma@example.com');
+  if coalesce(cardinality(first_people), 0) <> 15 then
     raise exception 'A sample person is missing, so nothing was changed';
   end if;
 
   select sample || coalesce(array_agg(id), '{}') into homes from public.properties
   where owner_id in (owner, joseph) and id::text not like 'a0000000-0000-4000-8000-%' and created_at >= testers_start;
   select coalesce(array_agg(id), '{}') into kept from public.properties where id <> all(homes);
-  execute look into before using kept;
+
+  -- Made by applying for a sample home, after the 15 first accounts, and with nothing that links the person to a home that stays.
+  select coalesce(array_agg(a.id), '{}') into leaving
+  from auth.users a join private.account_places made on made.account_id = a.id join public.profiles p on p.id = a.id
+  where made.property_id = any(sample) and a.id <> all(first_people) and a.created_at >= timestamptz '2026-12-31 00:00+00' and p.role = 'tenant'
+    and not exists (select from public.properties h where h.owner_id = a.id)
+    and not exists (select from public.applications x join public.units u on u.id = x.unit_id where x.applicant_id = a.id and u.property_id = any(kept))
+    and not exists (select from public.tenancies x join public.units u on u.id = x.unit_id where x.tenant_id = a.id and u.property_id = any(kept))
+    and not exists (select from public.payments x join public.tenancies t on t.id = x.tenancy_id join public.units u on u.id = t.unit_id where x.recorded_by = a.id and u.property_id = any(kept));
+  if leaving && first_people then
+    raise exception 'One of the first accounts would go away, so nothing was changed';
+  end if;
+  execute look into before using kept, leaving;
 
   ---------------------------------------------------------------- take the old sample data away
   -- The app may never delete these, so the rule is off only inside this command.
@@ -81,6 +99,8 @@ begin
   delete from public.viewings where unit_id in (select id from public.units where property_id = any(homes));
   delete from public.invites where unit_id in (select id from public.units where property_id = any(homes));
   delete from public.properties where id = any(homes);
+  delete from auth.users where id = any(leaving);
+  delete from private.account_places made where property_id = any(homes) and not exists (select from auth.users a where a.id = made.account_id);
 
   alter table public.signatures enable trigger never_delete;
   alter table public.contracts enable trigger never_delete;
@@ -213,14 +233,20 @@ begin
   from generate_series(timestamp '2025-01-28', timestamp '2026-12-28', interval '1 month') as day;
 
   ---------------------------------------------------------------- the check
-  execute look into after using kept;
+  execute look into after using kept, leaving;
   if before is distinct from after then
     raise exception 'Something that is not sample data would change, so nothing was changed';
   end if;
+  perform set_config('put_back.accounts', cardinality(leaving)::text, false);
 end $put_back$;
 
 select 'Done. The sample data is back.' as result,
   (select count(*) from public.properties where id::text like 'a0000000-0000-4000-8000-00000000000_') as sample_homes,
   (select count(*) from public.payments where status = 'waiting') as payments_to_confirm,
   (select count(*) from public.properties where id::text not like 'a0000000-0000-4000-8000-%') as your_own_homes_not_touched,
-  (select count(*) from auth.users where coalesce(encrypted_password, '') <> '') as log_ins_not_touched;
+  (select count(*) from auth.users where coalesce(encrypted_password, '') <> '') as log_ins_not_touched,
+  current_setting('put_back.accounts') as test_accounts_removed,
+  -- Only counted, never changed: what is on homes that are not sample homes.
+  (select count(*) from public.viewings v join public.units u on u.id = v.unit_id where u.property_id::text not like 'a0000000-0000-4000-8000-%') as visits_asked_on_other_homes,
+  (select count(*) from public.applications a join public.units u on u.id = a.unit_id where u.property_id::text not like 'a0000000-0000-4000-8000-%') as applications_on_other_homes,
+  (select count(*) from public.tenancies t join public.units u on u.id = t.unit_id where t.moved_out_on is null and u.property_id::text not like 'a0000000-0000-4000-8000-%') as tenants_on_other_homes;

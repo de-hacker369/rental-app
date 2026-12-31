@@ -11,7 +11,8 @@
     "start": "next start",
     "test": "vitest run",
     "test:browser": "bash tests/browser/run.sh",
-    "test:put-back": "bash tests/put-back.sh"
+    "test:put-back": "bash tests/put-back.sh",
+    "test:visits": "bash tests/visits.sh"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
