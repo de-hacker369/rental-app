@@ -20,7 +20,7 @@ I opened the main address in a real browser: the first page, the areas, the list
 **I could not test:** a real log in, because I do not have the passwords. Please log in once as Amina on the main address: https://rental-app-neon-eta.vercel.app/log-in
 
 ## 4. Is the secret key set for previews?
-I cannot see Vercel's settings from here. There are two ways to know. Never send me the key.
+**I do not know.** I cannot see Vercel's settings from here. I also tried to open the preview, with your permission, but Vercel asks for its own log in first, so I could not check it there. There are two ways for you to know. Never send me the key.
 
 **The quick way:** log in as Amina on the preview link below. If you get in, the key is there, because without it nobody can log in. If you read "Log in is not working right now", the key is missing.
 
@@ -35,7 +35,7 @@ I cannot see Vercel's settings from here. There are two ways to know. Never send
 
 Use two tabs: a normal tab for the owner, and a private tab for the guest.
 
-**If Vercel asks for a log in inside the private tab:** this is Vercel's own page, not our app. A private tab does not know that you are logged in.
+**Vercel will ask for a log in inside the private tab.** I checked: the preview is protected. This is Vercel's own page, not our app. A private tab does not know that you are logged in.
 1. Log in there with your own Vercel account. The preview then opens. Keep the private tab open until the test is finished, or you must log in again.
 2. If that does not work: open vercel.com in the normal tab, then the project, **Deployments**, and tap the newest one of this branch. Tap **Share**, choose **Anyone with the link** and copy the link. Open that link in the private tab. Your free plan allows one such link. Switch it back to "Only people with access" after the test.
 

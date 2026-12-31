@@ -113,7 +113,7 @@ Built on 31 December 2026 from the approved pictures (docs/step-8) and the decis
 
 **What still has to happen, in this order:**
 1. Belmont tests on a phone with the list in docs/last-reply.md, on https://rental-app-git-claude-gifted-johnson-g7rlin-noob-f6e0.vercel.app
-2. The secret key must be in Vercel's settings for previews too. A log in on the preview proves it, because without the key nobody can log in there.
+2. The secret key must be in Vercel's settings for previews too. A log in on the preview proves it, because without the key nobody can log in there. We do not know yet if it is set: Claude cannot see the settings, and Vercel asks for its own log in before the preview opens.
 3. Belmont replaces the saved "Put sample data back" query with the new one, and runs it after the phone test.
 4. Belmont switches off "Show on the public list" for their own property, before the merge.
 5. After Belmont's yes: merge, look at the main address, then step 9.
