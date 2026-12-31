@@ -1,116 +1,114 @@
-# Step 9, part 1: reading contracts
+# Part 1 is online, and the pictures for part 2
 
-Part 1 is built and pushed. It is **not merged**, and your real database is **not changed**. Parts 2, 3 and 4 are not started.
+Part 1 is merged and works on the main address: https://rental-app-neon-eta.vercel.app
 
-**The preview link:** https://rental-app-git-claude-gifted-johnson-g7rlin-noob-f6e0.vercel.app
+Part 2 is **not built**, and your real database is **not changed**. The pictures below are drawings.
 
-Vercel asks for its own log in first. Use your Vercel account there, not Amina's.
+## 1. Part 1
 
-## Before your phone test
+- **The new words:** the tenant's Contract page now says "Contract ends in 9 months". The others are "Contract ends in 33 days", "Contract ends today", "Contract starts on 15 January 2027" and "Contract has ended". I checked each one at all 8 widths, in light and dark.
+- **The merge:** all browser checks passed first, and GitHub's own tests are green.
+- **The main address:** 7 pages for guests open without errors. A stranger who opens a contract page goes to Log in. A made-up log in gets the normal "not right" message. I have no passwords, so please look at Contracts there once as Amina.
+- **The old "Coming soon" file** is deleted.
 
-Today the contracts in your real database hold only the facts (home, days, rent). The 9 rules are not saved there yet. They come with the new "Put sample data back" command.
+## 2. The four pictures
 
-1. Open [the new put-sample-data-back.sql](https://github.com/de-hacker369/rental-app/blob/claude/gifted-johnson-g7rlin/supabase/put-sample-data-back.sql) and copy all of it.
-2. In Supabase, open your saved query, replace the old text with the new one, and save it.
-3. Run it. As before, it also removes accounts that were made by applying for a sample home, if nothing links them to another home. It does not touch your own property.
+On a phone: light on the left, dark on the right.
 
-If you skip this, the pages still work. You then see only the facts, and a line that says the rules were not saved.
+### Daudi waits for Amina to sign (new)
 
-The result has one new number, `contracts_on_other_homes`. It only counts.
+Daudi sees whose turn it is, and that nothing is owed yet.
 
-## What you can do now
+![Phone](pictures/33-waits-for-amina-phone.jpg)
+![Computer, light](pictures/33-waits-for-amina-computer-light.jpg)
+![Computer, dark](pictures/33-waits-for-amina-computer-dark.jpg)
 
-- **The owner** opens Contracts and sees all contracts. In "Signed by both", the contract that ends first is at the top. Juma's contract ends in 33 days, so it has its own card. Old contracts open with a tap.
-- **The tenant** opens Contract and sees how long it still runs, the rent and the main rule. "Read the whole contract" opens the full text. Someone who moved out can still read their old one.
-- **Both** read the same Swahili text, with your new words for rules 4 and 5 and the new rule 9. The English says "Only the Swahili text counts", also on a phone.
-- **Printing** gives one white A4 page, also when the app is dark.
+### Daudi cancels a signed contract (new)
 
-## How to print, tap by tap
+The page says the last day first. After a tap on "Cancel the contract", the app asks "Are you sure?".
 
-First open a contract and tap **Print or save as PDF**. A PDF is a file that looks the same on every phone and printer.
+![Phone](pictures/34-tenant-cancels-phone.jpg)
+![Computer, light](pictures/34-tenant-cancels-computer-light.jpg)
+![Computer, dark](pictures/34-tenant-cancels-computer-dark.jpg)
 
-**iPhone, in Safari**
-1. Apple's print screen opens, with a small picture of the page.
-2. For paper: choose your printer, then tap **Print**.
-3. For a PDF: tap the **Share** button (a square with an arrow up) in the print screen, then **Save to Files**, then **Save**.
+### Picture 8 again: Amina signed
 
-**Android, in Chrome**
-1. The print screen opens. Tap the line at the top with the printer's name.
-2. For a PDF: choose **Save as PDF**, tap the round **PDF** button, then **Save**.
-3. For paper: choose your printer and tap the round **print** button.
+The wrong sentence is gone. Each button now has its own rule under it: change until Daudi signs, cancel also after that.
 
-**In the app opened from the home screen**
-1. Tap the same button. If the print screen opens, do the same as above.
-2. If nothing opens, a short help appears after about 1 second. Tap **Copy**, open Safari or Chrome, and paste the link.
-3. Log in there. You land on Homes (the owner) or My rent (a tenant). Open the contract again from the menu, and tap the same button.
+![Phone](pictures/08-owner-signed-phone.jpg)
+![Computer, light](pictures/08-owner-signed-computer-light.jpg)
+![Computer, dark](pictures/08-owner-signed-computer-dark.jpg)
 
-Why this help: developers report that on some versions of iOS 27, printing does nothing in an app on the home screen, and gives no message ([one report](https://github.com/kylehoehns/benchcard/issues/500), [another](https://github.com/computi71/bandregie/issues/435)). I found no word from Apple about it.
+### Picture 12 again: Daudi did not sign in time
 
-**What I tested:** the printed page in a computer's Chromium browser, and the help on a pretend phone that does nothing. **What I could not test:** a real iPhone or Android phone, a real printer, and the app on a real home screen. The names of the buttons on your phone can be a little different. So please test this part yourself.
+The old picture still asked Daudi to sign. That is not possible any more after the start day, so the main button is now "Make a new contract". Tegeta House also does not count as rented here ("5 of 8 rented"), because unsigned means not counted anywhere.
 
-## Your phone test
+![Phone](pictures/12-not-signed-in-time-phone.jpg)
+![Computer, light](pictures/12-not-signed-in-time-computer-light.jpg)
+![Computer, dark](pictures/12-not-signed-in-time-computer-dark.jpg)
 
-1. Log in as Amina. Open **Contracts**. Juma has his own card. Under "Signed by both" you see Baraka, Rehema, Neema and Asha, in that order.
-2. Tap **6 old contracts**. The list opens, the newest first.
-3. Open Rehema's contract. Read rules 4, 5 and 9.
-4. Tap **Read it in English**. The last line is "Only the Swahili text counts."
-5. Tap **Print or save as PDF** and save it. Open the file: one white page, without the menu.
-6. Switch to dark in Account, and look at the contract again. The paper stays white.
-7. Log in as Rehema. Open **Contract**: "9 months left". Tap **Read the whole contract**. It is the same text.
-8. The home screen test: open the preview in your browser, add it to your home screen, open it from there, and print again. If Vercel's log in makes this too hard, skip it. You can then test it on the main address after the merge, before part 2.
+## 3. One tenancy with several contract versions
 
-Please tell me which phone you used, and what happened in steps 5 and 8.
+A **tenancy** is the record that says "Daudi rents Tegeta House". A **contract** is the paper that belongs to it.
 
-## The pictures
+**I suggest: keep one tenancy, and make a new version of the contract for each change.** Version 1, version 2, and so on. Only the newest one can be signed. The old ones stay on record.
 
-These are the real pages, with sample data. On the left light, on the right dark.
+Why this is the simplest:
 
-**The owner's list**
+- **It is what really happens.** A new paper does not make a new tenant.
+- **The home is never free by accident.** With a new tenancy for each change, the old one must be cancelled first. Then Tegeta House is free for a moment, and Daudi's page and Amina's lists show a cancelled move-in that nobody cancelled.
+- **It is safer when two people tap at the same moment.** Daudi signs one exact version. If Amina made a new one a second before, the database refuses the old one.
+- **Everything stays together:** the application, the contracts and later the payments.
 
-![The list on a phone](pictures/01-list-phone.jpg)
-![The list on a computer, light](pictures/01-list-computer-light.jpg)
-![The list on a computer, dark](pictures/01-list-computer-dark.jpg)
+**What it costs:** today a tenancy's rent, start day and months per payment can never change. That rule becomes: they can change only until both have signed, and only together with a new contract version. After both have signed, they never change, as today.
 
-**One contract, for the owner**
+## 4. Every change in the real database
 
-![A contract on a phone](pictures/02-contract-phone.jpg)
-![A contract on a computer, light](pictures/02-contract-computer-light.jpg)
-![A contract on a computer, dark](pictures/02-contract-computer-dark.jpg)
+**New**
 
-**The tenant's page**
+| | What | Why |
+|---|---|---|
+| 1 | A version number on each contract, and more than one contract for a tenancy | Changes before signing |
+| 2 | "Signed by both on" on each tenancy | One clear answer to: does rent count, and can the tenant pay? |
+| 3 | "Cancelled by" on each tenancy | The other side sees who cancelled. The reason already has a place |
+| 4 | The 9 rules in both languages, kept in the database | The database writes the contract itself, so nobody can send another text |
+| 5 | The action "Sign" | Checks the order (owner first), the newest version, and that the start day has not passed |
+| 6 | The action "Change the contract" | Makes a new version. Only the owner, only until the tenant signs, with a start day from today on |
+| 7 | The action "Cancel" for both sides, with a reason | Your rule 9: until and on the start day, nothing paid, no payment waiting. Before both have signed, the owner can also cancel after the start day |
 
-![My contract on a phone](pictures/03-my-contract-phone.jpg)
-![My contract on a computer, light](pictures/03-my-contract-computer-light.jpg)
-![My contract on a computer, dark](pictures/03-my-contract-computer-dark.jpg)
+**Changed**
 
-**The tenant reads it, with the English open**
+| | What | Why |
+|---|---|---|
+| 8 | "Accept" also makes contract version 1 | Tenancy, contract, public list and the other applications: all or nothing |
+| 9 | Today's "Cancel this move-in" stops working after both have signed | It has no reason. It stays only until the new app is online, and a later update removes it |
+| 10 | The rule that protects a tenancy | See part 3. "Moved out" is also refused while it is not signed |
+| 11 | The rule for payments | A tenant can pay only after both have signed |
+| 12 | The rule that protects a contract | A contract is never edited, signed or not. A change is always a new version |
 
-![Reading on a phone](pictures/04-read-phone.jpg)
+**Closed**
 
-**The help when printing does nothing**
+| | What | Why |
+|---|---|---|
+| 13 | Owners can no longer write or edit a contract directly | Your point 10. Only actions 6 and 8 can |
+| 14 | Nobody can add a signature directly | Someone technical could skip the checks of action 5 |
+| 15 | A tenant can read a contract only after the owner signed it | See question 4 |
 
-![The help on a phone](pictures/05-help-phone.jpg)
+**What happens to the records you have:** I looked at your real database, reading only and counting only. All 6 active and all 6 moved out tenancies have one contract, signed by both. Each contract gets the number 1, and each tenancy gets the day of the second signature. Nothing else changes: no rent, payment, account, log in or photo. I compare your own property and all accounts before and after, and stop if anything else is different.
 
-**Someone who moved out**
+**The app that is online now** keeps working with the new database. One thing to know: if an owner accepts someone after the database change and before the merge, that person cannot pay until the merge, because the old app has no "Sign" button.
 
-![Moved out, on a phone](pictures/06-moved-out-phone.jpg)
-![Moved out, on a computer, light](pictures/06-moved-out-computer-light.jpg)
-![Moved out, on a computer, dark](pictures/06-moved-out-computer-dark.jpg)
+**Your command "Put sample data back"** gets a new version too, so you replace your saved query once more.
 
-**The printed page**
+I have not tried these changes yet. That is part of building part 2, on the practice copy. If the list changes while I build, I tell you before I ask for the real database.
 
-![The printed contract](pictures/07-printed.jpg)
+## 5. Questions
 
-## Good to know
+1. **Are the four pictures good?**
+2. **One tenancy with several versions?** I suggest yes, for the reasons in part 3.
+3. **Can Daudi also say no before signing?** Your rule covers a signed contract. But one person gets one home. So if Daudi does not want Tegeta House any more, Daudi cannot apply for another home until Amina cancels. I suggest yes: the same cancel page, with a small link "I do not want this home". It costs almost nothing.
+4. **Does Daudi read the contract only after Amina signed it?** I suggest yes. Then Daudi never reads a text that Amina is still changing.
+5. **Does Amina always give a reason when cancelling, also before Daudi signed?** I suggest yes. It is one simple rule, and Daudi is never left without an answer.
+6. **May I build part 2 on the practice copy?** I ask again before I change the real database. The preview uses the real database, so your phone test comes after that change, like in step 8.
 
-- **Your answers** for all four parts are in PROJECT.md, "Contracts and moving out". "Make the contract" and "Accept a new tenant early" are in Later. The pictures of the plan are now in docs/step-9.
-- **Someone you accept in the app today** has no contract yet. Contracts says so, and signing comes in part 2.
-- **The tests:** every browser check passes on the practice copy, at 8 screen sizes, in light and dark. The tests for "Put sample data back", the database rules, visits and rent pass too. Another owner or tenant cannot open a contract that is not theirs.
-- **One old file is not used any more:** components/coming-soon.tsx, the old "Coming soon" page. I did not delete it, because your rules say to ask first. I suggest yes. Nothing on the screen changes.
-
-## What I need from you
-
-1. Did the phone test work, and may I merge part 1?
-2. May I delete components/coming-soon.tsx?
-
-After that I make the pictures you asked for before part 2: Daudi waiting for Amina to sign, the tenant's cancel page, and pictures 8 and 12 again. I start building part 2 only after your yes.
+You can write "yes to all", or only the numbers you want different.
