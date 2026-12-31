@@ -27,6 +27,7 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (login, Postgres, file 
 - docs/last-reply.md and docs/pictures: the last final reply and its pictures. At the end of every step, replace both and push them. Sample data only, no keys, passwords or email addresses, because this repository is public
 - docs/step-10: the 4 pictures of the Money page, approved by Belmont
 - docs/step-8: the pictures of visits and applications, approved by Belmont, with the fixes in PROJECT.md
+- docs/step-9: the pictures of contracts and moving out, approved by Belmont, with the changes in PROJECT.md ("Contracts and moving out"). Picture 17 is not built
 - public/brand: the logo and app icons from Figma. Never redraw or stretch them. Use components/logo.tsx, which shows the light or dark one
 - app/pieces: every shared piece on one page, only for the browser checks
 

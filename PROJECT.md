@@ -74,7 +74,9 @@ Pay inside the app (added 30 December 2026): the tenant types the amount, the M-
 
 A clear message on My rent when the owner corrects a payment (added 30 December 2026).
 
-Invite someone who already lives in the home, with a move-in day in the past (added 31 December 2026). It needs its own rules for old rent. Recommended before the first real owner.
+Invite someone who already lives in the home, with a move-in day in the past (added 31 December 2026). It needs its own rules for old rent. Recommended before the first real owner. The button "Make the contract", for a tenant without a contract, belongs to it.
+
+Accept a new tenant early, while the old one still lives in the home (added 31 December 2026). Without it a new tenant hears the answer only in the last days, and accepting is refused once the move-in day has passed. Recommended before the first real owner.
 
 Automatic messages by email about visits and applications (added 31 December 2026). They need our own web address.
 
@@ -218,7 +220,7 @@ Visits and applications (step 8, decided by Belmont on 31 December 2026, picture
 - Rooms of one property with the same price: the guest asks for a room, and the owner chooses which one. The others who applied keep their chance until the last one is gone.
 - A declined person reads "went to someone else" only when that is true. Otherwise the words are kind and say nothing about another person.
 - "Visit" and the date, never "Saw the house", because the visit may not have happened.
-- The tenancy runs for 1 year. The new tenant sees My rent, the move-in day and the first payment, and can add a payment. In step 9 the order becomes: sign first, then pay.
+- The tenancy runs for 1 year. The new tenant sees My rent, the move-in day and the first payment, and can add a payment. From step 9, part 2 on, the order is: sign first, then pay.
 - "Cancel this move-in": until and on the move-in day, if nothing was paid. A payment that is waiting blocks it too: the owner answers that first. It stays on record, the tenant sees it, and the home is free again, on the public list if it was there before.
 - If the move-in day has passed before the owner answers, accepting is refused. The owner declines and sends an invite link.
 - Someone who only applied has no home yet, so the menu does not show "My home" and "Contract".
@@ -228,6 +230,62 @@ Visits and applications (step 8, decided by Belmont on 31 December 2026, picture
 - A tenant who is logged in asks to visit with the name and phone number of the account, and chooses only the day and the time. The server ignores any other name or number. An account without a phone number is asked only for that, and keeps it. The same holds for Apply and invite links.
 - "Not you? Log out" on these forms logs out and comes back to the same form. "Choose another time" keeps the name of the first request.
 - Belmont's own property stays on the public list. This is Belmont's final decision (31 December 2026): they know that people with the link can see it and ask to visit. Never ask to switch it off, and never remind Belmont about it.
+
+Contracts and moving out (step 9, decided by Belmont on 31 December 2026, pictures in docs/step-9):
+
+It is built in four parts: read contracts; sign first, then pay; moved out; staying or leaving. Belmont says yes before each part and before each change in the real database.
+
+The contract:
+
+- The owner signs first, right after "Accept". Then the tenant signs. Then the tenant can pay.
+- A signature is: logged in, a tap on "Sign" and a yes to "Are you sure?". The app keeps the name, the day, the time and the exact text.
+- The text is Swahili, with English next to it. Only the Swahili text counts, and the page says so, also on a phone. No TIN. It says "Mfano wa mkataba, haujakaguliwa kisheria" until a lawyer has checked it.
+
+| | Swahili | English |
+|---|---|---|
+| 1 | Kodi hulipwa mapema, kwa miezi 3 kila mara. | Rent is paid in advance, 3 months each time. |
+| 2 | Muda uliolipiwa unalindwa. Mwenye nyumba hawezi kumtoa mpangaji kabla muda huo haujaisha. | Paid time is protected. The owner cannot make the tenant leave before it ends. |
+| 3 | Mpangaji anaweza kuondoka mapema. Kodi iliyolipwa hairudishwi. | The tenant can leave early. Paid rent is not refunded. |
+| 4 | Muda uliolipiwa ukiisha bila malipo mapya, kodi inahesabiwa kuwa imechelewa kuanzia siku ya kwanza. | When the paid time ends without a new payment, rent is late from the first day. |
+| 5 | Kodi ikichelewa, mwenye nyumba hawezi kumtaka mpangaji aondoke bila kumpa notisi ya maandishi ya siku 30. | If rent is late, the owner cannot ask the tenant to leave without 30 days' written notice. |
+| 6 | Mwenye nyumba hawezi kumfungia mpangaji nje wala kuondoa vitu vyake. | The owner cannot lock the tenant out or remove their things. |
+| 7 | Mkataba ukiisha na mpangaji akiendelea kuishi hapo, masharti haya yanaendelea. | If the contract ends and the tenant still lives there, these rules continue. |
+| 8 | Mabadiliko yoyote yanahitaji mkataba mpya uliosainiwa na pande zote mbili. | Any change needs a new contract, signed by both. |
+| 9 | Hadi siku ya kuanza, kama hakuna kodi iliyolipwa, kila upande unaweza kufuta mkataba huu kwa kutoa sababu. | Until the start day, if no rent was paid, each side can cancel this contract by giving a reason. |
+
+In rule 1 the number is the months per payment of that contract.
+
+Part 1, read contracts:
+
+- In "Signed by both", the contract that ends first is at the top. One that ends within 60 days has its own card.
+- Printing uses the phone's own print screen, which also saves a PDF. Belmont tests it in the browser and in the app opened from the home screen.
+
+Part 2, sign first, then pay:
+
+- Unsigned means not counted anywhere: no rent owed, not late, not on the Money page. Rent counts only after both have signed, from the start day in the contract.
+- If the start day has passed before both signed, the tenant cannot sign that contract. The owner first makes a new one with a start day from today on.
+- The owner can change the start day, the rent and the months per payment, only until the tenant signs.
+- If the owner changes the contract while the tenant is reading, the old one cannot be signed. Test both at the same moment.
+- Before both have signed, the owner can cancel, also after the start day.
+- After both have signed, until and on the start day, if nothing was paid and no payment is waiting, the owner and the tenant can each cancel, with a reason that the other side sees.
+- The names and the full text are saved with the contract. A later change of a name or of our wording never changes a signed one.
+- Owners can write contract terms directly in the database today. Part 2 closes that.
+- Look at keeping one tenancy with several contract versions until both have signed, instead of a new tenancy for each change. Choose the simplest and tell Belmont why.
+- Picture 8 said "You can do both until Daudi signs". That is wrong for cancelling, so the words change.
+- No "Make the contract" button (picture 17). On the real project the only tenancy without a contract is a cancelled one, and all 6 active ones have a contract. Check that this is still true before part 2 goes live.
+- Before building part 2, show Belmont: Daudi waiting for Amina to sign, the tenant's cancel page, and pictures 8 and 12 again.
+
+Parts 3 and 4, moved out, and staying or leaving:
+
+- A tenant chooses any last day from today, and can change it until the owner marks "Moved out".
+- After "I want to leave", the owner can mark "Moved out" only from the tenant's chosen last day. If the tenant leaves sooner, the tenant changes the day.
+- The move-out day is never before the end of the paid time, or, when the tenant chose to leave, never before the chosen last day. The database checks this too.
+- A waiting payment must be answered before "Moved out".
+- If the tenant changes to "I am staying", the home leaves the public list, and open visits and applications get a kind answer.
+- While someone still lives there, the home can be on the public list and guests can visit and apply, but the owner can accept someone only after "Moved out".
+- From part 3 on, the app reads its day only from the database, so Belmont can try a later day with one command. "Put sample data back" also puts the day back to 29 December 2026.
+- On 1 February 2027, lib/rent.ts gives 4 tenants who owe 2,400,000 together, because Rehema's payment is not confirmed. Picture 26 said 3 tenants and 1,950,000. The page and the picture must agree with lib/rent.ts.
+- Before building part 4, show Belmont: "Are you sure?" for leaving, and pictures 30 and 31 again.
 
 The Money page has one bar of profit for each month, on the phone and the computer, amber below zero. Tapping a month shows each home. The page of one home has its own bars. Numbers do not count up, and there is no animation package.
 
