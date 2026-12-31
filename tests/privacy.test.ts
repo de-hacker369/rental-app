@@ -154,7 +154,7 @@ describe.skipIf(!url || !password)("the real database", { timeout: 20_000 }, () 
     ["delete a tenancy", "owner", "DELETE", `tenancies?id=eq.${rehema}`, undefined, "permission denied"],
     ["delete a property with tenancies", "owner", "DELETE", `properties?id=eq.${mbezi}`, undefined, "violates foreign key"],
     ["delete a unit with tenancies", "owner", "DELETE", "units?id=eq.b0000000-0000-4000-8000-000000000033", undefined, "violates foreign key"],
-    ["change a signed contract", "owner", "PATCH", `contracts?tenancy_id=eq.${rehema}`, { terms: {} }, "signed contract"],
+    ["change a signed contract", "owner", "PATCH", `contracts?tenancy_id=eq.${rehema}`, { terms: {} }, "permission denied"],
     ["make herself an owner", "rehema", "PATCH", "profiles?role=eq.tenant", { role: "owner" }, "permission denied"],
     ["add a property as a tenant", "rehema", "POST", "properties", { name: "Mine", type: "house", area: "x" }, "row-level security"],
     ["add a cost as a tenant", "rehema", "POST", "costs", { property_id: sinza, type: "repairs", amount: 1, spent_on: "2026-12-01" }, "row-level security"],

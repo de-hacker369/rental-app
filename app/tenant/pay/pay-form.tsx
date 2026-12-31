@@ -26,6 +26,7 @@ const problems = {
   same: "Not sent. This payment is already recorded. Look at the reference and the date.",
   photo: "Not sent. The photo is gone. Remove it and add it again.",
   ended: "Not sent. You can no longer add payments for this home.",
+  cancelled: "Not sent. This home was cancelled a moment ago, and you owe nothing. If you already paid, ask the owner to give it back.",
   wait: "The photo is still on its way. Wait until it finishes, then send.",
   failed: "The photo was not sent. Try it again or remove it, then send.",
 };

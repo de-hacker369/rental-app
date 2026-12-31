@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { methodWords } from "@/lib/payment-words";
-import type { Home } from "@/lib/homes";
+import type { Coming, Home } from "@/lib/homes";
 import { firstName, money, shortDate, visitDate } from "@/lib/words";
 import { Card } from "./cards";
 import { Icon } from "./icons";
@@ -27,15 +27,21 @@ function Row({ name, title, words, children, end }: { name: string; title: strin
   );
 }
 
-/** How many people wait for an answer: payments, visitors and people who want to rent. */
+/** The owner signs first, or makes a new contract when the start day has passed. */
+const needsYou = (coming: Coming | null) => coming !== null && coming.state !== "tenant";
+
+/** How many people wait for an answer or a signature: payments, visitors and people who want to rent. */
 export const peopleWaiting = (homes: Home[]) =>
-  homes.reduce((all, home) => all + home.waiting.length + home.units.reduce((sum, { viewings, applications }) => sum + viewings.length + applications.length, 0), 0);
+  homes.reduce((all, home) => all + home.waiting.length + home.units.reduce((sum, { viewings, applications, coming }) => sum + viewings.length + applications.length + (needsYou(coming) ? 1 : 0), 0), 0);
 
 /** Everyone who waits for the owner. The first payment can be answered here, the others open their own page. */
 export function WaitingCard({ homes }: { homes: Home[] }) {
   const payments = homes.flatMap(({ waiting }) => waiting);
   const asks = homes.flatMap((home) =>
     home.units.flatMap((unit) => [
+      ...(unit.coming && needsYou(unit.coming)
+        ? [{ id: unit.coming.id, href: unit.coming.href, name: unit.coming.name, title: unit.coming.state === "late" ? `${firstName(unit.coming.name)} needs a new contract` : `Sign ${firstName(unit.coming.name)}'s contract`, words: `${home.name}, from ${shortDate(unit.coming.start)}` }]
+        : []),
       ...unit.applications.map(({ id, name, moveInOn }) => ({ id, href: `/owner/requests/applications/${id}`, name, title: `${firstName(name)} wants to rent`, words: `${home.name}, moving in ${shortDate(moveInOn)}` })),
       ...unit.viewings.map(({ id, name, visitOn }) => ({ id, href: `/owner/requests/visits/${id}`, name, title: `${firstName(name)} wants to visit`, words: `${home.name}, ${visitDate(visitOn)}` })),
     ]),

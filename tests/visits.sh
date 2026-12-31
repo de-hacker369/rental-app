@@ -17,7 +17,7 @@ done
 E='b0000000-0000-4000-8000-0000000000'
 code() { printf '%s%043d' "$1" 0 | cut -c1-43; }
 as() { # as <email name> <question>: the answer, as that person
-  run -At -c "begin" -c "select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated')::text, true) is null from auth.users where email = '$1@example.com'" -c "set local role authenticated" -c "$2" -c "commit" 2>&1 | grep -v '^f$' | tail -1
+  run -At -c "begin" -c "select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated')::text, true) is null from auth.users where email = '$1@example.com'" -c "set local role authenticated" -c "$2" -c "commit" 2>&1 | grep -Ev '^f$|^CONTEXT|^PL/pgSQL' | tail -1
 }
 # Everyone waits behind a lock, and starts at the same moment when it opens.
 together() { # together <name> <question> [<name> <question>]...
@@ -27,6 +27,12 @@ together() { # together <name> <question> [<name> <question>]...
   while [ $# -gt 0 ]; do as "$1" "$2" >"$dir/$n" & n=$((n + 1)); shift 2; done
   wait
   cat "$dir"/* | sort | tr '\n' ' ' | sed 's/ $//'; rm -r "$dir"
+}
+# The first one keeps its work open for a moment, while the second one starts and waits for it.
+race() { # race <name> <question> <name> <question>
+  local dir; dir=$(mktemp -d)
+  as "$1" "$2; select null where pg_sleep(0.5) is null" >"$dir/0" & sleep 0.25; as "$3" "$4" >"$dir/1"; wait
+  cat "$dir"/* | sed 's/^ERROR:  This move-in was cancelled/pay: cancelled/' | sort | tr '\n' ' ' | sed 's/ $//'; rm -r "$dir"
 }
 fresh() {
   run -f supabase/seed.sql
@@ -63,8 +69,25 @@ check "accept and decline at once: one answer stays" "answered done" "$(together
 
 fresh; invite owner 60 A; as phone1 "$(apply A 450000 6)" >/dev/null; as owner "select accept_application($(mine phone1 60), '${E}60')" >/dev/null
 home=$(run -At -c "select id from tenancies where unit_id = '${E}60'")
-together owner "select cancel_move_in('$home')" phone1 "with sent as (insert into payments (tenancy_id, amount, method, paid_on) values ('$home', 5000, 'Cash', '2026-12-29') returning 1) select 'sent'" >/dev/null
+for who in owner phone1; do as $who "select sign_contract((select id from contracts where tenancy_id = '$home'))" >/dev/null; done
+together owner "select cancel_tenancy('$home', 'x', true)" phone1 "with sent as (insert into payments (tenancy_id, amount, method, paid_on) values ('$home', 5000, 'Cash', '2026-12-29') returning 1) select 'sent'" >/dev/null
 check "a payment and a cancel at the same moment never both count" "1" "$(run -At -c "select (cancelled_at is not null)::int + (select count(*) from payments where tenancy_id = t.id) from tenancies t where id = '$home'")"
+
+# Two people at the same moment, each pair in both orders. Exactly one wins, and the other gets an answer that the page can explain.
+accepted() { fresh; invite owner 60 A; as phone1 "$(apply A 450000 6)" >/dev/null; as owner "select accept_application($(mine phone1 60), '${E}60')" >/dev/null
+  home=$(run -At -c "select id from tenancies where unit_id = '${E}60'"); paper=$(run -At -c "select id from contracts where tenancy_id = '$home'"); as owner "select sign_contract('$paper')" >/dev/null
+  change="select 'change: ' || change_contract('$paper', '2027-01-20', 460000, 6)" sign="select 'sign: ' || sign_contract('$paper')" stop="select 'stop: ' || cancel_tenancy('$home', 'x', false)" stop_signed="select 'stop: ' || cancel_tenancy('$home', 'x', true)"
+  pay="with sent as (insert into payments (tenancy_id, amount, method, paid_on) values ('$home', 5000, 'Cash', '2026-12-29') returning 1) select 'pay: done' from sent"; }
+state() { run -At -c "select concat_ws(' ', 'version ' || contract_version, case when signed_at is not null then 'signed' end, case when cancelled_at is not null then 'cancelled' end, (select count(*) from payments where tenancy_id = t.id) || ' paid') from tenancies t where id = '$home'"; }
+accepted; check "Daudi signs, and Amina changes a moment later: the signature wins" "change: signed sign: done, version 1 signed 0 paid" "$(race phone1 "$sign" owner "$change"), $(state)"
+accepted; check "Amina changes, and Daudi signs a moment later: the change wins" "change: done sign: changed, version 2 0 paid" "$(race owner "$change" phone1 "$sign"), $(state)"
+accepted; check "Daudi signs, and Amina cancels a moment later: the signature wins" "sign: done stop: signed, version 1 signed 0 paid" "$(race phone1 "$sign" owner "$stop"), $(state)"
+accepted; check "Amina cancels, and Daudi signs a moment later: the cancel wins" "sign: cancelled stop: done, version 1 cancelled 0 paid" "$(race owner "$stop" phone1 "$sign"), $(state)"
+accepted; as phone1 "$sign" >/dev/null; check "Daudi pays, and Amina cancels a moment later: the payment wins" "pay: done stop: waiting, version 1 signed 1 paid" "$(race phone1 "$pay" owner "$stop_signed"), $(state)"
+accepted; as phone1 "$sign" >/dev/null; check "Amina cancels, and Daudi pays a moment later: the cancel wins" "pay: cancelled stop: done, version 1 signed cancelled 0 paid" "$(race owner "$stop_signed" phone1 "$pay"), $(state)"
+accepted; check "both cancel at once: one wins, the other reads that" "done already" "$(race owner "$stop" phone1 "${stop/x/y}" | sed 's/stop: //g; s/already done/done already/')"
+accepted; check "Amina changes on two phones: one new version" "change: changed change: done, version 2 0 paid" "$(race owner "$change" owner "${change/460000/470000}"), $(state)"
+accepted; as phone1 "$sign" >/dev/null; check "two taps on Sign make one signature" "2" "$(run -At -c "select count(*) from signatures where contract_id = '$paper'")"
 
 # All or nothing: when the last part of accepting fails, no part stays.
 fresh; invite owner 60 A; as phone1 "$(apply A 450000 6)" >/dev/null; invite owner 60 B; as phone2 "$(apply B 450000 6)" >/dev/null

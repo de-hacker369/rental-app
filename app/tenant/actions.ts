@@ -11,7 +11,7 @@ export type SendResult =
   /** The first try was saved with other details than the ones sent now. My rent shows what is saved. */
   | { sent: false; problem: "different"; saved: string }
   /** "unsure": we do not know if it was saved. */
-  | { sent: false; problem: "form" | "waiting" | "same" | "photo" | "ended" | "loggedOut" | "unsure" };
+  | { sent: false; problem: "form" | "waiting" | "same" | "photo" | "ended" | "cancelled" | "loggedOut" | "unsure" };
 
 /** Records a payment. It waits for the owner. The database decides who may do this and refuses a second one. */
 export async function sendPayment(draft: unknown): Promise<SendResult> {
@@ -48,6 +48,6 @@ export async function sendPayment(draft: unknown): Promise<SendResult> {
 function problemOf({ code, message }: { code: string; message: string }) {
   if (code === "23505") return message.includes("one_waiting_payment") ? "waiting" : "same";
   if (code === "23503") return "photo";
-  if (code === "42501") return "ended";
+  if (code === "42501") return message.includes("was cancelled") ? "cancelled" : "ended";
   return "unsure";
 }

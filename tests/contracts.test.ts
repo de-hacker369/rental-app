@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { endWords, listWords, readTerms, sortContracts, swahiliDate, swahiliFacts, swahiliPlace, timeLeft, withoutContract } from "../lib/contract-words";
+import { endWords, listWords, readTerms, sortContracts, swahiliDate, swahiliFacts, swahiliPlace, timeLeft } from "../lib/contract-words";
 
 const today = "2026-12-29";
 const tenancy = { owner: "Amina (sample)", tenant: "Rehema (sample)", homeName: "Sinza Rooms", unitName: "Room 3", area: "Sinza, Dar es Salaam", start: "2026-10-01", end: "2027-09-30", rent: 150_000, monthsPerPayment: 3 };
@@ -39,7 +39,7 @@ describe("the saved terms", () => {
 });
 
 describe("the list", () => {
-  const one = (id: string, end: string, signed = true, movedOutOn: string | null = null) => ({ id, end, signed, movedOutOn });
+  const one = (id: string, end: string, signed = true, movedOutOn: string | null = null, cancelledOn: string | null = null) => ({ id, end, signed, movedOutOn, cancelledOn });
   const names = (list: { id: string }[]) => list.map(({ id }) => id);
   test("the contract that ends first is at the top", () => {
     const sorted = sortContracts([one("Asha", "2027-11-30"), one("Juma", "2027-01-31"), one("Neema", "2027-10-31"), one("Baraka", "2027-08-31"), one("Rehema", "2027-09-30")], today);
@@ -55,14 +55,14 @@ describe("the list", () => {
     const sorted = sortContracts([one("a", "2026-01-31", true, "2026-01-31"), one("b", "2026-09-30", true, "2026-09-30"), one("c", "2027-12-31", false)], today);
     expect(names(sorted.old)).toEqual(["b", "a"]);
     expect(names(sorted.waiting)).toEqual(["c"]);
+    // A cancelled one "ended" the day before it started, so the day of the cancelling counts.
+    expect(names(sortContracts([one("a", "2027-01-31", true, "2026-12-01"), one("cancelled", "2028-01-14", true, "2027-01-14", "2026-11-20")], today).old)).toEqual(["a", "cancelled"]);
   });
   test("the words", () => {
     expect(listWords(5, 0)).toBe("5 signed by both");
     expect(listWords(5, 1)).toBe("5 signed by both, 1 waits for a signature");
     expect(listWords(0, 2)).toBe("2 wait for a signature");
     expect(listWords(0, 0)).toBe("");
-    expect(withoutContract(["Daudi (sample)"])).toMatch(/^Daudi has no contract/);
-    expect(withoutContract(["Daudi (sample)", "Grace", "Ali"])).toMatch(/^Daudi, Grace and Ali have no contract/);
     expect([endWords("2027-01-31", today), endWords("2026-12-30", today), endWords(today, today), endWords("2026-12-28", today)]).toEqual(["Ends in 33 days", "Ends in 1 day", "Ends today", "This contract has ended"]);
   });
 });

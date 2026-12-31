@@ -4,7 +4,7 @@ import { BackLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { PageTitle } from "@/components/page-title";
 import { getEditHome } from "@/lib/edit-home";
-import { removeQuestion, whyItStays } from "@/lib/edit-words";
+import { removeQuestion, unitWords, whyItStays } from "@/lib/edit-words";
 import { only } from "@/lib/person";
 import { today } from "@/lib/today";
 import { money } from "@/lib/words";
@@ -22,7 +22,7 @@ export default async function EditRoom({ params, searchParams }: Props) {
   const unit = home?.units.find((one) => one.id === unitId);
   if (!home || !unit) notFound();
   const isRoom = home.type === "rooms";
-  const state = unit.tenant ? `${unit.tenant} lives here` : "Empty, so you can change the rent";
+  const state = unit.tenant ? unitWords(unit) : "Empty, so you can change the rent";
 
   return (
     <>
@@ -39,6 +39,7 @@ export default async function EditRoom({ params, searchParams }: Props) {
         today={today()}
         id={unit.id}
         tenant={unit.tenant}
+        coming={unit.coming}
         applicants={unit.applicants}
         oldRent={unit.monthly_rent}
         otherNames={home.units.filter((one) => one !== unit).map(({ name }) => name)}

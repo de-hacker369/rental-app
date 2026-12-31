@@ -9,6 +9,7 @@ import { LetterCircle } from "@/components/letter-circle";
 import { PageTitle } from "@/components/page-title";
 import { only } from "@/lib/person";
 import { getRequests, type ApplicationRow, type VisitRow } from "@/lib/requests";
+import { signState, signWords } from "@/lib/signing";
 import { today } from "@/lib/today";
 import { firstName, shortDate, visitDate } from "@/lib/words";
 
@@ -53,8 +54,10 @@ function Section({ title, number, children }: { title: string; number?: number; 
 const Nothing = ({ children }: { children: ReactNode }) => <p className="border-t border-line py-3.5 text-[17px] leading-[23px] text-soft">{children}</p>;
 
 function answeredWords(row: ApplicationRow) {
-  if (row.tenancy?.cancelled_at) return "The move-in was cancelled";
-  if (row.status === "accepted") return `Accepted, from ${shortDate(row.move_in_on)}`;
+  const { tenancy } = row;
+  if (tenancy?.cancelled_at) return tenancy.cancelled_by === "tenant" ? `${firstName(nameOf(row))} cancelled the move-in` : "You cancelled the move-in";
+  if (tenancy && !tenancy.moved_out_on && !tenancy.signed_at) return `Accepted. ${signWords(signState(tenancy, today()), nameOf(row))}`;
+  if (row.status === "accepted") return `Accepted, from ${shortDate(tenancy?.start_on ?? row.move_in_on)}`;
   if (row.closed === "other home") return "Got another home";
   return "Application declined";
 }
@@ -68,13 +71,17 @@ export default async function Requests() {
   const now = today();
   const isNext = ({ status, visit_on }: VisitRow) => status === "accepted" && visit_on >= now;
 
+  /** The owner signs, or makes a new contract, before anything else can happen. */
+  const toSign = ({ tenancy }: ApplicationRow) => tenancy && !tenancy.moved_out_on && ["owner", "late"].includes(signState(tenancy, now));
+
   const waiting = [
+    ...applications.filter(toSign).map((row) => applicationAsk(row, signState(row.tenancy!, now) === "late" ? `${firstName(nameOf(row))} needs a new contract` : `Sign ${firstName(nameOf(row))}'s contract`, `${row.unit.property.name}, from ${shortDate(row.tenancy!.start_on)}`)),
     ...applications.filter(({ status }) => status === "waiting").map((row) => applicationAsk(row, `${firstName(nameOf(row))} wants to rent`, `${row.unit.property.name}, moving in ${shortDate(row.move_in_on)}`)),
     ...visits.filter(({ status }) => status === "waiting").map((row) => visitAsk(row, `${firstName(row.visitor_name)} wants to visit`, `${row.unit.property.name}, ${visitDate(row.visit_on)}, ${clock(row.visit_at)}`)),
   ];
   const next = visits.filter(isNext).map((row) => visitAsk(row, `${visitDate(row.visit_on)}, ${clock(row.visit_at)}`, `${firstName(row.visitor_name)}, ${row.unit.property.name}`));
   const answered = [
-    ...applications.filter(({ status }) => status !== "waiting").map((row) => applicationAsk(row, `${firstName(nameOf(row))}, ${row.unit.property.name}`, answeredWords(row))),
+    ...applications.filter((row) => row.status !== "waiting" && !toSign(row)).map((row) => applicationAsk(row, `${firstName(nameOf(row))}, ${row.unit.property.name}`, answeredWords(row))),
     ...visits
       .filter((row) => row.status !== "waiting" && !isNext(row))
       .map((row) => visitAsk(row, `${firstName(row.visitor_name)}, ${row.unit.property.name}`, row.status === "accepted" ? `Visit on ${visitDate(row.visit_on)}` : `Visit on ${visitDate(row.visit_on)}, declined`)),

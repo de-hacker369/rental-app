@@ -17,6 +17,7 @@ type PropertyRow = {
     monthly_rent: number;
     created_at: string;
     tenancies: {
+      signed_at: string | null;
       start_on: string;
       monthly_rent: number;
       months_per_payment: number;
@@ -28,7 +29,7 @@ type PropertyRow = {
 
 const costColumns = "id, unit_id, type, amount, spent_on, note";
 const columns = `id, name, type, costs (${costColumns}),
-  units (id, name, monthly_rent, created_at, tenancies (start_on, monthly_rent, months_per_payment, moved_out_on, payments (id, amount, status, corrects, paid_on)))`;
+  units (id, name, monthly_rent, created_at, tenancies (signed_at, start_on, monthly_rent, months_per_payment, moved_out_on, payments (id, amount, status, corrects, paid_on)))`;
 
 const toCost = ({ id, unit_id, type, amount, spent_on, note }: CostRow): Cost => ({ id, unitId: unit_id, type, amount, on: spent_on, note });
 
@@ -49,8 +50,8 @@ export async function getMoneyHomes(ownerId: string): Promise<MoneyHome[]> {
         name: unit.name,
         rent: unit.monthly_rent,
         addedOn: dayAdded(unit.created_at),
-        // A move-in that was cancelled never counted: it "ended" the day before it started.
-        tenancies: unit.tenancies.filter(({ start_on, moved_out_on }) => !moved_out_on || moved_out_on >= start_on).map(({ start_on, monthly_rent, months_per_payment, moved_out_on, payments }) => ({
+        // It counts after both have signed. A move-in that was cancelled never counted: it "ended" the day before it started.
+        tenancies: unit.tenancies.filter(({ signed_at, start_on, moved_out_on }) => signed_at && (!moved_out_on || moved_out_on >= start_on)).map(({ start_on, monthly_rent, months_per_payment, moved_out_on, payments }) => ({
           terms: { start: start_on, rent: monthly_rent, monthsPerPayment: months_per_payment, movedOutOn: moved_out_on ?? undefined },
           payments: payments.map(({ id, amount, status, corrects, paid_on }) => ({ id, amount, status, corrects: corrects ?? undefined, paidOn: paid_on })),
         })),

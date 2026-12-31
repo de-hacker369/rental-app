@@ -7,6 +7,8 @@ export type MenuFacts = {
   homes: number;
   units: number;
   rented: number;
+  /** Accepted, but not signed by both. */
+  waiting: number;
   /** The name, when exactly one is empty. */
   empty: string | null;
   find: Findable[];

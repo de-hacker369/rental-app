@@ -43,10 +43,11 @@ select v.* from public.viewings v join public.units u on u.id = v.unit_id where 
 select a.* from public.applications a join public.units u on u.id = a.unit_id where property_id = '$own' order by id;
 select t.* from public.tenancies t join public.units u on u.id = t.unit_id where property_id = '$own' order by id;
 select i.* from public.invites i join public.units u on u.id = i.unit_id where property_id = '$own' order by id;
+select c.*, s.* from public.contracts c join public.tenancies t on t.id = c.tenancy_id join public.units u on u.id = t.unit_id left join public.signatures s on s.contract_id = c.id where property_id = '$own' order by c.id;
 SQL
 }
 everything() { sample; others; run -At -c "select id, name from public.properties order by id" -c "select id, status from public.payments order by id"; }
-mess() { run <<SQL
+mess() { run <<SQL >/dev/null
 create temporary view owner as select id from auth.users where email = 'owner@example.com';
 -- Someone else's own home, added before the testers started: 9 rooms, a cost, a photo and a visit.
 insert into properties (id, owner_id, name, type, area, created_at) select '$own', id, 'Made-up own home', 'rooms', 'Somewhere', '2026-12-30 19:00+00' from owner on conflict do nothing;
@@ -86,11 +87,19 @@ insert into applications (id, unit_id, applicant_id, invite_id, move_in_on, peop
 insert into tenancies (unit_id, tenant_id, start_on, end_on, monthly_rent, months_per_payment, application_id) values ('b0000000-0000-4000-8000-000000000060', $(person 2), '2027-01-10', '2028-01-09', 450000, 6, '95000000-0000-4000-8000-000000000012');
 insert into tenancies (unit_id, tenant_id, start_on, end_on, monthly_rent, months_per_payment, application_id) select unit_id, $(person 5), '2027-01-10', '2028-01-09', 111000, 3, id from applications where id = '95000000-0000-4000-8000-000000000025';
 insert into payments (tenancy_id, amount, method, paid_on, recorded_by) select id, 5, 'Cash', '2026-12-29', tenant_id from tenancies where tenant_id = $(person 2);
+-- 2 has two versions of the contract, the last one signed by both. 5 has one on the own home, signed by the owner.
+select private.write_contract(id) from tenancies where tenant_id in ($(person 2), $(person 5));
+insert into signatures (contract_id, signer_id) select c.id, p.owner_id from contracts c join tenancies t on t.id = c.tenancy_id join units u on u.id = t.unit_id join properties p on p.id = u.property_id where t.tenant_id in ($(person 2), $(person 5));
+update tenancies set monthly_rent = 440000, contract_version = 2 where tenant_id = $(person 2);
+select private.write_contract(id) from tenancies where tenant_id = $(person 2);
+insert into signatures (contract_id, signer_id) select c.id, x.id from contracts c join tenancies t on t.id = c.tenancy_id join units u on u.id = t.unit_id join properties p on p.id = u.property_id, lateral (values (p.owner_id), (t.tenant_id)) x (id) where t.tenant_id = $(person 2) and c.version = 2;
 update profiles set name = 'New name' where id = (select id from auth.users where email = 'rehema@example.com');
 update phone_numbers set phone = '0700 000 098' where person_id = (select id from auth.users where email = 'juma@example.com');
 SQL
 }
-clean() { run -c "alter table payments disable trigger never_delete; alter table tenancies disable trigger never_delete;
+clean() { run -c "alter table contracts disable trigger never_delete; alter table signatures disable trigger never_delete;
+  delete from signatures where contract_id in (select c.id from contracts c join tenancies t on t.id = c.tenancy_id where tenant_id in ($going, $staying)); delete from contracts where tenancy_id in (select id from tenancies where tenant_id in ($going, $staying));
+  alter table contracts enable trigger never_delete; alter table signatures enable trigger never_delete"; run -c "alter table payments disable trigger never_delete; alter table tenancies disable trigger never_delete;
   delete from payments where recorded_by in ($going, $staying); delete from tenancies where tenant_id in ($going, $staying);
   alter table payments enable trigger never_delete; alter table tenancies enable trigger never_delete;
   delete from applications where applicant_id in ($going, $staying); delete from invites where id::text like '94000000%'; delete from auth.users where id in ($going, $staying); delete from private.account_places";
@@ -117,6 +126,7 @@ check "the others stay: 15 first ones, the second owner and 4 linked to another 
 check "it counts 1 visit, 3 applications and 1 tenant on the own home" "3|1|3|1" "$(cut -d'|' -f6-9 <<<"$answer")"
 check "the testers' homes are gone, and nothing else" "$(run -At -c "select count(*) from properties")" "9"
 check "the 7 shared log ins are still locked" "$(run -At -c "select count(*) from private.shared_log_ins join auth.users on id = person_id where email in ($seven)")" "7"
+check "both versions of the contract of the tester are gone, the one on the own home stays" "$(run -At -c "select count(*) filter (where tenant_id = $(person 5)) || ' ' || count(*) filter (where tenant_id = $(person 2)) from contracts c join tenancies t on t.id = c.tenancy_id")" "1 0"
 check "a confirmed payment still cannot be deleted" "$(run -At -c "delete from payments where status = 'confirmed'" 2>&1 | grep -c ERROR)" "1"
 back >/dev/null; check "a second time gives the same" "$fresh$logins" "$(sample)$(others)"
 

@@ -24,11 +24,13 @@ type UnitFormProps = {
   id?: string;
   /** Who lives there now. Their rent never changes. */
   tenant?: string | null;
+  /** That person did not move in yet: not both have signed. */
+  coming?: boolean;
   applicants?: string[];
   oldRent?: number;
 };
 
-export function UnitForm({ kind, start, today, otherNames, id, tenant = null, applicants = [], oldRent }: UnitFormProps) {
+export function UnitForm({ kind, start, today, otherNames, id, tenant = null, coming = false, applicants = [], oldRent }: UnitFormProps) {
   const [newId] = useState(() => crypto.randomUUID());
   const [draft, setDraft] = useState(start);
   const { busy, problem, save } = useSave();
@@ -76,7 +78,7 @@ export function UnitForm({ kind, start, today, otherNames, id, tenant = null, ap
         <Card className="flex flex-col gap-1.5 pb-5!">
           <h2 className="text-[19px] leading-[26px] font-semibold">TZS {draft.rent} a month</h2>
           <p className="text-[17px] leading-[23px] text-soft">
-            {`Paid every ${draft.months} months. You cannot change the rent while ${tenant} lives here. You can change it when the ${kind === "whole" ? "home" : "room"} is empty.`}
+            {`Paid every ${draft.months} months. You cannot change the rent while ${coming ? `the home is for ${tenant}` : `${tenant} lives here`}. You can change it when the ${kind === "whole" ? "home" : "room"} is empty.`}
           </p>
         </Card>
       ) : (

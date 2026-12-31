@@ -261,20 +261,21 @@ Part 1, read contracts:
 - The tenant's page says "Contract ends in 9 months", and never "9 months left", because My rent says "2 days left" about the paid time. The same style for days, today, not started and ended.
 - Printing uses the phone's own print screen, which also saves a PDF. Belmont tests it in the browser and in the app opened from the home screen.
 
-Part 2, sign first, then pay:
+Part 2, sign first, then pay (approved by Belmont, with the pictures 08, 12, 33 and 34 in docs/step-9):
 
-- Unsigned means not counted anywhere: no rent owed, not late, not on the Money page. Rent counts only after both have signed, from the start day in the contract.
-- If the start day has passed before both signed, the tenant cannot sign that contract. The owner first makes a new one with a start day from today on.
-- The owner can change the start day, the rent and the months per payment, only until the tenant signs.
-- If the owner changes the contract while the tenant is reading, the old one cannot be signed. Test both at the same moment.
-- Before both have signed, the owner can cancel, also after the start day.
-- After both have signed, until and on the start day, if nothing was paid and no payment is waiting, the owner and the tenant can each cancel, with a reason that the other side sees.
-- The names and the full text are saved with the contract. A later change of a name or of our wording never changes a signed one.
-- Owners can write contract terms directly in the database today. Part 2 closes that.
-- Look at keeping one tenancy with several contract versions until both have signed, instead of a new tenancy for each change. Choose the simplest and tell Belmont why.
-- Picture 8 said "You can do both until Daudi signs". That is wrong for cancelling, so the words change.
+- Accepting makes the tenancy and version 1 of the contract. The owner signs first, then the tenant, and then the tenant can pay.
+- One tenancy keeps all versions of its contract, 1, 2 and so on. A change makes a new version. Only the newest one can be signed, and the old ones stay on record. The home is never free in between.
+- The owner can change the start day, the rent and the months per payment, only until the tenant signs. From the moment of the change, the old version cannot be signed. Until the owner signs the new one, the tenant sees "Amina is changing the contract" and no Sign button.
+- The tenant reads a version only after the owner signed it. After a change, the tenant sees what is different.
+- After a yes, every page shows the day and the rent of the newest contract, never those of the application as if they were agreed. If they are different, the page may say so.
+- Unsigned means not counted anywhere: no rent owed, not late, not on the Money page. The home is not rented, but it is not empty either: "5 of 8 rented, 2 empty, 1 waiting for a signature". It stays off the public list, and nobody else can be accepted for it.
+- Rent counts only after both have signed, from the start day in the contract.
+- If the start day has passed before both signed, nobody can sign that contract. The owner first makes a new one with a start day from today on.
+- Cancelling always needs a reason that the other side can read. Before both have signed, each side can cancel at any time, also after the start day. For the tenant this is "I do not want this home", also when the owner has not signed yet.
+- After both have signed, each side can cancel until and on the start day, if no payment is confirmed or waiting. A payment marked "Not received" does not count as paid.
+- The database writes the contract itself: the names, the facts and the 9 rules in both languages. A later change of a name or of our wording never changes a contract that was made before. Nobody can write, edit or sign a contract except through these actions.
+- When two people tap at the same moment (sign and change, sign and cancel, pay and cancel), exactly one wins, and the other gets a clear message.
 - No "Make the contract" button (picture 17). On the real project the only tenancy without a contract is a cancelled one, and all 6 active ones have a contract. Check that this is still true before part 2 goes live.
-- Before building part 2, show Belmont: Daudi waiting for Amina to sign, the tenant's cancel page, and pictures 8 and 12 again.
 
 Parts 3 and 4, moved out, and staying or leaving:
 
@@ -470,6 +471,11 @@ The free Supabase plan pauses a project after a week without use and has no auto
 ## Before real users
 
 - When someone makes an account: a tick to agree to our terms and privacy rules. The lawyer checks the text (added 31 December 2026).
+- "Delete my account", for tenants, landlords and people who only applied (rules decided by Belmont on 31 December 2026):
+  - First the password, then "Are you sure?", then 30 days to change your mind.
+  - A tenant must have moved out. A landlord cannot have tenants living in the homes.
+  - Payments, contracts, receipts and the name on the contract stay. The password and the settings are removed. The email and phone number are removed after the 30 days, or, if rent is still owed, when it is settled.
+  - The privacy notice says this in simple Swahili and English. A lawyer decides how many years the records stay.
 - A nightly backup, two browser protections (Content-Security-Policy and Permissions-Policy), the old password or an email code before a password change, a yes from both the old and the new email address, a warning email when a password or email changes, and a second code at log in for owners. Belmont decided on 31 December 2026 to build these later. HANDOFF.md has the plan for each.
 - Take the lock off the testers' log ins, and remove the sample people.
 - Turn off the demo day in both places: DEMO_TODAY in Vercel's settings and app_day in private.settings. The app also needs one small change first, see HANDOFF.md: an empty DEMO_TODAY still means 29 December 2026.

@@ -31,7 +31,7 @@ async function figures(browser) {
   const { context, page } = await open(browser, "owner");
   await page.getByRole("heading", { name: "Waiting for you" }).waitFor();
   const words = await text(page);
-  for (const word of ["Collected in December", "TZS 3,600,000", "Still owed\n450,000", "8 homes, 5 rented", "Rehema paid 450,000", "M-Pesa, SAMPLE-1107", "Grace wants to visit", "Tegeta House, Sat 9 January", "Daudi wants to rent", "3 rooms, 1 tenant owes rent", "TZS 150,000 each"])
+  for (const word of ["Collected in December", "TZS 3,600,000", "Still owed\n450,000", "5 of 8 rented", "Rehema paid 450,000", "M-Pesa, SAMPLE-1107", "Grace wants to visit", "Tegeta House, Sat 9 January", "Daudi wants to rent", "3 rooms, 1 tenant owes rent", "TZS 150,000 each"])
     ok(`dashboard: ${word}`, words.includes(word), words);
   ok("dashboard: collected first, then the rest", order(words, ["TZS 3,600,000", "To confirm", "Still owed", "Profit in December"]));
   ok("dashboard: 3 homes are empty", await page.getByRole("link", { name: "See 3 empty homes" }).isVisible());
@@ -90,8 +90,8 @@ async function movesInLater(browser) {
   const id = "c0000000-0000-4000-8000-0000000000f1";
   const listed = "update units set on_public_list = true where id = 'b0000000-0000-4000-8000-000000000050'";
   const clear = `set session_replication_role = replica; delete from payments where tenancy_id = '${id}'; delete from tenancies where id = '${id}'`;
-  sql(`${clear}; set session_replication_role = origin; insert into tenancies (id, unit_id, tenant_id, start_on, end_on, monthly_rent, months_per_payment)
-    select '${id}', 'b0000000-0000-4000-8000-000000000050', id, '2027-01-01', '2027-12-31', 700000, 6 from auth.users where email = 'zawadi@example.com'`);
+  sql(`${clear}; set session_replication_role = origin; insert into tenancies (id, unit_id, tenant_id, start_on, end_on, monthly_rent, months_per_payment, signed_at)
+    select '${id}', 'b0000000-0000-4000-8000-000000000050', id, '2027-01-01', '2027-12-31', 700000, 6, now() from auth.users where email = 'zawadi@example.com'`);
   const { context, page } = await open(browser, "owner2");
   const see = async (name, checks) => {
     for (const [path, words, not] of checks) {

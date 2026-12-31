@@ -1,6 +1,6 @@
 # Handoff
 
-Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved and on main.** The small security step and the lock on the testers' log ins are on main too, see "Security step". The plan of step 9 (contracts and moving out) is approved. **Part 1, reading contracts, is approved and on main.** Do not build part 2, and do not change the real database for it, before Belmont says yes.
+Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved and on main.** The small security step and the lock on the testers' log ins are on main too, see "Security step". The plan of step 9 (contracts and moving out) is approved. **Part 1, reading contracts, is approved and on main.** **Part 2, sign first, then pay, is approved and on main.** Belmont tested it on an Android phone on 31 December 2026, also with an invite link.
 
 ## Done
 
@@ -101,11 +101,12 @@ Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design
 
 ## Next
 
-1. Step 9, in four parts. Belmont's answers are in PROJECT.md, "Contracts and moving out", with what to show before each part. The pictures are in docs/step-9, and the plan itself is docs/last-reply.md in commit "Plan step 9". Part 1 is merged. Part 2 waits for Belmont's yes to four pictures and the list of database changes, both in docs/last-reply.md on the branch claude/gifted-johnson-g7rlin. Ask again before each change in the real database.
-   - Found while planning: with today's rules a new tenancy counts rent from the move-in day, also when nobody has signed, and cancel_move_in stops after that day. Part 2 must change both (question 4).
-   - contracts.tenancy_id and tenancies.application_id are unique. A change of terms makes a new tenancy and a new contract in one action, so the second one needs a solution for the application.
+1. Step 9, in four parts. Belmont's answers are in PROJECT.md, "Contracts and moving out", with what to show before each part. The pictures are in docs/step-9, and the plan itself is docs/last-reply.md in commit "Plan step 9". Parts 1 and 2 are merged. **Next: part 3, moved out. Belmont asked for a plan first (docs/last-reply.md). Do not build it before the yes.** See "Step 9, part 2". Ask again before each change in the real database.
+   - **The real database is changed** (31 December 2026, migration 20261231210123, with Belmont's yes). Before and after: 23 fingerprints of all records are the same, 15 accounts, 12 tenancies and 12 contracts, all signed by both. All rules are the same as on the practice copy. The app that was online kept working.
+   - Belmont tests on a phone only, and wants as few Supabase commands as possible in each test.
+   - A later update can remove cancel_move_in. Only the app that was online before part 2 used it.
    - Owners can still write moved_out_on, move_out_reason and still_living_on directly. Part 3 must turn that into functions.
-   - On the real project all 6 active and all 6 moved out tenancies have one contract, signed by both (checked on 31 December 2026, after "Put sample data back"). Check it again before part 2 goes live.
+   - On the real project all 6 active and all 6 moved out tenancies have one contract, signed by both (checked on 31 December 2026, after "Put sample data back"). Checked again just before the merge of part 2.
 2. After step 9: Swahili and English, "Movement on the guest pages", 11, 12.
 3. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 4. The first testers are Belmont's family. Before anyone outside the family gets the link, remind Belmont of the list "Before sharing outside the family" in PLAN.md.
@@ -117,8 +118,22 @@ Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design
 - **The database rules did not change.** The names, the area and the 9 rules in both languages are now in contracts.terms, so far only in the sample data (seed.sql and put-sample-data-back.sql). A test compares both files with the table in PROJECT.md. The page never shows a text that was not saved with the contract: an older one shows its main facts and a line that says so.
 - On the real project the contracts get their text when Belmont runs the new put-sample-data-back.sql. Its result has one new number, contracts_on_other_homes.
 - Printing is window.print() with a print style in app/globals.css: one white A4 page, without menu or buttons. Checked as a PDF in Chromium, and by Belmont on an Android phone. Not yet on an iPhone. Developers report that on some versions of iOS 27 it does nothing in an app on the home screen, without an error. components/print-button.tsx notices that no print screen opened and shows a short help with a link to copy.
-- Someone accepted in the app now (step 8) has no contract until part 2. The list and the tenant's page say so.
 - tests/browser/contracts.mjs checks all of this.
+
+## Step 9, part 2 (sign first, then pay, on main)
+
+- **One tenancy, several versions of the contract.** contracts.version, and tenancies.contract_version is the newest. tenancies.signed_at is the moment of the second signature: until then nothing counts, no rent and no payment. tenancies.cancelled_by says who cancelled, and move_out_reason why.
+- **Four questions of the database do everything:** accept_application (also writes version 1), sign_contract, change_contract and cancel_tenancy. Each does its work all at once or not at all, and answers with one word when someone else was faster. Nobody can write contracts or signatures directly.
+- lib/signing.ts: who signs next, what can be cancelled, and the words for the one who was too late. lib/my-contract.ts: what the tenant sees. app/contract-actions.ts: the server side for both.
+- Owner: the page of the application shows the state (you sign, the tenant signs, not signed in time, signed by both, cancelled). owner/contracts/[id] signs, owner/contracts/[id]/change makes a new version, owner/tenants/[id]/cancel cancels. owner/tenants/[id] opens only after both have signed.
+- Tenant: app/tenant/before.tsx is My rent until the first payment. tenant/contract/[id] signs and shows what is different. tenant/cancel is "Cancel your contract", and before signing "I do not want this home".
+- lib/homes.ts: a unit has a tenant (signed by both), or someone coming (accepted, not signed by both), or nobody. Someone coming is not rented and not empty.
+- **The old app with the new database** keeps working. It has no Sign button, so someone who is accepted between the database change and the merge can pay only after the merge.
+- **After a yes, every page takes the day and the rent from the tenancy or the newest contract, never from the application.** The application keeps what the person asked for. When they are different, the owner's page says so in one line. When the owner changed a contract, did not sign the new one, and someone cancelled, the tenant finds the old one only under "Older versions".
+- supabase/daudi-password.sql makes a password for Daudi, who has none in the sample data. Only Belmont runs it. tests/browser/new-passwords.mjs tries it.
+- put-sample-data-back.sql did not have to change. tests/put-back.sh now also tries it with changed, half signed and signed contracts.
+- Tests: tests/signing.test.ts, tests/visits.sql and visits.sh (the database, also two people at once), tests/browser/signing.mjs, same-moment.mjs and widths-signing.mjs. visit-states.mjs has signStates(), one room in every step.
+- Two new Swahili lines wait for someone who speaks it very well: "Mkataba umefutwa, [date]" (cancelled) and "Mkataba huu umebadilishwa, hautumiki tena" (changed, no longer counts).
 
 ## Security step (merged on 31 December 2026)
 
@@ -203,6 +218,14 @@ Belmont decided on 31 December 2026 that these come later, not before the first 
 - A warning email when a password or an email changes. Supabase can send both ("Password changed" and "Email address changed" under the email templates). It needs our own email service first, see below.
 - A second code at log in for owners, from an app on the phone. Supabase has it (MFA with an authenticator app). It needs our own pages, a rule in the database that asks for the second code, and a way back in for someone who loses the phone.
 - Take the lock off the testers' log ins (supabase/remove-lock.sql) and remove the sample people, when the testing is over.
+
+**"Delete my account" (rules decided by Belmont on 31 December 2026, nothing is built).**
+- For tenants, landlords and people who only applied.
+- First the password, then "Are you sure?". After that there are 30 days to change your mind.
+- A tenant must have moved out. A landlord cannot have tenants living in the homes.
+- What stays: payments, contracts, receipts and the name on the contract.
+- What goes: the password and the settings, and the email and phone number after the 30 days. If rent is still owed, the email and phone number go when it is settled.
+- The privacy notice says this in simple Swahili and English. A lawyer decides how many years the records stay.
 
 **The rest.**
 - Turn off the demo day in both places, at the same moment. If only one is done, the app and the database use different days:

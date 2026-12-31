@@ -13,8 +13,10 @@ import { getContracts, type Contract } from "@/lib/contracts";
 import { getMyHome } from "@/lib/my-home";
 import { homePlace } from "@/lib/payment-words";
 import { only } from "@/lib/person";
+import { canCancel } from "@/lib/signing";
+import { getMyTenancies } from "@/lib/tenancies";
 import { today } from "@/lib/today";
-import { count, fullDate, money } from "@/lib/words";
+import { count, firstName, fullDate, money } from "@/lib/words";
 
 export const metadata: Metadata = { title: "Contract" };
 
@@ -47,9 +49,16 @@ function TimeCard({ contract }: { contract: Contract }) {
 export default async function MyContract() {
   const person = await only("tenant");
   if ((await getHomeState(person.id)) === "never") redirect("/tenant"); // someone who only applied has no contract
-  const [all, home] = await Promise.all([getContracts(), getMyHome(person.id)]);
+  const [all, home, tenancies] = await Promise.all([getContracts(), getMyHome(person.id), getMyTenancies(person.id)]);
+  const now = tenancies.find(({ movedOutOn }) => !movedOutOn);
+  const waits = now && !now.signedOn;
+  // Ready to sign: the contract itself is the page.
+  const toSign = waits && all.find((one) => one.tenancyId === now.id && one.newest && one.state === "tenant");
+  if (toSign) redirect(`/tenant/contract/${toSign.id}`);
+  const owner = home?.owner ? firstName(home.owner.name) : "The owner";
   // Where they live now first, then the newest.
-  const contracts = all.filter(({ cancelled }) => !cancelled).sort((a, b) => Number(a.movedOutOn !== null) - Number(b.movedOutOn !== null) || b.start.localeCompare(a.start));
+  const contracts = all.filter(({ newest, tenancyId }) => newest && !(waits && tenancyId === now.id)).sort((a, b) => Number(a.movedOutOn !== null) - Number(b.movedOutOn !== null) || b.start.localeCompare(a.start));
+  const canStop = now?.signedOn && canCancel({ signed: true, start: now.start, statuses: now.payments.map(({ status }) => status) }, today()) === "yes";
   // Someone who just got a home, and has no contract for it yet, still finds the old ones below.
   const none = !contracts.length || (home && !home.movedOutOn && contracts[0].movedOutOn !== null);
   const contract = none ? null : contracts[0];
@@ -75,11 +84,23 @@ export default async function MyContract() {
                 />
               </div>
               <ButtonLink href={`/tenant/contract/${contract.id}`}>Read the whole contract</ButtonLink>
+              {canStop && (
+                <ButtonLink look="second" href="/tenant/cancel">
+                  Cancel the contract
+                </ButtonLink>
+              )}
             </Card>
           </>
         ) : (
-          <Message icon="doc" title="No contract here yet">
-            <p className="max-w-[320px] pb-1 text-balance text-[17px] leading-[23px] text-soft">Signing it in the app is coming soon.</p>
+          <Message icon="doc" title={!waits ? "No contract here yet" : now.start < today() ? "The start day has passed" : now.version > 1 ? `${owner} is changing the contract` : `${owner} signs first`}>
+            {waits && (
+              <>
+                <p className="max-w-[320px] pb-1 text-balance text-[17px] leading-[23px] text-soft">{now.start < today() ? `This contract cannot be signed any more. ${owner} can make a new one.` : "After that you read and sign it here."}</p>
+                <ButtonLink look="second" href="/tenant">
+                  See what happens next
+                </ButtonLink>
+              </>
+            )}
           </Message>
         )}
         {older.length > 0 && (
@@ -91,7 +112,7 @@ export default async function MyContract() {
                   <Link href={`/tenant/contract/${one.id}`} className="press flex items-center justify-between gap-4 py-3.5">
                     <span className="min-w-0">
                       <span className="block text-[17px] leading-[23px] font-semibold wrap-anywhere">{homePlace(one)}</span>
-                      <span className="block text-[15px] leading-5 text-soft">{`${fullDate(one.start)} to ${fullDate(one.end)}`}</span>
+                      <span className="block text-[15px] leading-5 text-soft">{one.cancelledOn ? `Cancelled on ${fullDate(one.cancelledOn)}` : `${fullDate(one.start)} to ${fullDate(one.end)}`}</span>
                     </span>
                     <span className="shrink-0 text-accent">
                       <Icon name="next" />

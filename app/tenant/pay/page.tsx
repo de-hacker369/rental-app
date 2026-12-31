@@ -13,7 +13,7 @@ export default async function Pay({ searchParams }: { searchParams: Promise<{ ag
   const person = await only("tenant");
   const { again } = await searchParams;
   const tenancy = (await getMyTenancies(person.id)).find(({ movedOutOn }) => !movedOutOn);
-  if (!tenancy?.details.next) redirect("/tenant");
+  if (!tenancy?.signedOn || !tenancy.details.next) redirect("/tenant");
 
   const old = tenancy.payments.find(({ id, status }) => id === again && status === "not received");
   return (

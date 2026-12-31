@@ -20,8 +20,8 @@ export function MenuLogo() {
 }
 
 /** How many homes are rented. One piece for each home, or one long bar when there are many. */
-export function RentedCard({ units, rented, empty }: MenuFacts) {
-  const left = units - rented;
+export function RentedCard({ units, rented, waiting, empty }: MenuFacts) {
+  const left = units - rented - waiting;
   const piece = "h-2 rounded-[4px]";
   return (
     <div className="rounded-[15px] bg-white/8 px-3.5 pt-3 pb-2.5 text-white">
@@ -32,16 +32,17 @@ export function RentedCard({ units, rented, empty }: MenuFacts) {
       {units > 0 && (
         <div aria-hidden="true" className="flex gap-1 py-1.5">
           {units <= 10 ? (
-            Array.from({ length: units }, (_, i) => <span key={i} className={`${piece} grow ${i < rented ? "bg-aqua" : "border border-dashed border-white/60"}`} />)
+            Array.from({ length: units }, (_, i) => <span key={i} className={`${piece} grow ${i < rented ? "bg-aqua" : i < rented + waiting ? "border border-white/60" : "border border-dashed border-white/60"}`} />)
           ) : (
             <>
               {rented > 0 && <span className={`${piece} bg-aqua`} style={{ flexGrow: rented }} />}
+              {waiting > 0 && <span className={`${piece} min-w-3 border border-white/60`} style={{ flexGrow: waiting }} />}
               {left > 0 && <span className={`${piece} min-w-3 border border-dashed border-white/60`} style={{ flexGrow: left }} />}
             </>
           )}
         </div>
       )}
-      <p className="text-[15px] leading-5 text-white/75">{!units ? "Add your first one to begin" : !left ? "None is empty" : empty ? `${empty} is empty` : `${left} are empty`}</p>
+      <p className="text-balance text-[15px] leading-5 text-white/75">{!units ? "Add your first one to begin" : waiting ? `${left ? `${left} empty, ` : ""}${waiting} waiting for a signature` : !left ? "None is empty" : empty ? `${empty} is empty` : `${left} are empty`}</p>
     </div>
   );
 }

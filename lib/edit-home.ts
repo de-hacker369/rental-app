@@ -13,7 +13,7 @@ type UnitRow = {
   monthly_rent: number;
   months_per_payment: number;
   free_from: string | null;
-  tenancies: { id: string; moved_out_on: string | null; tenant: { name: string } | null }[];
+  tenancies: { id: string; moved_out_on: string | null; signed_at: string | null; tenant: { name: string } | null }[];
   viewings: { id: string }[];
   applications: { status: string; applicant: { name: string } | null }[];
 };
@@ -42,19 +42,24 @@ export type Records = {
   /** Viewing requests may go away together with the home. */
   viewings: number;
 };
-export type EditUnit = Omit<UnitRow, "tenancies" | "viewings" | "applications"> & Records & { tenant: string | null };
+export type EditUnit = Omit<UnitRow, "tenancies" | "viewings" | "applications"> & Records & {
+  tenant: string | null;
+  /** Accepted, but not signed by both. The price stays as it is for this person too. */
+  coming: boolean;
+};
 export type EditHome = Omit<PropertyRow, "photos" | "costs" | "units" | "property_locations"> & Records & { mapLink: string; photos: string[]; units: EditUnit[] };
 
 const columns = `id, name, type, area, water, electricity_meter, security, near,
   property_locations (google_maps_link), photos (path, position, unit_id), costs (unit_id),
   units (id, name, bedrooms, bathrooms, parking, monthly_rent, months_per_payment, free_from,
-    tenancies (id, moved_out_on, tenant:profiles (name)), viewings (id), applications (status, applicant:profiles (name)))`;
+    tenancies (id, moved_out_on, signed_at, tenant:profiles (name)), viewings (id), applications (status, applicant:profiles (name)))`;
 
 function toUnit({ tenancies, viewings, applications, ...unit }: UnitRow, costs: PropertyRow["costs"]): EditUnit {
   const now = tenancies.find(({ moved_out_on }) => !moved_out_on);
   return {
     ...unit,
     tenant: now ? firstName(now.tenant?.name ?? "Someone") : null,
+    coming: Boolean(now && !now.signed_at),
     tenants: tenancies.length,
     costs: costs.filter(({ unit_id }) => unit_id === unit.id).length,
     applicants: applications.filter(({ status }) => status !== "declined").map(({ applicant }) => firstName(applicant?.name ?? "Someone")),

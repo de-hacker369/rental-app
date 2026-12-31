@@ -484,11 +484,11 @@ async function others(browser) {
   await joyce.context.close();
   const id = "c0000000-0000-4000-8000-0000000000f2";
   const clear = `set session_replication_role = replica; delete from payments where tenancy_id = '${id}'; delete from tenancies where id = '${id}'`;
-  sql(`${clear}; set session_replication_role = origin; insert into tenancies (id, unit_id, tenant_id, start_on, end_on, monthly_rent, months_per_payment)
-    select '${id}', 'b0000000-0000-4000-8000-000000000050', id, '2027-01-15', '2028-01-14', 500000, 3 from auth.users where email = 'zawadi@example.com'`);
+  sql(`${clear}; set session_replication_role = origin; insert into tenancies (id, unit_id, tenant_id, start_on, end_on, monthly_rent, months_per_payment, signed_at)
+    select '${id}', 'b0000000-0000-4000-8000-000000000050', id, '2027-01-15', '2028-01-14', 500000, 3, now() from auth.users where email = 'zawadi@example.com'`);
   try {
     const { context, page } = await open(browser, "zawadi");
-    has("no payments yet", await go(page, "/tenant"), ["No payments yet", "Your first payment is TZS 1,500,000", "before you move in on 15 January 2027", "Add a payment"]);
+    has("no payments yet", await go(page, "/tenant"), ["Before you move in", "Both of you signed the contract", "Pay TZS 1,500,000", "For the rent until 14 April 2027", "Move in on 15 January 2027", "Add a payment"]);
     await picture(page, "none");
     await context.close();
   } finally {

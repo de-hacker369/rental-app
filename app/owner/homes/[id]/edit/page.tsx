@@ -56,7 +56,7 @@ export default async function EditHome({ params, searchParams }: Props) {
           <h2 className="text-[19px] leading-[26px] font-semibold">{isRooms ? "Rooms" : "Rent and facts"}</h2>
           <div className="flex flex-col divide-y divide-line">
             {units.map((unit) => (
-              <Row key={unit.id} href={`${here}/rooms/${unit.id}`} title={unit.name} words={unitWords(unit.tenant, unit.monthly_rent)} />
+              <Row key={unit.id} href={`${here}/rooms/${unit.id}`} title={unit.name} words={unitWords(unit)} />
             ))}
           </div>
           {isRooms && units.length < 50 && (

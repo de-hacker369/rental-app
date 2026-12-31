@@ -1,7 +1,7 @@
 // What a contract says, and how the list of contracts is sorted. The contract itself is in Swahili.
 import { SOON } from "./coming-next";
 import { toDayNumber } from "./rent";
-import { count, firstName, fullDate, money } from "./words";
+import { count, fullDate, money } from "./words";
 
 /** One rule: the Swahili text, which counts, and the same in English. */
 export type Rule = [swahili: string, english: string];
@@ -88,7 +88,7 @@ export function endWords(end: string, today: string) {
   return days < 0 ? "This contract has ended" : days === 0 ? "Ends today" : `Ends in ${count(days, "day")}`;
 }
 
-type Sortable = Pick<Terms, "end"> & { signed: boolean; movedOutOn: string | null };
+type Sortable = Pick<Terms, "end"> & { signed: boolean; movedOutOn: string | null; cancelledOn: string | null };
 /** The owner's list. "soon" ends within 60 days, or has ended while the tenant still lives there. The first one to end is at the top. */
 export function sortContracts<T extends Sortable>(contracts: T[], today: string) {
   const first = (a: T, b: T) => a.end.localeCompare(b.end);
@@ -99,7 +99,7 @@ export function sortContracts<T extends Sortable>(contracts: T[], today: string)
     waiting: now.filter((one) => !one.signed).sort(first),
     soon: signed.filter(isSoon),
     signed: signed.filter((one) => !isSoon(one)),
-    old: contracts.filter(({ movedOutOn }) => movedOutOn).sort((a, b) => b.movedOutOn!.localeCompare(a.movedOutOn!)),
+    old: contracts.filter(({ movedOutOn }) => movedOutOn).sort((a, b) => (b.cancelledOn ?? b.movedOutOn!).localeCompare(a.cancelledOn ?? a.movedOutOn!)),
   };
 }
 
@@ -109,7 +109,3 @@ export function listWords(signed: number, waiting: number) {
   const waits = waiting === 1 ? "1 waits for a signature" : `${waiting} wait for a signature`;
   return [signed || !waiting ? `${signed} signed by both` : "", waiting ? waits : ""].filter(Boolean).join(", ");
 }
-
-/** Daudi has no contract in the app yet. */
-export const withoutContract = (names: string[]) =>
-  names.length === 1 ? `${firstName(names[0])} has no contract in the app yet. Signing here is coming soon.` : `${names.slice(0, -1).map(firstName).join(", ")} and ${firstName(names.at(-1)!)} have no contract in the app yet. Signing here is coming soon.`;

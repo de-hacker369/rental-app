@@ -1,20 +1,36 @@
+import type { ReactNode } from "react";
 import { ButtonLink } from "@/components/button";
 import { Card, PhotoTop } from "@/components/cards";
+import { ContractPage, Versions } from "@/components/contract";
 import { OtherHomes } from "@/components/other-homes";
 import { keepLastTwoTogether, PageTitle } from "@/components/page-title";
 import { heading, Hint, Rows, two } from "@/components/visit-pieces";
+import { getContracts, type Contract } from "@/lib/contracts";
 import { photoUrl } from "@/lib/photo-url";
 import type { MyApplication } from "@/lib/visits";
-import { count, fullDate, money } from "@/lib/words";
+import { count, firstName, fullDate, money } from "@/lib/words";
 
 /** What happened, in one true sentence. "Went to someone else" only when someone else has it now. */
-function answerWords({ status, cancelled, someoneElse, otherHome, moveIn, home }: MyApplication) {
-  if (cancelled) return `The owner cancelled your move-in to ${home.name}. You owe nothing.`;
+function answerWords({ status, cancelled, cancelledBy, someoneElse, otherHome, moveIn, home }: MyApplication) {
+  if (cancelled) return cancelledBy === "tenant" ? `You cancelled your move-in to ${home.name}. You owe nothing.` : `The owner cancelled your move-in to ${home.name}. You owe nothing.`;
   if (status === "waiting") return `The owner has not answered yet. Move-in day: ${fullDate(moveIn)}.`;
   if (status === "accepted") return "Accepted.";
   if (someoneElse) return `${home.name} went to someone else.`;
   if (otherHome) return "Closed, because you got another home.";
   return `The owner did not say yes for ${home.name}. Other homes are still free.`;
+}
+
+/** Who cancelled the contract, when and why. */
+export function Why({ contract, more }: { contract: Contract; more?: ReactNode }) {
+  const { cancelledBy, cancelledOn, reason, owner } = contract;
+  return (
+    <Card className="flex flex-col gap-3 pb-5">
+      <h2 className={heading}>Why</h2>
+      {reason && <p className="text-pretty text-[17px] leading-[23px] wrap-anywhere">{`${cancelledBy === "tenant" ? "You" : firstName(owner)}: "${reason}"`}</p>}
+      <p className="text-pretty text-[15px] leading-5 text-soft">Cancelled on {fullDate(cancelledOn!)}. You can still read and print this contract.</p>
+      {more}
+    </Card>
+  );
 }
 
 /** Shorter, one row for each. */
@@ -71,7 +87,7 @@ function Waiting({ name, application }: { name: string; application: MyApplicati
 }
 
 /** The first page of someone who has no home yet: the application that waits, or the last answer. */
-export function Applied({ name, applications }: { name: string; applications: MyApplication[] }) {
+export async function Applied({ name, applications }: { name: string; applications: MyApplication[] }) {
   const main = applications.find(({ status }) => status === "waiting") ?? applications[0];
   if (!main) {
     return (
@@ -90,9 +106,29 @@ export function Applied({ name, applications }: { name: string; applications: My
       </>
     );
   }
+  const title = <PageTitle title={main.cancelledBy === "tenant" ? `You cancelled, ${name}` : `Not this time, ${name}`}>{answerWords(main)}</PageTitle>;
+  // A cancelled contract stays on record. The owner did not sign the newest one? Then it cannot be read, and an older one never stands in its place.
+  const contracts = main.cancelled && main.tenancyId ? await getContracts(main.tenancyId) : [];
+  const contract = contracts.find(({ newest }) => newest);
+  if (contract) {
+    return (
+      <>
+        <div className="print:hidden">{title}</div>
+        <ContractPage contract={contract} path={`/tenant/contract/${contract.id}`} lead={<Why contract={contract} more={<ButtonLink href="/homes">See other homes</ButtonLink>} />} leadFirst />
+        {others}
+      </>
+    );
+  }
   return (
     <>
-      <PageTitle title={`Not this time, ${name}`}>{answerWords(main)}</PageTitle>
+      {title}
+      {main.cancelled && main.reason && (
+        <Card className="flex flex-col gap-2 pb-5">
+          <h2 className={heading}>Why</h2>
+          <p className="text-pretty text-[17px] leading-[23px] wrap-anywhere">{`${main.cancelledBy === "tenant" ? "You" : firstName(main.owner)}: "${main.reason}"`}</p>
+        </Card>
+      )}
+      <Versions title="Older versions" contracts={contracts} path="/tenant/contract" />
       {others}
       <OtherHomes />
     </>

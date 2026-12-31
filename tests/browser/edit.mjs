@@ -266,7 +266,7 @@ async function whatStays(page) {
   await picture(page, "edit-room-empty");
   // Someone moves in while the form is open.
   const stay = "c0000000-0000-4000-8000-0000000000f2";
-  sql(`insert into tenancies (id, unit_id, tenant_id, start_on, end_on, monthly_rent, months_per_payment) select '${stay}', '${unit(40)}', id, '2026-12-29', '2027-12-28', 500000, 3 from auth.users where email = 'zawadi@example.com'`);
+  sql(`insert into tenancies (id, unit_id, tenant_id, start_on, end_on, monthly_rent, months_per_payment, signed_at) select '${stay}', '${unit(40)}', id, '2026-12-29', '2027-12-28', 500000, 3, now() from auth.users where email = 'zawadi@example.com'`);
   try {
     await page.getByRole("button", { name: "Save the changes" }).click();
     await page.getByText("Someone lives here now, so the rent stays the same").waitFor();

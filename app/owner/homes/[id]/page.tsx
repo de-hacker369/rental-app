@@ -10,10 +10,11 @@ import { ListSwitch } from "@/components/list-switch";
 import { MonthLegend, MonthStrip } from "@/components/month-strip";
 import { keepLastTwoTogether } from "@/components/page-title";
 import { lateWords, owesWords, paidToWords, rentWords, roomsWords } from "@/lib/home-words";
-import { getHomes, type Home, type Tenant, type Unit } from "@/lib/homes";
+import { getHomes, type Coming, type Home, type Tenant, type Unit } from "@/lib/homes";
 import { isId } from "@/lib/payment";
 import { only } from "@/lib/person";
 import { nearLabel } from "@/lib/property";
+import { isEmpty, signWords } from "@/lib/signing";
 import { count, fullDate, money, shortDate, shortMonth, visitDate } from "@/lib/words";
 
 export const metadata: Metadata = { title: "Your home" };
@@ -44,6 +45,26 @@ function TenantCard({ tenant, unit }: { tenant: Tenant; unit: Unit }) {
       {!tenant.movedOut && <MonthStrip months={tenant.months.map(({ start, status }) => ({ name: shortMonth(start), status }))} />}
       <Link href={`/owner/tenants/${tenant.id}`} className="press flex min-h-11 w-fit items-center pt-1 text-[17px] font-semibold text-accent">
         See payments<span className="sr-only"> of {tenant.name}</span>
+      </Link>
+    </Card>
+  );
+}
+
+/** Accepted, but not signed by both. Not rented, not empty, and off the public list. */
+function ComingCard({ coming, unit }: { coming: Coming; unit: Unit }) {
+  return (
+    <Card className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-x-4">
+        <div>
+          <h2 className="text-[19px] leading-[26px] font-semibold">{coming.name}</h2>
+          <p className="text-[15px] leading-5 text-soft">{`${unit.name}, from ${shortDate(coming.start)}`}</p>
+        </div>
+        <p className="text-base leading-[26px] font-semibold">Waiting for a signature</p>
+      </div>
+      <p className="text-pretty text-[15px] leading-5 text-soft">{`${signWords(coming.state, coming.name)}. No rent is counted yet.`}</p>
+      <Link href={coming.href} className="press flex min-h-11 w-fit items-center pt-1 text-[17px] font-semibold text-accent">
+        {coming.state === "owner" ? "Read and sign" : "See the contract"}
+        <span className="sr-only">, {coming.name}</span>
       </Link>
     </Card>
   );
@@ -146,8 +167,8 @@ export default async function HomePage({ params, searchParams }: Props) {
   if (!home) notFound(); // the same answer for a home that does not exist and one of another owner
 
   const { units, photos } = home;
-  const empty = units.filter(({ tenant }) => !tenant);
-  const allEmpty = units.every(({ tenant }) => !tenant);
+  const empty = units.filter(isEmpty);
+  const allEmpty = units.length === empty.length;
   const title = allEmpty ? "Find the right tenant" : `Welcome to ${home.name}`;
   const words = units.length === 1 ? rentWords(home) : `${roomsWords(home)}, ${rentWords(home).replace("From", "from")}${units.length ? " a month" : ""}`;
 
@@ -177,7 +198,7 @@ export default async function HomePage({ params, searchParams }: Props) {
         </Card>
       )}
       <div className="grid items-start gap-4 *:min-w-0 sm:grid-cols-2">
-        {units.map((unit) => (unit.tenant ? <TenantCard key={unit.id} tenant={unit.tenant} unit={unit} /> : <EmptyCard key={unit.id} unit={unit} homeId={id} />))}
+        {units.map((unit) => (unit.tenant ? <TenantCard key={unit.id} tenant={unit.tenant} unit={unit} /> : unit.coming ? <ComingCard key={unit.id} coming={unit.coming} unit={unit} /> : <EmptyCard key={unit.id} unit={unit} homeId={id} />))}
         {empty.length > 0 && <InviteCard home={home.name} units={empty.map(({ id: unitId, name, rent }) => ({ id: unitId, name, rent }))} />}
         {units.flatMap((unit) => unit.past.map((tenant) => <TenantCard key={tenant.id} tenant={tenant} unit={unit} />))}
         <Facts home={home} />
@@ -194,7 +215,7 @@ export default async function HomePage({ params, searchParams }: Props) {
           </Card>
         )}
       </div>
-      {!allEmpty && (
+      {units.some(({ tenant }) => tenant) && (
         <div className="px-1">
           <MonthLegend />
         </div>
