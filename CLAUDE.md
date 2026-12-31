@@ -10,7 +10,7 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (login, Postgres, file 
 
 ## Folders
 
-- app/(public): the pages for guests. (menu) has the first page, where, homes, homes/[id] and account. Photos open without the menu. Later: viewing requests, apply, join by invite
+- app/(public): the pages for guests. (menu) has the first page, where, homes, homes/[id] and account. Photos open without the menu. homes/[id]/visit asks to visit, visit/[token] is the private link with apply, join/[token] is an invite
 - app/(login): log in, forgot password, new password
 - app/owner: the owner's screens
 - app/tenant: the tenant's screens
@@ -24,6 +24,7 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (login, Postgres, file 
 - docs/computer-design: Belmont's pictures of the computer pages and the new phone pages. Their figures are examples
 - docs/last-reply.md and docs/pictures: the last final reply and its pictures. At the end of every step, replace both and push them. Sample data only, no keys, passwords or email addresses, because this repository is public
 - docs/step-10: the 4 pictures of the Money page, approved by Belmont
+- docs/step-8: the pictures of visits and applications, approved by Belmont, with the fixes in PROJECT.md
 - public/brand: the logo and app icons from Figma. Never redraw or stretch them. Use components/logo.tsx, which shows the light or dark one
 - app/pieces: every shared piece on one page, only for the browser checks
 
@@ -138,6 +139,7 @@ Rules:
 - A database change must work with both the old and the new version of the app, because the online app is still the old one when the database changes. Add the new column first. Remove the old one only in a later update.
 - From now on, keep the words of new screens easy to translate into Swahili: whole sentences, each in one place, never glued together from small pieces.
 - Build each step on a separate branch. Merge it into main only after Belmont approves the step.
+- supabase/put-sample-data-back.sql may remove accounts, but only those made by applying for a sample home and with nothing that links them to another home. Never one of the 15 accounts that existed on 31 December 2026. It counts requests, applications and tenants on homes that are not sample homes, and changes nothing there.
 - Belmont has a property of their own on the real project, next to the sample data. Never delete, change or copy it, also not when the sample data is put back, and never write its name, details or photos in this repository. A sample property has an id that starts with a0000000-0000-4000-8000. supabase/seed.sql refuses to run where any other property exists. Never run it on the real project.
 - On the real project the log ins of Amina, Rehema, Baraka, Asha, Juma, Joseph and Salma are for Belmont's testers. Never change or remove their passwords or emails. Do every test on the practice copy.
 - There are two sample owners: Amina, and Joseph with only Temeke Rooms and his tenant Salma. They never see each other's homes, tenants or money. Guests see the free homes of both. A third owner, with Mikocheni Apartment, exists only on the practice copy, for the tests.
@@ -153,9 +155,13 @@ Rules:
 - Files need access rules too. Receipt photos go in a private storage bucket that only that tenant and owner can open. House photos can be public.
 - Limit how often a visitor can send a viewing request, an application or a log in attempt.
 - Check permissions on the server and in the database, not only by hiding buttons.
-- Keep keys in .env.local, or in Vercel's settings for the online preview, and never commit them or ask Belmont to paste a secret key in chat. Never use the Supabase secret key in browser code.
+- Keep keys in .env.local, or in Vercel's settings for the online preview, and never commit them or ask Belmont to paste a secret key in chat. Never use the Supabase secret key in browser code. It has three jobs, all on the server: counting log in tries (lib/login-limits.ts), saving a visit request with its limits, and making the account of someone who applies with an accepted visit or a working invite (both in lib/secret-jobs.ts). Give it no other job without Belmont's yes. Normal sign-up stays off.
 - Store money as whole shillings. Use DEMO_TODAY=2026-12-29 for the demo date.
 - Never delete a confirmed payment or edit a signed contract.
+- Dates follow the day of the app, also in the database: private.today() reads private.settings, which holds the same day as DEMO_TODAY. Never use now() for a day that the app shows. The end of an invite and the limits use real time.
+- An application is accepted only through accept_application in the database: tenancy, public list and the other applications together, all or nothing. Nobody can set "accepted" directly. Declining, answering a visit and cancelling a move-in also have their own function.
+- One person gets one home. One accepted visit or one invite makes at most one account and one application, and trying again after a stop halfway must work.
+- "Went to someone else" only when it is true. "Visit" and the date, never "Saw the house".
 - Keep these in the database, not only on the screen: a tenancy's rent, start date and months per payment never change; a sent payment's amount, date and reference never change; each payment record is corrected at most once, by the owner, with a reason.
 - Never delete a payment, contract or tenancy because an account, property or unit is deleted. Refuse the delete.
 - The role (owner or tenant) is set only by the server. Never trust a role sent by the person signing up.

@@ -77,155 +77,155 @@ They use our real buttons, colours and cards, with sample people. Tap a picture 
 
 **1. A home, with "Ask to visit"**<br>This page exists already. Only the card "Come and see it" is new.
 
-<img src="pictures/01-home-phone.jpg" width="260" alt="A home, with Ask to visit, on a phone">
+<img src="step-8/01-home-phone.jpg" width="260" alt="A home, with Ask to visit, on a phone">
 
-<img src="pictures/01-home-computer.jpg" alt="A home, with Ask to visit, on a computer">
+<img src="step-8/01-home-computer.jpg" alt="A home, with Ask to visit, on a computer">
 
 **2. Ask to visit**<br>The next 5 days are buttons. "Another day" opens a calendar. In this picture "Another day" is chosen.
 
-<img src="pictures/02-visit-phone.jpg" width="260" alt="Ask to visit, on a phone">
+<img src="step-8/02-visit-phone.jpg" width="260" alt="Ask to visit, on a phone">
 
-<img src="pictures/02-visit-computer.jpg" alt="Ask to visit, on a computer">
+<img src="step-8/02-visit-computer.jpg" alt="Ask to visit, on a computer">
 
 **3. Request sent**<br>This page is also the private link. Grace opens it again to see the answer.
 
-<img src="pictures/03-waiting-phone.jpg" width="260" alt="Request sent, on a phone">
+<img src="step-8/03-waiting-phone.jpg" width="260" alt="Request sent, on a phone">
 
-<img src="pictures/03-waiting-computer.jpg" alt="Request sent, on a computer">
+<img src="step-8/03-waiting-computer.jpg" alt="Request sent, on a computer">
 
 **4. Visit accepted**<br>Now Grace sees the exact location, the owner's phone number and "Apply for this home".
 
-<img src="pictures/04-accepted-phone.jpg" width="260" alt="Visit accepted, on a phone">
+<img src="step-8/04-accepted-phone.jpg" width="260" alt="Visit accepted, on a phone">
 
-<img src="pictures/04-accepted-computer.jpg" alt="Visit accepted, on a computer">
+<img src="step-8/04-accepted-computer.jpg" alt="Visit accepted, on a computer">
 
 **5. Visit declined**<br>Grace can choose another time. The link stays the same.
 
-<img src="pictures/05-declined-phone.jpg" width="260" alt="Visit declined, on a phone">
+<img src="step-8/05-declined-phone.jpg" width="260" alt="Visit declined, on a phone">
 
-<img src="pictures/05-declined-computer.jpg" alt="Visit declined, on a computer">
+<img src="step-8/05-declined-computer.jpg" alt="Visit declined, on a computer">
 
 **6. The list of homes remembers the visit**<br>Only on the phone that sent the request. See question 8.
 
-<img src="pictures/06-remember-phone.jpg" width="260" alt="The list of homes remembers the visit, on a phone">
+<img src="step-8/06-remember-phone.jpg" width="260" alt="The list of homes remembers the visit, on a phone">
 
-<img src="pictures/06-remember-computer.jpg" alt="The list of homes remembers the visit, on a computer">
+<img src="step-8/06-remember-computer.jpg" alt="The list of homes remembers the visit, on a computer">
 
 **7. Four short messages**<br>A home that is gone, a wrong link, a used invite and an invite that ended.
 
-<img src="pictures/07-messages-phone.jpg" width="100%" alt="Four short messages, on a phone">
+<img src="step-8/07-messages-phone.jpg" width="100%" alt="Four short messages, on a phone">
 
-<img src="pictures/07-messages-computer.jpg" alt="Four short messages, on a computer">
+<img src="step-8/07-messages-computer.jpg" alt="Four short messages, on a computer">
 
 ### For the person who applies
 
 **8. Apply**<br>For a visitor whose visit was accepted.
 
-<img src="pictures/08-apply-phone.jpg" width="260" alt="Apply, on a phone">
+<img src="step-8/08-apply-phone.jpg" width="260" alt="Apply, on a phone">
 
-<img src="pictures/08-apply-computer.jpg" alt="Apply, on a computer">
+<img src="step-8/08-apply-computer.jpg" alt="Apply, on a computer">
 
 **9. Invited by the owner**<br>The same form, opened from an invite link. No visit is needed.
 
-<img src="pictures/09-invite-phone.jpg" width="260" alt="Invited by the owner, on a phone">
+<img src="step-8/09-invite-phone.jpg" width="260" alt="Invited by the owner, on a phone">
 
-<img src="pictures/09-invite-computer.jpg" alt="Invited by the owner, on a computer">
+<img src="step-8/09-invite-computer.jpg" alt="Invited by the owner, on a computer">
 
 **10. Application sent**<br>This is what Daudi sees after logging in, until the owner answers.
 
-<img src="pictures/10-applied-phone.jpg" width="260" alt="Application sent, on a phone">
+<img src="step-8/10-applied-phone.jpg" width="260" alt="Application sent, on a phone">
 
-<img src="pictures/10-applied-computer.jpg" alt="Application sent, on a computer">
+<img src="step-8/10-applied-computer.jpg" alt="Application sent, on a computer">
 
 **11. Declined**<br>Kind words and other homes.
 
-<img src="pictures/11-notthistime-phone.jpg" width="260" alt="Declined, on a phone">
+<img src="step-8/11-notthistime-phone.jpg" width="260" alt="Declined, on a phone">
 
-<img src="pictures/11-notthistime-computer.jpg" alt="Declined, on a computer">
+<img src="step-8/11-notthistime-computer.jpg" alt="Declined, on a computer">
 
 **12. Accepted**<br>Daudi is now a tenant. This is the My rent page that you already have.
 
-<img src="pictures/12-myrent-phone.jpg" width="260" alt="Accepted, on a phone">
+<img src="step-8/12-myrent-phone.jpg" width="260" alt="Accepted, on a phone">
 
-<img src="pictures/12-myrent-computer.jpg" alt="Accepted, on a computer">
+<img src="step-8/12-myrent-computer.jpg" alt="Accepted, on a computer">
 
 ### For the owner
 
 **13. Home page**<br>Each person who is waiting can now be opened, and there is a link to all requests.
 
-<img src="pictures/13-dashboard-phone.jpg" width="260" alt="Home page, on a phone">
+<img src="step-8/13-dashboard-phone.jpg" width="260" alt="Home page, on a phone">
 
-<img src="pictures/13-dashboard-computer.jpg" alt="Home page, on a computer">
+<img src="step-8/13-dashboard-computer.jpg" alt="Home page, on a computer">
 
 **14. All requests**<br>New page. On a computer it is in the side menu.
 
-<img src="pictures/14-requests-phone.jpg" width="260" alt="All requests, on a phone">
+<img src="step-8/14-requests-phone.jpg" width="260" alt="All requests, on a phone">
 
-<img src="pictures/14-requests-computer.jpg" alt="All requests, on a computer">
+<img src="step-8/14-requests-computer.jpg" alt="All requests, on a computer">
 
 **15. A visit request**
 
-<img src="pictures/15-request-visit-phone.jpg" width="260" alt="A visit request, on a phone">
+<img src="step-8/15-request-visit-phone.jpg" width="260" alt="A visit request, on a phone">
 
-<img src="pictures/15-request-visit-computer.jpg" alt="A visit request, on a computer">
+<img src="step-8/15-request-visit-computer.jpg" alt="A visit request, on a computer">
 
 **16. Visit accepted**<br>WhatsApp opens with the message ready. The owner sends it.
 
-<img src="pictures/16-request-visit-done-phone.jpg" width="260" alt="Visit accepted, on a phone">
+<img src="step-8/16-request-visit-done-phone.jpg" width="260" alt="Visit accepted, on a phone">
 
-<img src="pictures/16-request-visit-done-computer.jpg" alt="Visit accepted, on a computer">
+<img src="step-8/16-request-visit-done-computer.jpg" alt="Visit accepted, on a computer">
 
 **17. An application**
 
-<img src="pictures/17-request-application-phone.jpg" width="260" alt="An application, on a phone">
+<img src="step-8/17-request-application-phone.jpg" width="260" alt="An application, on a phone">
 
-<img src="pictures/17-request-application-computer.jpg" alt="An application, on a computer">
+<img src="step-8/17-request-application-computer.jpg" alt="An application, on a computer">
 
 **18. "Are you sure?"**<br>It comes before accepting, because the rent and the start day cannot change afterwards.
 
-<img src="pictures/18-request-application-sure-phone.jpg" width="260" alt="Are you sure?, on a phone">
+<img src="step-8/18-request-application-sure-phone.jpg" width="260" alt="Are you sure?, on a phone">
 
-<img src="pictures/18-request-application-sure-computer.jpg" alt="Are you sure?, on a computer">
+<img src="step-8/18-request-application-sure-computer.jpg" alt="Are you sure?, on a computer">
 
 **19. Application accepted**<br>With "Cancel this move-in". See question 4.
 
-<img src="pictures/19-request-application-done-phone.jpg" width="260" alt="Application accepted, on a phone">
+<img src="step-8/19-request-application-done-phone.jpg" width="260" alt="Application accepted, on a phone">
 
-<img src="pictures/19-request-application-done-computer.jpg" alt="Application accepted, on a computer">
+<img src="step-8/19-request-application-done-computer.jpg" alt="Application accepted, on a computer">
 
 **20. An application for a room**<br>This one is for Joseph. See question 5.
 
-<img src="pictures/20-request-room-phone.jpg" width="260" alt="An application for a room, on a phone">
+<img src="step-8/20-request-room-phone.jpg" width="260" alt="An application for a room, on a phone">
 
-<img src="pictures/20-request-room-computer.jpg" alt="An application for a room, on a computer">
+<img src="step-8/20-request-room-computer.jpg" alt="An application for a room, on a computer">
 
 **21. An empty home**<br>With the requests for this home and "Make an invite link".
 
-<img src="pictures/21-empty-phone.jpg" width="260" alt="An empty home, on a phone">
+<img src="step-8/21-empty-phone.jpg" width="260" alt="An empty home, on a phone">
 
-<img src="pictures/21-empty-computer.jpg" alt="An empty home, on a computer">
+<img src="step-8/21-empty-computer.jpg" alt="An empty home, on a computer">
 
 **22. The invite link**<br>It is shown once.
 
-<img src="pictures/22-empty-invite-phone.jpg" width="260" alt="The invite link, on a phone">
+<img src="step-8/22-empty-invite-phone.jpg" width="260" alt="The invite link, on a phone">
 
-<img src="pictures/22-empty-invite-computer.jpg" alt="The invite link, on a computer">
+<img src="step-8/22-empty-invite-computer.jpg" alt="The invite link, on a computer">
 
 ### Dark theme
 
 Six examples.
 
-<img src="pictures/dark-waiting-phone.jpg" width="260" alt="waiting phone, dark">
+<img src="step-8/dark-waiting-phone.jpg" width="260" alt="waiting phone, dark">
 
-<img src="pictures/dark-accepted-phone.jpg" width="260" alt="accepted phone, dark">
+<img src="step-8/dark-accepted-phone.jpg" width="260" alt="accepted phone, dark">
 
-<img src="pictures/dark-requests-phone.jpg" width="260" alt="requests phone, dark">
+<img src="step-8/dark-requests-phone.jpg" width="260" alt="requests phone, dark">
 
-<img src="pictures/dark-request-application-phone.jpg" width="260" alt="request application phone, dark">
+<img src="step-8/dark-request-application-phone.jpg" width="260" alt="request application phone, dark">
 
-<img src="pictures/dark-accepted-computer.jpg" alt="accepted computer, dark">
+<img src="step-8/dark-accepted-computer.jpg" alt="accepted computer, dark">
 
-<img src="pictures/dark-requests-computer.jpg" alt="requests computer, dark">
+<img src="step-8/dark-requests-computer.jpg" alt="requests computer, dark">
 
 ## Small choices I made
 
