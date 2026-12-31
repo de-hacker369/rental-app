@@ -23,7 +23,8 @@ select 'unit', to_jsonb(r) - 'created_at' from room r order by id;
 select 'photo', to_jsonb(p) - 'id' from public.photos p join home h on h.id = p.property_id order by path;
 select 'stay', to_jsonb(s) - 'created_at' from stay s order by id;
 select 'payment', to_jsonb(p) - 'id' - 'created_at' - 'answered_at', case when p.status = 'waiting' then p.id::text else p.created_at || ' ' || p.answered_at end from public.payments p join stay s on s.id = p.tenancy_id order by p.reference;
-select 'contract', c.terms, g.signer_id, g.signed_at from public.contracts c join stay s on s.id = c.tenancy_id join public.signatures g on g.contract_id = c.id order by s.id, g.signer_id;
+select 'moved out', to_jsonb(m) from public.move_outs m join stay s on s.id = m.tenancy_id;
+select 'contract', c.terms, g.signer_id, g.signed_at from public.contracts c join stay s on s.id = c.tenancy_id join public.signatures g on g.contract_id = c.id order by s.id, c.version, g.signer_id;
 select 'visit', to_jsonb(v) - 'created_at' - 'link_hash' - 'answered_at' from public.viewings v join room r on r.id = v.unit_id order by v.id;
 select 'application', to_jsonb(a) - 'id' - 'created_at' from public.applications a join room r on r.id = a.unit_id;
 select 'cost', to_jsonb(c) - 'id' - 'created_at' from public.costs c join home h on h.id = c.property_id order by spent_on, note;
@@ -42,6 +43,7 @@ select * from public.costs where property_id in ('$own', 'a0000000-0000-4000-800
 select v.* from public.viewings v join public.units u on u.id = v.unit_id where property_id = '$own' order by id;
 select a.* from public.applications a join public.units u on u.id = a.unit_id where property_id = '$own' order by id;
 select t.* from public.tenancies t join public.units u on u.id = t.unit_id where property_id = '$own' order by id;
+select m.* from public.move_outs m join public.tenancies t on t.id = m.tenancy_id join public.units u on u.id = t.unit_id where property_id = '$own' order by id;
 select i.* from public.invites i join public.units u on u.id = i.unit_id where property_id = '$own' order by id;
 select c.*, s.* from public.contracts c join public.tenancies t on t.id = c.tenancy_id join public.units u on u.id = t.unit_id left join public.signatures s on s.contract_id = c.id where property_id = '$own' order by c.id;
 SQL
@@ -74,6 +76,8 @@ delete from costs where property_id = 'a0000000-0000-4000-8000-000000000001';
 insert into costs (property_id, type, amount, spent_on) values ('a0000000-0000-4000-8000-000000000001', 'tax', 9, '2026-12-03');
 update units set monthly_rent = 5, on_public_list = false where id = 'b0000000-0000-4000-8000-000000000083';
 insert into payments (tenancy_id, amount, method, reference, paid_on, recorded_by) select 'c0000000-0000-4000-8000-000000000012', 300000, 'M-Pesa', 'TESTER-2', '2026-12-29', id from auth.users where email = 'salma@example.com';
+-- Baraka was marked as moved out twice, once undone. One on the own home comes later, and must stay.
+insert into move_outs (tenancy_id, moved_out_on, reason, undone_at) values ('c0000000-0000-4000-8000-000000000004', '2026-12-28', 'Tester', private.app_time() + interval '1 minute'), ('c0000000-0000-4000-8000-000000000004', '2026-12-29', 'Tester', null);
 update profiles set name = 'Other name' where id = (select id from auth.users where email = 'joseph@example.com');
 update viewings set status = 'declined' where visitor_name = 'Grace (sample)';
 update applications set status = 'declined';
@@ -89,6 +93,7 @@ insert into tenancies (unit_id, tenant_id, start_on, end_on, monthly_rent, month
 insert into payments (tenancy_id, amount, method, paid_on, recorded_by) select id, 5, 'Cash', '2026-12-29', tenant_id from tenancies where tenant_id = $(person 2);
 -- 2 has two versions of the contract, the last one signed by both. 5 has one on the own home, signed by the owner.
 select private.write_contract(id) from tenancies where tenant_id in ($(person 2), $(person 5));
+insert into move_outs (tenancy_id, moved_out_on, reason, undone_at) select id, '2027-01-10', 'Own home', private.app_time() + interval '1 minute' from tenancies where tenant_id = $(person 5);
 insert into signatures (contract_id, signer_id) select c.id, p.owner_id from contracts c join tenancies t on t.id = c.tenancy_id join units u on u.id = t.unit_id join properties p on p.id = u.property_id where t.tenant_id in ($(person 2), $(person 5));
 update tenancies set monthly_rent = 440000, contract_version = 2 where tenant_id = $(person 2);
 select private.write_contract(id) from tenancies where tenant_id = $(person 2);
@@ -97,7 +102,7 @@ update profiles set name = 'New name' where id = (select id from auth.users wher
 update phone_numbers set phone = '0700 000 098' where person_id = (select id from auth.users where email = 'juma@example.com');
 SQL
 }
-clean() { run -c "alter table contracts disable trigger never_delete; alter table signatures disable trigger never_delete;
+clean() { run -c "alter table move_outs disable trigger never_delete; delete from move_outs; alter table move_outs enable trigger never_delete"; run -c "alter table contracts disable trigger never_delete; alter table signatures disable trigger never_delete;
   delete from signatures where contract_id in (select c.id from contracts c join tenancies t on t.id = c.tenancy_id where tenant_id in ($going, $staying)); delete from contracts where tenancy_id in (select id from tenancies where tenant_id in ($going, $staying));
   alter table contracts enable trigger never_delete; alter table signatures enable trigger never_delete"; run -c "alter table payments disable trigger never_delete; alter table tenancies disable trigger never_delete;
   delete from payments where recorded_by in ($going, $staying); delete from tenancies where tenant_id in ($going, $staying);
@@ -127,6 +132,7 @@ check "it counts 1 visit, 3 applications and 1 tenant on the own home" "3|1|3|1"
 check "the testers' homes are gone, and nothing else" "$(run -At -c "select count(*) from properties")" "9"
 check "the 7 shared log ins are still locked" "$(run -At -c "select count(*) from private.shared_log_ins join auth.users on id = person_id where email in ($seven)")" "7"
 check "both versions of the contract of the tester are gone, the one on the own home stays" "$(run -At -c "select count(*) filter (where tenant_id = $(person 5)) || ' ' || count(*) filter (where tenant_id = $(person 2)) from contracts c join tenancies t on t.id = c.tenancy_id")" "1 0"
+check "the moved out of the tester is gone, the one on the own home stays" "$(run -At -c "select string_agg(reason, ' ') from move_outs")" "Own home"
 check "a confirmed payment still cannot be deleted" "$(run -At -c "delete from payments where status = 'confirmed'" 2>&1 | grep -c ERROR)" "1"
 back >/dev/null; check "a second time gives the same" "$fresh$logins" "$(sample)$(others)"
 

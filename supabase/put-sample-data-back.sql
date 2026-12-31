@@ -38,6 +38,7 @@ declare
       (select string_agg(x::text, ',' order by x.id) from public.applications x join public.units u on u.id = x.unit_id where u.property_id = any($1)),
       (select string_agg(x::text, ',' order by x.id) from public.invites x join public.units u on u.id = x.unit_id where u.property_id = any($1)),
       (select string_agg(x::text, ',' order by x.id) from public.tenancies x join public.units u on u.id = x.unit_id where u.property_id = any($1)),
+      (select string_agg(x::text, ',' order by x.id) from public.move_outs x join public.tenancies t on t.id = x.tenancy_id join public.units u on u.id = t.unit_id where u.property_id = any($1)),
       (select string_agg(x::text, ',' order by x.id) from public.payments x join public.tenancies t on t.id = x.tenancy_id join public.units u on u.id = t.unit_id where u.property_id = any($1)),
       (select string_agg(x::text, ',' order by x.id) from public.contracts x join public.tenancies t on t.id = x.tenancy_id join public.units u on u.id = t.unit_id where u.property_id = any($1)),
       (select string_agg(x::text, ',' order by x::text) from public.signatures x join public.contracts c on c.id = x.contract_id join public.tenancies t on t.id = c.tenancy_id join public.units u on u.id = t.unit_id where u.property_id = any($1)),
@@ -47,7 +48,7 @@ begin
   -- Testers wait a moment, so nobody can save something in the middle.
   set local lock_timeout = '10s';
   perform private.one_line();
-  lock table public.properties, public.units, public.photos, public.property_locations, public.tenancies, public.payments, public.contracts,
+  lock table public.properties, public.units, public.photos, public.property_locations, public.tenancies, public.move_outs, public.payments, public.contracts,
     public.signatures, public.costs, public.viewings, public.applications, public.invites, private.account_places in access exclusive mode;
 
   -- A home with tenants cannot be deleted in the app, so the first sample home always shows who the owner is.
@@ -85,6 +86,7 @@ begin
 
   ---------------------------------------------------------------- take the old sample data away
   -- The app may never delete these, so the rule is off only inside this command.
+  alter table public.move_outs disable trigger never_delete;
   alter table public.signatures disable trigger never_delete;
   alter table public.contracts disable trigger never_delete;
   alter table public.payments disable trigger never_delete;
@@ -93,6 +95,7 @@ begin
   delete from public.signatures where contract_id in (select c.id from public.contracts c join public.tenancies t on t.id = c.tenancy_id join public.units u on u.id = t.unit_id where u.property_id = any(homes));
   delete from public.contracts where tenancy_id in (select t.id from public.tenancies t join public.units u on u.id = t.unit_id where u.property_id = any(homes));
   delete from public.payments where tenancy_id in (select t.id from public.tenancies t join public.units u on u.id = t.unit_id where u.property_id = any(homes));
+  delete from public.move_outs where tenancy_id in (select t.id from public.tenancies t join public.units u on u.id = t.unit_id where u.property_id = any(homes));
   delete from public.tenancies where unit_id in (select id from public.units where property_id = any(homes));
   delete from public.costs where property_id = any(homes);
   delete from public.applications where unit_id in (select id from public.units where property_id = any(homes));
@@ -102,6 +105,7 @@ begin
   delete from auth.users where id = any(leaving);
   delete from private.account_places made where property_id = any(homes) and not exists (select from auth.users a where a.id = made.account_id);
 
+  alter table public.move_outs enable trigger never_delete;
   alter table public.signatures enable trigger never_delete;
   alter table public.contracts enable trigger never_delete;
   alter table public.payments enable trigger never_delete;
@@ -177,7 +181,7 @@ begin
     ('09', 'zawadi', '32', '2025-02-01', '2026-07-31', 150000, 3, '2026-07-31', 'Moved closer to work'),
     ('10', 'musa', '33', '2025-01-01', '2026-09-30', 150000, 3, '2026-09-30', 'Contract ended'),
     ('11', 'joyce', '40', '2025-01-01', '2026-09-30', 500000, 3, '2026-09-30', 'Bought a house'),
-    ('12', 'salma', '81', '2026-10-01', '2027-09-30', 100000, 3, null, null)
+    ('12', 'salma', '81', '2025-12-29', '2026-12-28', 100000, 3, null, null)
   ) as v (n, tenant, unit, start_on, end_on, rent, months, moved_out_on, reason)
   join auth.users a on a.email = v.tenant || '@example.com';
 
@@ -191,10 +195,10 @@ begin
   join public.tenancies t on t.id = ('c0000000-0000-4000-8000-0000000000' || s.n)::uuid
   cross join lateral generate_series(0, s.paid_months - 1, t.months_per_payment) as month;
 
-  -- Salma paid twice, the second time early. So she has paid until 31 March 2027.
+  -- Salma paid four times, so the contract and the paid time both ended yesterday.
   insert into public.payments (tenancy_id, amount, method, reference, paid_on, status, recorded_by, created_at, answered_at)
   select t.id, 300000, 'M-Pesa', v.reference, v.day::date, 'confirmed', t.tenant_id, v.day::date, v.day::date
-  from (values ('SAMPLE-1201', '2026-10-01'), ('SAMPLE-1202', '2026-12-20')) as v (reference, day), public.tenancies t where t.id = 'c0000000-0000-4000-8000-000000000012';
+  from (values ('SAMPLE-1201', '2025-12-29'), ('SAMPLE-1202', '2026-03-29'), ('SAMPLE-1203', '2026-06-29'), ('SAMPLE-1204', '2026-09-29')) as v (reference, day), public.tenancies t where t.id = 'c0000000-0000-4000-8000-000000000012';
 
   -- Rehema's payment that is waiting for the owner.
   insert into public.payments (id, tenancy_id, amount, method, reference, paid_on, receipt_path, recorded_by)

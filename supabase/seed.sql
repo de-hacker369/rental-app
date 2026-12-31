@@ -12,7 +12,7 @@ begin
   end if;
 end $$;
 
-truncate public.costs, public.signatures, public.contracts, public.payments, public.tenancies, public.applications,
+truncate public.move_outs, public.costs, public.signatures, public.contracts, public.payments, public.tenancies, public.applications,
   public.viewings, public.invites, public.photos, public.units, public.property_locations, public.properties,
   public.phone_numbers, public.photo_folders, public.profiles;
 
@@ -119,7 +119,7 @@ insert into stays values
   ('09', 'zawadi', '32', '2025-02-01', '2026-07-31', 150000, 3, 18, '2026-07-31', 'Moved closer to work'),
   ('10', 'musa', '33', '2025-01-01', '2026-09-30', 150000, 3, 21, '2026-09-30', 'Contract ended'),
   ('11', 'joyce', '40', '2025-01-01', '2026-09-30', 500000, 3, 21, '2026-09-30', 'Bought a house'),
-  ('12', 'salma', '81', '2026-10-01', '2027-09-30', 100000, 3, 0, null, null);
+  ('12', 'salma', '81', '2025-12-29', '2026-12-28', 100000, 3, 0, null, null);
 
 insert into public.tenancies (id, unit_id, tenant_id, start_on, end_on, monthly_rent, months_per_payment, moved_out_on, move_out_reason)
 select ('c0000000-0000-4000-8000-0000000000' || n)::uuid, ('b0000000-0000-4000-8000-0000000000' || unit)::uuid, person.id,
@@ -135,10 +135,10 @@ select t.id, t.monthly_rent * t.months_per_payment, 'M-Pesa',
 from stays s join public.tenancies t on right(t.id::text, 2) = s.n
 cross join lateral generate_series(0, s.paid_months - 1, s.months) as month;
 
--- Salma paid twice, the second time before the first three months were over. So she has paid until 31 March 2027.
+-- Salma paid four times, so the contract and the paid time both ended yesterday, and Joseph's first page asks "Has Salma moved out?".
 insert into public.payments (tenancy_id, amount, method, reference, paid_on, status, recorded_by, created_at, answered_at)
 select t.id, 300000, 'M-Pesa', v.reference, v.day::date, 'confirmed', t.tenant_id, v.day::date, v.day::date
-from (values ('SAMPLE-1201', '2026-10-01'), ('SAMPLE-1202', '2026-12-20')) as v (reference, day), public.tenancies t where t.id = 'c0000000-0000-4000-8000-000000000012';
+from (values ('SAMPLE-1201', '2025-12-29'), ('SAMPLE-1202', '2026-03-29'), ('SAMPLE-1203', '2026-06-29'), ('SAMPLE-1204', '2026-09-29')) as v (reference, day), public.tenancies t where t.id = 'c0000000-0000-4000-8000-000000000012';
 
 -- Rehema's payment that is waiting for the owner.
 insert into public.payments (id, tenancy_id, amount, method, reference, paid_on, receipt_path, recorded_by)
