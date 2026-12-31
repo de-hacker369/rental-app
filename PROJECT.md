@@ -267,6 +267,7 @@ Part 2, sign first, then pay (approved by Belmont, with the pictures 08, 12, 33 
 - One tenancy keeps all versions of its contract, 1, 2 and so on. A change makes a new version. Only the newest one can be signed, and the old ones stay on record. The home is never free in between.
 - The owner can change the start day, the rent and the months per payment, only until the tenant signs. From the moment of the change, the old version cannot be signed. Until the owner signs the new one, the tenant sees "Amina is changing the contract" and no Sign button.
 - The tenant reads a version only after the owner signed it. After a change, the tenant sees what is different.
+- After a yes, every page shows the day and the rent of the newest contract, never those of the application as if they were agreed. If they are different, the page may say so.
 - Unsigned means not counted anywhere: no rent owed, not late, not on the Money page. The home is not rented, but it is not empty either: "5 of 8 rented, 2 empty, 1 waiting for a signature". It stays off the public list, and nobody else can be accepted for it.
 - Rent counts only after both have signed, from the start day in the contract.
 - If the start day has passed before both signed, nobody can sign that contract. The owner first makes a new one with a start day from today on.

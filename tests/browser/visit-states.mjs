@@ -109,6 +109,7 @@ export function signStates() {
   sign("rashid", 55);
   sign("salome", 56);
   as("salome", `select cancel_tenancy('${tenancy(56)}', 'My job moved to Dodoma', true)`);
+  change(57, "2027-01-20", 180000); // Ibrahim: the owner cancels a new one that nobody signed
   as("owner", `select cancel_tenancy('${tenancy(57)}', 'The roof needs work first', false)`);
 
   const request = (number) => `/owner/requests/applications/${id(number)}`;

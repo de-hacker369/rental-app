@@ -204,6 +204,7 @@ async function whole(browser) {
   has("tenant: cancelled", await text(tenant), ["You cancelled, Daudi", "You owe nothing.", "You: \"My job moved to Dodoma\"", "Cancelled on 29 December 2026. You can still read and print this contract.", "See other homes", "Mkataba umefutwa, 29 Desemba 2026"]);
   await look(tenant, "tenant: cancelled");
   has("owner: sees who and why", await go(owner, requestPage()), ["Daudi is not coming", "Daudi: \"My job moved to Dodoma\"", "Read the contract"], ["Now tell Daudi"]);
+  has("owner: the numbers of the newest contract, not of the application", await text(owner), ["20 January 2027", "TZS 480,000", "TZS 1,440,000", "The day and the rent are from the newest contract, not from the application."], ["15 January 2027", "TZS 1,500,000"]);
   await look(owner, "owner: cancelled by the tenant");
   await link(owner, "Read the contract").click();
   await owner.getByRole("heading", { name: "Daudi cancelled" }).waitFor();
@@ -241,6 +242,19 @@ async function early(browser) {
   await owner.waitForURL(/now=cancel/);
   has("owner cancels: tell Daudi", await text(owner), ["Daudi is not coming", "Cancelled. Tegeta House is free again. Now tell Daudi.", "Log in to read why.", "You: \"The roof needs work first\""]);
   has("tenant: reads why", await go(tenant, "/tenant"), ["Not this time, Daudi", "The owner cancelled your move-in to Tegeta House. You owe nothing.", "Amina: \"The roof needs work first\""], ["Mkataba"]);
+  freshData();
+
+  // Amina changed the contract and did not sign the new one. Then Daudi cancels: the old one never looks like the cancelled one.
+  accept();
+  sign("owner");
+  as("owner", `select change_contract('${newest()}', '2027-01-20', 480000, 3)`);
+  as("daudi", `select cancel_tenancy('${tenancyOf()}', 'It is too far from my work', false)`);
+  has("cancelled while Amina was changing it: no old contract in its place", await go(tenant, "/tenant"), ["You cancelled, Daudi", "It is too far from my work", "Older versions", "Contract 1, from 15 January 2027"], ["Mkataba"]);
+  await look(tenant, "tenant: cancelled while it changed");
+  await tenant.getByRole("link", { name: /Contract 1/ }).click();
+  await tenant.getByRole("heading", { name: "This is an old version" }).waitFor();
+  has("cancelled while Amina was changing it: the old one says that it was changed", await text(tenant), ["Mkataba huu umebadilishwa, hautumiki tena"], ["Mkataba umefutwa"]);
+  has("owner: the newest numbers here too", await go(owner, requestPage()), ["Daudi is not coming", "20 January 2027", "TZS 480,000"], ["15 January 2027", "TZS 1,500,000"]);
   freshData();
 
   // The start day passes, and only Amina signed.

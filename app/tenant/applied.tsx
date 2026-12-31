@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ButtonLink } from "@/components/button";
 import { Card, PhotoTop } from "@/components/cards";
-import { ContractPage } from "@/components/contract";
+import { ContractPage, Versions } from "@/components/contract";
 import { OtherHomes } from "@/components/other-homes";
 import { keepLastTwoTogether, PageTitle } from "@/components/page-title";
 import { heading, Hint, Rows, two } from "@/components/visit-pieces";
@@ -107,8 +107,9 @@ export async function Applied({ name, applications }: { name: string; applicatio
     );
   }
   const title = <PageTitle title={main.cancelledBy === "tenant" ? `You cancelled, ${name}` : `Not this time, ${name}`}>{answerWords(main)}</PageTitle>;
-  // A cancelled contract stays on record. Without the owner's signature there was nothing to read.
-  const contract = main.cancelled && main.tenancyId ? ((await getContracts(main.tenancyId))[0] ?? null) : null;
+  // A cancelled contract stays on record. The owner did not sign the newest one? Then it cannot be read, and an older one never stands in its place.
+  const contracts = main.cancelled && main.tenancyId ? await getContracts(main.tenancyId) : [];
+  const contract = contracts.find(({ newest }) => newest);
   if (contract) {
     return (
       <>
@@ -127,6 +128,7 @@ export async function Applied({ name, applications }: { name: string; applicatio
           <p className="text-pretty text-[17px] leading-[23px] wrap-anywhere">{`${main.cancelledBy === "tenant" ? "You" : firstName(main.owner)}: "${main.reason}"`}</p>
         </Card>
       )}
+      <Versions title="Older versions" contracts={contracts} path="/tenant/contract" />
       {others}
       <OtherHomes />
     </>

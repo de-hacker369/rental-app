@@ -168,7 +168,7 @@ The contract stays readable, with "cancelled" on top.
 
 ## 4. What will change in the real database
 
-A **database change** is one file that the database runs all at once, or not at all: [the file](https://github.com/de-hacker369/rental-app/blob/claude/gifted-johnson-g7rlin/supabase/migrations/20261231180000_sign_first.sql). It is the list of 15 that you saw, with three small additions, marked "added".
+A **database change** is one file that the database runs all at once, or not at all: [the file](https://github.com/de-hacker369/rental-app/blob/claude/gifted-johnson-g7rlin/supabase/migrations/20261231210123_sign_first.sql). It is the list of 15 that you saw, with three small additions, marked "added".
 
 **New**
 

@@ -44,25 +44,30 @@ export default async function Application({ params, searchParams }: Props) {
 
   const { application, rooms, phone } = found;
   const { status, unit, visit, tenancy, move_in_on: moveIn, people, monthly_rent: rent, months_per_payment: months } = application;
+  // After a yes the newest contract counts, not what the person applied for.
+  const last = tenancy ? { start: tenancy.start_on, rent: tenancy.monthly_rent, months: tenancy.months_per_payment } : { start: moveIn, rent, months };
+  const isOther = last.start !== moveIn || last.rent !== rent || last.months !== months;
   const name = firstName(application.applicant?.name ?? "Someone");
   const home = unit.property.name;
   const place = placeWords(home, tenancy?.unit?.name ?? unit.name);
   const details: RowList = [
     ...(phone ? [["Phone", phone] as [string, string]] : []),
     visit ? ["Visit", fullDate(visit.visit_on)] : ["Applied with", "Your invite link"],
-    ["Move-in day", fullDate(moveIn)],
+    ["Move-in day", fullDate(last.start)],
     ["People", String(people)],
-    ["Rent a month", `TZS ${money(rent)}`],
-    [`First payment, ${count(months, "month")}`, `TZS ${money(rent * months)}`],
+    ["Rent a month", `TZS ${money(last.rent)}`],
+    [`First payment, ${count(last.months, "month")}`, `TZS ${money(last.rent * last.months)}`],
   ];
+  // The price of the home itself. After the answer it can be different from the numbers next to it.
+  const price = status === "waiting" ? "Rent a month" : "Price now";
   const box = (
     <div className="max-sm:hidden">
       <HomeBox
         home={boxOf(unit)}
         rows={
           rooms.length > 1
-            ? [["Free rooms", String(rooms.length)], ["Rent a month", `${money(unit.monthly_rent)} each`]]
-            : [["Rent a month", `TZS ${money(unit.monthly_rent)}`]]
+            ? [["Free rooms", String(rooms.length)], [price, `${money(unit.monthly_rent)} each`]]
+            : [[price, `TZS ${money(unit.monthly_rent)}`]]
         }
       />
     </div>
@@ -139,6 +144,7 @@ export default async function Application({ params, searchParams }: Props) {
           )}
           <Card>
             <Rows rows={details} />
+            {isOther && <p className="border-t border-line pt-3 pb-1 text-pretty text-[15px] leading-5 text-soft">The day and the rent are from the newest contract, not from the application.</p>}
           </Card>
         </div>
         {box}

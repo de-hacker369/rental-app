@@ -31,8 +31,9 @@ const Numbered = ({ rules, side, className = "" }: { rules: Rule[]; side: 0 | 1;
 
 /** A paper that does not count any more says so itself, also when it is printed. */
 function stampOf({ cancelledOn, newest }: Contract) {
-  if (cancelledOn) return `Mkataba umefutwa, ${swahiliDate(cancelledOn)}`;
-  return newest ? null : "Mkataba huu umebadilishwa, hautumiki tena";
+  // An older version was changed before anything was cancelled.
+  if (!newest) return "Mkataba huu umebadilishwa, hautumiki tena";
+  return cancelledOn && `Mkataba umefutwa, ${swahiliDate(cancelledOn)}`;
 }
 
 /** The contract itself, in Swahili. It stays white in the dark theme, and it is the only thing on the printed page. */

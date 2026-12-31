@@ -20,6 +20,7 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (login, Postgres, file 
 - supabase/seed.sql: the fake data, for the practice copy
 - supabase/put-sample-data-back.sql: puts the sample data back on the real project after a tester. Only Belmont runs it
 - supabase/new-tester-passwords.sql: 7 new passwords for the testers and a log out on every phone. Only Belmont runs it
+- supabase/daudi-password.sql: a password for Daudi, who has none in the sample data, to test signing. Only Belmont runs it
 - supabase/change-amina-email.sql and supabase/remove-lock.sql: another email for Amina, and taking the lock off the testers' log ins. Only Belmont runs them
 - tests: rent calculation and permission tests
 - public/photos: sample house photos

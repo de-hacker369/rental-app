@@ -55,4 +55,20 @@ async function passwords() {
   }
 }
 
+/** supabase/daudi-password.sql: on the real project Daudi has no password at all, so here neither. */
+async function daudi() {
+  const others = "select md5(string_agg(x::text, ',' order by id)) from auth.users x where email <> 'daudi@example.com'";
+  const [old, before] = [sql("select encrypted_password from auth.users where email = 'daudi@example.com'"), sql(others)];
+  try {
+    sql("update auth.users set encrypted_password = null where email = 'daudi@example.com'");
+    const rows = sql(readFileSync("supabase/daudi-password.sql", "utf8")).split("\n").map((line) => line.split("|"));
+    ok("Daudi: the command shows one person", rows.length === 1 && rows[0][0] === "Daudi" && rows[0][1] === "daudi@example.com" && /^([a-z2-9]{4}-){2}[a-z2-9]{4}$/.test(rows[0][2]));
+    ok("Daudi: the password works", (await (await logIn("daudi@example.com", rows[0][2])).opens()) === 200);
+    ok("Daudi: no other log in changed", sql(others) === before);
+  } finally {
+    sql(`update auth.users set encrypted_password = '${old}' where email = 'daudi@example.com'`);
+  }
+}
+
 await run([passwords]);
+await run([daudi]);

@@ -58,7 +58,7 @@ describe("a new version", () => {
 });
 
 test("every answer of the database that somebody can lose has clear words for both sides", () => {
-  const sqlFile = readFileSync("supabase/migrations/20261231180000_sign_first.sql", "utf8");
+  const sqlFile = readFileSync("supabase/migrations/20261231210123_sign_first.sql", "utf8");
   for (const [name, what] of [["sign_contract", "sign"], ["change_contract", "change"], ["cancel_tenancy", "cancel"]]) {
     const body = sqlFile.split(`function public.${name}(`)[1].split("$$")[1];
     const answers = [...new Set([...body.matchAll(/return '(\w+)'/g)].map(([, answer]) => answer))].filter((answer) => !["done", "form", "same", "day"].includes(answer));
@@ -79,5 +79,5 @@ test("the 9 rules are the same in the database, the sample data and PROJECT.md",
     "Kodi ikichelewa, mwenye nyumba hawezi kumtaka mpangaji aondoke bila kumpa notisi ya maandishi ya siku 30.",
     "Hadi siku ya kuanza, kama hakuna kodi iliyolipwa, kila upande unaweza kufuta mkataba huu kwa kutoa sababu.",
   ];
-  for (const file of ["supabase/migrations/20261231180000_sign_first.sql", "supabase/seed.sql", "supabase/put-sample-data-back.sql", "PROJECT.md"]) for (const rule of rules) expect(read(file), file).toContain(rule);
+  for (const file of ["supabase/migrations/20261231210123_sign_first.sql", "supabase/seed.sql", "supabase/put-sample-data-back.sql", "PROJECT.md"]) for (const rule of rules) expect(read(file), file).toContain(rule);
 });

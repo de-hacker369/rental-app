@@ -57,7 +57,7 @@ function answeredWords(row: ApplicationRow) {
   const { tenancy } = row;
   if (tenancy?.cancelled_at) return tenancy.cancelled_by === "tenant" ? `${firstName(nameOf(row))} cancelled the move-in` : "You cancelled the move-in";
   if (tenancy && !tenancy.moved_out_on && !tenancy.signed_at) return `Accepted. ${signWords(signState(tenancy, today()), nameOf(row))}`;
-  if (row.status === "accepted") return `Accepted, from ${shortDate(row.move_in_on)}`;
+  if (row.status === "accepted") return `Accepted, from ${shortDate(tenancy?.start_on ?? row.move_in_on)}`;
   if (row.closed === "other home") return "Got another home";
   return "Application declined";
 }
