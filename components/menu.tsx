@@ -55,7 +55,7 @@ export function Menu({ look, items, active, activeAtBottom = active, top, end, k
   return (
     <nav
       aria-label="Main menu"
-      className={`fixed inset-x-4 bottom-4 z-10 mx-auto flex h-[66px] max-w-[480px] items-center justify-between gap-1 rounded-[22px] px-1.5 sm:max-w-[640px] ${style.nav} ${width}`}
+      className={`print:hidden fixed inset-x-4 bottom-4 z-10 mx-auto flex h-[66px] max-w-[480px] items-center justify-between gap-1 rounded-[22px] px-1.5 sm:max-w-[640px] ${style.nav} ${width}`}
     >
       {top && <div className={`hidden lg:block ${isSide ? "" : "mr-auto"}`}>{top}</div>}
       {items.map(({ label, icon, href, group, only, badge }) => {

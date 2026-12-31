@@ -79,7 +79,7 @@ export type TenancyView = {
 };
 
 /** The calendar day in Dar es Salaam. */
-const dayOf = (time: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Dar_es_Salaam", dateStyle: "short" }).format(new Date(time));
+export const dayOf = (time: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Dar_es_Salaam", dateStyle: "short" }).format(new Date(time));
 
 function toView(row: TenancyRow): TenancyView {
   const terms = { start: row.start_on, rent: row.monthly_rent, monthsPerPayment: row.months_per_payment, movedOutOn: row.moved_out_on ?? undefined };

@@ -4,7 +4,7 @@ import { toDayNumber } from "./rent";
 import { firstName, money, shortDate } from "./words";
 
 /** A contract ends "soon" when its last day is at most this many days away. */
-const SOON = 60;
+export const SOON = 60;
 
 /** "who" is the short version of "words", for a narrow card. */
 export type NextItem = { id: string; on: string; title: string; words: string; who: string; href: string };

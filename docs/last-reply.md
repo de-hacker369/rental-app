@@ -1,77 +1,116 @@
-# The shared log ins are locked, and the security step is merged
+# Step 9, part 1: reading contracts
 
-**Main address:** https://rental-app-neon-eta.vercel.app
+Part 1 is built and pushed. It is **not merged**, and your real database is **not changed**. Parts 2, 3 and 4 are not started.
 
-Your own property and all accounts are the same as before. Step 9 is not started.
+**The preview link:** https://rental-app-git-claude-gifted-johnson-g7rlin-noob-f6e0.vercel.app
 
-## 1. The lock
+Vercel asks for its own log in first. Use your Vercel account there, not Amina's.
 
-A tester can no longer change the password or email of Amina, Rehema, Baraka, Asha, Juma, Joseph or Salma. Not in the app, and not around it.
+## Before your phone test
 
-**Your real database**
-- I compared 29 things just before and just after: your own property, all accounts, every log in and all other data. **Everything is the same.**
-- There are 16 accounts now: the 15 first ones, and one that you made when you tested applying.
-- All 7 log ins are in the lock.
+Today the contracts in your real database hold only the facts (home, days, rent). The 9 rules are not saved there yet. They come with the new "Put sample data back" command.
 
-**Tried on the practice copy, with the lock on**
+1. Open [the new put-sample-data-back.sql](https://github.com/de-hacker369/rental-app/blob/claude/gifted-johnson-g7rlin/supabase/put-sample-data-back.sql) and copy all of it.
+2. In Supabase, open your saved query, replace the old text with the new one, and save it.
+3. Run it. As before, it also removes accounts that were made by applying for a sample home, if nothing links them to another home. It does not touch your own property.
 
-| What | Result |
-|---|---|
-| Normal log in with all 7 | Works |
-| Change the password or email of one of the 7, around the app | Refused |
-| Someone else changes their own password | Works |
-| Your password command | Works |
-| "Put sample data back" | Works, and the lock stays on |
-| Change Amina's email with the new command | Works |
-| Take the lock off with the new command | Works |
+If you skip this, the pages still work. You then see only the facts, and a line that says the rules were not saved.
 
-I have no passwords for the real project, so please log in once as Amina to be sure.
+The result has one new number, `contracts_on_other_homes`. It only counts.
 
-## 2. "Forgot password"
+## What you can do now
 
-Everyone sees one new line on this page. It is the same for every email, so it never tells who has an account.
+- **The owner** opens Contracts and sees all contracts. In "Signed by both", the contract that ends first is at the top. Juma's contract ends in 33 days, so it has its own card. Old contracts open with a tap.
+- **The tenant** opens Contract and sees how long it still runs, the rent and the main rule. "Read the whole contract" opens the full text. Someone who moved out can still read their old one.
+- **Both** read the same Swahili text, with your new words for rules 4 and 5 and the new rule 9. The English says "Only the Swahili text counts", also on a phone.
+- **Printing** gives one white A4 page, also when the app is dark.
 
-| Phone | Computer |
-|---|---|
-| <img src="pictures/35-forgot-phone.jpg" width="240" alt="Forgot password on a phone"> | <img src="pictures/35-forgot-computer.jpg" width="480" alt="Forgot password on a computer"> |
+## How to print, tap by tap
 
-Someone who opens the link of a locked log in and types a new password sees this:
+First open a contract and tap **Print or save as PDF**. A PDF is a file that looks the same on every phone and printer.
 
-| Phone | Phone, dark | Computer |
-|---|---|---|
-| <img src="pictures/37-shared-phone.jpg" width="220" alt="This password stays the same, on a phone"> | <img src="pictures/dark-37-shared-phone.jpg" width="220" alt="The same page in dark"> | <img src="pictures/37-shared-computer.jpg" width="440" alt="The same page on a computer"> |
+**iPhone, in Safari**
+1. Apple's print screen opens, with a small picture of the page.
+2. For paper: choose your printer, then tap **Print**.
+3. For a PDF: tap the **Share** button (a square with an arrow up) in the print screen, then **Save to Files**, then **Save**.
 
-Only Amina has a real email. The other 6 have a made-up one, so their link reaches nobody. That is why the line is already on the first page.
+**Android, in Chrome**
+1. The print screen opens. Tap the line at the top with the printer's name.
+2. For a PDF: choose **Save as PDF**, tap the round **PDF** button, then **Save**.
+3. For paper: choose your printer and tap the round **print** button.
 
-**This is also true for you:** you cannot use "Forgot password" for Amina now. If you lose the password, run your password command.
+**In the app opened from the home screen**
+1. Tap the same button. If the print screen opens, do the same as above.
+2. If nothing opens, a short help appears after about 1 second. Tap **Copy**, open Safari or Chrome, and paste the link.
+3. Log in there. You land on Homes (the owner) or My rent (a tenant). Open the contract again from the menu, and tap the same button.
 
-## 3. Your commands
+Why this help: developers report that on some versions of iOS 27, printing does nothing in an app on the home screen, and gives no message ([one report](https://github.com/kylehoehns/benchcard/issues/500), [another](https://github.com/computi71/bandregie/issues/435)). I found no word from Apple about it.
 
-For each one: open the link, copy everything, then in Supabase: SQL Editor > new query > paste > Run.
+**What I tested:** the printed page in a computer's Chromium browser, and the help on a pretend phone that does nothing. **What I could not test:** a real iPhone or Android phone, a real printer, and the app on a real home screen. The names of the buttons on your phone can be a little different. So please test this part yourself.
 
-**After each tester, in this order:**
-1. Put the sample data back: https://github.com/de-hacker369/rental-app/blob/main/supabase/put-sample-data-back.sql
-2. Make 7 new passwords: https://github.com/de-hacker369/rental-app/blob/main/supabase/new-tester-passwords.sql . They are shown only once. It also logs everyone out, you too. Wait 1 hour before the next tester.
+## Your phone test
 
-**Only when you need them. I did not run them:**
-- **Another email for Amina:** https://github.com/de-hacker369/rental-app/blob/main/supabase/change-amina-email.sql . Type the new email in the line that says TYPE THE NEW EMAIL HERE. Type it only in Supabase, not in the file on GitHub, because everyone can read that. The password stays the same.
-- **Take the lock off:** https://github.com/de-hacker369/rental-app/blob/main/supabase/remove-lock.sql . Do this when the testing is over. Make 7 new passwords first.
+1. Log in as Amina. Open **Contracts**. Juma has his own card. Under "Signed by both" you see Baraka, Rehema, Neema and Asha, in that order.
+2. Tap **6 old contracts**. The list opens, the newest first.
+3. Open Rehema's contract. Read rules 4, 5 and 9.
+4. Tap **Read it in English**. The last line is "Only the Swahili text counts."
+5. Tap **Print or save as PDF** and save it. Open the file: one white page, without the menu.
+6. Switch to dark in Account, and look at the contract again. The paper stays white.
+7. Log in as Rehema. Open **Contract**: "9 months left". Tap **Read the whole contract**. It is the same text.
+8. The home screen test: open the preview in your browser, add it to your home screen, open it from there, and print again. If Vercel's log in makes this too hard, skip it. You can then test it on the main address after the merge, before part 2.
 
-## 4. "Before real users" in HANDOFF.md
+Please tell me which phone you used, and what happened in steps 5 and 8.
 
-Added, and nothing of it is built:
-- the backup plan
-- both missing browser protections
-- the old password or an email code before a password change
-- a yes from both the old and the new email address
-- a warning email when a password or email changes
-- a second code at log in for owners
+## The pictures
 
-Supabase already has a setting or a ready-made part for the last four. The warning email needs our own email service first, and that is already on the list.
+These are the real pages, with sample data. On the left light, on the right dark.
 
-## 5. What I tested
+**The owner's list**
 
-- Every browser check, on phone, tablet and computer sizes, in light and dark: all pass. 124 of them are new, for the lock.
-- The normal tests (326), the database rules (408) and the "Put sample data back" test: all pass.
-- The main address after the merge: 9 pages on a phone and a computer size, no errors and no broken photos. The new line on "Forgot password" is there, and a made-up log in gives the normal message.
-- I cannot test on a real phone from here.
+![The list on a phone](pictures/01-list-phone.jpg)
+![The list on a computer, light](pictures/01-list-computer-light.jpg)
+![The list on a computer, dark](pictures/01-list-computer-dark.jpg)
+
+**One contract, for the owner**
+
+![A contract on a phone](pictures/02-contract-phone.jpg)
+![A contract on a computer, light](pictures/02-contract-computer-light.jpg)
+![A contract on a computer, dark](pictures/02-contract-computer-dark.jpg)
+
+**The tenant's page**
+
+![My contract on a phone](pictures/03-my-contract-phone.jpg)
+![My contract on a computer, light](pictures/03-my-contract-computer-light.jpg)
+![My contract on a computer, dark](pictures/03-my-contract-computer-dark.jpg)
+
+**The tenant reads it, with the English open**
+
+![Reading on a phone](pictures/04-read-phone.jpg)
+
+**The help when printing does nothing**
+
+![The help on a phone](pictures/05-help-phone.jpg)
+
+**Someone who moved out**
+
+![Moved out, on a phone](pictures/06-moved-out-phone.jpg)
+![Moved out, on a computer, light](pictures/06-moved-out-computer-light.jpg)
+![Moved out, on a computer, dark](pictures/06-moved-out-computer-dark.jpg)
+
+**The printed page**
+
+![The printed contract](pictures/07-printed.jpg)
+
+## Good to know
+
+- **Your answers** for all four parts are in PROJECT.md, "Contracts and moving out". "Make the contract" and "Accept a new tenant early" are in Later. The pictures of the plan are now in docs/step-9.
+- **Someone you accept in the app today** has no contract yet. Contracts says so, and signing comes in part 2.
+- **The tests:** every browser check passes on the practice copy, at 8 screen sizes, in light and dark. The tests for "Put sample data back", the database rules, visits and rent pass too. Another owner or tenant cannot open a contract that is not theirs.
+- **One old file is not used any more:** components/coming-soon.tsx, the old "Coming soon" page. I did not delete it, because your rules say to ask first. I suggest yes. Nothing on the screen changes.
+
+## What I need from you
+
+1. Did the phone test work, and may I merge part 1?
+2. May I delete components/coming-soon.tsx?
+
+After that I make the pictures you asked for before part 2: Daudi waiting for Amina to sign, the tenant's cancel page, and pictures 8 and 12 again. I start building part 2 only after your yes.

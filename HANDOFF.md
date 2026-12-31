@@ -1,6 +1,6 @@
 # Handoff
 
-Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved and on main.** The small security step and the lock on the testers' log ins are on main too, see "Security step". The next step is 9 (sign first, then pay). Do not start it before Belmont says so.
+Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved and on main.** The small security step and the lock on the testers' log ins are on main too, see "Security step". The plan of step 9 (contracts and moving out) is approved. **Part 1, reading contracts, is approved and on main.** Do not build part 2, and do not change the real database for it, before Belmont says yes.
 
 ## Done
 
@@ -101,9 +101,24 @@ Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design
 
 ## Next
 
-1. Step 9 (sign first, then pay), after Belmont says so. Then Swahili and English, 11, 12.
-2. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
-3. The first testers are Belmont's family. Before anyone outside the family gets the link, remind Belmont of the list "Before sharing outside the family" in PLAN.md.
+1. Step 9, in four parts. Belmont's answers are in PROJECT.md, "Contracts and moving out", with what to show before each part. The pictures are in docs/step-9, and the plan itself is docs/last-reply.md in commit "Plan step 9". Part 1 is merged. Part 2 waits for Belmont's yes to four pictures and the list of database changes, both in docs/last-reply.md on the branch claude/gifted-johnson-g7rlin. Ask again before each change in the real database.
+   - Found while planning: with today's rules a new tenancy counts rent from the move-in day, also when nobody has signed, and cancel_move_in stops after that day. Part 2 must change both (question 4).
+   - contracts.tenancy_id and tenancies.application_id are unique. A change of terms makes a new tenancy and a new contract in one action, so the second one needs a solution for the application.
+   - Owners can still write moved_out_on, move_out_reason and still_living_on directly. Part 3 must turn that into functions.
+   - On the real project all 6 active and all 6 moved out tenancies have one contract, signed by both (checked on 31 December 2026, after "Put sample data back"). Check it again before part 2 goes live.
+2. After step 9: Swahili and English, "Movement on the guest pages", 11, 12.
+3. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
+4. The first testers are Belmont's family. Before anyone outside the family gets the link, remind Belmont of the list "Before sharing outside the family" in PLAN.md.
+
+## Step 9, part 1 (reading contracts, on main)
+
+- Owner: owner/contracts (the list) and owner/contracts/[id]. Tenant: tenant/contract (how long it runs) and tenant/contract/[id]. Both sides see the same document, components/contract.tsx.
+- lib/contracts.ts reads them, lib/contract-words.ts writes the words and sorts the list (tests/contracts.test.ts). components/my-top.tsx is the photo at the top of My rent and Contract.
+- **The database rules did not change.** The names, the area and the 9 rules in both languages are now in contracts.terms, so far only in the sample data (seed.sql and put-sample-data-back.sql). A test compares both files with the table in PROJECT.md. The page never shows a text that was not saved with the contract: an older one shows its main facts and a line that says so.
+- On the real project the contracts get their text when Belmont runs the new put-sample-data-back.sql. Its result has one new number, contracts_on_other_homes.
+- Printing is window.print() with a print style in app/globals.css: one white A4 page, without menu or buttons. Checked as a PDF in Chromium, and by Belmont on an Android phone. Not yet on an iPhone. Developers report that on some versions of iOS 27 it does nothing in an app on the home screen, without an error. components/print-button.tsx notices that no print screen opened and shows a short help with a link to copy.
+- Someone accepted in the app now (step 8) has no contract until part 2. The list and the tenant's page say so.
+- tests/browser/contracts.mjs checks all of this.
 
 ## Security step (merged on 31 December 2026)
 
@@ -126,7 +141,7 @@ Asked for by Belmont on 31 December 2026, before the first tester. Only the page
 
 ## Step 8 (visits, applications and invites)
 
-Built on 31 December 2026 from the approved pictures (docs/step-8) and the decisions in PROJECT.md, "Visits and applications". The pictures of the real pages are in docs/pictures.
+Built on 31 December 2026 from the approved pictures (docs/step-8) and the decisions in PROJECT.md, "Visits and applications". The pictures of the real pages are in the Git history: docs/pictures in commit e4cf3e8.
 
 **The real database is changed** (31 December 2026, with Belmont's yes). The migration is supabase/migrations/20261231125602_visits_and_applications.sql, with the number that the real project gave it. Just before and just after, 21 comparisons were the same: Belmont's own property with its rooms, photos and map link, all 15 accounts, all log ins and every other table. All rules and functions are the same as on the practice copy. The app online (main) still works with it: the first page, areas, list, 3 home pages and the log in page were opened, and a wrong log in gave the normal message. A log in with a real password was not tried, because we never have the testers' passwords.
 

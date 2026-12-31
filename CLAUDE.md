@@ -27,6 +27,7 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (login, Postgres, file 
 - docs/last-reply.md and docs/pictures: the last final reply and its pictures. At the end of every step, replace both and push them. Sample data only, no keys, passwords or email addresses, because this repository is public
 - docs/step-10: the 4 pictures of the Money page, approved by Belmont
 - docs/step-8: the pictures of visits and applications, approved by Belmont, with the fixes in PROJECT.md
+- docs/step-9: the pictures of contracts and moving out, approved by Belmont, with the changes in PROJECT.md ("Contracts and moving out"). Picture 17 is not built
 - public/brand: the logo and app icons from Figma. Never redraw or stretch them. Use components/logo.tsx, which shows the light or dark one
 - app/pieces: every shared piece on one page, only for the browser checks
 
@@ -101,7 +102,7 @@ From step 4:
 
 ## Button animations
 
-Use only these five, the icons and loading below, the theme change and the log in button. Each one tells the user something.
+Use only these five, the icons and loading below, the theme change, the log in button and, once its step is built, the movement on the guest pages. Each one tells the user something, except that last group, which is only for a warm first look.
 
 - Press down: every main button moves down slightly when tapped.
 - Load to check: "Send to the owner", "Send request" and "Save property" show a spinner, then a tick. Show the tick only after the server says it saved. Block a second tap while it loads.
@@ -126,6 +127,18 @@ Log in button (step 4), only on log in, with CSS and View Transitions and no pac
 - If it fails, the ball turns back into the button, with our error shake and message.
 - With reduce motion on, the button says "Logging in" and the page opens at once. If the browser does not support it, the page opens normally.
 
+Movement on the guest pages (a step of its own in PLAN.md, after "Swahili and English" and before step 11. Do not build it before that, and show Belmont a preview first):
+
+- A house photo grows into the house page.
+- Cards appear softly while scrolling.
+- A card lifts and its photo zooms slightly under the mouse.
+- The big welcome photo moves a little slower than the page.
+- Only on the guest pages, on a computer. Never on the owner's or tenant's pages.
+- Short and soft: under half a second. Pages must not open slower.
+- No extra packages.
+- Nothing important is hidden behind the mouse.
+- No movement for people who use "reduce motion". Everyone else sees it.
+
 Page loading (from step 5): show soft grey shapes where the photos, cards and text will be. No full-screen spinner and no hourglass.
 
 Rules:
@@ -133,7 +146,7 @@ Rules:
 - Keep press down, copied, error shake, the eye and the pin under 300 ms. Use CSS, with no animation package.
 - When the phone is set to reduce motion, nothing moves. The words, icons, ticks and messages still change.
 - Keep the teal style. Write our own versions, do not copy code from the video that gave us the idea.
-- No hover-only effects, confetti, jelly or peel effects.
+- No hover-only effects, except the card on the guest pages above. No confetti, jelly or peel effects.
 
 ## Must follow
 
