@@ -225,6 +225,9 @@ Visits and applications (step 8, decided by Belmont on 31 December 2026, picture
 - Visits, move-in and cancelling follow the day of the app (29 December 2026 in the demo). The database keeps that day in private.settings. The 7 days of an invite and the limits count in real time.
 - Limits: one waiting request for each phone number and home, 5 a day for each phone number, 20 a day for each internet connection.
 - An owner who is logged in cannot ask to visit.
+- A tenant who is logged in asks to visit with the name and phone number of the account, and chooses only the day and the time. The server ignores any other name or number. An account without a phone number is asked only for that, and keeps it. The same holds for Apply and invite links.
+- "Not you? Log out" on these forms logs out and comes back to the same form. "Choose another time" keeps the name of the first request.
+- Belmont's own property stays on the public list. This is Belmont's final decision (31 December 2026): they know that people with the link can see it and ask to visit. Never ask to switch it off, and never remind Belmont about it.
 
 The Money page has one bar of profit for each month, on the phone and the computer, amber below zero. Tapping a month shows each home. The page of one home has its own bars. Numbers do not count up, and there is no animation package.
 

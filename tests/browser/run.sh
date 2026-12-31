@@ -32,6 +32,8 @@ delete from auth.sessions;
 update auth.users set encrypted_password = extensions.crypt(:'password', extensions.gen_salt('bf', 10));
 SQL
 curl -s -X DELETE http://127.0.0.1:24324/api/v1/messages >/dev/null
+# Pictures or a stopped run can leave their own requests behind, so every run starts with fresh sample data.
+node -e 'import("./tests/browser/tools.mjs").then(({ freshData }) => freshData())' "$out"
 
 for port in 3100 3101; do
   if curl -s -o /dev/null -m 2 "http://localhost:$port"; then echo "Port $port is in use. Stop the old server first."; exit 1; fi

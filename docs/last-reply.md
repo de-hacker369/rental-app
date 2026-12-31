@@ -1,71 +1,55 @@
-# The real database is ready for step 8. Now your phone test
+# The visit form now uses the tenant's own name
 
-The database change went well, and nothing of yours is different. Nothing is merged.
+The bug is fixed on the branch. Nothing is merged. The database did not change, and I did not touch your own property or the test accounts.
 
-## 1. Nothing of yours changed
-I compared everything just before and just after the change. All 21 comparisons were the same:
-- your own property, with its rooms, photos and map link
-- all 15 accounts, with their names and phone numbers
-- all 15 log ins, with their emails and passwords (I compared scrambled codes and never saw a password)
-- every other home, tenant, payment, contract, cost, visit and photo
-
-The new rules on the real project are exactly the same as the ones I tested on the practice copy.
-
-## 2. The migration file has the real number
-It is now `20261231125602_visits_and_applications.sql`, and it is pushed.
-
-## 3. The app online now still works
-I opened the main address in a real browser: the first page, the areas, the list, 3 home pages with photos, and the log in page. There were no errors. A made-up log in gave the normal message, "The email or the password is not right".
-
-**I could not test:** a real log in, because I do not have the passwords. Please log in once as Amina on the main address: https://rental-app-neon-eta.vercel.app/log-in
-
-## 4. Is the secret key set for previews?
-**I do not know.** I cannot see Vercel's settings from here. I also tried to open the preview, with your permission, but Vercel asks for its own log in first, so I could not check it there. There are two ways for you to know. Never send me the key.
-
-**The quick way:** log in as Amina on the preview link below. If you get in, the key is there, because without it nobody can log in. If you read "Log in is not working right now", the key is missing.
-
-**Where to look on your phone:**
-1. Open vercel.com in your browser and log in.
-2. Tap the project **rental-app**. Open its menu, then **Environment Variables**. (These are settings that the app reads on the server.)
-3. Find **SUPABASE_SECRET_KEY**. The word **Preview** or **All Environments** must be next to it.
-4. If Preview is missing: tap the three dots, then Edit, tick **Preview** and save. Then tell me. The preview must be made again before it sees the key, and I can do that with a push.
-
-## 5. Your phone test
 **The preview link:** https://rental-app-git-claude-gifted-johnson-g7rlin-noob-f6e0.vercel.app
 
-Use two tabs: a normal tab for the owner, and a private tab for the guest.
+## What was wrong
+The form "Ask to visit" was built for guests only. It never looked at who was logged in, so Peter could type any name.
 
-**Vercel will ask for a log in inside the private tab.** I checked: the preview is protected. This is Vercel's own page, not our app. A private tab does not know that you are logged in.
-1. Log in there with your own Vercel account. The preview then opens. Keep the private tab open until the test is finished, or you must log in again.
-2. If that does not work: open vercel.com in the normal tab, then the project, **Deployments**, and tap the newest one of this branch. Tap **Share**, choose **Anyone with the link** and copy the link. Open that link in the private tab. Your free plan allows one such link. Switch it back to "Only people with access" after the test.
+## How it works now
 
-The preview uses the real database, so please use only made-up names, numbers and emails, such as test1@example.com. Use only the two homes named here, and not your own property.
+| Who | What they see | What the owner gets |
+|---|---|---|
+| A tenant who is logged in | Their name and phone number. They choose only the day and the time | The name and number from the account |
+| A tenant without a phone number | The same, and one field for the phone number | That number. The account keeps it, so it is asked only once |
+| A guest without an account | The same form as before | What the guest typed |
+| "Choose another time" | Only the day and the time | The name of the first request, as before |
 
-1. **Ask.** Guest: open **Goba House**, tap "Ask to visit" and send it. You see "Request sent". Copy the private link.
-2. **Accept.** Owner: log in as Amina. Tap the request under "Waiting for you", then "Accept the visit". Tap "Tell ... on WhatsApp". WhatsApp opens with the message. You do not have to send it.
-3. **See the place.** Guest: open the private link again. You see the map button, Call and WhatsApp.
-4. **Apply.** Guest: tap "Apply for this home" and send it. You see "Application sent", and no "My home" or "Contract" in the menu.
-5. **Accept the application.** Owner: open the application and accept it. Goba House is gone from the public list.
-6. **Cancel.** Owner: tap "Cancel this move-in". The guest opens My rent again and reads that it was cancelled. Goba House is on the public list again.
-7. **Decline.** Guest: ask to visit **Kijitonyama Apartment**. Owner: decline it. The guest opens that private link and can choose another time.
-8. **Invite.** Owner: open Kijitonyama Apartment and tap "Make an invite link". Guest: log out, then open the link. You see "Amina invites you".
-9. **Remember.** Guest: open Homes. Your visit is on top. Tap "Remove from this phone".
-10. **Dark.** Switch to dark and look at two pages again.
+- **The server** (our program on the internet, not the phone) reads the name and number from the account. If someone sends another name straight to the server, it is ignored.
+- **"Not you? Log out"** logs out and opens the same form again, with empty fields. The chosen day and time stay.
+- A logged-in tenant has no tick box. They read "The owner sees your name and phone number", so they really choose only the day and the time.
 
-If something looks wrong, send me a screenshot and the number of the step.
+## The other forms
+- **Apply and invite links** already used the account's name. They now have "Not you? Log out" too. I also closed a small gap: another phone number sent straight to the server is ignored there as well.
+- **"You already have a home here"**, on an invite link, also has "Not you? Log out". Before, someone who borrowed a phone was stuck there.
+- **Logged out in another tab:** the form now says so and shows the empty fields.
 
-## 6. The demo day in HANDOFF.md
-It was only in PROJECT.md. I added it to "Before real users" in HANDOFF.md, with both places.
+## Pictures
 
-**I also found a mistake in our notes.** In the database, an empty demo day means the real day. In the app it does not: when DEMO_TODAY is empty, the app still says 29 December 2026.
+| | Phone | Computer |
+|---|---|---|
+| Ask to visit, logged in | <img src="pictures/29-ask-logged-in-phone.jpg" width="220"> | <img src="pictures/29-ask-logged-in-computer.jpg" width="420"> |
+| Ask to visit, no phone number yet | <img src="pictures/30-ask-no-phone-phone.jpg" width="220"> | <img src="pictures/30-ask-no-phone-computer.jpg" width="420"> |
+| Apply, logged in | <img src="pictures/31-apply-logged-in-phone.jpg" width="220"> | <img src="pictures/31-apply-logged-in-computer.jpg" width="420"> |
+| An invite, logged in | <img src="pictures/32-invite-logged-in-phone.jpg" width="220"> | <img src="pictures/32-invite-logged-in-computer.jpg" width="420"> |
+| An invite, for someone who has a home | <img src="pictures/33-invite-has-home-phone.jpg" width="220"> | <img src="pictures/33-invite-has-home-computer.jpg" width="420"> |
+| Dark | <img src="pictures/dark-ask-logged-in-phone.jpg" width="220"> | |
 
-**What I suggest:** change that one line in the app, with a test, later, just before real users. It is a small job and costs nothing. I do not do it now, because if DEMO_TODAY is not filled in at Vercel, the demo would jump to today's real date. It is written in HANDOFF.md, so nobody forgets it.
+## Your phone test, as Peter
+1. Log in as Peter. Open a free sample home where Peter has no request that waits. Tap "Ask to visit". You see Peter's name and phone number, and no name field.
+2. Send it. Log in as the owner in the other tab. The visit is from Peter.
+3. As Peter, open "Ask to visit" again and tap "Not you? Log out". The same form comes back, now empty, for a guest.
 
-## Two things for you
-1. **Now: replace your saved "Put sample data back" query.** The old one is for the old database. Copy the whole new text from here: https://github.com/de-hacker369/rental-app/blob/claude/gifted-johnson-g7rlin/supabase/put-sample-data-back.sql
-   Run it after your phone test. It also removes the test accounts that you made.
-2. **Before the merge: switch off "Show on the public list" for your own property.** If not, strangers can ask to visit it.
+## What I tested
+The full test run is still going. I write the result here when it is done.
+
+I could not open the preview myself, because Vercel asks for its own log in. I also did not test on a real phone.
+
+## Your decision about your own property
+It stays on the public list. Your decision is written in the notes, and the step to switch it off is gone everywhere. I also removed the older reminder in PLAN.md to take your property out of Amina's account.
+
+## One idea, not built
+Someone can still ask to visit as a guest and later apply with an account that has another name. That is allowed, for example when a sister asks for her brother. I suggest one small line for the owner on the application: "Asked to visit as Grace". It costs nothing and needs no database change. I recommend it later, not before this merge.
 
 After your test, tell me if I can merge.
-
-The pictures of all pages are still in [docs/pictures](pictures).

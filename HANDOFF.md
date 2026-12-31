@@ -95,13 +95,13 @@ Updated 31 December 2026. Steps 1 to 7, 10, "Edit property" and "Computer design
 ## Running the tests
 
 - npm test: the rent calculation, the payment form, profit and costs, the connection address, removing hidden photo data, the property form and the edit forms.
-- npm run test:browser: every browser check, in about 6 minutes. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, owner, payments, lost, money, edit, desk, tenant, theme, opening, timing, guests, free, visits, widths-visits). THEME=dark PARTS="payments" takes the payment pictures in dark. widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. The pages of step 8 are in widths-visits.mjs, with one request in every state (visit-states.mjs). Pictures and logs go in test-results.
+- npm run test:browser: every browser check, in about 6 minutes. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, owner, payments, lost, money, edit, desk, tenant, theme, opening, timing, guests, free, visits, own-name, widths-visits). THEME=dark PARTS="payments" takes the payment pictures in dark. widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. The pages of step 8 are in widths-visits.mjs, with one request in every state (visit-states.mjs). Pictures and logs go in test-results.
 - npm run test:visits: visits and applications in the database, with two taps, two phones and two owners at the same moment. npm run test:put-back: the "Put sample data back" command.
 - tests/rules.sql and tests/privacy.test.ts: the database rules, as described in step 3.
 
 ## Next
 
-1. Step 8: Belmont's phone test, then the merge. Read "Step 8" below. Then 9 (sign first, then pay), Swahili and English, 11, 12.
+1. Step 8: Belmont tests the last fix as Peter, then the merge. Read "Step 8" below. Then 9 (sign first, then pay), Swahili and English, 11, 12.
 2. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 3. The first testers are Belmont's family. Before anyone outside the family gets the link, remind Belmont of the list "Before sharing outside the family" in PLAN.md.
 
@@ -111,12 +111,19 @@ Built on 31 December 2026 from the approved pictures (docs/step-8) and the decis
 
 **The real database is changed** (31 December 2026, with Belmont's yes). The migration is supabase/migrations/20261231125602_visits_and_applications.sql, with the number that the real project gave it. Just before and just after, 21 comparisons were the same: Belmont's own property with its rooms, photos and map link, all 15 accounts, all log ins and every other table. All rules and functions are the same as on the practice copy. The app online (main) still works with it: the first page, areas, list, 3 home pages and the log in page were opened, and a wrong log in gave the normal message. A log in with a real password was not tried, because we never have the testers' passwords.
 
+**Phone test:** Belmont tested step 8 on a phone on the preview. Log in and applying worked there, so the secret key is set for previews. Everything worked, except one bug: someone who was logged in as a tenant could ask to visit under another name. It is fixed on the branch:
+- "Ask to visit" shows the name and phone number of the account. The server reads them there again (phoneOrAdd in lib/person.ts) and ignores what was sent. An account without a phone number is asked only for that, and keeps it.
+- components/your-account.tsx has "Not you? Log out". It logs out and opens the same page again, on Ask to visit, Apply, an invite link and "You already have a home here".
+- Apply and invites already used the name of the account. Now a phone number that is sent along is ignored too, when the account has one.
+- When Supabase does not say who is logged in, nothing is sent, so nobody can slip through with another name.
+- The database did not change. tests/browser/own-name.mjs tests it.
+
+**Decided:** Belmont's own property stays on the public list. This is Belmont's final decision (31 December 2026): they know that people with the link can see it and ask to visit. Never ask to switch it off, and never remind Belmont about it. It is not a condition for the merge.
+
 **What still has to happen, in this order:**
-1. Belmont tests on a phone with the list in docs/last-reply.md, on https://rental-app-git-claude-gifted-johnson-g7rlin-noob-f6e0.vercel.app
-2. The secret key must be in Vercel's settings for previews too. A log in on the preview proves it, because without the key nobody can log in there. We do not know yet if it is set: Claude cannot see the settings, and Vercel asks for its own log in before the preview opens.
-3. Belmont replaces the saved "Put sample data back" query with the new one, and runs it after the phone test.
-4. Belmont switches off "Show on the public list" for their own property, before the merge.
-5. After Belmont's yes: merge, look at the main address, then step 9.
+1. Belmont tests the fix as Peter, a test account on the real project. Leave the test accounts alone until then.
+2. After Belmont's yes: merge, look at the main address, then step 9.
+3. Belmont replaces the saved "Put sample data back" query with the new one, and runs it when the tests are finished. It removes the test accounts.
 
 **Where things are:**
 - The database does every answer in one function: ask_visit, answer_visit, reserve_account, send_application, accept_application, decline_application, cancel_move_in, make_invite. read_visit and read_invite open one link. Each gives back a short word, such as "done", "taken" or "late". lib/visits.ts has the types, the checks and all WhatsApp messages.
