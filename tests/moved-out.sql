@@ -98,7 +98,7 @@ begin
     (613, 'admin', 'update move_outs set undone_at = null', 'only be undone'),
     (614, 'admin', 'select private.paid_until({t04})', '2026-12-31'),
     -- 7. The kind answer for all three, also for a visit that was accepted for a later day
-    (701, 'visitor', 'select read_visit({ta})::text', '{"home": "Sinza Rooms", "name": "Later", "state": "staying"}'),
+    (701, 'visitor', 'select read_visit({ta})::text', '{"name": "Later", "place": "Sinza Rooms", "state": "staying"}'),
     (702, 'visitor', 'select read_visit({tb}) ->> ''state''', 'staying'),
     (703, 'visitor', 'select concat(read_visit({tc}) ->> ''applied'', '' '', read_visit({tc}) ->> ''contacts'')', 'declined '),
     (704, 'new1', 'select concat_ws('' '', my_applications() -> 0 ->> ''status'', my_applications() -> 0 ->> ''staying'', my_applications() -> 0 ->> ''someoneElse'')', 'declined true false'),

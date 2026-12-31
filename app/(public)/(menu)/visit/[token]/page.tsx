@@ -185,6 +185,8 @@ export default async function VisitPage({ params, searchParams }: Props) {
         <KeepRemembered token={token} visit={null} />
         {visit.state === "gone" ? (
           <PageTitle title="This home is no longer available">Look at the other homes that are free</PageTitle>
+        ) : visit.state === "staying" ? (
+          <PageTitle title={`The tenant is staying, ${firstName(visit.name)}`}>{`${visit.place} is not free after all. Look at the other homes that are free`}</PageTitle>
         ) : (
           <PageTitle title="This link does not work">Check that you copied the whole link</PageTitle>
         )}

@@ -33,13 +33,15 @@ type TenancyRow = {
   contract_version: number;
   cancelled_by: "owner" | "tenant" | null;
   application_id: string | null;
+  tenant_id: string;
   tenant: { name: string } | null;
-  units: { property_id: string; properties: { photos: { path: string; position: number }[] } | null } | null;
+  move_outs: { moved_out_on: string; marked_at: string; undone_at: string | null }[];
+  units: { id: string; property_id: string; properties: { photos: { path: string; position: number }[] } | null } | null;
   payments: PaymentRow[];
 };
 
-const columns = `id, home_name, unit_name, start_on, end_on, monthly_rent, months_per_payment, moved_out_on, move_out_reason, signed_at, contract_version, cancelled_by, application_id,
-  tenant:profiles (name), units (property_id, properties (photos (path, position))),
+const columns = `id, home_name, unit_name, start_on, end_on, monthly_rent, months_per_payment, moved_out_on, move_out_reason, signed_at, contract_version, cancelled_by, application_id, tenant_id,
+  tenant:profiles (name), move_outs (moved_out_on, marked_at, undone_at), units (id, property_id, properties (photos (path, position))),
   payments (id, amount, method, reference, paid_on, receipt_path, status, reason, corrects, created_at, answered_at)`;
 
 export type PaymentEntry = {
@@ -65,10 +67,12 @@ export type PaymentEntry = {
 };
 export type TenancyView = {
   id: string;
+  tenantId: string;
   name: string;
   homeName: string;
   unitName: string;
   homeId: string | null;
+  unitId: string | null;
   photo?: string;
   start: string;
   /** The last day in the contract. The rent goes on until the owner marks "Moved out". */
@@ -77,6 +81,10 @@ export type TenancyView = {
   monthsPerPayment: number;
   movedOutOn: string | null;
   moveOutReason: string | null;
+  /** The day the owner marked "Moved out". Undo counts from here. Null for someone who left before the app kept it. */
+  markedOn: string | null;
+  /** The last time that "Moved out" was undone. Both sides see it. */
+  undone: { markedOn: string; undoneOn: string } | null;
   /** The day the second one signed. Null: nothing counts yet, no rent and no payment. */
   signedOn: string | null;
   /** The number of the newest contract. */
@@ -113,14 +121,19 @@ function toView(row: TenancyRow): TenancyView {
     covers,
     paidUntil,
   }));
+  const marks = row.move_outs.sort((a, b) => b.marked_at.localeCompare(a.marked_at));
+  const open = marks.find(({ undone_at }) => !undone_at);
+  const undone = marks.find(({ undone_at }) => undone_at);
   const [photo] = (row.units?.properties?.photos ?? []).sort((a, b) => a.position - b.position);
 
   return {
     id: row.id,
+    tenantId: row.tenant_id,
     name: row.tenant?.name ?? "Tenant",
     homeName: row.home_name,
     unitName: row.unit_name,
     homeId: row.units?.property_id ?? null,
+    unitId: row.units?.id ?? null,
     photo: photo && photoUrl(photo.path),
     start: row.start_on,
     end: row.end_on,
@@ -128,6 +141,8 @@ function toView(row: TenancyRow): TenancyView {
     monthsPerPayment: row.months_per_payment,
     movedOutOn: row.moved_out_on,
     moveOutReason: row.move_out_reason,
+    markedOn: open ? dayOf(open.marked_at) : null,
+    undone: undone ? { markedOn: dayOf(undone.marked_at), undoneOn: dayOf(undone.undone_at!) } : null,
     signedOn: row.signed_at && dayOf(row.signed_at),
     version: row.contract_version,
     cancelledBy: row.cancelled_by,
@@ -171,4 +186,12 @@ export function findPayment(tenancies: TenancyView[], id: string) {
     if (entry) return { tenancy, entry };
   }
   return null;
+}
+
+/** After "Moved out". Undo: yes, or why not. The tenant who left also gets the name of the owner, and the phone number while undo is possible or rent is owed. */
+export async function getAfterMovingOut(id: string): Promise<{ undo: "yes" | "no" | "late" | "taken" | "has home"; owner?: string; phone?: string | null } | null> {
+  const supabase = await supabaseForVisitor();
+  const { data, error } = await supabase.rpc("after_moving_out", { p_tenancy: id });
+  if (error) throw new Error(`Could not read what comes after moving out (${error.code})`);
+  return data;
 }

@@ -5,11 +5,13 @@ import { Card } from "@/components/cards";
 import { ContractPage, Versions } from "@/components/contract";
 import { SignButton } from "@/components/contract-forms";
 import { PageTitle } from "@/components/page-title";
+import { UndoneNews } from "@/components/undone-news";
 import { heading } from "@/components/visit-pieces";
 import { getContract, getContracts } from "@/lib/contracts";
 import { isId } from "@/lib/payment";
 import { homePlace } from "@/lib/payment-words";
 import { only } from "@/lib/person";
+import { getTenancy } from "@/lib/tenancies";
 import { firstName, fullDate } from "@/lib/words";
 
 type Props = { params: Promise<{ id: string }> };
@@ -31,6 +33,7 @@ export default async function OwnerContract(props: Props) {
   if (!contract) notFound(); // the same answer for a contract that does not exist and one of another owner
   const { id, state, newest, cancelledOn, movedOutOn, applicationId, owner } = contract;
   const name = firstName(contract.tenant);
+  const undone = (await getTenancy(contract.tenancyId))?.undone;
   const versions = contract.version > 1 || !newest ? await getContracts(contract.tenancyId) : [];
   const current = versions.find((one) => one.newest);
   const open = newest && !cancelledOn && !movedOutOn && state !== "signed";
@@ -84,7 +87,17 @@ export default async function OwnerContract(props: Props) {
       <div className="print:hidden">
         <PageTitle title={`${name}'s contract`}>{open && state === "owner" ? `Read it, then sign. ${name} signs after you` : homePlace(contract)}</PageTitle>
       </div>
+      {undone && (
+        <div className="print:hidden">
+          <UndoneNews undone={undone} tenant={name} />
+        </div>
+      )}
       <ContractPage contract={contract} path={`/owner/contracts/${id}`} lead={lead} leadFirst={!newest || cancelledOn !== null || state === "late"}>
+        {movedOutOn && !cancelledOn && (
+          <ButtonLink look="second" href={`/owner/tenants/${contract.tenancyId}`}>
+            See all payments
+          </ButtonLink>
+        )}
         {newest && versions.length > 1 && <Versions title="Older versions" contracts={versions.filter((one) => !one.newest)} path="/owner/contracts" />}
       </ContractPage>
     </>

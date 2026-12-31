@@ -41,3 +41,8 @@ export function receiptText(entry: PaymentEntry, tenancy: TenancyView, today: st
     .filter(Boolean)
     .join("\n");
 }
+
+/** Room 2, or Tegeta House. For short sentences. */
+export const roomWords = ({ homeName, unitName }: Pick<TenancyView, "homeName" | "unitName">) => (/^Whole /.test(unitName) ? homeName : unitName);
+/** Room 2 in Sinza Rooms. For messages to the tenant. */
+export const rentPlace = ({ homeName, unitName }: Pick<TenancyView, "homeName" | "unitName">) => (/^Whole /.test(unitName) ? homeName : `${unitName} in ${homeName}`);

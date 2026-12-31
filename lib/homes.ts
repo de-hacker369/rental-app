@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { askIfMovedOut } from "./moved-out";
 import { photoUrl } from "./photo-url";
 import type { NearThing } from "./property";
 import { calendarMonths, collectedIn, rentDetails, rentGroup, type Payment, type RentDetails, type RentGroup } from "./rent";
@@ -24,6 +25,7 @@ type TenancyRow = SignRow & {
   monthly_rent: number;
   months_per_payment: number;
   moved_out_on: string | null;
+  still_living_on: string | null;
   tenant: { name: string } | null;
   payments: PaymentRow[];
 };
@@ -60,7 +62,7 @@ type PropertyRow = {
 const columns = `id, name, type, created_at, area, water, electricity_meter, security, near,
   property_locations (google_maps_link), photos (path, position),
   units (id, name, bedrooms, bathrooms, parking, monthly_rent, months_per_payment, free_from, on_public_list, created_at,
-    tenancies (id, application_id, signed_at, contract_version, contracts (version, signatures (signer_id)), start_on, end_on, monthly_rent, months_per_payment, moved_out_on, tenant:profiles (name),
+    tenancies (id, application_id, signed_at, contract_version, contracts (version, signatures (signer_id)), start_on, end_on, monthly_rent, months_per_payment, moved_out_on, still_living_on, tenant:profiles (name),
       payments (id, amount, method, reference, paid_on, receipt_path, status, corrects)),
     viewings (id, visitor_name, visit_on, status),
     applications (id, move_in_on, status, applicant:profiles (name)))`;
@@ -75,6 +77,8 @@ export type Tenant = {
   contractEnds: string;
   /** The payment to check first. */
   waitingId: string | null;
+  /** The contract and the paid time have both ended, so the dashboard asks if this person moved out. */
+  askIfMovedOut: boolean;
   /** This calendar month and the five after it. */
   calendar: ReturnType<typeof calendarMonths>;
 } & RentDetails;
@@ -118,6 +122,7 @@ function toTenant(row: TenancyRow, now: string): Tenant {
     group: rentGroup(details),
     contractEnds: row.end_on,
     waitingId: waiting[0]?.id ?? null,
+    askIfMovedOut: !row.moved_out_on && askIfMovedOut({ signed: row.signed_at !== null, end: row.end_on, paidUntil: details.paidUntil, waiting: waiting.length > 0, stillLivingOn: row.still_living_on }, now),
     calendar: calendarMonths(terms, payments, now, 6),
     ...details,
   };

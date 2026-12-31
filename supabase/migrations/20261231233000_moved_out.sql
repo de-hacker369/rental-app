@@ -256,7 +256,7 @@ begin
   select status into applied from public.applications where viewing_id = v.id;
   is_open := exists (select from private.empty_rooms(v.unit_id));
   if applied is null and not is_open and v.closed = 'staying' then
-    return jsonb_build_object('state', 'staying', 'name', v.visitor_name, 'home',
+    return jsonb_build_object('state', 'staying', 'name', v.visitor_name, 'place',
       (select p.name from public.units u join public.properties p on p.id = u.property_id where u.id = v.unit_id));
   end if;
   if applied is null and (not is_open or (v.status = 'declined' and not exists (

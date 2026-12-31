@@ -11,11 +11,12 @@ import type { MyApplication } from "@/lib/visits";
 import { count, firstName, fullDate, money } from "@/lib/words";
 
 /** What happened, in one true sentence. "Went to someone else" only when someone else has it now. */
-function answerWords({ status, cancelled, cancelledBy, someoneElse, otherHome, moveIn, home }: MyApplication) {
+function answerWords({ status, cancelled, cancelledBy, someoneElse, otherHome, staying, moveIn, home }: MyApplication) {
   if (cancelled) return cancelledBy === "tenant" ? `You cancelled your move-in to ${home.name}. You owe nothing.` : `The owner cancelled your move-in to ${home.name}. You owe nothing.`;
   if (status === "waiting") return `The owner has not answered yet. Move-in day: ${fullDate(moveIn)}.`;
   if (status === "accepted") return "Accepted.";
   if (someoneElse) return `${home.name} went to someone else.`;
+  if (staying) return `The tenant of ${home.name} is staying after all, so it is not free.`;
   if (otherHome) return "Closed, because you got another home.";
   return `The owner did not say yes for ${home.name}. Other homes are still free.`;
 }
