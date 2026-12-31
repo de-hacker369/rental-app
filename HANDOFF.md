@@ -1,6 +1,6 @@
 # Handoff
 
-Updated 31 December 2026. Steps 1 to 7, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is built and tested on the branch claude/gifted-johnson-g7rlin and waits for Belmont.** It is not merged, and the real database is not changed. Read "Step 8 (visits, applications and invites)" below first.
+Updated 31 December 2026. Steps 1 to 7, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved, and it is on the branch claude/gifted-johnson-g7rlin. The real database is ready for it. It waits for Belmont's phone test and yes before the merge.** Read "Step 8 (visits, applications and invites)" below first.
 
 ## Done
 
@@ -101,7 +101,7 @@ Updated 31 December 2026. Steps 1 to 7, 10, "Edit property" and "Computer design
 
 ## Next
 
-1. Step 8: get Belmont's yes for the real database, then the phone test, then the merge. Read "Step 8" below. Then 9 (sign first, then pay), Swahili and English, 11, 12.
+1. Step 8: Belmont's phone test, then the merge. Read "Step 8" below. Then 9 (sign first, then pay), Swahili and English, 11, 12.
 2. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 3. The first testers are Belmont's family. Before anyone outside the family gets the link, remind Belmont of the list "Before sharing outside the family" in PLAN.md.
 
@@ -109,12 +109,14 @@ Updated 31 December 2026. Steps 1 to 7, 10, "Edit property" and "Computer design
 
 Built on 31 December 2026 from the approved pictures (docs/step-8) and the decisions in PROJECT.md, "Visits and applications". The pictures of the real pages are in docs/pictures.
 
+**The real database is changed** (31 December 2026, with Belmont's yes). The migration is supabase/migrations/20261231125602_visits_and_applications.sql, with the number that the real project gave it. Just before and just after, 21 comparisons were the same: Belmont's own property with its rooms, photos and map link, all 15 accounts, all log ins and every other table. All rules and functions are the same as on the practice copy. The app online (main) still works with it: the first page, areas, list, 3 home pages and the log in page were opened, and a wrong log in gave the normal message. A log in with a real password was not tried, because we never have the testers' passwords.
+
 **What still has to happen, in this order:**
-1. Belmont says yes to changing the real database. Without it, asking to visit, private links, invites, /owner/requests and applying do not work on the preview. Every page that existed before does work.
-2. Apply supabase/migrations/20261231120000_visits_and_applications.sql to the real project with apply_migration, then give the file the number that the real project gave it. Take a fingerprint of everything else before and after, as in step 7. The version of the app that is online now was tested with the new database and still works.
-3. The secret key must also be in Vercel's settings for previews. It already counts log in tries there, so it should be. Check that sending a request works on the preview.
-4. Belmont switches off "Show on the public list" for their own property, replaces the saved "Put sample data back" query, and tests on a phone with the list in docs/last-reply.md.
-5. After the yes: merge, look at the main address, then step 9.
+1. Belmont tests on a phone with the list in docs/last-reply.md, on https://rental-app-git-claude-gifted-johnson-g7rlin-noob-f6e0.vercel.app
+2. The secret key must be in Vercel's settings for previews too. A log in on the preview proves it, because without the key nobody can log in there.
+3. Belmont replaces the saved "Put sample data back" query with the new one, and runs it after the phone test.
+4. Belmont switches off "Show on the public list" for their own property, before the merge.
+5. After Belmont's yes: merge, look at the main address, then step 9.
 
 **Where things are:**
 - The database does every answer in one function: ask_visit, answer_visit, reserve_account, send_application, accept_application, decline_application, cancel_move_in, make_invite. read_visit and read_invite open one link. Each gives back a short word, such as "done", "taken" or "late". lib/visits.ts has the types, the checks and all WhatsApp messages.
@@ -140,6 +142,9 @@ Built on 31 December 2026 from the approved pictures (docs/step-8) and the decis
 
 ## Before real users
 
+- Turn off the demo day in both places, at the same moment. If only one is done, the app and the database use different days:
+  - The app: empty DEMO_TODAY in Vercel's settings. **That alone is not enough today:** lib/today.ts still says 29 December 2026 when it is empty. First change lib/today.ts so that empty means the real day in Dar es Salaam, with a test, then empty it and deploy again.
+  - The database: empty app_day in the table private.settings (`update private.settings set app_day = null`, in a new migration). There, empty already means the real day in Dar es Salaam.
 - Choose an email service, because Supabase's free one only reaches Belmont. Figures checked on 29 December 2026, check them again before choosing:
   - Resend: free for 3,000 emails a month and 100 a day. It needs our own domain (a web address we own) before it can write to other people.
   - Brevo: free for 300 emails a day, with a "Sent with Brevo" mark. Our own domain is recommended.
@@ -162,7 +167,7 @@ Built on 31 December 2026 from the approved pictures (docs/step-8) and the decis
 - Supabase's free email service only sends to members of the Supabase team (Belmont's own email), only a few an hour, and does not let us change the wording of the emails.
 - Counting wrong passwords inside Supabase needs a paid plan, so the app counts them itself. Someone who guesses on purpose can lock another person out for up to an hour. The reset link still works then.
 - Step 9: the database does not allow "Moved out" to be undone yet, and an owner can still write contract terms that differ from the tenancy. Both rules need a migration.
-- Supabase's security check gives one warning: leaked password protection is off. It needs the paid plan. We ask for at least 10 characters instead. It also notes that private.login_tries has no rules. That is on purpose: nobody may read it.
+- Supabase's security check also warns about 10 functions of step 8 that people can call (2 of them without a log in: read_visit and read_invite). That is on purpose: each one checks who is asking or the secret code first. It gives one other warning: leaked password protection is off. It needs the paid plan. We ask for at least 10 characters instead. It also notes that private.login_tries has no rules. That is on purpose: nobody may read it.
 - Preview links on Vercel ask for a Vercel log in by default, so for now only Belmont can open them. A reset link opened inside Gmail meets that page first and may lose its tokens. Turn the Vercel log in off for previews while testing, or test on the main address.
 - An owner who skips our app and sends a photo straight to Supabase's storage with their own log in can still store hidden data in their own photo. Our app never does this.
 - Two phones that edit the same home at the same time: the last one that saves wins.

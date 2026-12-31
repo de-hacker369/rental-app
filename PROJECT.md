@@ -408,7 +408,7 @@ The free Supabase plan pauses a project after a week without use and has no auto
 ## Before real users
 
 - When someone makes an account: a tick to agree to our terms and privacy rules. The lawyer checks the text (added 31 December 2026).
-- Turn off the demo day in both places: DEMO_TODAY in Vercel's settings and app_day in private.settings.
+- Turn off the demo day in both places: DEMO_TODAY in Vercel's settings and app_day in private.settings. The app also needs one small change first, see HANDOFF.md: an empty DEMO_TODAY still means 29 December 2026.
 - Choose an email service for password emails, add an "are you human" check, and send each visitor's real connection address to Supabase. HANDOFF.md has the details and costs.
 - Register with the Personal Data Protection Commission. A 2024 guide lists TZS 100,000 for small organisations.
 - Check the rules on storing tenants' data outside Tanzania.

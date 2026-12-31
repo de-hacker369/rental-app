@@ -2,6 +2,7 @@
 
 Short notes on what went wrong and how it was fixed. Newest first.
 
+- 31 December 2026: our notes said that emptying the demo day gives the real day. That is true in the database, but the app falls back to 29 December 2026. Read the code before writing down how to switch something off.
 - 31 December 2026: one browser check moved the day of the app while another check was sending a request, so that request was refused. A check that changes something for everyone now runs alone, after the others.
 - 31 December 2026: "Your private link" pages first said "Dar es Salaam, Dar es Salaam", because the database gives the whole area and the list for guests gives the short one. The checks only looked for the first words. Looking at a picture of every state found it.
 - 31 December 2026: a title broke in the middle of "move-in". Words with a hyphen can break there, so keep them out of big titles.
