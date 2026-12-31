@@ -1,6 +1,6 @@
 # Handoff
 
-Updated 31 December 2026. Steps 1 to 7, 10, "Edit property" and "Computer design" are done and on main. **Step 8 waits for Belmont's answers:** the plan, 10 questions and the pictures are in docs/last-reply.md. Nothing of it is built. Read "For step 8" below first.
+Updated 31 December 2026. Steps 1 to 7, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is built and tested on the branch claude/gifted-johnson-g7rlin and waits for Belmont.** It is not merged, and the real database is not changed. Read "Step 8 (visits, applications and invites)" below first.
 
 ## Done
 
@@ -95,63 +95,42 @@ Updated 31 December 2026. Steps 1 to 7, 10, "Edit property" and "Computer design
 ## Running the tests
 
 - npm test: the rent calculation, the payment form, profit and costs, the connection address, removing hidden photo data, the property form and the edit forms.
-- npm run test:browser: every browser check, in about 6 minutes. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, owner, payments, lost, money, edit, desk, tenant, theme, opening, timing, guests, free). THEME=dark PARTS="payments" takes the payment pictures in dark. widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. Pictures and logs go in test-results.
+- npm run test:browser: every browser check, in about 6 minutes. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, owner, payments, lost, money, edit, desk, tenant, theme, opening, timing, guests, free, visits, widths-visits). THEME=dark PARTS="payments" takes the payment pictures in dark. widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. The pages of step 8 are in widths-visits.mjs, with one request in every state (visit-states.mjs). Pictures and logs go in test-results.
+- npm run test:visits: visits and applications in the database, with two taps, two phones and two owners at the same moment. npm run test:put-back: the "Put sample data back" command.
 - tests/rules.sql and tests/privacy.test.ts: the database rules, as described in step 3.
 
 ## Next
 
-1. Step 8: get Belmont's answers to docs/last-reply.md, write them in PROJECT.md (and CLAUDE.md where a rule changes), then build. Read "For step 8" below. Then 9, Swahili and English, 11, 12.
+1. Step 8: get Belmont's yes for the real database, then the phone test, then the merge. Read "Step 8" below. Then 9 (sign first, then pay), Swahili and English, 11, 12.
 2. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 3. The first testers are Belmont's family. Before anyone outside the family gets the link, remind Belmont of the list "Before sharing outside the family" in PLAN.md.
 
-## For step 8 (visits, applications and invites)
+## Step 8 (visits, applications and invites)
 
-Nothing of step 8 is built. The plan, the questions and the pictures of every new page were made on 31 December 2026: docs/last-reply.md and docs/pictures. Wait for the yes before building. Work on a new branch. When docs/last-reply.md is replaced, first move the approved pictures to docs/step-8, as was done for step 10.
+Built on 31 December 2026 from the approved pictures (docs/step-8) and the decisions in PROJECT.md, "Visits and applications". The pictures of the real pages are in docs/pictures.
 
-**Found on the practice copy while planning:**
-- With sign-ups off, a sign-up from the browser is refused. The server can still make an account with the secret key, and that person can log in at once. A role that is sent along is ignored, and the same email is refused the second time. So sign-ups can stay off (question 1).
-- Turning on sign-ups without the confirmation email would let anyone make an account with someone else's email, directly at Supabase, past our own limits.
-- A tenancy that starts later cannot be ended before its first day, and can never be deleted. So a wrong "Accept" blocks the home. "Cancel this move-in" needs a migration (question 4).
-- A long private link made a card wider than the phone in the first drawings. Give such a card min-w-0 and cut the link with truncate.
-- A private page must not pass its own address on (no referrer) and must stay out of search engines.
+**What still has to happen, in this order:**
+1. Belmont says yes to changing the real database. Without it, asking to visit, private links, invites, /owner/requests and applying do not work on the preview. Every page that existed before does work.
+2. Apply supabase/migrations/20261231120000_visits_and_applications.sql to the real project with apply_migration, then give the file the number that the real project gave it. Take a fingerprint of everything else before and after, as in step 7. The version of the app that is online now was tested with the new database and still works.
+3. The secret key must also be in Vercel's settings for previews. It already counts log in tries there, so it should be. Check that sending a request works on the preview.
+4. Belmont switches off "Show on the public list" for their own property, replaces the saved "Put sample data back" query, and tests on a phone with the list in docs/last-reply.md.
+5. After the yes: merge, look at the main address, then step 9.
 
-**The approved phone screens** are in Figma, file AUWLaR0qpoaUVs264ILRZe. There are no computer pictures, so design them in our style, as was done for the home page in step 7.
+**Where things are:**
+- The database does every answer in one function: ask_visit, answer_visit, reserve_account, send_application, accept_application, decline_application, cancel_move_in, make_invite. read_visit and read_invite open one link. Each gives back a short word, such as "done", "taken" or "late". lib/visits.ts has the types, the checks and all WhatsApp messages.
+- Guests: app/(public)/(menu)/homes/[id]/visit, visit/[token] (with again and apply), join/[token]. apply-form.tsx and apply-actions.ts serve both visits and invites. lib/remembered.ts keeps the links on this phone.
+- Someone who applied: app/tenant/applied.tsx. lib/applicant.ts says if they have a home, and the menu follows that.
+- The owner: app/owner/requests (lib/requests.ts), components/invite-card.tsx on an empty home, and "Cancel this move-in" on the request and on the tenant's page.
+- private.settings holds the day of the app for the database. It must be the same as DEMO_TODAY. tests/app-day.test.ts compares them.
+- A cancelled move-in ends the day before it starts, so it owes nothing. Every list leaves it out (isCancelled in lib/tenancies.ts).
 
-| Screen | Node |
-|---|---|
-| Request a viewing: day, time, name, phone, a tick that the owner may see them | 5:512 |
-| Request sent, with the private link and Copy | 5:557 |
-| Viewing accepted: the home page with the exact location and "Apply now" | 4:76 |
-| Viewing declined, "Choose another time" | 13:46 |
-| Apply: name, email, phone, password, move-in date, people | 5:436 |
-| Owner: empty home with the private invite link and "Send on WhatsApp" | 5:362 |
-| Owner: viewing request, Accept or Decline | 5:579 |
-| Owner: application, Accept or Decline | 5:401 |
+**Good to know:**
+- The links are made on the phone, and only a scrambled form is saved. So a lost answer can be sent again with the same link, and nobody can show a link a second time.
+- The demo day stands still, so the 30 days of the map never pass in the demo. The tests move the day.
+- The limits (5 requests a day for a phone number, 20 for a connection) and the end of an invite use real time.
+- A home-screen app and the browser on an iPhone do not share what they remember. A visit asked in one is not remembered in the other. The private link works in both.
 
-Not in Figma: "This home is no longer available", a link that does not exist, a used or expired invite, an application that is waiting or declined, and the owner's list of requests ("Requests" was left out of the side menu until step 8). The screens are older than our rules: a password has at least 10 characters, and words stay short.
-
-**Places that say "coming soon" for this step:** app/(public)/(menu)/homes/[id]/page.tsx (asking to visit), components/waiting-card.tsx (answering on the dashboard) and components/new-owner.tsx (invite your tenant). The hidden "I have an invite link" comes back when invites work.
-
-**What the database already does** (the first migration, tables_and_rules):
-- The tables viewings, applications and invites exist, with their access rules. The owner reads them for their own homes, and an applicant reads their own application. A request is answered once.
-- Nobody can add a viewing or an application from the browser. The server must do it, with limits per person.
-- Only hashes of links are kept. Grace's hash belongs to a random link that nobody has, so tests must make their own request.
-- A new tenancy takes the home off the public list by itself. Two tenancies of one home can never overlap.
-
-**What is missing in the database:**
-- An application does not keep the rent and the months per payment that the person applied for. Add new columns that may be empty, so the version online keeps working.
-- Declining the other applications when one is accepted, and making the tenancy in the same moment. Two taps or two phones must never make two.
-- Deleting a home deletes its viewings, so a private link cannot tell "this home was deleted" from "this link never existed". Either keep a small record, or use the same words for both.
-- A guest sees rooms with the same price as one card. A request belongs to one room, so decide which one.
-
-**Open questions for Belmont** (all are in docs/last-reply.md now, with a suggestion and the reason):
-1. How does an applicant get an account? New sign-ups are off, and Supabase's free emails reach only Belmont, so an email with a confirmation link would not arrive. The server could make the account with the secret key, but today that key may only count log in tries (a rule from Belmont). The other way is sign-ups on without a confirmation email.
-2. Which days and times can a visitor choose? Figma shows 3 days and 3 times. The same for every home, or chosen by the owner?
-3. Accepting an application makes the tenancy in step 8, but the contract comes in step 9. What does the new tenant see in between?
-4. Belmont's own property is on the public list, so strangers can ask to visit it too. Their requests go to Amina's account.
-5. Who tells the visitor that there is an answer? There are no messages, so the visitor opens the private link again.
-
-**The sample data:** both seed.sql and put-sample-data-back.sql must change together with new columns. The command removes the requests and applications of sample homes, but not accounts that testers make when they apply: these stay, and the number of log ins grows. It also leaves requests for Belmont's own property alone. When the command changes, Belmont must replace the saved query.
+**The sample data:** seed.sql did not have to change. put-sample-data-back.sql did, so Belmont must replace the saved query.
 
 **How we work here, in short:**
 - Real project: practice copy first, then apply_migration, then give the migration file the number that the real project gave it. Take a fingerprint of everything else before and after. Never touch the 7 log ins or Belmont's own property.
@@ -177,8 +156,8 @@ Not in Figma: "This home is no longer available", a link that does not exist, a 
 - Our house photos are small (810 and 580 points wide), so on very sharp phone screens the log in photo is a little soft. Bigger photos would fix it.
 - Not drawn in Figma: the owner's Rent list, the "Sign" button, the "See receipt photo" link, the payments of one tenant, the correction page and every computer layout. See PROJECT.md.
 - Vercel is connected (free plan). The main address shows the main branch and is public. Each other branch gets its own preview link.
-- New sign-ups are turned off in Supabase. The plan for step 8 suggests that they stay off. Belmont has not decided yet.
-- The owner cannot make a new tenancy yet, and visitors cannot send a viewing or an application. The server does this in steps 8 and 9.
+- New sign-ups are turned off in Supabase. They stay off (Belmont, 31 December 2026). Our own server makes an account for someone with an accepted visit or an invite.
+- The email address of someone who applies is not checked, because Supabase's free emails reach only Belmont. With a wrong email, "Forgot password" cannot help them.
 - The first signature locks a contract. If the other side then wants a change, step 9 needs a way to start a new contract.
 - Supabase's free email service only sends to members of the Supabase team (Belmont's own email), only a few an hour, and does not let us change the wording of the emails.
 - Counting wrong passwords inside Supabase needs a paid plan, so the app counts them itself. Someone who guesses on purpose can lock another person out for up to an hour. The reset link still works then.

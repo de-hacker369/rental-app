@@ -10,7 +10,8 @@ export async function every(browser, who, paths, theme, address, names = {}, pre
   await prepare?.(context);
   const page = await context.newPage();
   page.errors = [];
-  page.on("console", (message) => ["error", "warning"].includes(message.type()) && page.errors.push(message.text()));
+  // This check makes one open page wider. The big photo then replaces the tiny one for a phone, and a busy browser calls the tiny one "not used".
+  page.on("console", (message) => ["error", "warning"].includes(message.type()) && !/&w=32&.* was preloaded .* but not used/.test(message.text()) && page.errors.push(message.text()));
   page.on("pageerror", (error) => page.errors.push(String(error)));
   if (who !== "visitor") {
     await page.goto(`${U}/log-in`);

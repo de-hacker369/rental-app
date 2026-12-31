@@ -457,13 +457,43 @@ async function days(browser) {
   ok("private link: the map and phone number on day 29", /0700 000 001/.test(await at("2027-01-28")));
   const later = await at("2027-01-29");
   ok("private link: 30 days after the visit they are gone, also from the data", !/maps\.app|google\.com\/maps|0700 000 001|Amina/.test(later) && later.includes("no longer show here"));
+  sql("update private.settings set app_day = '2026-12-29'");
   await context.close();
+}
+
+/** Sending stops exactly halfway: the account is there, the application is not. Alone, because it closes a door for everyone. */
+async function halfway(browser) {
+  const { context, page } = await open(browser);
+  const token = "h".repeat(43);
+  const counts = () => sql(`select (select count(*) from auth.users where email like 'half%'), (select count(*) from private.account_places), (select count(*) from applications where unit_id = '${unit(82)}')`);
+  sql(`insert into viewings (unit_id, visitor_name, visitor_phone, visit_on, visit_at, status, link_hash) values ('${unit(82)}', 'Half (sample)', '0700 000 026', '2026-12-30', '10:00', 'accepted', encode(sha256('${token}'), 'hex'))`);
+  const question = sql("select oid::regprocedure from pg_proc where proname = 'send_application'");
+  sql(`revoke execute on function ${question} from authenticated`);
+  try {
+    await go(page, `/visit/${token}/apply`);
+    await applyForm(page, { name: "Half (sample)", number: "0700 000 026", email: "half-wrong@example.com", secret: "a-long-sample", day: "2027-01-04" });
+    await button(page, "Send application").click();
+    await page.getByText("This is not working right now").waitFor();
+    ok("halfway: the account is there, the application is not", counts() === "1|1|0", counts());
+  } finally {
+    sql(`grant execute on function ${question} to authenticated`);
+  }
+  // On another phone, so without the log in of the first try, and with the email put right.
+  const again = await open(browser);
+  await go(again.page, `/visit/${token}/apply`);
+  await applyForm(again.page, { name: "Half (sample)", number: "0700 000 026", email: "half@example.com", secret: "another-sample", day: "2027-01-05" });
+  await button(again.page, "Send application").click();
+  await again.page.waitForURL("**/tenant");
+  await again.page.getByText("Application sent").waitFor();
+  ok("halfway: trying again works, with one account and one application", counts() === "1|1|1" && sql("select email from auth.users where email like 'half%'") === "half@example.com", counts());
+  await Promise.all([context, again.context].map((one) => one.close()));
 }
 
 freshData();
 try {
   await run([house, rooms, invite, edges, pin]);
   await run([days]);
+  await run([halfway]);
   if (process.env.SERVER_LOG) {
     const log = serverLog().slice(logBefore);
     const secret = /zuhura|hassan|a-long-sample|0700 000|\/visit\/[\w-]{43}/i.exec(log);

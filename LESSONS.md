@@ -2,6 +2,11 @@
 
 Short notes on what went wrong and how it was fixed. Newest first.
 
+- 31 December 2026: one browser check moved the day of the app while another check was sending a request, so that request was refused. A check that changes something for everyone now runs alone, after the others.
+- 31 December 2026: "Your private link" pages first said "Dar es Salaam, Dar es Salaam", because the database gives the whole area and the list for guests gives the short one. The checks only looked for the first words. Looking at a picture of every state found it.
+- 31 December 2026: a title broke in the middle of "move-in". Words with a hyphen can break there, so keep them out of big titles.
+- 31 December 2026: the test pages with a request in every state stayed in the practice copy, and the older checks then counted too many homes. freshData() puts the sample data back at the start and the end.
+- 31 December 2026: a database function used the same name for its own value and for a column, and Postgres refused it. Give values inside functions their own names.
 - 31 December 2026: two cards in the step 8 drawings were wider than the phone, but the check for sideways scrolling did not see it. The picture script now also measures each card. Add that to the browser checks when step 8 is built.
 - 31 December 2026: date boxes in pictures showed 01/09/2027 for 9 January, because the test browser was American. Start it with --lang=en-GB and LANGUAGE=en_GB. On a real phone the box follows the phone's own setting.
 - 31 December 2026: our own picture script never ended, because it waited for every program it had started, also the test server. Wait only for the programs that end by themselves.

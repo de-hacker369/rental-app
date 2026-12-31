@@ -59,7 +59,7 @@ async function topBar(browser) {
   const has1 = await page.getByRole("link", { name: "Rent 1 tenant owes rent" }).count();
   ok("the number on Rent is in words for a screen reader", has1 === 1, has1);
   ok("the public list opens from the top bar", (await page.getByRole("link", { name: "See the public list" }).getAttribute("href")) === "/homes");
-  has("the greeting has the owner's name and the date", await text(page), ["Amina", "Tuesday, 29 December 2026", "Coming next", "Contract ends", "Juma, Kigamboni House", "31 January", "Neema, Sinza Rooms", "1 February", "Asha, Mbezi House", "1 June", "150,000 each", "Baraka owes 450,000", "Answering visits and applications: coming soon."], ["already sent"]);
+  has("the greeting has the owner's name and the date", await text(page), ["Amina", "Tuesday, 29 December 2026", "Coming next", "Contract ends", "Juma, Kigamboni House", "31 January", "Neema, Sinza Rooms", "1 February", "Asha, Mbezi House", "1 June", "150,000 each", "Baraka owes 450,000", "Daudi wants to rent", "Grace wants to visit", "All requests"], ["already sent", "coming soon"]);
 
   // The open page.
   for (const [path, label] of [["/owner", "Homes"], ["/owner/homes", "Homes"], ["/owner/rent", "Rent"], ["/owner/money", "Money"], ["/owner/contracts", "Contracts"]]) {
