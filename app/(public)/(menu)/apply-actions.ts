@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { checkEmail, checkName, checkNewPassword, checkPhone } from "@/lib/checks";
 import { readInvite, readVisit } from "@/lib/links";
 import { forgetTry, startTry, visitorAddress } from "@/lib/login-limits";
-import { getPerson } from "@/lib/person";
+import { getPerson, getPhone } from "@/lib/person";
 import { makeAccount } from "@/lib/secret-jobs";
 import { supabaseForVisitor } from "@/lib/supabase";
 import { today } from "@/lib/today";
@@ -13,7 +13,7 @@ import { checkDay, checkPeople, isToken, lastMoveIn } from "@/lib/visits";
 // Anyone can call this, with anything. The database checks everything again and decides.
 // Never write an email, a password, a name or a private link to the server's log.
 
-export type ApplyResult = "sent" | "form" | "gone" | "used" | "price" | "day" | "owner" | "has home" | "already" | "email" | "many" | "server";
+export type ApplyResult = "sent" | "form" | "gone" | "used" | "price" | "day" | "owner" | "has home" | "already" | "email" | "many" | "logged out" | "server";
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 
@@ -24,13 +24,17 @@ export async function sendApplication(sent: unknown): Promise<ApplyResult> {
     const kind = values.kind === "visit" ? "visit" : "invite";
     const token = text(values.token);
     const moveIn = text(values.moveIn);
-    const phone = text(values.phone).trim();
+    let phone = text(values.phone).trim();
     const { rent, months } = values;
     if (!isToken(token) || checkPeople(text(values.people)) || checkDay(moveIn, today(), lastMoveIn("2100-01-01")) || !Number.isInteger(rent) || !Number.isInteger(months)) return "form";
 
     let person = await getPerson();
     if (person?.role === "owner") return "owner";
-    if (!person) {
+    if (person) {
+      // The name and phone number of the account count, whatever was sent. Only a missing phone number can be added.
+      if (await getPhone(person.id)) phone = "";
+    } else {
+      if (!text(values.name) && !text(values.email)) return "logged out"; // the form of someone who was logged in when it opened
       const made = await openAccount(kind, token, values);
       if (made !== "ready") return made;
       person = { id: "", role: "tenant", name: text(values.name).trim() };

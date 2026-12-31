@@ -13,6 +13,7 @@ import { TickLine } from "@/components/tick-line";
 import { useChecks } from "@/components/use-checks";
 import { useDraft, useInBrowser } from "@/components/use-draft";
 import { Demo, heading } from "@/components/visit-pieces";
+import { YourAccount, type Me } from "@/components/your-account";
 import { keepPlaceToApply } from "@/lib/apply-place";
 import { checkEmail, checkName, checkNewPassword, checkPhone } from "@/lib/checks";
 import { checkDay, checkPeople, checkTick, lastMoveIn } from "@/lib/visits";
@@ -29,6 +30,7 @@ const problems: Record<Exclude<ApplyResult, "sent"> | "unsure", string> = {
   already: "You already applied for this home. Open My rent to see the answer.",
   email: "This email already has an account. Tap \"I have an account\" to log in.",
   many: "Too many tries today. Try again tomorrow.",
+  "logged out": "Not sent, because you are logged out. Fill in the form, then try again.",
   server: "This is not working right now. This is our fault, not yours. Try again in a few minutes.",
   unsure: "We could not check if this was sent. Check your internet, then try again. It will not be sent twice.",
 };
@@ -41,7 +43,7 @@ type ApplyFormProps = {
   months: number;
   freeFrom: string;
   /** Someone who is logged in keeps their own name, and only adds a phone number when it is missing. */
-  me: { name: string; phone: string } | null;
+  me: Me | null;
 };
 
 /** The form starts in the browser, because only the browser knows what was typed before. */
@@ -89,7 +91,7 @@ function Form({ kind, token, rent, months, freeFrom, me }: ApplyFormProps) {
     setState("sending");
     let result: ApplyResult | "unsure";
     try {
-      result = await sendApplication({ ...latest.current, password, kind, token, rent, months });
+      result = await sendApplication({ ...latest.current, ...(me && { name: "", email: "" }), password, kind, token, rent, months });
     } catch {
       result = "unsure"; // the server may have saved it before the internet failed
     }
@@ -102,17 +104,14 @@ function Form({ kind, token, rent, months, freeFrom, me }: ApplyFormProps) {
     sending.current = false;
     setState("ready");
     setProblem(result);
-    if (result === "price") router.refresh();
+    if (result === "price" || result === "logged out") router.refresh();
   }
 
   return (
     <form method="post" onSubmit={send} noValidate>
       <Card className="flex flex-col gap-4 pb-5">
         {me ? (
-          <div>
-            <h2 className={heading}>Your account</h2>
-            <p className="text-[17px] leading-[23px] text-soft">{[me.name, me.phone].filter(Boolean).join(", ")}</p>
-          </div>
+          <YourAccount me={me} busy={state !== "ready"} onLeave={() => set({ name: "", phone: "", email: "" })} />
         ) : (
           <>
             <div className="flex items-baseline justify-between gap-3">
@@ -129,7 +128,7 @@ function Form({ kind, token, rent, months, freeFrom, me }: ApplyFormProps) {
             </div>
           </>
         )}
-        {me && needsPhone && <TextField label="Phone number" type="tel" autoComplete="tel" maxLength={17} {...bind("phone")} />}
+        {me && needsPhone && <TextField label="Phone number" type="tel" autoComplete="tel" maxLength={17} hint="We keep it in your account." {...bind("phone")} />}
         <h2 className={`border-t border-line pt-4 ${heading}`}>Moving in</h2>
         <div className="-mt-1 grid grid-cols-[1.6fr_1fr] gap-3 xl:grid-cols-2 xl:gap-4">
           <TextField label="Move-in day" type="date" min={freeFrom} max={lastMoveIn(freeFrom)} {...bind("moveIn")} />

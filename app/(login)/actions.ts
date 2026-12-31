@@ -153,3 +153,11 @@ export async function logOut() {
   if (error) note("Log out", error);
   redirect("/log-in");
 }
+
+/** "Not you? Log out" on a form: the person stays on the same page. False when they are still logged in. */
+export async function logOutHere(): Promise<boolean> {
+  const supabase = await supabaseForVisitor();
+  const { error } = await supabase.auth.signOut({ scope: "local" });
+  if (error) note("Log out", error);
+  return !error;
+}

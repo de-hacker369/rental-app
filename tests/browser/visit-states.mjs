@@ -52,6 +52,8 @@ export function visitStates() {
   as("owner", `select make_invite('${unit(40)}', '${token("invite")}')`);
   sql(`insert into invites (unit_id, token_hash, expires_at, used_at) select unit_id, '${code(token("used"))}', expires_at, now() from invites where token_hash = '${code(token("invite"))}'`);
 
+  sql(`delete from phone_numbers where person_id = (select id from auth.users where email = 'pendo@example.com')`);
+
   const visit = (number) => `/visit/${token(`visit${number}`)}`;
   const daudi = sql(`select id from applications where unit_id = '${unit(40)}' and applicant_id = (select id from auth.users where email = 'daudi@example.com')`);
   const request = (number) => `/owner/requests/visits/${id(number)}`;
@@ -63,6 +65,9 @@ export function visitStates() {
       ask: `/homes/${home(4)}/visit`, "ask-room": `/homes/${home(8)}/visit`, waiting: visit(1), accepted: visit(2), declined: visit(3), again: `${visit(3)}/again`, apply: `${visit(2)}/apply`,
       unknown: `/visit/${token("nothing")}`, invite: `/join/${token("invite")}`, used: `/join/${token("used")}`,
     },
+    /** The same forms for someone who is logged in, and for someone whose account has no phone number. */
+    signedIn: { "ask-account": `/homes/${home(8)}/visit`, "apply-account": `${visit(2)}/apply`, "invite-account": `/join/${token("invite")}` },
+    noPhone: { "ask-no-phone": `/homes/${home(4)}/visit`, "apply-no-phone": `${visit(2)}/apply` },
     tenants: { applied: "daudi", someone: "moses", no: "farida", first: "lulu", cancelled: "omari" },
     owner: {
       requests: "/owner/requests", "request-visit": request(1), "request-visit-done": request(2), "request-visit-no": request(3), "request-visit-late": request(4), "request-application": application(daudi),
