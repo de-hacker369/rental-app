@@ -101,7 +101,7 @@ Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design
 
 ## Next
 
-1. Step 9 (sign first, then pay), after Belmont says so. Then Swahili and English, 11, 12.
+1. Step 9 (sign first, then pay), after Belmont says so. Then Swahili and English, "Movement on the guest pages", 11, 12.
 2. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 3. The first testers are Belmont's family. Before anyone outside the family gets the link, remind Belmont of the list "Before sharing outside the family" in PLAN.md.
 
