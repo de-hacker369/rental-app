@@ -1,6 +1,6 @@
 # Handoff
 
-Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved and on main.** The next step is 9 (sign first, then pay). Before that comes a small security step, see "Security step" when it is there. Read "Step 8 (visits, applications and invites)" below first.
+Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved and on main.** The next step is 9 (sign first, then pay). Before that comes the small security step on the branch claude/security-step. It waits for Belmont's yes, see "Security step". Read "Step 8 (visits, applications and invites)" below first.
 
 ## Done
 
@@ -95,7 +95,7 @@ Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design
 ## Running the tests
 
 - npm test: the rent calculation, the payment form, profit and costs, the connection address, removing hidden photo data, the property form and the edit forms.
-- npm run test:browser: every browser check, in about 6 minutes. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, owner, payments, lost, money, edit, desk, tenant, theme, opening, timing, guests, free, visits, own-name, widths-visits). THEME=dark PARTS="payments" takes the payment pictures in dark. widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. The pages of step 8 are in widths-visits.mjs, with one request in every state (visit-states.mjs). Pictures and logs go in test-results.
+- npm run test:browser: every browser check, in about 7 minutes. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, owner, payments, lost, money, edit, desk, tenant, theme, opening, timing, guests, free, visits, own-name, extra-fields, new-passwords, widths-visits). THEME=dark PARTS="payments" takes the payment pictures in dark. widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. The pages of step 8 are in widths-visits.mjs, with one request in every state (visit-states.mjs). Pictures and logs go in test-results.
 - npm run test:visits: visits and applications in the database, with two taps, two phones and two owners at the same moment. npm run test:put-back: the "Put sample data back" command.
 - tests/rules.sql and tests/privacy.test.ts: the database rules, as described in step 3.
 
@@ -104,6 +104,36 @@ Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design
 1. The security step before the first tester, on its own branch. Then 9 (sign first, then pay), Swahili and English, 11, 12.
 2. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 3. The first testers are Belmont's family. Before anyone outside the family gets the link, remind Belmont of the list "Before sharing outside the family" in PLAN.md.
+
+## Security step (branch claude/security-step, not merged)
+
+Asked for by Belmont on 31 December 2026, before the first tester. No page of the app changed, and the real database was not touched.
+
+- tests/browser/extra-fields.mjs sends forbidden fields (role, owner, user id, status, price and more) to every form, every file address, every table and every database function, also as the wrong person. Each form is sent clean and with extras on fresh data, and both must save the same. **A new form, table or writable column makes it fail until it is added there.** It found no gap. It was proved by breaking three rules on purpose.
+- .github/workflows/packages.yml looks for unsafe packages on every push, and every Monday once it is on main.
+- supabase/new-tester-passwords.sql: Belmont runs it in the SQL Editor after a tester. It makes 7 new passwords, shows them once and logs everyone out. Tested by tests/browser/new-passwords.mjs. Never run it for Belmont.
+- **Found:** Supabase lets anyone who is logged in change the password of that account without the old one, by writing to Supabase directly. Our app has no such button. The settings "Secure password change" and "Require current password" do not stop a tester: the first skips someone who logged in less than 24 hours ago, and testers know the password. An email change waits for a yes from both addresses, if "Secure email change" is on in Supabase. We have not looked at that setting on the real project.
+- After a log out everywhere, our app is closed at once. Someone who kept the log in ticket and writes to Supabase directly can still read and write as that person until the ticket ends, at most 1 hour.
+- **The lock, suggested and not built.** It needs a migration and Belmont's yes. Tried on the practice copy and taken away again: a tester gets a refusal, log in works, and the command above works. Belmont cannot change these emails in Supabase's own screens either while it is on, only with SQL. Fill the table with the 7 log ins (Amina is the owner of the first sample home):
+
+```sql
+create table private.shared_log_ins (person_id uuid primary key references auth.users (id) on delete cascade);
+alter table private.shared_log_ins enable row level security;
+create function private.keep_shared_log_in() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  -- Supabase's log in service, so a tester or a reset link. Belmont's command in the SQL Editor is another user.
+  if session_user = 'supabase_auth_admin' and exists (select from private.shared_log_ins where person_id = new.id) then
+    raise exception 'This log in is shared by testers and cannot be changed' using errcode = 'check_violation';
+  end if;
+  return new;
+end $$;
+create trigger keep_shared_log_in before update on auth.users for each row
+when (new.encrypted_password is distinct from old.encrypted_password or new.email is distinct from old.email
+  or new.email_change is distinct from old.email_change or new.phone is distinct from old.phone or new.raw_user_meta_data is distinct from old.raw_user_meta_data)
+execute function private.keep_shared_log_in();
+```
+
+- Backups and a Content-Security-Policy are plans only, in docs/last-reply.md of that branch. Nothing is built.
 
 ## Step 8 (visits, applications and invites)
 

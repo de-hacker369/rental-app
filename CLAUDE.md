@@ -19,6 +19,7 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (login, Postgres, file 
 - supabase/migrations: database changes, in order
 - supabase/seed.sql: the fake data, for the practice copy
 - supabase/put-sample-data-back.sql: puts the sample data back on the real project after a tester. Only Belmont runs it
+- supabase/new-tester-passwords.sql: 7 new passwords for the testers and a log out on every phone. Only Belmont runs it
 - tests: rent calculation and permission tests
 - public/photos: sample house photos
 - docs/computer-design: Belmont's pictures of the computer pages and the new phone pages. Their figures are examples
@@ -37,6 +38,8 @@ Create a folder only when a step needs it.
 - npm run test:browser runs the browser checks (after every step). It starts a practice copy of Supabase and never touches the real project
 - npm run test:put-back tries supabase/put-sample-data-back.sql on the practice copy. When seed.sql changes, change that file too: this test compares them
 - npm run build checks that it builds
+- PARTS="extra-fields" npm run test:browser sends forbidden fields to every form and table. Add each new form, table and writable column to tests/browser/extra-fields.mjs
+- GitHub looks for unsafe packages on every push (.github/workflows/packages.yml)
 - GitHub runs npm test and npm run build on every push (.github/workflows/check.yml), without any key
 
 ## Design

@@ -65,3 +65,5 @@ Short notes on what went wrong and how it was fixed. Newest first.
 - 29 December 2026: icons from Figma could not be downloaded because www.figma.com was blocked. Belmont allowed it in the environment settings.
 - 29 December 2026: Playwright, the browser test tool, works here from JavaScript but not from Python. Write browser checks in JavaScript.
 - 29 December 2026: the first plan kept the Google Maps link in the same table as the public house details, so a visitor could have read it. Private details now have their own table.
+- 31 December 2026: a new test asked Supabase to log in as Rehema, got a no, and went on as a visitor without a word. So half of its checks tested the wrong person. A test must stop when a log in fails. The no came from the log in checks, which give Rehema another password: a test that needs one person sets that password itself.
+- 31 December 2026: a test that sends photos left them in the storage, so the next run gave another result. A test takes its own files away, also the ones of a run that stopped halfway. Always run a new test twice.
