@@ -73,4 +73,5 @@ Supabase already has a setting or a ready-made part for the last four. The warni
 
 - Every browser check, on phone, tablet and computer sizes, in light and dark: all pass. 124 of them are new, for the lock.
 - The normal tests (326), the database rules (408) and the "Put sample data back" test: all pass.
+- The main address after the merge: 9 pages on a phone and a computer size, no errors and no broken photos. The new line on "Forgot password" is there, and a made-up log in gives the normal message.
 - I cannot test on a real phone from here.
