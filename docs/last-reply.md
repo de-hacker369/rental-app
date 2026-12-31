@@ -42,7 +42,10 @@ The form "Ask to visit" was built for guests only. It never looked at who was lo
 3. As Peter, open "Ask to visit" again and tap "Not you? Log out". The same form comes back, now empty, for a guest.
 
 ## What I tested
-The full test run is still going. I write the result here when it is done.
+Everything was tested on the practice copy, and every check passes:
+- 47 new checks: a logged-in tenant, another name sent straight to the server, no phone number, "Not you? Log out" on every form, and a guest.
+- The new forms at all 8 widths, in light and dark.
+- The whole app again. Two older checks first timed out. The one of the reset link passed when I ran it alone, so the computer was probably too busy. The one of the photos in "Edit property" was a mistake in the check itself, which I fixed. It then passed 3 times in a row.
 
 I could not open the preview myself, because Vercel asks for its own log in. I also did not test on a real phone.
 

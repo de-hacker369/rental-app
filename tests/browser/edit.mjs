@@ -122,7 +122,7 @@ async function details(page, id) {
 }
 
 async function photos(page, id) {
-  await page.goto(`${edit(id)}/photos`);
+  await page.goto(`${edit(id)}/photos`, { waitUntil: "networkidle" }); // a photo that is chosen before the page has started is lost
   const input = page.locator("input[type=file]");
   const files = () => sql(`select count(*) from storage.objects where bucket_id = 'house-photos' and name like '${id}/%'`);
   const shown = () => sql(`select string_agg(path, ',' order by position) from photos where property_id = '${id}'`);
@@ -157,7 +157,7 @@ async function photos(page, id) {
   ok("photos: the file of a removed photo is gone too", files() === "2" && !(await fetch(`${S3}/${first[0]}?after`)).ok, files());
 
   // A photo that was added and removed again before saving leaves nothing behind.
-  await page.goto(`${edit(id)}/photos`);
+  await page.goto(`${edit(id)}/photos`, { waitUntil: "networkidle" }); // a photo that is chosen before the page has started is lost
   await input.setInputFiles({ name: "one.jpg", mimeType: "image/jpeg", buffer: phonePhoto("public/photos/bedroom.jpg") });
   await arrived(3);
   await page.getByRole("button", { name: "Remove photo 3" }).click();

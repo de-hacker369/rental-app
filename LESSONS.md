@@ -2,6 +2,8 @@
 
 Short notes on what went wrong and how it was fixed. Newest first.
 
+- 31 December 2026: the photo check of "Edit property" failed twice. The robot chose a photo before the page had started, faster than any person can. Wait until the page is quiet before choosing a file.
+- 31 December 2026: sample requests for pictures stayed in the practice copy, so older checks counted too many homes. run.sh now starts with fresh sample data.
 - 31 December 2026: a tenant who was logged in could ask to visit under another name, because that form was built for guests only. The Apply form did look at the account. Test every form three times: as a guest, as a tenant and as an owner.
 - 31 December 2026: our notes said that emptying the demo day gives the real day. That is true in the database, but the app falls back to 29 December 2026. Read the code before writing down how to switch something off.
 - 31 December 2026: one browser check moved the day of the app while another check was sending a request, so that request was refused. A check that changes something for everyone now runs alone, after the others.
