@@ -18,11 +18,11 @@ export function whyItStays(name: string, { tenants, costs, applicants }: Records
 
 /** Inside the "Are you sure?" box. */
 export function deleteQuestion(name: string, viewings: number) {
-  const requests = viewings ? ` ${count(viewings, "viewing request")} will be deleted too.` : "";
+  const requests = viewings ? ` ${count(viewings, "visit request")} will be deleted too.` : "";
   return `${name}, its photos and its public listing will be deleted.${requests} You cannot undo this.`;
 }
 export function removeQuestion(name: string, viewings: number) {
-  const requests = viewings ? ` ${count(viewings, "viewing request")} will be deleted too.` : "";
+  const requests = viewings ? ` ${count(viewings, "visit request")} will be deleted too.` : "";
   return `${name} will be removed from your homes and from the public list.${requests} You cannot undo this.`;
 }
 

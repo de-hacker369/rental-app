@@ -147,7 +147,7 @@ async function house(browser) {
 
   // The guest sees the map and the phone number now.
   await go(page, mine);
-  has("private link: accepted", await text(page), ["Come home to Goba", "Visit accepted: Wed 30 December, 10:00", "The exact location", "Amina, the owner", "0700 000 001", "Apply for this home", "Never pay before you have seen it"]);
+  has("private link: accepted", await text(page), ["Come home to Goba\n", "Visit accepted: Wed 30 December, 10:00", "The exact location", "Amina, the owner", "0700 000 001", "Apply for this home", "Never pay before you have seen it"]);
   ok("private link: the map opens Google Maps", /^https:\/\/(maps\.app\.goo\.gl|www\.google\.com|maps\.google)/.test(await link(page, "Open the map").getAttribute("href")));
 
   // Applying makes the account. The first answer gets lost.
@@ -221,7 +221,7 @@ async function house(browser) {
   await owner.page.getByRole("dialog").getByRole("button", { name: "Yes, cancel it" }).click();
   await owner.page.getByText("You cancelled this move-in").waitFor();
   await go(page, "/tenant");
-  has("tenant: the cancel is visible", await text(page), ["Your move-in was cancelled", "The owner cancelled your move-in to Goba House. You owe nothing.", "Other homes"]);
+  has("tenant: the cancel is visible", await text(page), ["Not this time, Zuhura", "The owner cancelled your move-in to Goba House. You owe nothing.", "Other homes"]);
   await go(page, `/homes/${home(6)}`);
   has("the home is free again, for the price now", await text(page), ["Come home to Goba", "TZS 480,000", "Ask to visit"]);
   await go(owner.page, "/owner/requests");

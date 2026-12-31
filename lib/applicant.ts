@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { areaName } from "./areas";
 import { getPersonOrVisitor, getPhone } from "./person";
 import { supabaseForVisitor } from "./supabase";
 import type { MyApplication } from "./visits";
@@ -10,7 +11,7 @@ export const getMyApplications = cache(async (): Promise<MyApplication[]> => {
   const { data, error } = await supabase.rpc("my_applications");
   if (error?.code === "PGRST202") return [];
   if (error) throw new Error(`Could not read the applications (${error.code})`);
-  return data as MyApplication[];
+  return (data as MyApplication[]).map((one) => ({ ...one, home: { ...one.home, area: areaName(one.home.area) } }));
 });
 
 /** Lives somewhere, or lived somewhere. A move-in that was cancelled does not count: it "ended" before it started. */

@@ -24,7 +24,7 @@ function answerOf(application: ApplicationRow, name: string, place: string) {
   const { status, closed, tenancy, unit, applicant } = application;
   const who = applicant?.name ?? "";
   if (tenancy?.cancelled_at) {
-    return { title: "The move-in was cancelled", saved: `Cancelled. ${unit.property.name} is free again. Now tell ${name}.`, message: messages.cancelled(who, place, tenancy.start_on) };
+    return { title: `${name} is not coming`, saved: `Cancelled. ${unit.property.name} is free again. Now tell ${name}.`, message: messages.cancelled(who, place, tenancy.start_on) };
   }
   if (tenancy?.moved_out_on) return { title: `${name} moved out`, saved: "", message: null };
   if (status === "accepted") return { title: `${name} has the home`, saved: `Application accepted. Now tell ${name}.`, message: messages.accepted(who, place, application.move_in_on) };
@@ -109,7 +109,7 @@ export default async function Application({ params, searchParams }: Props) {
   return (
     <>
       <BackLink href="/owner/requests" label="Back to all requests" />
-      <PageTitle title={title}>{lives ? `${place}, from ${fullDate(tenancy.start_on)}` : place}</PageTitle>
+      <PageTitle title={title}>{lives ? `${place}, from ${fullDate(tenancy.start_on)}` : tenancy?.cancelled_at ? `You cancelled the move-in to ${place}` : place}</PageTitle>
       {now && saved && <SavedNote>{saved}</SavedNote>}
       <div className={two}>
         <div className="flex flex-col gap-4">

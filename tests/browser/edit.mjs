@@ -320,7 +320,7 @@ async function deleting(page, id) {
   await page.goto(edit(id));
   const button = page.getByRole("button", { name: "Delete Garden Rooms" });
   await button.click();
-  has("delete: the box says how many requests go too", (await page.getByRole("dialog").innerText()).replaceAll("\u00a0", " "), ["Are you sure?", "1 viewing request will be deleted too", "You cannot undo this"]);
+  has("delete: the box says how many requests go too", (await page.getByRole("dialog").innerText()).replaceAll("\u00a0", " "), ["Are you sure?", "1 visit request will be deleted too", "You cannot undo this"]);
   const looks = await page.getByRole("dialog").getByRole("button").evaluateAll((all) => all.map((one) => [one.textContent, one.classList.contains("bg-teal"), one === document.activeElement]));
   ok("delete: Cancel is the highlighted button with the focus", JSON.stringify(looks) === JSON.stringify([["Cancel", true, true], ["Delete", false, false]]), looks);
   await page.screenshot({ path: `${OUT}/edit-delete-${theme}.png` });

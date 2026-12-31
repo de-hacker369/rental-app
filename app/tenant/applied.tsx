@@ -92,7 +92,7 @@ export function Applied({ name, applications }: { name: string; applications: My
   }
   return (
     <>
-      <PageTitle title={main.cancelled ? `Your move-in was cancelled` : `Not this time, ${name}`}>{answerWords(main)}</PageTitle>
+      <PageTitle title={`Not this time, ${name}`}>{answerWords(main)}</PageTitle>
       {others}
       <OtherHomes />
     </>

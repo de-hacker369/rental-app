@@ -38,7 +38,7 @@ async function figures(browser) {
   await page.goto(`${U}/owner/homes/${home(4)}`);
   await page.getByRole("heading", { name: "Find the right tenant" }).waitFor();
   const empty = await text(page);
-  ok("empty home: requests and facts", ["1 viewing request", "1 application", "TZS 500,000 a month", "free from 1 January 2027", "Its own LUKU", "4 photos"].every((word) => empty.includes(word)), empty);
+  ok("empty home: requests and facts", ["1 visit request", "1 application", "TZS 500,000 a month", "free from 1 January 2027", "Its own LUKU", "4 photos"].every((word) => empty.includes(word)), empty);
 
   const list = page.getByRole("switch", { name: "Show on the public list" });
   const listed = () => sql(`select on_public_list from units where property_id = '${home(4)}'`);
