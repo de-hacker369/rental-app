@@ -16,7 +16,7 @@ I sent fields that nobody may send (role, owner, user id, status, price and more
 
 | Where | What I did | Result |
 |---|---|---|
-| Every form (30) and every photo address (4) | Sent each one normally and with the extra fields | Both saved exactly the same |
+| Every form (28) and every photo address (4) | Sent each one normally and with the extra fields ("Forgot password" and "New password" only with them) | Nothing extra was saved |
 | Every table | 653 tries to write a forbidden column | All refused |
 | Homes, money and tenants of someone else | Tried to change, delete and add | Nothing changed |
 | Role "owner" on a tenant's own account | Wrote it there, then opened the owner's page | Still a tenant |
@@ -42,7 +42,7 @@ I made one command for it. Nobody types a password or sends one, also not to me.
 
 It also **logs out everyone** with these 7 log ins, on every phone. That includes you, when you use Amina. It changes nothing else, or it stops.
 
-One limit: the app closes at once. But someone technical who goes around our app could still use the old log in for up to 1 hour. So wait 1 hour before the next tester.
+One limit: the app closes at once. But someone technical who goes around our app could still use the old log in for up to 1 hour (Supabase's normal setting). So wait 1 hour before the next tester.
 
 ### Can a tester change the password or email?
 - **In our app: no.** There is no button for it, and "Forgot password" sends a link only to the email of the account.
