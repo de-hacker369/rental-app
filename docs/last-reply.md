@@ -1,224 +1,171 @@
-# Step 9, part 2: the real database is ready, and now your phone test
+# Part 2 is online, and the plan for part 3: moved out
 
-The real database is changed for part 2, exactly as in the list of 19. Nothing else changed. The wrong numbers on "Daudi is not coming" are fixed on the branch. Nothing is merged.
+Part 2 is merged. Part 3 is only a plan: nothing is built, and your real database is not changed.
 
-## 1. The real database, before and after
+## 1. Part 2 is on the main address
 
-I counted first: all 6 active tenancies had a contract, signed by both. Then I made the change.
+- https://rental-app-neon-eta.vercel.app has the new version. GitHub's tests are green.
+- 7 pages for guests open without errors. A made-up log in gets the normal "not right" message. Without a log in, nobody can open a contract, change one or cancel one.
+- Just before the merge I looked in the real database: all 6 active tenancies have a contract, and nobody waits for a signature.
+- I have no passwords, so I could not look inside as Amina there.
 
-| | Before | After |
+## 2. "Delete my account"
+
+Your rules are in PROJECT.md and HANDOFF.md, under "Before real users". Nothing is built.
+
+## 3. What part 3 does
+
+- The owner marks "Moved out" with a day and a reason, and can undo it for 7 days.
+- The owner records old rent that someone pays after leaving.
+- When a contract has ended, the first page asks "Has ... moved out?"
+- "Remind on WhatsApp" for late rent.
+
+**What part 3 cannot do yet:** a tenant who leaves before the paid time ends. That needs "I want to leave", which is part 4.
+
+## 4. What changes from the approved pictures
+
+Pictures 18, 20, 23 and 25 stay as you approved them. These are drawings, not the real app. Phone: light left, dark right. Computer: light above, dark below.
+
+**1. The day is empty at first (changes 19)**
+
+The owner chooses it. Picture 19 filled it in. One wrong day can cost a tenant a whole month: if Juma left on 31 January and the page says 1 February, Juma owes 350,000 more.
+
+![Phone](pictures/01-day-phone.jpg)
+![Computer](pictures/01-day-computer.jpg)
+
+**2. A payment waits for an answer (new)**
+
+This is your rule: answer the payment first.
+
+![Phone](pictures/02-payment-first-phone.jpg)
+![Computer](pictures/02-payment-first-computer.jpg)
+
+**3. The paid time has not ended (changes 22)**
+
+The WhatsApp message about "I want to leave" is gone, because that button comes in part 4. The message comes back then. It also says "from 31 May", not "after 31 May", because the last paid day itself is allowed.
+
+![Phone](pictures/03-paid-time-phone.jpg)
+![Computer](pictures/03-paid-time-computer.jpg)
+
+**4. After saving (changes 21)**
+
+New words: after an undo, the room leaves the public list again. Everything else is the same.
+
+![Phone](pictures/04-undo-phone.jpg)
+![Computer](pictures/04-undo-computer.jpg)
+
+**5. What Amina sees after an undo (new)**
+
+The owner reads the same news as the tenant. Only the tenant's page was drawn before.
+
+![Phone](pictures/05-undone-phone.jpg)
+![Computer](pictures/05-undone-computer.jpg)
+
+**6. What Baraka sees after moving out (changes 24)**
+
+Picture 24 said "Talk to Amina", but Amina's number is hidden from that moment. So there is a WhatsApp button now. See question 3.
+
+![Phone](pictures/06-tenant-moved-out-phone.jpg)
+![Computer](pictures/06-tenant-moved-out-computer.jpg)
+
+**7. "Has Salma moved out?" on Joseph's first page (new sample)**
+
+This is how you can test the question without changing the day. See question 1. The other cards stay under it.
+
+![Phone](pictures/07-question-phone.jpg)
+![Computer](pictures/07-question-computer.jpg)
+
+**8. The same question on 1 February (changes 26)**
+
+Now 4 tenants owe 2,400,000, the same as lib/rent.ts.
+
+![Phone](pictures/08-question-february-phone.jpg)
+![Computer](pictures/08-question-february-computer.jpg)
+
+### Small things without a picture
+
+- When two phones do something at the same moment, one wins and the other reads what happened. For example: Baraka sends a payment while Amina taps "Moved out".
+- Undo is refused when the home has a new tenant, or when the person already has another home.
+- After an undo, guests who asked for that home get a kind answer: "The tenant is staying."
+- "Amina undid it" stays on My rent for 30 days, and always on the contract page.
+- The contract page of someone who left gets a link to all their payments. Today you can't open them when nothing is owed.
+
+## 5. Every change in the real database
+
+There are 17. No rent, payment, contract, account or photo changes. Your own property has no tenants, so nothing there is touched.
+
+**New (7)**
+
+| | What | Why |
 |---|---|---|
-| Accounts | 15 | 15 |
-| Log ins (email and password) | 15 | 15, all the same |
-| Testers' log ins with the lock | 7 | 7 |
-| Properties, yours too | 8 | 8, all the same |
-| Tenancies | 12 (6 active, 6 moved out) | 12 (6 active, 6 moved out) |
-| Contracts | 12 | 12, now each with the number 1 |
-| Signatures | 24 | 24 |
-| Tenancies with the day that both signed | not there yet | 12 of 12, each the right day |
-| Payments | 44 | 44 |
-| Costs | 34 | 34 |
-| Visits and applications | 2 and 1 | 2 and 1 |
-| Contracts that the database had to make | | 0 |
+| 1 | A table "move outs": day, reason, when it was marked, when it was undone | Both sides can see that it was undone |
+| 2 | A rule for who reads it: only that owner and that tenant | Nobody else sees it, and nobody writes in it directly |
+| 3 | A guard on it: never deleted, and undone only once | It is a record |
+| 4 | A calculation of "paid until" | The database can protect paid time by itself. A test compares it with the app |
+| 5 | The action "Moved out" | Checks the day, the reason, the paid time and waiting payments, all or nothing |
+| 6 | The action "Undo" | Checks the 7 days and that nobody new has the home, and takes it off the public list |
+| 7 | The action "Still living here" | Saves the day, so the app asks again after 30 days |
 
-I did not only count. I compared every record with a **fingerprint**, a short code that changes when even one letter changes. All 23 codes are the same before and after: your own property, all accounts, all log ins and all other records.
+**Changed (7)**
 
-The rules in the real database are now exactly the same as on the practice copy. The database file has its real number, 20261231210123.
+| | What | Why |
+|---|---|---|
+| 8 | The guard on tenancies | Today it refuses every undo, and it allows "Moved out" inside paid time |
+| 9 | The guard on payments | Refuses a payment that arrives just after "Moved out", and old rent that is more than what is owed |
+| 10 | Visits: a new reason "the tenant is staying" | For the kind answer after an undo |
+| 11 | Applications: the same new reason | The same |
+| 12 | What a guest reads through the private link | Shows that answer |
+| 13 | What someone who applied reads | Shows that answer |
+| 14 | Who sees the owner's phone number | Also a tenant who left, while undo is possible (question 3) |
 
-## 2. The app that is online now
+**Closed (3)**
 
-- 7 pages for guests open without errors.
-- A made-up log in gets the normal "not right" message, and a stranger can't open a contract.
-- I have no passwords, so I could not log in there. On the practice copy, the same version passed all its checks for the owner and the tenant with the new database.
+| | What | Why |
+|---|---|---|
+| 15 | The rule that lets owners change a tenancy directly | Only actions 5, 6 and 7 may do it |
+| 16 | The right to write the move-out day, the reason and "still living here" directly | The same |
+| 17 | The old action "Cancel this move-in" from step 8 | The app does not use it any more |
 
-## 3. The numbers on picture 17
+The app that is online now keeps working with all 17, because it uses none of the things I close. I will test that before I ask for your yes to change the real database.
 
-Amina now sees 20 January and 480,000, from the newest contract. When these are different from the application, one line says so. On a computer, the box with the photo now says "Price now", because that is the price of the home for the next person.
+## 6. Your phone test, with one command
 
-![Phone](pictures/17-tenant-cancelled-phone.jpg)
-![Computer](pictures/17-tenant-cancelled-computer.jpg)
-
-**I found the same mistake in two other places, and fixed both:**
-
-- **The list of older requests** said "Accepted, from" with the day of the application.
-- **Daudi's page after cancelling:** if Amina changed the contract, did not sign the new one, and someone cancelled, Daudi saw the old contract as if that one was cancelled. Now it stands under "Older versions", with a line on it that says it was changed.
-
-## 4. Your phone test
-
-**The preview link:** https://rental-app-git-claude-gifted-johnson-g7rlin-noob-f6e0.vercel.app
-
-I did these 12 steps myself on the practice copy, tap by tap, and they work.
-
-**First, a password for Daudi.** Daudi never had one. Open [daudi-password.sql](https://github.com/de-hacker369/rental-app/blob/claude/gifted-johnson-g7rlin/supabase/daudi-password.sql), copy all of it, and run it in Supabase's SQL Editor. It shows Daudi's email and new password once. Do not send them to me. It changes no other log in.
-
-**Two tabs:** Amina in a normal tab, Daudi in a private tab. Vercel asks for its own log in inside the private tab. Log in there with your Vercel account, and keep that tab open until the end.
-
-Use only **Tegeta House**. Your numbers of homes can be different from the pictures.
+You need **one** Supabase command: "Put sample data back". You run it once before the test, and once after it. I send you the new version, because question 1 changes it. You log in as Amina, Baraka and Joseph, with the passwords from the last time you ran the password command. If you don't have them any more, run that command once too.
 
 | | Who | What you do | What you must see |
 |---|---|---|---|
-| 1 | Amina | Tap "Daudi wants to rent", then "Accept Daudi" | "Daudi has the home". In Homes: "1 waiting for a signature" |
-| 2 | Daudi | Log in | "Amina signs the contract" comes first, and "You owe nothing until both of you signed" |
-| 3 | Amina | Read and sign, then Sign | "Now it is Daudi's turn" |
-| 4 | Daudi | Load the page again. Tap "Read and sign", but **do not sign yet** | The contract from 15 January, 500,000 |
-| 5 | Amina | "Change the contract": start day 20 January 2027, rent 480,000. Do not sign yet | "Now you sign it again" |
-| 6 | Daudi | On the page that is still open, tap Sign | "Not signed. Amina just changed the contract." and no Sign button |
-| 7 | Amina | Read and sign the new one | "Now it is Daudi's turn" |
-| 8 | Daudi | Open My rent, "Read and sign", then "Sign the new contract" | First what is different, then "Pay TZS 1,440,000" |
-| 9 | Daudi | "Add a payment", with a made-up reference such as TEST12345 | "Your payment is on its way". On Contract there is no "Cancel the contract" now |
-| 10 | Amina | On Homes, tap "Daudi paid 1,440,000", then "Not received", and choose a reason | "Payment not received" |
-| 11 | Daudi | Contract, "Cancel the contract", type a reason, "Yes, cancel it" | "You cancelled, Daudi" |
-| 12 | Amina | On Homes, tap "All requests", then "Show" under Answered, then Daudi | "Daudi is not coming", 20 January 2027 and TZS 480,000 |
+| 1 | Amina | Rent, Baraka, "Baraka moved out", 28 December, "Rent was not paid" | Baraka still owes 150,000, and Room 2 is empty |
+| 2 | Baraka | Log in | "You moved out on 28 December 2026", and the reason |
+| 3 | Amina | "Record old rent", 150,000 | Nothing owed |
+| 4 | Amina | "Undo" | Baraka lives there again, and is paid until 31 December |
+| 5 | Baraka | Load the page again | "Amina undid it" |
+| 6 | Amina | Try "Baraka moved out" again | Only from 31 December, because the paid time is protected |
+| 7 | Amina | The same for Rehema | "First answer Rehema's payment" |
+| 8 | Joseph | Log in, tap "Still living here" | The question about Salma goes away |
 
-**After the test:** run your saved "Put sample data back". It did not change. Daudi keeps the new password.
+I test the things you can't see on a phone: the end of the 7 days, 30 days later, 1 February, and two people at the same moment.
 
-**Until the merge, please do not accept anyone in the online app.** It has no Sign button yet, so that person can pay only after the merge.
+## 7. My questions
 
-## 5. Test results
+You can write "yes to all", or only the numbers you want different.
 
-- All 26 parts of the browser checks pass, at all 8 widths, in light and dark. In the full run, one page load and two image warnings on the tenant's Contract page failed while the computer was busy. Both parts passed when I ran them again.
-- New checks: the numbers after a change, a cancel while Amina is changing the contract, and the command for Daudi's password.
-- GitHub's own tests are green, and the preview is built.
-- Not tested: a real phone and WhatsApp itself.
+**1. May I change Salma in the sample data, so you can test "Has Salma moved out?" without changing the day?**
+I suggest yes. Salma's contract would run from 29 December 2025 to 28 December 2026, so it ended yesterday, and Salma owes 300,000 since today. Joseph's figures change. Amina's stay the same. Without this, you need two more commands: one to change the day, and one to put it back.
 
-## 6. All pages again
+**2. May the app keep its day as it is now, and move "the day comes only from the database" to part 4?**
+I suggest yes. You decided it for part 3, but with question 1 you don't need it for this test. It touches almost every page, so part 3 is smaller and safer without it.
 
-These are photos of the working app with sample data. Phone: light on the left, dark on the right. Computer: light above, dark below.
+**3. May a tenant who left still see the owner's phone number while undo is possible?**
+I suggest yes, only the number and not the map. Your rule today hides it at once. But if "Moved out" was a mistake, the tenant must be able to reach the owner.
 
-### The normal way
+**4. May the 7 days follow the day of the app?**
+I suggest yes. Before, I told you real time. That was wrong: the page would say "until 5 January 2027", while the app stopped it on another day. In the demo the day stands still, so undo stays open there. For real users it is the same as real time.
 
-**1. Amina accepted Daudi**
+**5. May the app ask "Has ... moved out?" only when both the contract and the paid time have ended?**
+I suggest yes. Someone who paid for more months is staying, and "Moved out" would be refused anyway.
 
-The contract is ready. Amina signs first.
+**6. May old rent never be more than what is still owed?**
+I suggest yes. It stops typing mistakes, such as 1,500,000 instead of 150,000.
 
-![Phone](pictures/01-accepted-phone.jpg)
-![Computer](pictures/01-accepted-computer.jpg)
-
-**2. Daudi waits for Amina**
-
-Daudi sees whose turn it is, and that nothing is owed yet. The new words are here: "It is in Swahili. You can read it in English too."
-
-![Phone](pictures/02-waits-phone.jpg)
-![Computer](pictures/02-waits-computer.jpg)
-
-**3. All your homes**
-
-"5 of 8 rented, 2 empty, 1 waiting for a signature". Tegeta House is off the public list, and nobody else can be accepted for it.
-
-![Phone](pictures/03-homes-phone.jpg)
-![Computer](pictures/03-homes-computer.jpg)
-
-**4. Amina reads and signs**
-
-A box asks "Are you sure?" first.
-
-![Phone](pictures/04-owner-signs-phone.jpg)
-![Computer](pictures/04-owner-signs-computer.jpg)
-
-**5. Amina signed, now Daudi**
-
-Each button has its own rule under it: change until Daudi signs, cancel also after that.
-
-![Phone](pictures/06-owner-signed-phone.jpg)
-![Computer](pictures/06-owner-signed-computer.jpg)
-
-**6. Daudi can read and sign**
-
-![Phone](pictures/07-read-and-sign-phone.jpg)
-![Computer](pictures/07-read-and-sign-computer.jpg)
-
-**7. Daudi signs**
-
-![Phone](pictures/09-tenant-signs-phone.jpg)
-![Computer](pictures/09-tenant-signs-computer.jpg)
-
-**8. Daudi can pay**
-
-Only now. The database refuses a payment before this.
-
-![Phone](pictures/12-pay-phone.jpg)
-![Computer](pictures/12-pay-computer.jpg)
-
-**9. What Amina sees after both signed**
-
-![Phone](pictures/13-both-signed-phone.jpg)
-![Computer](pictures/13-both-signed-computer.jpg)
-
-### Amina changes the contract
-
-**10. Change the contract**
-
-Start day, rent and months. The old contract cannot be signed from that moment.
-
-![Phone](pictures/08-change-phone.jpg)
-![Computer](pictures/08-change-computer.jpg)
-
-**11. "Amina is changing the contract"**
-
-No Sign button. The red line shows only when Daudi tapped Sign at that same moment.
-
-![Phone](pictures/10-changing-phone.jpg)
-![Computer](pictures/10-changing-computer.jpg)
-
-**12. Daudi sees what is different**
-
-After Amina signed the new one.
-
-![Phone](pictures/11-changed-phone.jpg)
-![Computer](pictures/11-changed-computer.jpg)
-
-### Cancelling
-
-**13. "I do not want this home"**
-
-Before Daudi signs, always with a reason. Also when Amina has not signed yet, and also after the start day.
-
-![Phone](pictures/05-no-thanks-phone.jpg)
-![Computer](pictures/05-no-thanks-computer.jpg)
-
-**14. Daudi cancels a signed contract**
-
-New words: "A payment marked 'Not received' does not count."
-
-![Phone](pictures/14-tenant-cancels-phone.jpg)
-![Computer](pictures/14-tenant-cancels-computer.jpg)
-
-**15. Amina cancels a signed contract**
-
-![Phone](pictures/15-owner-cancels-phone.jpg)
-![Computer](pictures/15-owner-cancels-computer.jpg)
-
-**16. Daudi after cancelling**
-
-The contract stays readable, with "cancelled" on top.
-
-![Phone](pictures/16-cancelled-phone.jpg)
-![Computer](pictures/16-cancelled-computer.jpg)
-
-**17. Amina sees that Daudi cancelled, and why**
-
-![Phone](pictures/17-tenant-cancelled-phone.jpg)
-![Computer](pictures/17-tenant-cancelled-computer.jpg)
-
-### Not signed in time
-
-**18. Amina: Daudi did not sign in time**
-
-![Phone](pictures/18-late-phone.jpg)
-![Computer](pictures/18-late-computer.jpg)
-
-**19. Daudi: the start day has passed**
-
-![Phone](pictures/19-tenant-late-phone.jpg)
-![Computer](pictures/19-tenant-late-computer.jpg)
-
-## 7. Two new lines in Swahili
-
-They stand on top of a contract that no longer counts. Please let someone who speaks Swahili very well read them:
-
-- "Mkataba umefutwa, 29 Desemba 2026": the contract was cancelled, with the date.
-- "Mkataba huu umebadilishwa, hautumiki tena": this contract was changed and no longer counts.
-
-## 8. My question
-
-After your phone test: what did you see, and may I merge part 2 into main?
+**7. Are the 8 pictures good, and may I build part 3 on the practice copy?**
+I ask you again before I change the real database, and again before the merge.

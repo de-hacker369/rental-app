@@ -101,8 +101,9 @@ Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design
 
 ## Next
 
-1. Step 9, in four parts. Belmont's answers are in PROJECT.md, "Contracts and moving out", with what to show before each part. The pictures are in docs/step-9, and the plan itself is docs/last-reply.md in commit "Plan step 9". Parts 1 and 2 are merged. **Next: part 3, moved out. Belmont asked for a plan first (docs/last-reply.md). Do not build it before the yes.** See "Step 9, part 2". Ask again before each change in the real database.
+1. Step 9, in four parts. Belmont's answers are in PROJECT.md, "Contracts and moving out", with what to show before each part. The pictures are in docs/step-9, and the plan itself is docs/last-reply.md in commit "Plan step 9". Parts 1 and 2 are merged. **Next: part 3, moved out. The plan is written. Do not build it before Belmont's yes.** See "Step 9, part 2". Ask again before each change in the real database.
    - **The real database is changed** (31 December 2026, migration 20261231210123, with Belmont's yes). Before and after: 23 fingerprints of all records are the same, 15 accounts, 12 tenancies and 12 contracts, all signed by both. All rules are the same as on the practice copy. The app that was online kept working.
+   - **The plan of part 3 is docs/last-reply.md** (commit "Plan step 9, part 3"), with 8 pictures, 17 database changes and 7 questions. When building the sample data for question 1: give Salma's payments their own insert, because the SAMPLE numbers of the others are counted in order.
    - Belmont tests on a phone only, and wants as few Supabase commands as possible in each test.
    - A later update can remove cancel_move_in. Only the app that was online before part 2 used it.
    - Owners can still write moved_out_on, move_out_reason and still_living_on directly. Part 3 must turn that into functions.
