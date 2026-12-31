@@ -1,6 +1,6 @@
 # Handoff
 
-Updated 31 December 2026. Steps 1 to 7, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved, and it is on the branch claude/gifted-johnson-g7rlin. The real database is ready for it. It waits for Belmont's phone test and yes before the merge.** Read "Step 8 (visits, applications and invites)" below first.
+Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved and on main.** The next step is 9 (sign first, then pay). Before that comes a small security step, see "Security step" when it is there. Read "Step 8 (visits, applications and invites)" below first.
 
 ## Done
 
@@ -101,7 +101,7 @@ Updated 31 December 2026. Steps 1 to 7, 10, "Edit property" and "Computer design
 
 ## Next
 
-1. Step 8: Belmont tests the last fix as Peter, then the merge. Read "Step 8" below. Then 9 (sign first, then pay), Swahili and English, 11, 12.
+1. The security step before the first tester, on its own branch. Then 9 (sign first, then pay), Swahili and English, 11, 12.
 2. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 3. The first testers are Belmont's family. Before anyone outside the family gets the link, remind Belmont of the list "Before sharing outside the family" in PLAN.md.
 
@@ -111,7 +111,7 @@ Built on 31 December 2026 from the approved pictures (docs/step-8) and the decis
 
 **The real database is changed** (31 December 2026, with Belmont's yes). The migration is supabase/migrations/20261231125602_visits_and_applications.sql, with the number that the real project gave it. Just before and just after, 21 comparisons were the same: Belmont's own property with its rooms, photos and map link, all 15 accounts, all log ins and every other table. All rules and functions are the same as on the practice copy. The app online (main) still works with it: the first page, areas, list, 3 home pages and the log in page were opened, and a wrong log in gave the normal message. A log in with a real password was not tried, because we never have the testers' passwords.
 
-**Phone test:** Belmont tested step 8 on a phone on the preview. Log in and applying worked there, so the secret key is set for previews. Everything worked, except one bug: someone who was logged in as a tenant could ask to visit under another name. It is fixed on the branch:
+**Phone test:** Belmont tested step 8 on a phone on the preview. Log in and applying worked there, so the secret key is set for previews. Everything worked, except one bug: someone who was logged in as a tenant could ask to visit under another name. It is fixed:
 - "Ask to visit" shows the name and phone number of the account. The server reads them there again (phoneOrAdd in lib/person.ts) and ignores what was sent. An account without a phone number is asked only for that, and keeps it.
 - components/your-account.tsx has "Not you? Log out". It logs out and opens the same page again, on Ask to visit, Apply, an invite link and "You already have a home here".
 - Apply and invites already used the name of the account. Now a phone number that is sent along is ignored too, when the account has one.
@@ -120,10 +120,9 @@ Built on 31 December 2026 from the approved pictures (docs/step-8) and the decis
 
 **Decided:** Belmont's own property stays on the public list. This is Belmont's final decision (31 December 2026): they know that people with the link can see it and ask to visit. Never ask to switch it off, and never remind Belmont about it. It is not a condition for the merge.
 
-**What still has to happen, in this order:**
-1. Belmont tests the fix as Peter, a test account on the real project. Leave the test accounts alone until then.
-2. After Belmont's yes: merge, look at the main address, then step 9.
-3. Belmont replaces the saved "Put sample data back" query with the new one, and runs it when the tests are finished. It removes the test accounts.
+**Approved and merged** on 31 December 2026. Belmont tested the fix as Peter on the preview.
+
+**Still to do by Belmont:** replace the saved "Put sample data back" query with the one on main, https://github.com/de-hacker369/rental-app/blob/main/supabase/put-sample-data-back.sql, and run it when the tests are finished. It removes the test accounts.
 
 **Where things are:**
 - The database does every answer in one function: ask_visit, answer_visit, reserve_account, send_application, accept_application, decline_application, cancel_move_in, make_invite. read_visit and read_invite open one link. Each gives back a short word, such as "done", "taken" or "late". lib/visits.ts has the types, the checks and all WhatsApp messages.
