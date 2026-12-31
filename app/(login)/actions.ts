@@ -95,7 +95,7 @@ async function siteAddress() {
   return `${here.startsWith("localhost") ? "http" : "https"}://${here}`;
 }
 
-export type NewPasswordResult = LoggedIn | { problem: "expired" | "same" | "weak" | "server" | "log-in" };
+export type NewPasswordResult = LoggedIn | { problem: "expired" | "same" | "weak" | "shared" | "server" | "log-in" };
 
 export async function saveNewPassword(accessToken: unknown, refreshToken: unknown, passwordSent: unknown, againSent: unknown): Promise<NewPasswordResult> {
   const password = text(passwordSent);
@@ -119,6 +119,14 @@ export async function saveNewPassword(accessToken: unknown, refreshToken: unknow
     const { data: claims } = await link.auth.getClaims();
     if (!claims?.claims.amr?.some((step) => typeof step === "object" && (step.method === "otp" || step.method === "recovery"))) {
       return { problem: "expired" };
+    }
+
+    // Testers share some log ins, and the database keeps those as they are. Supabase would only say that something went wrong.
+    const { data: shared, error: notAsked } = await link.rpc("my_log_in_is_shared");
+    if (notAsked) note("New password: could not ask if the log in is shared", notAsked);
+    if (shared) {
+      await link.auth.signOut({ scope: "local" });
+      return { problem: "shared" };
     }
 
     const { error } = await link.auth.updateUser({ password });

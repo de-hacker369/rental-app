@@ -15,6 +15,15 @@ import { Corner } from "../corner";
 
 const pause = 60; // Supabase sends one email a minute to the same person
 
+/** Everyone sees this, whatever email they type. So it never tells which emails have an account. */
+function SharedLogIn() {
+  return (
+    <p className="px-1 text-base leading-[22px] text-soft">
+      Did someone give you a log in for testing? Its password cannot be changed here. Ask that person for help.
+    </p>
+  );
+}
+
 export function ForgotPassword() {
   const { field, checkAll } = useChecks({ email: checkEmail });
   const [email, setEmail] = useState(""); // stays in this page: never in the address bar
@@ -80,6 +89,7 @@ export function ForgotPassword() {
           <p className="text-[17px] leading-[23px] text-soft">
             Open it within 1 hour to set a new password. It works once. Look in spam if you cannot find it.
           </p>
+          <SharedLogIn />
         </Card>
         <div className="mt-auto flex flex-col gap-3 sm:mt-0">
           {problem}
@@ -108,6 +118,7 @@ export function ForgotPassword() {
           <SendButton state={busy ? "sending" : "ready"} label="Send the link" sendingLabel="Sending" sentLabel="Sent" />
         </form>
       </Card>
+      <SharedLogIn />
     </div>
   );
 }

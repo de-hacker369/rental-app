@@ -289,7 +289,7 @@ Edit property (after step 10, screens approved by Belmont on 30 December 2026):
 | signatures | contract, who signed, when |
 | costs | property, unit (optional), type, amount, date, note. Only the property's owner can read or change it, and the unit must belong to that property |
 
-Private tables that nobody can read through the app: settings (the day of the app), visit_tries (scrambled phone numbers and connections, for the limits), account_places (which account was made for which visit or invite, and for which home) and closed_links (the scrambled codes of links whose home was deleted).
+Private tables that nobody can read through the app: shared_log_ins (the 7 log ins of the testers, whose password and email are locked), settings (the day of the app), visit_tries (scrambled phone numbers and connections, for the limits), account_places (which account was made for which visit or invite, and for which home) and closed_links (the scrambled codes of links whose home was deleted).
 
 Email and password belong to Supabase's own login system, not to these tables. The private table login_tries counts wrong log in tries with scrambled emails and connection addresses, deleted after a day: 5 in 15 minutes for the same email and connection, 20 in 1 hour for the same email, and 30 in 15 minutes for the same connection. A password reset link works once, for 1 hour, in any browser, and saving a new password logs out other devices.
 
@@ -411,6 +411,8 @@ The free Supabase plan pauses a project after a week without use and has no auto
 ## Before real users
 
 - When someone makes an account: a tick to agree to our terms and privacy rules. The lawyer checks the text (added 31 December 2026).
+- A nightly backup, two browser protections (Content-Security-Policy and Permissions-Policy), the old password or an email code before a password change, a yes from both the old and the new email address, a warning email when a password or email changes, and a second code at log in for owners. Belmont decided on 31 December 2026 to build these later. HANDOFF.md has the plan for each.
+- Take the lock off the testers' log ins, and remove the sample people.
 - Turn off the demo day in both places: DEMO_TODAY in Vercel's settings and app_day in private.settings. The app also needs one small change first, see HANDOFF.md: an empty DEMO_TODAY still means 29 December 2026.
 - Choose an email service for password emails, add an "are you human" check, and send each visitor's real connection address to Supabase. HANDOFF.md has the details and costs.
 - Register with the Personal Data Protection Commission. A 2024 guide lists TZS 100,000 for small organisations.

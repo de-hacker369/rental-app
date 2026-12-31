@@ -2,6 +2,8 @@
 
 Short notes on what went wrong and how it was fixed. Newest first.
 
+- 31 December 2026: when the database refuses a new password, Supabase only says "something went wrong", so our page would have said "This is our fault. Try again". People would try again for ever. The page now asks first if the log in is shared, and says so. For each new rule, also look at the words that a person sees when it says no.
+- 31 December 2026: the lock on the testers' log ins was first planned only for people who go around our app. A reset link and Supabase's own screens use the same door, so they are locked too, and Belmont needed a command to change Amina's email.
 - 31 December 2026: the photo check of "Edit property" failed twice. The robot chose a photo before the page had started, faster than any person can. Wait until the page is quiet before choosing a file.
 - 31 December 2026: sample requests for pictures stayed in the practice copy, so older checks counted too many homes. run.sh now starts with fresh sample data.
 - 31 December 2026: a tenant who was logged in could ask to visit under another name, because that form was built for guests only. The Apply form did look at the account. Test every form three times: as a guest, as a tenant and as an owner.

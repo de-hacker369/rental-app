@@ -101,6 +101,9 @@ clean() { run -c "alter table payments disable trigger never_delete; alter table
 back() { run "$@" -f supabase/put-sample-data-back.sql; }
 
 clean
+# The lock on the 7 shared log ins is on, as on the real project. The command must work with it, and leave it on.
+seven="'owner@example.com', 'rehema@example.com', 'baraka@example.com', 'asha@example.com', 'juma@example.com', 'joseph@example.com', 'salma@example.com'"
+run -c "insert into private.shared_log_ins select id from auth.users where email in ($seven) on conflict do nothing"
 fresh=$(sample)
 [ "$(wc -l <<<"$fresh")" -gt 150 ] || { echo "FAIL the sample data was not read"; exit 1; }
 mess || exit 1
@@ -113,6 +116,7 @@ check "accounts made by applying for a sample home are gone" "0" "$(run -At -c "
 check "the others stay: 15 first ones, the second owner and 4 linked to another home or not made by applying" "16 4" "$(run -At -c "select concat_ws(' ', count(*) filter (where email not like 'new%'), count(*) filter (where id in ($staying))) from auth.users")"
 check "it counts 1 visit, 3 applications and 1 tenant on the own home" "3|1|3|1" "$(cut -d'|' -f6-9 <<<"$answer")"
 check "the testers' homes are gone, and nothing else" "$(run -At -c "select count(*) from properties")" "9"
+check "the 7 shared log ins are still locked" "$(run -At -c "select count(*) from private.shared_log_ins join auth.users on id = person_id where email in ($seven)")" "7"
 check "a confirmed payment still cannot be deleted" "$(run -At -c "delete from payments where status = 'confirmed'" 2>&1 | grep -c ERROR)" "1"
 back >/dev/null; check "a second time gives the same" "$fresh$logins" "$(sample)$(others)"
 
@@ -131,6 +135,7 @@ run -c "begin; delete from costs where property_id = 'a0000000-0000-4000-8000-00
 logins=$(others); back >/dev/null
 check "without a second owner: the sample data" "$fresh" "$(sample)"
 check "without a second owner: nobody comes back" "$logins 2" "$(others) $(run -At -c "select count(*) from profiles where role = 'owner'")"
+run -c "truncate private.shared_log_ins"
 clean
 [ $failed = 0 ] && echo "All good" || echo "Something failed"
 exit $failed

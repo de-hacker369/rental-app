@@ -238,6 +238,11 @@ begin
     (1206, 'owner2', 'select count(*) from invites', '0'),
     (1207, 'owner', 'select token_hash from invites', 'permission denied'),
     (1208, 'visitor', 'select private.home_facts({u40})', 'permission denied'),
+    (12081, 'owner2', 'select * from private.shared_log_ins', 'permission denied'),
+    (12082, 'rehema', 'delete from private.shared_log_ins', 'permission denied'),
+    (12083, 'visitor', 'insert into private.shared_log_ins select gen_random_uuid()', 'permission denied'),
+    (12084, 'server', 'delete from private.shared_log_ins', 'permission denied'),
+    (12085, 'visitor', 'select my_log_in_is_shared()', 'permission denied'),
     (1209, 'rehema', 'select private.link_source(''visit'', {ta})', 'permission denied'),
     (1210, 'visitor', 'select my_applications()', 'permission denied')
   ) as t (nr, who, sql, wanted) order by nr loop

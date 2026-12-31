@@ -24,7 +24,7 @@ Order from step 6 on, decided by Belmont on 29 December 2026: **6, 10 (Money pag
 
 ## Before sharing outside the family
 
-Before anyone outside Belmont's family gets the link, remind Belmont to remove their own email from Amina's account. Until then, a tester with the owner's log in can see and change it.
+Before anyone outside Belmont's family gets the link, remind Belmont to remove their own email from Amina's account. The command is supabase/change-amina-email.sql, and it works while the lock on the testers' log ins is on. Until then, a tester with the owner's log in can see and change it.
 
 Belmont's own property stays on the public list. This is Belmont's final decision (31 December 2026): they know that people with the link can see it and ask to visit. Never ask to switch it off, and never remind Belmont about it.
 
@@ -32,6 +32,7 @@ Belmont's own property stays on the public list. This is Belmont's final decisio
 
 These come before the first real tenant, not before the demo:
 
+- **"Before real users" in HANDOFF.md:** the backup plan, two browser protections and four steps for safer accounts (decided 31 December 2026).
 - **Copies.** A regular copy of the database and of all photos and receipts, kept private, and never in this repository while it is public. Restore it once on the practice copy, to prove that it works.
 - **Going back.** Practise going back to the previous version of the app on Vercel.
 - Write both down in simple steps that Belmont can follow on a phone.
