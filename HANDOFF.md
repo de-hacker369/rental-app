@@ -1,6 +1,6 @@
 # Handoff
 
-Updated 31 December 2026. Steps 1 to 7, 10, "Edit property" and "Computer design" are done and on main. **Next is step 8, in a new chat.** Read "For step 8" below first.
+Updated 31 December 2026. Steps 1 to 7, 10, "Edit property" and "Computer design" are done and on main. **Step 8 waits for Belmont's answers:** the plan, 10 questions and the pictures are in docs/last-reply.md. Nothing of it is built. Read "For step 8" below first.
 
 ## Done
 
@@ -100,13 +100,20 @@ Updated 31 December 2026. Steps 1 to 7, 10, "Edit property" and "Computer design
 
 ## Next
 
-1. Step 8, in a new chat. Read "For step 8" below. Then 9, Swahili and English, 11, 12.
+1. Step 8: get Belmont's answers to docs/last-reply.md, write them in PROJECT.md (and CLAUDE.md where a rule changes), then build. Read "For step 8" below. Then 9, Swahili and English, 11, 12.
 2. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 3. The first testers are Belmont's family. Before anyone outside the family gets the link, remind Belmont of the list "Before sharing outside the family" in PLAN.md.
 
 ## For step 8 (visits, applications and invites)
 
-Nothing of step 8 is built. Belmont asked for this first: a plan in simple words, the questions, and a picture of every new page, on a phone and a computer. Wait for the yes before building. Work on a new branch.
+Nothing of step 8 is built. The plan, the questions and the pictures of every new page were made on 31 December 2026: docs/last-reply.md and docs/pictures. Wait for the yes before building. Work on a new branch. When docs/last-reply.md is replaced, first move the approved pictures to docs/step-8, as was done for step 10.
+
+**Found on the practice copy while planning:**
+- With sign-ups off, a sign-up from the browser is refused. The server can still make an account with the secret key, and that person can log in at once. A role that is sent along is ignored, and the same email is refused the second time. So sign-ups can stay off (question 1).
+- Turning on sign-ups without the confirmation email would let anyone make an account with someone else's email, directly at Supabase, past our own limits.
+- A tenancy that starts later cannot be ended before its first day, and can never be deleted. So a wrong "Accept" blocks the home. "Cancel this move-in" needs a migration (question 4).
+- A long private link made a card wider than the phone in the first drawings. Give such a card min-w-0 and cut the link with truncate.
+- A private page must not pass its own address on (no referrer) and must stay out of search engines.
 
 **The approved phone screens** are in Figma, file AUWLaR0qpoaUVs264ILRZe. There are no computer pictures, so design them in our style, as was done for the home page in step 7.
 
@@ -137,7 +144,7 @@ Not in Figma: "This home is no longer available", a link that does not exist, a 
 - Deleting a home deletes its viewings, so a private link cannot tell "this home was deleted" from "this link never existed". Either keep a small record, or use the same words for both.
 - A guest sees rooms with the same price as one card. A request belongs to one room, so decide which one.
 
-**Open questions for Belmont:**
+**Open questions for Belmont** (all are in docs/last-reply.md now, with a suggestion and the reason):
 1. How does an applicant get an account? New sign-ups are off, and Supabase's free emails reach only Belmont, so an email with a confirmation link would not arrive. The server could make the account with the secret key, but today that key may only count log in tries (a rule from Belmont). The other way is sign-ups on without a confirmation email.
 2. Which days and times can a visitor choose? Figma shows 3 days and 3 times. The same for every home, or chosen by the owner?
 3. Accepting an application makes the tenancy in step 8, but the contract comes in step 9. What does the new tenant see in between?
@@ -170,7 +177,7 @@ Not in Figma: "This home is no longer available", a link that does not exist, a 
 - Our house photos are small (810 and 580 points wide), so on very sharp phone screens the log in photo is a little soft. Bigger photos would fix it.
 - Not drawn in Figma: the owner's Rent list, the "Sign" button, the "See receipt photo" link, the payments of one tenant, the correction page and every computer layout. See PROJECT.md.
 - Vercel is connected (free plan). The main address shows the main branch and is public. Each other branch gets its own preview link.
-- New sign-ups are turned off in Supabase. Turn them on again in step 8.
+- New sign-ups are turned off in Supabase. The plan for step 8 suggests that they stay off. Belmont has not decided yet.
 - The owner cannot make a new tenancy yet, and visitors cannot send a viewing or an application. The server does this in steps 8 and 9.
 - The first signature locks a contract. If the other side then wants a change, step 9 needs a way to start a new contract.
 - Supabase's free email service only sends to members of the Supabase team (Belmont's own email), only a few an hour, and does not let us change the wording of the emails.

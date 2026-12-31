@@ -2,6 +2,8 @@
 
 Short notes on what went wrong and how it was fixed. Newest first.
 
+- 31 December 2026: two cards in the step 8 drawings were wider than the phone, but the check for sideways scrolling did not see it. The picture script now also measures each card. Add that to the browser checks when step 8 is built.
+- 31 December 2026: date boxes in pictures showed 01/09/2027 for 9 January, because the test browser was American. Start it with --lang=en-GB and LANGUAGE=en_GB. On a real phone the box follows the phone's own setting.
 - 31 December 2026: our own picture script never ended, because it waited for every program it had started, also the test server. Wait only for the programs that end by themselves.
 - 31 December 2026: a narrow photo in a wide banner left half of it blurred. A home can now have a wide version of its first photo for computers (lib/wide-photo.ts). Ask for wide photos from the start.
 - 31 December 2026: new photo files come with the merge, but homes on the real project appear at once. So between the two, the main address showed homes without photos. Say so before, or add such homes last.
