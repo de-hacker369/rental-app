@@ -2,6 +2,8 @@
 
 Short notes on what went wrong and how it was fixed. Newest first.
 
+- 31 December 2026: when the database refuses a new password, Supabase only says "something went wrong", so our page would have said "This is our fault. Try again". People would try again for ever. The page now asks first if the log in is shared, and says so. For each new rule, also look at the words that a person sees when it says no.
+- 31 December 2026: the lock on the testers' log ins was first planned only for people who go around our app. A reset link and Supabase's own screens use the same door, so they are locked too, and Belmont needed a command to change Amina's email.
 - 31 December 2026: the photo check of "Edit property" failed twice. The robot chose a photo before the page had started, faster than any person can. Wait until the page is quiet before choosing a file.
 - 31 December 2026: sample requests for pictures stayed in the practice copy, so older checks counted too many homes. run.sh now starts with fresh sample data.
 - 31 December 2026: a tenant who was logged in could ask to visit under another name, because that form was built for guests only. The Apply form did look at the account. Test every form three times: as a guest, as a tenant and as an owner.
@@ -65,3 +67,5 @@ Short notes on what went wrong and how it was fixed. Newest first.
 - 29 December 2026: icons from Figma could not be downloaded because www.figma.com was blocked. Belmont allowed it in the environment settings.
 - 29 December 2026: Playwright, the browser test tool, works here from JavaScript but not from Python. Write browser checks in JavaScript.
 - 29 December 2026: the first plan kept the Google Maps link in the same table as the public house details, so a visitor could have read it. Private details now have their own table.
+- 31 December 2026: a new test asked Supabase to log in as Rehema, got a no, and went on as a visitor without a word. So half of its checks tested the wrong person. A test must stop when a log in fails. The no came from the log in checks, which give Rehema another password: a test that needs one person sets that password itself.
+- 31 December 2026: a test that sends photos left them in the storage, so the next run gave another result. A test takes its own files away, also the ones of a run that stopped halfway. Always run a new test twice.

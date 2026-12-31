@@ -19,6 +19,8 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (login, Postgres, file 
 - supabase/migrations: database changes, in order
 - supabase/seed.sql: the fake data, for the practice copy
 - supabase/put-sample-data-back.sql: puts the sample data back on the real project after a tester. Only Belmont runs it
+- supabase/new-tester-passwords.sql: 7 new passwords for the testers and a log out on every phone. Only Belmont runs it
+- supabase/change-amina-email.sql and supabase/remove-lock.sql: another email for Amina, and taking the lock off the testers' log ins. Only Belmont runs them
 - tests: rent calculation and permission tests
 - public/photos: sample house photos
 - docs/computer-design: Belmont's pictures of the computer pages and the new phone pages. Their figures are examples
@@ -37,6 +39,8 @@ Create a folder only when a step needs it.
 - npm run test:browser runs the browser checks (after every step). It starts a practice copy of Supabase and never touches the real project
 - npm run test:put-back tries supabase/put-sample-data-back.sql on the practice copy. When seed.sql changes, change that file too: this test compares them
 - npm run build checks that it builds
+- PARTS="extra-fields" npm run test:browser sends forbidden fields to every form and table. Add each new form, table and writable column to tests/browser/extra-fields.mjs
+- GitHub looks for unsafe packages on every push (.github/workflows/packages.yml)
 - GitHub runs npm test and npm run build on every push (.github/workflows/check.yml), without any key
 
 ## Design
@@ -143,7 +147,7 @@ Rules:
 - Belmont has a property of their own on the real project, next to the sample data. Never delete, change or copy it, also not when the sample data is put back, and never write its name, details or photos in this repository. A sample property has an id that starts with a0000000-0000-4000-8000. supabase/seed.sql refuses to run where any other property exists. Never run it on the real project.
 - Belmont's own property stays on the public list. This is Belmont's final decision (31 December 2026): they know that people with the link can see it and ask to visit. Never ask to switch it off, and never remind Belmont about it.
 - Someone who is logged in never types a name on a form for guests. The server takes the name and phone number from the account and ignores any others.
-- On the real project the log ins of Amina, Rehema, Baraka, Asha, Juma, Joseph and Salma are for Belmont's testers. Never change or remove their passwords or emails. Do every test on the practice copy.
+- On the real project the log ins of Amina, Rehema, Baraka, Asha, Juma, Joseph and Salma are for Belmont's testers. Never change or remove their passwords or emails. A lock in the database (private.shared_log_ins) stops the testers from doing it too. Never take it off for Belmont. Do every test on the practice copy.
 - There are two sample owners: Amina, and Joseph with only Temeke Rooms and his tenant Salma. They never see each other's homes, tenants or money. Guests see the free homes of both. A third owner, with Mikocheni Apartment, exists only on the practice copy, for the tests.
 - lib/public-homes.ts is the only place that reads the list for guests. It always asks as a stranger, so a map link, a phone number, an owner or a tenant can never come along.
 - Areas come from our own list in lib/areas.ts. No map service.

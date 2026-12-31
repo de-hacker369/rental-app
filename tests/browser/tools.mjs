@@ -172,9 +172,9 @@ export async function sampleDraft(context) {
   await context.addInitScript(([place, text]) => sessionStorage.setItem(place, text), [`add-property-${owner}`, JSON.stringify(draft)]);
 }
 
-/** Starts the fake data afresh, and takes away the accounts that were made by applying. The log ins of the others stay. */
+/** Starts the fake data afresh, and takes away the accounts that were made by applying. The log ins of the others stay, without the lock for testers. */
 export function freshData() {
   const database = "postgresql://postgres:postgres@127.0.0.1:24322/postgres";
   execFileSync("psql", [database, "-Xq", "-v", "ON_ERROR_STOP=1", "-f", "supabase/seed.sql"], { encoding: "utf8" });
-  sql("delete from auth.users where id in (select account_id from private.account_places); truncate private.account_places, private.closed_links, private.visit_tries");
+  sql("delete from auth.users where id in (select account_id from private.account_places); truncate private.account_places, private.closed_links, private.visit_tries, private.shared_log_ins");
 }

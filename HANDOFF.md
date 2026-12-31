@@ -1,6 +1,6 @@
 # Handoff
 
-Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved and on main.** The next step is 9 (sign first, then pay). Before that comes a small security step, see "Security step" when it is there. Read "Step 8 (visits, applications and invites)" below first.
+Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved and on main.** The small security step and the lock on the testers' log ins are on main too, see "Security step". The next step is 9 (sign first, then pay). Do not start it before Belmont says so.
 
 ## Done
 
@@ -95,15 +95,34 @@ Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design
 ## Running the tests
 
 - npm test: the rent calculation, the payment form, profit and costs, the connection address, removing hidden photo data, the property form and the edit forms.
-- npm run test:browser: every browser check, in about 6 minutes. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, owner, payments, lost, money, edit, desk, tenant, theme, opening, timing, guests, free, visits, own-name, widths-visits). THEME=dark PARTS="payments" takes the payment pictures in dark. widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. The pages of step 8 are in widths-visits.mjs, with one request in every state (visit-states.mjs). Pictures and logs go in test-results.
+- npm run test:browser: every browser check, in about 7 minutes. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, owner, payments, lost, money, edit, desk, tenant, theme, opening, timing, guests, free, visits, own-name, extra-fields, new-passwords, lock, widths-visits). THEME=dark PARTS="payments" takes the payment pictures in dark. widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. The pages of step 8 are in widths-visits.mjs, with one request in every state (visit-states.mjs). Pictures and logs go in test-results.
 - npm run test:visits: visits and applications in the database, with two taps, two phones and two owners at the same moment. npm run test:put-back: the "Put sample data back" command.
 - tests/rules.sql and tests/privacy.test.ts: the database rules, as described in step 3.
 
 ## Next
 
-1. The security step before the first tester, on its own branch. Then 9 (sign first, then pay), Swahili and English, 11, 12.
+1. Step 9 (sign first, then pay), after Belmont says so. Then Swahili and English, 11, 12.
 2. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 3. The first testers are Belmont's family. Before anyone outside the family gets the link, remind Belmont of the list "Before sharing outside the family" in PLAN.md.
+
+## Security step (merged on 31 December 2026)
+
+Asked for by Belmont on 31 December 2026, before the first tester. Only the pages "Forgot password" and "New password" changed.
+
+- tests/browser/extra-fields.mjs sends forbidden fields (role, owner, user id, status, price and more) to every form, every file address, every table and every database function, also as the wrong person. Each form is sent clean and with extras on fresh data, and both must save the same. **A new form, table or writable column makes it fail until it is added there.** It found no gap. It was proved by breaking three rules on purpose.
+- .github/workflows/packages.yml looks for unsafe packages on every push, and every Monday.
+- supabase/new-tester-passwords.sql: Belmont runs it in the SQL Editor after a tester. It makes 7 new passwords, shows them once and logs everyone out. Tested by tests/browser/new-passwords.mjs. Never run it for Belmont.
+- **Found:** Supabase lets anyone who is logged in change the password of that account without the old one, by writing to Supabase directly. Our app has no such button. The settings "Secure password change" and "Require current password" do not stop a tester: the first skips someone who logged in less than 24 hours ago, and testers know the password. An email change waits for a yes from both addresses, if "Secure email change" is on in Supabase. We have not looked at that setting on the real project.
+- After a log out everywhere, our app is closed at once. Someone who kept the log in ticket and writes to Supabase directly can still read and write as that person until the ticket ends, at most 1 hour.
+- **The lock is built** (Belmont's yes, 31 December 2026): supabase/migrations/20261231150502_shared_log_ins.sql. private.shared_log_ins holds the 7 log ins, and a trigger on auth.users refuses a new password, email, phone or note when Supabase's log in service asks for it. So it also stops a reset link and Supabase's own screens. A normal log in changes other columns and works. SQL that Belmont runs in the SQL Editor still works.
+- **"Forgot password"** on a locked log in: the new password page says that several testers use this log in, and to ask the person who gave it. Before the link is opened, everyone sees the same line about test log ins, so it never tells which emails have an account. Only Amina's email is real. The other 6 end in example.com, so their link reaches nobody.
+- **Belmont's commands,** all in the SQL Editor. They work while the lock is on. Never run them for Belmont:
+  - supabase/new-tester-passwords.sql: after each tester.
+  - supabase/change-amina-email.sql: another email for Amina. Belmont types it in the SQL Editor only.
+  - supabase/remove-lock.sql: takes the lock off, after the testing. First run new-tester-passwords.sql.
+  - supabase/put-sample-data-back.sql also works with the lock on.
+- tests/browser/lock.mjs tests all of this, and tests/put-back.sh runs with the lock on. A new practice copy has no people when the migrations run, so it starts without a lock, and the tests switch it on and off.
+- **The real database is changed** (31 December 2026, with Belmont's yes). Just before and just after, 29 comparisons were the same: Belmont's own property with its rooms, photo and map link, all 16 accounts (the 15 first ones and one from Belmont's own test of applying), every log in, who is logged in, and all other tables, rules and functions. The lock is the same as on the practice copy, and all 7 log ins are in it. Changing a locked password there was not tried, because we have no password, and Belmont's commands were not run there.
 
 ## Step 8 (visits, applications and invites)
 
@@ -148,6 +167,29 @@ Built on 31 December 2026 from the approved pictures (docs/step-8) and the decis
 
 ## Before real users
 
+Belmont decided on 31 December 2026 that these come later, not before the first tester. Everything in this list is free, unless it says a cost.
+
+**Backup (plan, nothing is built).** Supabase's free plan makes no daily backups. Check the free limits again before building.
+1. A second, private repository, only for backups. Never this public one.
+2. Each night a GitHub job copies the database there with `supabase db dump`: roles, tables and rules, and the data with the log ins. It connects through Supabase's session pooler, because GitHub cannot use the direct address on the free plan.
+3. The copy is encrypted (unreadable without a password) before it is saved. Belmont keeps that password in a password manager. Without it nobody can open the copy.
+4. Copies stay for 30 days, then the oldest goes away.
+5. Put one copy back on the practice copy to prove that it works, and again every month.
+6. The photos and receipts are not in that copy. They need a second part.
+7. Belmont makes the private repository and types the database password there as a GitHub secret. Never in chat.
+
+**Two missing browser protections.**
+- Content-Security-Policy: a list of whose code may run on our pages. Make it in proxy.ts with a new code for each page (a nonce). Allow our two small scripts in app/layout.tsx (resetLinkScript and themeScript), photos and receipts from our Supabase address, and blob: for photo previews. First switch it on as "report only", then test every page, because a mistake can stop the theme or the log in button.
+- Permissions-Policy: switches off the microphone, the location and other things that we never use. One line in next.config.ts. Check that taking a receipt photo still works.
+
+**Safer accounts.**
+- The old password or an email code before a password change. Supabase has both as a setting: "Require current password" and "Secure password change". The second one does not ask someone who logged in less than 24 hours ago, so choose the first or build the code ourselves. A reset link must still work without the old password.
+- A yes from both the old and the new email address. In Supabase: "Secure email change". We have not looked at how it stands on the real project.
+- A warning email when a password or an email changes. Supabase can send both ("Password changed" and "Email address changed" under the email templates). It needs our own email service first, see below.
+- A second code at log in for owners, from an app on the phone. Supabase has it (MFA with an authenticator app). It needs our own pages, a rule in the database that asks for the second code, and a way back in for someone who loses the phone.
+- Take the lock off the testers' log ins (supabase/remove-lock.sql) and remove the sample people, when the testing is over.
+
+**The rest.**
 - Turn off the demo day in both places, at the same moment. If only one is done, the app and the database use different days:
   - The app: empty DEMO_TODAY in Vercel's settings. **That alone is not enough today:** lib/today.ts still says 29 December 2026 when it is empty. First change lib/today.ts so that empty means the real day in Dar es Salaam, with a test, then empty it and deploy again.
   - The database: empty app_day in the table private.settings (`update private.settings set app_day = null`, in a new migration). There, empty already means the real day in Dar es Salaam.

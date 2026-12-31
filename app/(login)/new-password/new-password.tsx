@@ -46,7 +46,7 @@ export function NewPassword() {
     password: checkNewPassword,
     again: (value, form) => checkAgain(value, String(form.get("password") ?? "")),
   });
-  const [problem, setProblem] = useState<keyof typeof problems | "expired" | null>(null);
+  const [problem, setProblem] = useState<keyof typeof problems | "expired" | "shared" | null>(null);
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
   const opened = openLink(link ?? null);
@@ -77,7 +77,7 @@ export function NewPassword() {
         router.replace("role" in result ? `/${result.role}` : "/log-in");
         return;
       }
-      if (result.problem === "expired") forgetResetLink();
+      if (result.problem === "expired" || result.problem === "shared") forgetResetLink();
       sending.current = false;
       setBusy(false);
       setProblem(result.problem);
@@ -92,6 +92,20 @@ export function NewPassword() {
         </Corner>
         <PageTitle title="Set a new password" />
         <noscript>Turn on JavaScript in your browser, then open the link again.</noscript>
+      </div>
+    );
+  }
+
+  if (problem === "shared") {
+    return (
+      <div className="flex flex-col gap-4">
+        <PageTitle title="This password stays the same">Nothing was changed</PageTitle>
+        <Card className="flex flex-col gap-4 sm:bg-transparent sm:p-0!">
+          <p role="alert" className="text-[17px] leading-[23px]">
+            Several testers use this log in, so nobody can change its password here. Ask the person who gave it to you.
+          </p>
+          <ButtonLink href="/log-in">Back to log in</ButtonLink>
+        </Card>
       </div>
     );
   }
