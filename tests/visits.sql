@@ -5,6 +5,7 @@ do $test$
 declare
   c record;
   id uuid;
+  unit text;
   q text;
   got text;
   total int := 0;
@@ -156,12 +157,23 @@ begin
     (903, 'joseph', 'select cancel_move_in({n60})', 'gone'),
     (904, 'visitor', 'select cancel_move_in({n60})', 'permission denied'),
     (905, 'owner', 'update tenancies set cancelled_at = now()', 'permission denied'),
+    -- Nothing can be paid before both have signed
+    (905.1, 'new2', 'insert into payments (tenancy_id, amount, method, paid_on) values ({n60}, 5000, ''Cash'', ''2026-12-29'')', 'Not signed by both'),
+    (905.2, 'owner', 'select sign_contract({c60})', 'done'),
+    (905.3, 'new2', 'insert into payments (tenancy_id, amount, method, paid_on) values ({n60}, 5000, ''Cash'', ''2026-12-29'')', 'Not signed by both'),
+    (905.4, 'new2', 'select sign_contract({c60})', 'done'),
     (906, 'new2', 'insert into payments (tenancy_id, amount, method, paid_on) values ({n60}, 5000, ''Cash'', ''2026-12-29'')', ''),
-    (907, 'owner', 'select cancel_move_in({n60})', 'waiting'),
+    (906.1, 'owner', 'select cancel_move_in({n60})', 'late'),
+    (906.2, 'new2', 'select cancel_tenancy({n60}, ''x'', true)', 'waiting'),
+    (907, 'owner', 'select cancel_tenancy({n60}, ''x'', true)', 'waiting'),
     (908, 'server', 'update tenancies set cancelled_at = now(), moved_out_on = start_on - 1, move_out_reason = ''x'' where id = {n60}', 'without payments'),
     (909, 'owner', 'update payments set status = ''not received'', reason = ''x'' where status = ''waiting'' and tenancy_id = {n60}', ''),
-    (910, 'owner', 'select cancel_move_in({n60})', 'done'),
-    (911, 'owner', 'select cancel_move_in({n60})', 'done'),
+    -- "Not received" is not paid, so both can cancel again
+    (910, 'owner', 'select cancel_tenancy({n60}, ''The roof'', true)', 'done'),
+    (911, 'owner', 'select cancel_tenancy({n60}, ''The roof'', true)', 'done'),
+    (911.1, 'new2', 'select cancel_tenancy({n60}, ''x'', true)', 'already'),
+    (911.2, 'new2', 'select concat_ws('' '', my_applications() -> 0 ->> ''cancelledBy'', my_applications() -> 0 ->> ''reason'')', 'owner The roof'),
+    (911.3, 'new2', 'select sign_contract({c60})', 'cancelled'),
     (912, 'admin', 'select on_public_list from units where id = {u60}', 'true'),
     (913, 'new2', 'select concat_ws('' '', my_applications() -> 0 ->> ''status'', my_applications() -> 0 ->> ''cancelled'')', 'accepted true'),
     (914, 'new2', 'select count(*) from tenancies where cancelled_at is not null', '1'),
@@ -188,9 +200,12 @@ begin
     (932, 'owner', 'select make_invite({u60}, {ie}) is not null', 'true'),
     (933, 'new2', 'select send_application(''invite'', {ie}, ''2027-01-05'', 1, 450000, 6, null, null)', 'sent'),
     (934, 'owner', 'select accept_application({a60}, {u60})', 'done'),
+    (934.1, 'owner', 'select sign_contract({c60})', 'done'),
+    (934.2, 'new2', 'select sign_contract({c60})', 'done'),
     (935, 'new2', 'insert into payments (tenancy_id, amount, method, paid_on) values ({n60}, 6000, ''Cash'', ''2026-12-29'')', ''),
     (936, 'owner', 'update payments set status = ''confirmed'' where status = ''waiting'' and tenancy_id = {n60}', ''),
-    (937, 'owner', 'select cancel_move_in({n60})', 'paid'),
+    (937, 'owner', 'select cancel_tenancy({n60}, ''x'', true)', 'paid'),
+    (937.1, 'new2', 'select cancel_tenancy({n60}, ''x'', true)', 'paid'),
     -- After Tegeta's move-in is cancelled, it did not go to someone else any more
     (938, 'owner', 'select cancel_move_in((select id from tenancies where unit_id = {u40} and moved_out_on is null))', 'done'),
     (939, 'daudi', 'select my_applications() -> 0 ->> ''someoneElse''', 'false'),
@@ -200,6 +215,103 @@ begin
     (942, 'joseph', 'select decline_application({a40})', 'gone'),
     (943, 'owner', 'select decline_application({a40})', 'done'),
     (944, 'new3', 'select concat_ws('' '', my_applications() -> 0 ->> ''status'', my_applications() -> 0 ->> ''someoneElse'', my_applications() -> 0 ->> ''otherHome'')', 'declined false false'),
+    -- 9b. Contracts: accepting makes version 1, the owner signs first, and a change is a new version
+    (950, 'owner', 'select make_invite({u40}, {ig}) is not null', 'true'),
+    (951, 'new1', 'select send_application(''invite'', {ig}, ''2027-01-15'', 1, 550000, 3, null, null)', 'sent'),
+    (951.1, 'owner', 'select make_invite({u40}, {ih}) is not null', 'true'),
+    (951.2, 'new4', 'select send_application(''invite'', {ih}, ''2027-01-15'', 1, 550000, 3, null, null)', 'sent'),
+    (952, 'owner', 'select accept_application((select id from applications where applicant_id = {new1} and status = ''waiting''), {u40})', 'done'),
+    -- Accepted, not signed: off the public list, and nobody else can be accepted, invited or visit
+    (952.1, 'admin', 'select concat_ws('' '', (select on_public_list from units where id = {u40}), signed_at is null, contract_version) from tenancies where id = {n40}', 'f t 1'),
+    (952.2, 'owner', 'select accept_application((select id from applications where applicant_id = {new4}), {u40})', 'answered'),
+    (952.3, 'owner', 'select make_invite({u40}, {ih}) is null', 'true'),
+    (952.4, 'owner', 'update units set on_public_list = true where id = {u40}', 'cannot go on the public list'),
+    (952.5, 'server', 'select ask_visit({tc}, {u40}, ''Late'', ''0700 000 061'', ''2027-01-05'', ''10:00'', ''q'')', 'gone'),
+    (953, 'owner', 'select concat_ws('' '', version, terms ->> ''owner'', terms ->> ''tenant'', terms ->> ''home'', terms ->> ''start'', terms ->> ''end'', terms ->> ''monthly_rent'', terms ->> ''months_per_payment'', jsonb_array_length(terms -> ''rules'')) from contracts where id = {c40}', '1 Amina (sample) New Tegeta House 2027-01-15 2028-01-14 550000 3 9'),
+    -- The tenant reads nothing before the owner signed
+    (954, 'new1', 'select count(*) from contracts where tenancy_id = {n40}', '0'),
+    (954.1, 'new1', 'select sign_contract({c40})', 'gone'),
+    (954.2, 'joseph', 'select sign_contract({c40})', 'gone'),
+    (954.3, 'visitor', 'select sign_contract({c40})', 'permission denied'),
+    (954.4, 'joseph', 'select count(*) from contracts where tenancy_id = {n40}', '0'),
+    -- Nobody writes a contract or a signature directly
+    (955, 'owner', 'insert into contracts (tenancy_id, terms) values ({n40}, ''{}'')', 'permission denied'),
+    (955.1, 'owner', 'update contracts set terms = ''{}'' where id = {c40}', 'permission denied'),
+    (955.2, 'owner', 'insert into signatures (contract_id, signer_id) values ({c40}, auth.uid())', 'permission denied'),
+    (955.3, 'server', 'update contracts set terms = ''{}'' where id = {c40}', 'never changed'),
+    (955.4, 'server', 'insert into signatures (contract_id, signer_id) values ({c40}, {new4})', 'Only the owner and the tenant sign'),
+    (955.5, 'owner', 'update tenancies set signed_at = now() where id = {n40}', 'permission denied'),
+    (955.6, 'owner', 'update tenancies set monthly_rent = 1 where id = {n40}', 'permission denied'),
+    (955.7, 'server', 'update tenancies set monthly_rent = 1 where id = {n40}', 'Only "Moved out"'),
+    (955.8, 'owner', 'update tenancies set moved_out_on = ''2026-12-29'', move_out_reason = ''x'' where id = {n40}', 'Not signed by both'),
+    (956, 'owner', 'select sign_contract({c40})', 'done'),
+    (956.1, 'owner', 'select sign_contract({c40})', 'done'),
+    (956.2, 'admin', 'select concat_ws('' '', count(*), max(signed_at at time zone ''Africa/Dar_es_Salaam'')::date) from signatures where contract_id = {c40}', '1 2026-12-29'),
+    (956.3, 'new1', 'select count(*) from contracts where tenancy_id = {n40}', '1'),
+    -- A change: only the owner, with a day from today on. Then the old one cannot be signed, and the new one not yet
+    (957, 'new1', 'select change_contract({c40}, ''2027-02-01'', 1, 3)', 'gone'),
+    (957.1, 'joseph', 'select change_contract({c40}, ''2027-02-01'', 1, 3)', 'gone'),
+    (957.2, 'visitor', 'select change_contract({c40}, ''2027-02-01'', 1, 3)', 'permission denied'),
+    (957.3, 'owner', 'select change_contract({c40}, ''2026-12-28'', 550000, 3)', 'day'),
+    (957.4, 'owner', 'select change_contract({c40}, ''2028-02-01'', 550000, 3)', 'day'),
+    (957.5, 'owner', 'select change_contract({c40}, ''2027-02-01'', 0, 3)', 'form'),
+    (957.6, 'owner', 'select change_contract({c40}, ''2027-02-01'', 550000, 4)', 'form'),
+    (957.7, 'owner', 'select change_contract({c40}, ''2027-01-15'', 550000, 3)', 'same'),
+    (958, 'owner', 'select change_contract({c40}, ''2027-02-01'', 500000, 6)', 'done'),
+    (958.1, 'owner', 'select change_contract({k40}, ''2027-02-01'', 500000, 6)', 'done'),
+    (958.2, 'owner', 'select change_contract({k40}, ''2027-03-01'', 500000, 6)', 'changed'),
+    (958.3, 'admin', 'select concat_ws('' '', contract_version, start_on, end_on, monthly_rent, months_per_payment) from tenancies where id = {n40}', '2 2027-02-01 2028-01-31 500000 6'),
+    (958.4, 'new1', 'select sign_contract({k40})', 'changed'),
+    (958.5, 'owner', 'select sign_contract({k40})', 'changed'),
+    (958.6, 'new1', 'select sign_contract({c40})', 'gone'),
+    (958.7, 'new1', 'select string_agg(version::text, '','') from contracts where tenancy_id = {n40}', '1'),
+    (958.8, 'owner', 'select terms -> ''rules'' -> 0 ->> 0 from contracts where id = {c40}', 'kwa miezi 6 kila mara'),
+    (958.9, 'admin', 'select terms ->> ''start'' from contracts where id = {k40}', '2027-01-15'),
+    -- The start day has passed: nobody signs, until there is a new version
+    (959, 'owner', 'select sign_contract({c40})', 'done'),
+    (959.1, 'admin', 'update private.settings set app_day = ''2027-02-02''', ''),
+    (959.2, 'new1', 'select sign_contract({c40})', 'late'),
+    (959.3, 'owner', 'select change_contract({c40}, ''2027-02-01'', 510000, 6)', 'day'),
+    (959.4, 'owner', 'select change_contract({c40}, ''2027-02-02'', 500000, 6)', 'done'),
+    (959.5, 'owner', 'select sign_contract({c40})', 'done'),
+    -- A new name later never changes the contract
+    (960, 'new1', 'update profiles set name = ''Other'' where id = auth.uid()', ''),
+    (960.1, 'new1', 'select sign_contract({c40})', 'done'),
+    (960.2, 'admin', 'select concat_ws('' '', terms ->> ''tenant'', version) from contracts where id = {c40}', 'New 3'),
+    (960.3, 'admin', 'update profiles set name = ''New'' where id = {new1}', ''),
+    (960.4, 'admin', 'select concat_ws('' '', signed_at is not null, (signed_at at time zone ''Africa/Dar_es_Salaam'')::date) from tenancies where id = {n40}', 't 2027-02-02'),
+    -- Signed by both: no change, and nothing about it can be written again
+    (961, 'owner', 'select change_contract({c40}, ''2027-03-01'', 1, 3)', 'signed'),
+    (961.1, 'server', 'update tenancies set monthly_rent = 1, contract_version = 4 where id = {n40}', 'Only "Moved out"'),
+    (961.2, 'server', 'update tenancies set signed_at = null where id = {n40}', 'set once'),
+    -- Cancelling when signed: a reason, and until and on the start day
+    (962, 'new1', 'select cancel_tenancy({n40}, '' '', true)', 'form'),
+    (962.1, 'new1', 'select cancel_tenancy({n40}, repeat(''x'', 501), true)', 'form'),
+    (962.2, 'joseph', 'select cancel_tenancy({n40}, ''x'', true)', 'gone'),
+    (962.3, 'new4', 'select cancel_tenancy({n40}, ''x'', true)', 'gone'),
+    (962.4, 'visitor', 'select cancel_tenancy({n40}, ''x'', true)', 'permission denied'),
+    -- The page still said "not signed", so nobody cancels a signed contract without knowing it
+    (962.5, 'owner', 'select cancel_tenancy({n40}, ''x'', false)', 'signed'),
+    (963, 'admin', 'update private.settings set app_day = ''2027-02-03''', ''),
+    (963.1, 'new1', 'select cancel_tenancy({n40}, ''x'', true)', 'late'),
+    (963.2, 'owner', 'select cancel_tenancy({n40}, ''x'', true)', 'late'),
+    (963.3, 'admin', 'update private.settings set app_day = ''2027-02-02''', ''),
+    (963.4, 'new1', 'select cancel_tenancy({n40}, '' A job in Arusha '', true)', 'done'),
+    (963.5, 'admin', 'select concat_ws('' '', cancelled_by, move_out_reason, moved_out_on, (cancelled_at at time zone ''Africa/Dar_es_Salaam'')::date) from tenancies where id = {n40}', 'tenant A job in Arusha 2027-02-01 2027-02-02'),
+    (963.6, 'admin', 'select on_public_list from units where id = {u40}', 'true'),
+    (963.7, 'owner', 'select cancel_tenancy({n40}, ''x'', true)', 'already'),
+    (963.8, 'owner', 'select change_contract({c40}, ''2027-03-01'', 1, 3)', 'cancelled'),
+    (963.9, 'new1', 'select count(*) from contracts where tenancy_id = {n40}', '3'),
+    (964, 'admin', 'update private.settings set app_day = ''2026-12-29''', ''),
+    -- "I do not want this home": before the owner signed, and also after the start day
+    (965, 'owner', 'select make_invite({u40}, {ii}) is not null', 'true'),
+    (965.1, 'new1', 'select send_application(''invite'', {ii}, ''2027-01-15'', 1, 550000, 3, null, null)', 'sent'),
+    (965.2, 'owner', 'select accept_application((select id from applications where applicant_id = {new1} and status = ''waiting''), {u40})', 'done'),
+    (965.3, 'admin', 'update private.settings set app_day = ''2027-02-20''', ''),
+    (965.4, 'new1', 'select cancel_tenancy({n40}, ''No'', false)', 'done'),
+    (965.5, 'admin', 'update private.settings set app_day = ''2026-12-29''', ''),
+    (965.6, 'new1', 'select private.has_home({new1})', 'permission denied'),
+    (965.7, 'admin', 'select private.has_home({new1})', 'false'),
     -- 10. Rooms: the owner chooses one, and the others keep their chance until the last one is gone
     (1001, 'server', 'select ask_visit({tr1}, {u82}, ''Room one'', ''0700 000 041'', ''2026-12-30'', ''10:00'', ''r'')', 'saved'),
     (1002, 'server', 'select ask_visit({tr2}, {u82}, ''Room two'', ''0700 000 042'', ''2026-12-30'', ''10:00'', ''r'')', 'saved'),
@@ -249,7 +361,7 @@ begin
     total := total + 1;
     q := c.sql;
     -- Every link has its own made-up code of 43 letters.
-    q := regexp_replace(q, '\{(ta|tb|tc|tr1|tr2|tz|ia|ib|ic|id|ie|if|iz)\}', 'rpad(''\1'', 43, ''Xy-_9'')', 'g');
+    q := regexp_replace(q, '\{(ta|tb|tc|tr1|tr2|tz|ia|ib|ic|id|ie|if|ig|ih|ii|iz)\}', 'rpad(''\1'', 43, ''Xy-_9'')', 'g');
     q := regexp_replace(q, '\{u(\d\d)\}', '''b0000000-0000-4000-8000-0000000000\1''', 'g');
     q := regexp_replace(q, '\{new(\d)\}', '''91000000-0000-4000-8000-00000000000\1''::uuid', 'g');
     q := replace(q, '{daudi}', quote_literal((select u.id from auth.users u where email = 'daudi@example.com')) || '::uuid');
@@ -257,7 +369,12 @@ begin
     q := replace(q, '{vb}', '''' || coalesce((select v.id::text from public.viewings v where link_hash = private.scramble(rpad('tb', 43, 'Xy-_9'))), '') || '''');
     q := replace(q, '{a40}', '''' || coalesce((select a.id::text from public.applications a join public.profiles p on p.id = a.applicant_id where unit_id = 'b0000000-0000-4000-8000-000000000040' and p.name = 'New' order by a.status = 'waiting' desc, a.created_at desc limit 1), '') || '''');
     q := replace(q, '{a60}', '''' || coalesce((select a.id::text from public.applications a where unit_id = 'b0000000-0000-4000-8000-000000000060' and status = 'waiting' limit 1), '') || '''');
-    q := replace(q, '{n60}', '''' || coalesce((select t.id::text from public.tenancies t where unit_id = 'b0000000-0000-4000-8000-000000000060' order by t.cancelled_at is null desc limit 1), '') || '''');
+    -- {n40} the newest tenancy of Tegeta, {c40} its newest contract, {k40} the first version
+    for unit in select unnest(array['40', '60']) loop
+      q := replace(q, '{c' || unit || '}', '''' || coalesce((select k.id::text from public.contracts k join public.tenancies t on t.id = k.tenancy_id where t.unit_id = ('b0000000-0000-4000-8000-0000000000' || unit)::uuid and t.application_id is not null order by t.created_at desc, t.cancelled_at is null desc, t.cancelled_at desc, k.version desc limit 1), '') || '''');
+      q := replace(q, '{n' || unit || '}', '''' || coalesce((select t.id::text from public.tenancies t where t.unit_id = ('b0000000-0000-4000-8000-0000000000' || unit)::uuid and t.application_id is not null order by t.cancelled_at is null desc, t.cancelled_at desc limit 1), '') || '''');
+    end loop;
+    q := replace(q, '{k40}', '''' || coalesce((select k.id::text from public.contracts k join public.tenancies t on t.id = k.tenancy_id where t.unit_id = 'b0000000-0000-4000-8000-000000000040' and t.cancelled_at is null and t.application_id is not null and k.version = 1), '') || '''');
     select u.id into id from auth.users u where email = c.who || '@example.com';
     begin
       perform set_config('request.jwt.claims', case when id is null then '{}' else json_build_object('sub', id, 'role', 'authenticated')::text end, true);

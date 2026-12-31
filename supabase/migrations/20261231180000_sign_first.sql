@@ -144,9 +144,9 @@ $$;
 
 ------------------------------------------------------------------- what is there already
 
-update public.tenancies t set signed_at = both.at from (
-  select c.tenancy_id, max(s.signed_at) as at from public.contracts c join public.signatures s on s.contract_id = c.id group by c.tenancy_id having count(*) = 2) both
-where both.tenancy_id = t.id;
+update public.tenancies t set signed_at = signed.at from (
+  select c.tenancy_id, max(s.signed_at) as at from public.contracts c join public.signatures s on s.contract_id = c.id group by c.tenancy_id having count(*) = 2) signed
+where signed.tenancy_id = t.id;
 -- Someone who was accepted before this, and has no contract yet, gets one to sign.
 select private.write_contract(t.id) from public.tenancies t
 where t.moved_out_on is null and not exists (select from public.contracts c where c.tenancy_id = t.id);
