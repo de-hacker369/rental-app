@@ -10,13 +10,13 @@ import { RentCard } from "@/components/rent-card";
 import { peopleWaiting, WaitingCard } from "@/components/waiting-card";
 import { comingNext } from "@/lib/coming-next";
 import { needsMeFirst } from "@/lib/home-words";
-import { getHomes, rentRows, totals } from "@/lib/homes";
+import { getHomes, isEmpty, rentRows, totals } from "@/lib/homes";
 import { menuFacts } from "@/lib/menu-news";
 import { moneyFigures } from "@/lib/money";
 import { getMoneyHomes } from "@/lib/money-data";
 import { only } from "@/lib/person";
 import { greeting, today } from "@/lib/today";
-import { count, firstName, longDate, money, monthName } from "@/lib/words";
+import { firstName, longDate, money, monthName } from "@/lib/words";
 
 export const metadata: Metadata = { title: "Your homes" };
 
@@ -56,8 +56,8 @@ export default async function Dashboard() {
     );
   }
 
-  const { collected, toConfirm, owed, units, rented } = totals(homes);
-  const empty = homes.flatMap((home) => home.units.filter((unit) => !unit.tenant).map(() => home));
+  const { collected, toConfirm, owed, units, rented, waiting } = totals(homes);
+  const empty = homes.flatMap((home) => home.units.filter(isEmpty).map(() => home));
   const first = needsMeFirst(homes);
   const photo = first.find(({ photos }) => photos.length)?.photos[0];
   const rows = rentRows(homes);
@@ -80,7 +80,7 @@ export default async function Dashboard() {
             </div>
             <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 text-base leading-[22px]">
               <p>
-                {count(units, "home")}, {rented} rented
+                {rented} of {units} rented{waiting > 0 && `, ${waiting} waiting for a signature`}
               </p>
               {empty.length > 0 && (
                 <Link href={empty.length === 1 ? `/owner/homes/${empty[0].id}` : "/owner/homes"} className="flex min-h-11 items-center font-semibold underline underline-offset-4">

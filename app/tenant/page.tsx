@@ -11,14 +11,16 @@ import { PaymentSteps } from "@/components/payment-steps";
 import { YearStrip } from "@/components/year-strip";
 import { lateWords } from "@/lib/home-words";
 import { getMyApplications } from "@/lib/applicant";
+import { getMySigning } from "@/lib/my-contract";
 import { getMyHome } from "@/lib/my-home";
 import { homePlace, methodWords } from "@/lib/payment-words";
 import { only } from "@/lib/person";
+import { isLost, lostWords } from "@/lib/signing";
 import { getMyTenancies, type TenancyView } from "@/lib/tenancies";
 import { today } from "@/lib/today";
 import { count, firstName, fullDate, money, shortMonth } from "@/lib/words";
-
 import { ApplicationList, Applied } from "./applied";
+import { Before } from "./before";
 
 export const metadata: Metadata = { title: "My rent" };
 
@@ -188,9 +190,9 @@ function ContractCard({ tenancy }: { tenancy: TenancyView }) {
   );
 }
 
-export default async function MyRent({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+export default async function MyRent({ searchParams }: { searchParams: Promise<{ saved?: string; now?: string; not?: string }> }) {
   const person = await only("tenant");
-  const { saved } = await searchParams;
+  const { saved, now, not } = await searchParams;
   const [[tenancy, ...older], home, applications] = await Promise.all([getMyTenancies(person.id), getMyHome(person.id), getMyApplications()]);
   const name = firstName(person.name);
   const news = <HomeNews has={Boolean(tenancy)} />;
@@ -199,16 +201,38 @@ export default async function MyRent({ searchParams }: { searchParams: Promise<{
     return (
       <>
         {news}
+        {isLost(not) && <ErrorMessage>{lostWords(not, "tenant", applications[0]?.owner ?? "The owner")}</ErrorMessage>}
         <Applied name={name} applications={applications} />
       </>
     );
   }
 
   const { payments, movedOutOn } = tenancy;
+  const olderHomes = older
+    .filter((old) => old.payments.length)
+    .map((old) => (
+      <Card key={old.id} className="pb-1 sm:col-span-2 lg:col-span-5">
+        <h2 className="text-[19px] leading-[26px] font-semibold">{homePlace(old)}</h2>
+        <p className="text-[15px] leading-5 text-soft">{[old.movedOutOn && `You moved out on ${fullDate(old.movedOutOn)}`, old.details.owed > 0 && `TZS ${money(old.details.owed)} unpaid`].filter(Boolean).join(", ")}</p>
+        <PaymentList entries={old.payments} href="/tenant/payments" today={today()} receipts />
+      </Card>
+    ));
+  // Until both have signed, nothing is owed. After that the first payment comes, until the start day.
+  if (!movedOutOn && (!tenancy.signedOn || (!payments.length && tenancy.start >= today()))) {
+    return (
+      <>
+        {news}
+        <Before name={name} tenancy={tenancy} home={home} signing={await getMySigning(tenancy, applications)} now={now} not={not}>
+          {olderHomes}
+        </Before>
+      </>
+    );
+  }
+
   // The form sends the tenant here when the first try was already saved, with other details.
   const first = payments.find(({ id }) => id === saved);
   // Someone who moved out can apply for a new home. It shows above the old one.
-  const looking = movedOutOn ? applications.filter(({ moveIn, status }) => status !== "accepted" && moveIn > movedOutOn) : [];
+  const looking = movedOutOn ? applications.filter(({ moveIn, status, cancelled }) => (status !== "accepted" || cancelled) && moveIn > movedOutOn) : [];
   return (
     <>
       {news}
@@ -225,6 +249,7 @@ export default async function MyRent({ searchParams }: { searchParams: Promise<{
           {first.status === "waiting" && " If something is wrong, ask the owner to tap \"Not received\". Then you can send it again."}
         </ErrorMessage>
       )}
+      {isLost(not) && <ErrorMessage>{lostWords(not, "tenant", home?.owner?.name ?? "The owner")}</ErrorMessage>}
       <ApplicationList title="Your applications" applications={looking} />
       <div className={`grid gap-4 sm:grid-flow-dense sm:grid-cols-2 lg:grid-cols-5 ${movedOutOn ? "items-start" : ""}`}>
         {movedOutOn ? (
@@ -241,15 +266,7 @@ export default async function MyRent({ searchParams }: { searchParams: Promise<{
         )}
         {payments.length > 0 && <PaymentsCard tenancy={tenancy} />}
         {!movedOutOn && <ContractCard tenancy={tenancy} />}
-        {older
-          .filter((old) => old.payments.length)
-          .map((old) => (
-            <Card key={old.id} className="pb-1 sm:col-span-2 lg:col-span-5">
-              <h2 className="text-[19px] leading-[26px] font-semibold">{homePlace(old)}</h2>
-              <p className="text-[15px] leading-5 text-soft">{[old.movedOutOn && `You moved out on ${fullDate(old.movedOutOn)}`, old.details.owed > 0 && `TZS ${money(old.details.owed)} unpaid`].filter(Boolean).join(", ")}</p>
-              <PaymentList entries={old.payments} href="/tenant/payments" today={today()} receipts />
-            </Card>
-          ))}
+        {olderHomes}
       </div>
     </>
   );

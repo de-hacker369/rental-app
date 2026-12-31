@@ -1,5 +1,6 @@
 import "server-only";
 import { getPhone } from "./person";
+import type { SignRow } from "./signing";
 import { supabaseForVisitor } from "./supabase";
 import type { HomeFacts } from "./visits";
 
@@ -33,7 +34,17 @@ export type ApplicationRow = {
   applicant: { name: string } | null;
   visit: { visit_on: string } | null;
   /** One, after a yes. */
-  tenancy: { id: string; start_on: string; moved_out_on: string | null; cancelled_at: string | null; unit: { name: string } | null; payments: { status: string }[] } | null;
+  tenancy: (Omit<SignRow, "contracts"> & {
+    id: string;
+    contracts: (SignRow["contracts"][number] & { id: string })[];
+    monthly_rent: number;
+    months_per_payment: number;
+    moved_out_on: string | null;
+    move_out_reason: string | null;
+    cancelled_at: string | null;
+    cancelled_by: "owner" | "tenant" | null;
+    unit: { name: string } | null; payments: { status: string }[];
+  }) | null;
   unit: Place;
 };
 
@@ -41,7 +52,7 @@ const unit = "id, name, bedrooms, bathrooms, parking, monthly_rent, months_per_p
 const place = `unit:units (${unit}, property:properties (id, name, type, area, photos (path, position), units (${unit})))`;
 const visitColumns = `id, visitor_name, visitor_phone, visit_on, visit_at, status, closed, created_at, ${place}`;
 const applicationColumns = `id, applicant_id, move_in_on, people, status, closed, monthly_rent, months_per_payment, created_at, applicant:profiles (name), visit:viewings (visit_on),
-  tenancy:tenancies (id, start_on, moved_out_on, cancelled_at, unit:units (name), payments (status)), ${place}`;
+  tenancy:tenancies (id, start_on, monthly_rent, months_per_payment, moved_out_on, move_out_reason, cancelled_at, cancelled_by, signed_at, contract_version, contracts (id, version, signatures (signer_id)), unit:units (name), payments (status)), ${place}`;
 
 function check<Data>({ data, error }: { data: Data; error: { code: string } | null }) {
   if (error) throw new Error(`Could not read the requests (${error.code})`);

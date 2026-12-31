@@ -87,8 +87,8 @@ function toLines(homes: Home[]): Line[] {
       return {
         id: unit.id,
         state,
-        says: unit.tenant ? `${place}, ${firstName(unit.tenant.name)}, ${boxWords[state].toLowerCase()}` : `${place}, empty`,
-        href: unit.tenant ? `/owner/tenants/${unit.tenant.id}` : `/owner/homes/${home.id}`,
+        says: unit.tenant ? `${place}, ${firstName(unit.tenant.name)}, ${boxWords[state].toLowerCase()}` : unit.coming ? `${place}, ${firstName(unit.coming.name)}, waiting for a signature` : `${place}, empty`,
+        href: unit.tenant ? `/owner/tenants/${unit.tenant.id}` : unit.coming ? unit.coming.href : `/owner/homes/${home.id}`,
       };
     });
   const single = homes.filter((home) => home.type !== "rooms" && home.units.length === 1);

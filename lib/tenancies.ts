@@ -29,12 +29,16 @@ type TenancyRow = {
   months_per_payment: number;
   moved_out_on: string | null;
   move_out_reason: string | null;
+  signed_at: string | null;
+  contract_version: number;
+  cancelled_by: "owner" | "tenant" | null;
+  application_id: string | null;
   tenant: { name: string } | null;
   units: { property_id: string; properties: { photos: { path: string; position: number }[] } | null } | null;
   payments: PaymentRow[];
 };
 
-const columns = `id, home_name, unit_name, start_on, end_on, monthly_rent, months_per_payment, moved_out_on, move_out_reason,
+const columns = `id, home_name, unit_name, start_on, end_on, monthly_rent, months_per_payment, moved_out_on, move_out_reason, signed_at, contract_version, cancelled_by, application_id,
   tenant:profiles (name), units (property_id, properties (photos (path, position))),
   payments (id, amount, method, reference, paid_on, receipt_path, status, reason, corrects, created_at, answered_at)`;
 
@@ -73,6 +77,12 @@ export type TenancyView = {
   monthsPerPayment: number;
   movedOutOn: string | null;
   moveOutReason: string | null;
+  /** The day the second one signed. Null: nothing counts yet, no rent and no payment. */
+  signedOn: string | null;
+  /** The number of the newest contract. */
+  version: number;
+  cancelledBy: "owner" | "tenant" | null;
+  applicationId: string | null;
   details: RentDetails;
   /** Newest first. */
   payments: PaymentEntry[];
@@ -118,15 +128,19 @@ function toView(row: TenancyRow): TenancyView {
     monthsPerPayment: row.months_per_payment,
     movedOutOn: row.moved_out_on,
     moveOutReason: row.move_out_reason,
+    signedOn: row.signed_at && dayOf(row.signed_at),
+    version: row.contract_version,
+    cancelledBy: row.cancelled_by,
+    applicationId: row.application_id,
     details: rentDetails(terms, payments, today()),
     payments: entries.reverse(),
   };
 }
 
-/** The owner cancelled it before the move-in day. The database then "ends" it the day before it starts, so nothing is owed. */
+/** One of the two cancelled it. The database then "ends" it the day before it starts, so nothing is owed. */
 export const isCancelled = ({ start, movedOutOn }: Pick<TenancyView, "start" | "movedOutOn">) => movedOutOn !== null && movedOutOn < start;
 
-/** A tenant's own tenancies: where they live now first, then the newest. Not the ones that were cancelled. */
+/** A tenant's own tenancies: where they live now, or wait to sign, first, then the newest. Not the ones that were cancelled. */
 export async function getMyTenancies(tenantId: string): Promise<TenancyView[]> {
   const supabase = await supabaseForVisitor();
   const { data, error } = await supabase.from("tenancies").select(columns).eq("tenant_id", tenantId).order("start_on", { ascending: false }).returns<TenancyRow[]>();

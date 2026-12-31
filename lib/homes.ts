@@ -3,6 +3,7 @@ import { cache } from "react";
 import { photoUrl } from "./photo-url";
 import type { NearThing } from "./property";
 import { calendarMonths, collectedIn, rentDetails, rentGroup, type Payment, type RentDetails, type RentGroup } from "./rent";
+import { signState, type SignRow, type SignState } from "./signing";
 import { supabaseForVisitor } from "./supabase";
 import { dayAdded, today } from "./today";
 
@@ -16,9 +17,9 @@ type PaymentRow = {
   status: Payment["status"];
   corrects: string | null;
 };
-type TenancyRow = {
+type TenancyRow = SignRow & {
   id: string;
-  start_on: string;
+  application_id: string | null;
   end_on: string;
   monthly_rent: number;
   months_per_payment: number;
@@ -59,7 +60,7 @@ type PropertyRow = {
 const columns = `id, name, type, created_at, area, water, electricity_meter, security, near,
   property_locations (google_maps_link), photos (path, position),
   units (id, name, bedrooms, bathrooms, parking, monthly_rent, months_per_payment, free_from, on_public_list, created_at,
-    tenancies (id, start_on, end_on, monthly_rent, months_per_payment, moved_out_on, tenant:profiles (name),
+    tenancies (id, application_id, signed_at, contract_version, contracts (version, signatures (signer_id)), start_on, end_on, monthly_rent, months_per_payment, moved_out_on, tenant:profiles (name),
       payments (id, amount, method, reference, paid_on, receipt_path, status, corrects)),
     viewings (id, visitor_name, visit_on, status),
     applications (id, move_in_on, status, applicant:profiles (name)))`;
@@ -77,12 +78,15 @@ export type Tenant = {
   /** This calendar month and the five after it. */
   calendar: ReturnType<typeof calendarMonths>;
 } & RentDetails;
+/** Someone who was accepted, but not both have signed. It counts nowhere as rented and nowhere as empty. */
+export type Coming = { id: string; name: string; start: string; state: SignState; href: string };
 export type Unit = Omit<UnitRow, "tenancies" | "viewings" | "applications" | "monthly_rent" | "created_at"> & {
   /** Only for a room that was added later than its home. */
   addedOn: string | null;
   /** What the tenant pays now, or the price when it is empty. */
   rent: number;
   tenant: Tenant | null;
+  coming: Coming | null;
   /** People who left and still owe rent. */
   past: Tenant[];
   viewings: { id: string; name: string; visitOn: string }[];
@@ -121,13 +125,24 @@ function toTenant(row: TenancyRow, now: string): Tenant {
 
 function toUnit({ tenancies, viewings, applications, monthly_rent, created_at, ...unit }: UnitRow, homeCreatedAt: string, now: string): Unit {
   // Not a move-in that was cancelled: it "ended" the day before it started.
-  const people = tenancies.filter(({ start_on, moved_out_on }) => !moved_out_on || moved_out_on >= start_on).map((row) => toTenant(row, now));
+  const real = tenancies.filter(({ start_on, moved_out_on }) => !moved_out_on || moved_out_on >= start_on);
+  const people = real.filter(({ signed_at }) => signed_at).map((row) => toTenant(row, now));
+  const coming = real.find(({ signed_at }) => !signed_at);
   const tenant = people.find((person) => !person.movedOut) ?? null;
   return {
     ...unit,
     addedOn: created_at === homeCreatedAt ? null : dayAdded(created_at),
     rent: tenant?.rent ?? monthly_rent,
     tenant,
+    coming: coming
+      ? {
+          id: coming.id,
+          name: coming.tenant?.name ?? "Tenant",
+          start: coming.start_on,
+          state: signState(coming, now),
+          href: coming.application_id ? `/owner/requests/applications/${coming.application_id}` : "/owner/contracts",
+        }
+      : null,
     past: people.filter((person) => person.movedOut && person.owed > 0),
     viewings: viewings
       .filter(({ status }) => status === "waiting")
@@ -165,6 +180,9 @@ export const getHomes = cache(async (ownerId: string, propertyId?: string): Prom
   return data.map((row) => toHome(row, today()));
 });
 
+/** Nobody lives here, and nobody is about to sign. */
+export const isEmpty = ({ tenant, coming }: Pick<Unit, "tenant" | "coming">) => !tenant && !coming;
+
 /** The figures on the dashboard. */
 export function totals(homes: Home[]) {
   const units = homes.flatMap((home) => home.units);
@@ -176,6 +194,7 @@ export function totals(homes: Home[]) {
     toConfirm: add(homes.flatMap((home) => home.waiting.map(({ amount }) => amount))),
     units: units.length,
     rented: units.filter((unit) => unit.tenant).length,
+    waiting: units.filter((unit) => unit.coming).length,
   };
 }
 

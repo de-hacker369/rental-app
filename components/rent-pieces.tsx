@@ -69,6 +69,7 @@ const boxes: Record<BoxState, { look: string; mark: string }> = {
   paid: { look: "bg-paid text-card", mark: "M4 8.2L6.8 11L12 5.4" },
   owes: { look: "bg-late text-card", mark: "M8 3.6V9M8 12.2V12.3" },
   confirm: { look: "border-[1.5px] border-confirm-edge bg-confirm text-[#12363c]", mark: "M5.6 6A2.4 2.4 0 1 1 8 8.4V9.2M8 12.2V12.3" },
+  signing: { look: "border-[1.5px] border-field text-soft", mark: "M4.5 11.5L5.2 8.8L10 4L12 6L7.2 10.8L4.5 11.5" },
   empty: { look: "border-[1.5px] border-dashed border-field", mark: "" },
   soon: { look: "border-[1.5px] border-field text-soft", mark: "M4 8H12M9 5L12 8L9 11" },
 };

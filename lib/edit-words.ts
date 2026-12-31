@@ -30,4 +30,5 @@ export function removeQuestion(name: string, viewings: number) {
 export const oldPriceWords = (oldRent: number, applicants: string[]) => `It was ${money(oldRent)}. ${names(applicants)} asked to rent it at that price.`;
 
 /** Under the name of a room on the edit page. */
-export const unitWords = (tenant: string | null, rent: number) => (tenant ? `${tenant} lives here` : `Empty, ${money(rent)} a month`);
+export const unitWords = ({ tenant, coming, monthly_rent }: { tenant: string | null; coming: boolean; monthly_rent: number }) =>
+  !tenant ? `Empty, ${money(monthly_rent)} a month` : coming ? `Waiting for a signature, for ${tenant}` : `${tenant} lives here`;
