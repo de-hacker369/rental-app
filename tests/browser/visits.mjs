@@ -465,7 +465,7 @@ async function days(browser) {
 async function halfway(browser) {
   const { context, page } = await open(browser);
   const token = "h".repeat(43);
-  const counts = () => sql(`select (select count(*) from auth.users where email like 'half%'), (select count(*) from private.account_places), (select count(*) from applications where unit_id = '${unit(82)}')`);
+  const counts = () => sql(`select (select count(*) from auth.users where email like 'half%'), (select count(*) from private.account_places where account_id in (select id from auth.users where email like 'half%')), (select count(*) from applications where applicant_id in (select id from auth.users where email like 'half%'))`);
   sql(`insert into viewings (unit_id, visitor_name, visitor_phone, visit_on, visit_at, status, link_hash) values ('${unit(82)}', 'Half (sample)', '0700 000 026', '2026-12-30', '10:00', 'accepted', encode(sha256('${token}'), 'hex'))`);
   const question = sql("select oid::regprocedure from pg_proc where proname = 'send_application'");
   sql(`revoke execute on function ${question} from authenticated`);

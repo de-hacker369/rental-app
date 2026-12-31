@@ -109,7 +109,7 @@ export default async function Application({ params, searchParams }: Props) {
   return (
     <>
       <BackLink href="/owner/requests" label="Back to all requests" />
-      <PageTitle title={title}>{lives ? `${place}, from ${fullDate(tenancy.start_on)}` : tenancy?.cancelled_at ? `You cancelled the move-in to ${place}` : place}</PageTitle>
+      <PageTitle title={title}>{lives ? `${place}, from ${fullDate(tenancy.start_on)}` : tenancy?.cancelled_at ? `${place}, cancelled` : place}</PageTitle>
       {now && saved && <SavedNote>{saved}</SavedNote>}
       <div className={two}>
         <div className="flex flex-col gap-4">
