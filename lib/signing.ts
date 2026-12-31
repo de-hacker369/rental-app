@@ -13,6 +13,9 @@ export function signState({ signed_at, start_on, contract_version, contracts }: 
   return contracts.some(({ version, signatures }) => version === contract_version && signatures.length > 0) ? "tenant" : "owner";
 }
 
+/** Nobody lives here, and nobody is about to sign. */
+export const isEmpty = ({ tenant, coming }: { tenant: unknown; coming: unknown }) => !tenant && !coming;
+
 /** Who has to sign, in a list of the owner. */
 export const signWords = (state: SignState, tenant: string) => (state === "owner" ? "You sign first" : state === "late" ? "Not signed in time" : `${firstName(tenant)} signs now`);
 

@@ -191,42 +191,36 @@ async function house(browser) {
   await owner.page.waitForURL("**/applications/*");
   has("owner: an application", await text(owner.page), ["Meet Zuhura", "An application for Goba House", "Visit", "30 December 2026", "10 January 2027", "TZS 450,000", "You changed the price after this. Zuhura saw TZS 450,000 a month"], ["Saw the house"]);
   await button(owner.page, "Accept Zuhura").click();
-  has("owner: Are you sure?", clean(await owner.page.getByRole("dialog").innerText()), ["Are you sure?", "Zuhura moves into Goba House on 10 January 2027, for TZS 450,000 a month. The rent and the start day cannot change after this."]);
+  has("owner: Are you sure?", clean(await owner.page.getByRole("dialog").innerText()), ["Are you sure?", "Zuhura moves into Goba House on 10 January 2027, for TZS 450,000 a month. You sign the contract next, and then Zuhura."]);
   await owner.page.getByRole("dialog").getByRole("button", { name: "Accept" }).click();
   await owner.page.waitForURL("**?now=1");
-  await owner.page.getByRole("heading", { name: "Tell Zuhura" }).waitFor();
-  has("owner: accepted", await text(owner.page), ["Zuhura has the home", "Application accepted. Now tell Zuhura.", "Hello Zuhura, Goba House is yours from 10 January 2027.", "Is Zuhura not coming?", "Cancel this move-in"]);
+  await owner.page.getByRole("heading", { name: "What happens now" }).waitFor();
+  has("owner: accepted", await text(owner.page), ["Zuhura has the home", "Application accepted. The contract is ready.", "Read and sign", "Is Zuhura not coming?", "Cancel this move-in"]);
   await go(page, `/homes/${home(6)}`);
   has("the home left the public list", await text(page), ["This home is not free now"]);
 
   // The tenant.
   await go(page, "/tenant");
-  has("tenant: the first payment", await text(page), ["Welcome home, Zuhura", "You move in on", "10 January 2027", "Your first payment is TZS 2,700,000"]);
+  has("tenant: what comes next", await text(page), ["Welcome, Zuhura", "Before you move in", "Move in on 10 January 2027", "Pay TZS 2,700,000", "Amina signs the contract"]);
   await page.setViewportSize({ width: 1280, height: 900 });
   has("tenant: now with My home and Contract", await page.getByRole("navigation", { name: "Main menu" }).innerText(), ["My home", "Contract"]);
   await page.setViewportSize(phone);
 
-  // A payment that waits blocks the cancel, and so does the database.
-  const tenancy = sql(`select id from tenancies where unit_id = '${unit(60)}'`);
-  sql(`insert into payments (tenancy_id, amount, method, paid_on, recorded_by) select id, 5000, 'Cash', '2026-12-29', tenant_id from tenancies where id = '${tenancy}'`);
-  await button(owner.page, "Cancel this move-in").click();
-  await owner.page.getByRole("dialog").getByRole("button", { name: "Yes, cancel it" }).click();
-  await owner.page.getByText("A payment waits for your answer. Answer it first.").first().waitFor();
-  await go(owner.page, path(owner.page).split("?")[0]);
-  has("owner: the page says it too", await text(owner.page), ["A payment waits for your answer. Answer it first."], ["Cancel this move-in"]);
-  sql(`update payments set status = 'not received', reason = 'Test' where tenancy_id = '${tenancy}'`);
-  await go(owner.page, `/owner/tenants/${tenancy}`);
+  // The owner cancels. Signing, and a payment that waits, are in signing.mjs.
+  await link(owner.page, "Cancel this move-in").click();
+  await owner.page.waitForURL("**/cancel");
+  await owner.page.locator("main textarea").fill("The roof needs work first");
   await button(owner.page, "Cancel this move-in").click();
   has("owner: the cancel asks first", clean(await owner.page.getByRole("dialog").innerText()), ["Are you sure?", "Zuhura loses Goba House, and it is free again.", "No, keep it"]);
   await owner.page.getByRole("dialog").getByRole("button", { name: "Yes, cancel it" }).click();
-  await owner.page.getByText("You cancelled this move-in").waitFor();
+  await owner.page.getByText("Zuhura is not coming").waitFor();
   await go(page, "/tenant");
-  has("tenant: the cancel is visible", await text(page), ["Not this time, Zuhura", "The owner cancelled your move-in to Goba House. You owe nothing.", "Other homes"]);
+  has("tenant: the cancel is visible", await text(page), ["Not this time, Zuhura", "The owner cancelled your move-in to Goba House. You owe nothing.", "The roof needs work first", "Other homes"]);
   await go(page, `/homes/${home(6)}`);
   has("the home is free again, for the price now", await text(page), ["Come home to Goba", "TZS 480,000", "Ask to visit"]);
   await go(owner.page, "/owner/requests");
   await button(owner.page, /older request/).click();
-  has("owner: the cancel stays on record", await text(owner.page), ["Zuhura, Goba House", "The move-in was cancelled"]);
+  has("owner: the cancel stays on record", await text(owner.page), ["Zuhura, Goba House", "You cancelled the move-in"]);
   await go(owner.page, "/owner/money");
   has("Money still opens", await text(owner.page), ["Goba House"]);
 

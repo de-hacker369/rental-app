@@ -180,9 +180,6 @@ export const getHomes = cache(async (ownerId: string, propertyId?: string): Prom
   return data.map((row) => toHome(row, today()));
 });
 
-/** Nobody lives here, and nobody is about to sign. */
-export const isEmpty = ({ tenant, coming }: Pick<Unit, "tenant" | "coming">) => !tenant && !coming;
-
 /** The figures on the dashboard. */
 export function totals(homes: Home[]) {
   const units = homes.flatMap((home) => home.units);

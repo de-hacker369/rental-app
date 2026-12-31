@@ -55,7 +55,8 @@ export default async function MyWholeContract(props: Props) {
       <SignButton contractId={id} label={comparedWith === "contract" ? "Sign the new contract" : "Sign"} />
       {phone && (
         <p className={small}>
-          Something not right? Do not sign. Call {owner} first: <a href={callLink(phone)} className="font-semibold whitespace-nowrap text-accent">{phone}</a>
+          Something not right? Do not sign. Call {owner} first:{" "}
+          <a href={callLink(phone)} className="-my-2 inline-flex min-h-11 items-center font-semibold whitespace-nowrap text-accent">{phone}</a>
         </p>
       )}
     </>

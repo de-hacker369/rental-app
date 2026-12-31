@@ -199,18 +199,18 @@ async function changes(browser) {
   has("without text: the facts, and a line that says so", await go(page, `/owner/contracts/${idOf("rehema")}`), ["Amina (sample)", "Rehema (sample)", "1 Oktoba 2026", "Rehema amesaini", "The rules were not saved with this older contract, only the main facts."], ["Masharti", "In English", "Read it in English", "undefined"]);
   await look(page, "contract without text");
 
-  // One without a contract, and one that only the owner signed.
+  // One that only the owner signed, and one that nobody signed.
   sql(`alter table signatures disable trigger never_delete; alter table contracts disable trigger never_delete;
     delete from signatures where contract_id = '${idOf("baraka")}'; delete from signatures where contract_id = '${idOf("neema")}' and signer_id = (select id from auth.users where email = 'neema@example.com');
-    delete from contracts where id = '${idOf("baraka")}';
+    set session_replication_role = replica; update tenancies set signed_at = null, start_on = '2027-01-15', end_on = '2028-01-14' where id in (select tenancy_id from contracts where id in ('${idOf("baraka")}', '${idOf("neema")}')); set session_replication_role = origin;
     alter table signatures enable trigger never_delete; alter table contracts enable trigger never_delete`);
   const words = await go(page, "/owner/contracts");
-  has("one without a contract, one half signed", words, ["3 signed by both, 1 waits for a signature", "Waiting for a signature", "Neema (sample)", "Baraka has no contract in the app yet. Signing here is coming soon."]);
+  has("one that nobody signed, one half signed", words, ["3 signed by both, 2 wait for a signature", "Waiting for a signature", "Neema (sample)", "Neema signs now", "Baraka (sample)", "You sign first"]);
   await look(page, "list with a waiting contract");
   has("half signed: it says who did not sign", await go(page, `/owner/contracts/${idOf("neema")}`), ["Amina amesaini", "Neema bado hajasaini"], ["Neema amesaini"]);
   await context.close();
   const baraka = await open(browser, "baraka", phone);
-  has("tenant without a contract", await go(baraka.page, "/tenant/contract"), ["No contract here yet", "Signing it in the app is coming soon.", "Your place at Sinza"], ["Read the whole contract"]);
+  has("tenant: nobody signed yet", await go(baraka.page, "/tenant/contract"), ["Amina signs first", "After that you read and sign it here.", "Your place at Sinza"], ["Read the whole contract"]);
   await look(baraka.page, "tenant without a contract");
   await baraka.context.close();
 

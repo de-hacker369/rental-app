@@ -10,11 +10,12 @@ import { RentCard } from "@/components/rent-card";
 import { peopleWaiting, WaitingCard } from "@/components/waiting-card";
 import { comingNext } from "@/lib/coming-next";
 import { needsMeFirst } from "@/lib/home-words";
-import { getHomes, isEmpty, rentRows, totals } from "@/lib/homes";
+import { getHomes, rentRows, totals } from "@/lib/homes";
 import { menuFacts } from "@/lib/menu-news";
 import { moneyFigures } from "@/lib/money";
 import { getMoneyHomes } from "@/lib/money-data";
 import { only } from "@/lib/person";
+import { isEmpty } from "@/lib/signing";
 import { greeting, today } from "@/lib/today";
 import { firstName, longDate, money, monthName } from "@/lib/words";
 

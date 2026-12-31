@@ -154,6 +154,13 @@ const payment = { id: newId, tenancyId: tenancy("04"), amount: "450,000", method
 const visit = (n) => ({ token: token("v"), unitId: unit(n), day: "2026-12-31", time: "14:00" });
 const application = { kind: "invite", token: token("i"), moveIn: "2027-01-15", people: "2", rent: 450000, months: 6 };
 const theApplication = () => sql(`select id from applications where unit_id = '${unit(40)}'`);
+/** Daudi is accepted, and these people have signed. */
+async function accepted(...signers) {
+  await act("owner", "owner/requests acceptApplication", "/owner/requests/applications/x", [theApplication(), unit(40)]);
+  const [tenancy, contract] = sql(`select t.id, c.id from tenancies t join contracts c on c.tenancy_id = t.id where unit_id = '${unit(40)}' and tenant_id = '${idOf.daudi}'`).split("|");
+  for (const who of signers) await act(who, "contract-actions signContract", "/account", [contract]);
+  return { tenancy, contract };
+}
 const invite = () => sql(`insert into invites (unit_id, token_hash, expires_at) values ('${unit(60)}', encode(sha256('${token("i")}'), 'hex'), now() + interval '7 days')`);
 const aCost = () => sql(`insert into costs (id, property_id, type, amount, spent_on) values ('${newId}', '${home(3)}', 'repairs', 1000, '2026-12-01')`);
 const strangers = ["visitor", "rehema", "owner2"];
@@ -185,13 +192,11 @@ const forms = [
   { name: "owner/requests answerVisit", who: "owner", path: `/owner/requests/visits/${waitingVisit}`, values: () => ({ args: [waitingVisit, true] }), saves: "now=1", wrong: strangers },
   { name: "owner/requests acceptApplication", who: "owner", path: "/owner/requests/applications/x", values: () => ({ args: [theApplication(), unit(40)] }), saves: "now=1", wrong: strangers },
   { name: "owner/requests declineApplication", who: "owner", path: "/owner/requests/applications/x", values: () => ({ args: [theApplication()] }), saves: "now=1", wrong: strangers },
-  {
-    name: "owner/requests cancelMoveIn", who: "owner", path: "/owner/requests/applications/x", saves: "now=1", wrong: strangers,
-    values: async () => {
-      await act("owner", "owner/requests acceptApplication", "/owner/requests/applications/x", [theApplication(), unit(40)]);
-      return { args: [sql(`select id from tenancies where unit_id = '${unit(40)}' and tenant_id = '${idOf.daudi}'`), theApplication()] };
-    },
-  },
+  { name: "contract-actions signContract", who: "owner", path: "/owner/contracts/x", values: async () => ({ args: [(await accepted()).contract] }), saves: "now=sign", wrong: [...strangers, "daudi"] },
+  { name: "contract-actions signContract", who: "daudi", path: "/tenant/contract/x", values: async () => ({ args: [(await accepted("owner")).contract] }), saves: "now=sign", wrong: strangers },
+  { name: "contract-actions changeContract", who: "owner", path: "/owner/contracts/x/change", values: async () => ({ args: [(await accepted("owner")).contract, { start: "2027-01-20", rent: "480,000", months: "6" }] }), saves: "now=change", wrong: [...strangers, "daudi"] },
+  { name: "contract-actions cancelTenancy", who: "owner", path: "/owner/tenants/x/cancel", values: async () => ({ args: [(await accepted("owner")).tenancy, "My plans changed", false] }), saves: "now=cancel", wrong: strangers },
+  { name: "contract-actions cancelTenancy", who: "daudi", path: "/tenant/cancel", values: async () => ({ args: [(await accepted("owner", "daudi")).tenancy, "My job moved", true] }), saves: "now=cancel", wrong: strangers },
   { name: "owner/requests makeInvite", who: "owner", path: `/owner/homes/${home(6)}`, values: () => ({ args: [unit(60), token("m")] }), saves: "until", wrong: strangers },
 ];
 
@@ -243,15 +248,16 @@ async function everyForm() {
 
 /** The only columns that someone who is logged in may write. Whose rows, and when, is up to the database rules. A guest may write nothing. */
 const mayAdd = {
-  contracts: "tenancy_id terms", costs: "amount id note property_id spent_on type unit_id", payments: "amount corrects id method paid_on reason receipt_path reference tenancy_id",
+  costs: "amount id note property_id spent_on type unit_id", payments: "amount corrects id method paid_on reason receipt_path reference tenancy_id",
   phone_numbers: "person_id phone", photo_folders: "id", photos: "caption id path position property_id unit_id", properties: "area electricity_meter id name near security type water",
-  property_locations: "google_maps_link property_id", signatures: "contract_id signer_id", units: "bathrooms bedrooms free_from id monthly_rent months_per_payment name on_public_list parking property_id",
+  property_locations: "google_maps_link property_id", units: "bathrooms bedrooms free_from id monthly_rent months_per_payment name on_public_list parking property_id",
 };
 const mayChange = {
-  contracts: "terms", costs: "amount note property_id spent_on type unit_id", payments: "reason status", phone_numbers: "phone", photos: "caption position", profiles: "name",
+  costs: "amount note property_id spent_on type unit_id", payments: "reason status", phone_numbers: "phone", photos: "caption position", profiles: "name",
   properties: "area electricity_meter name near security type water", property_locations: "google_maps_link", tenancies: "move_out_reason moved_out_on still_living_on",
   units: "bathrooms bedrooms free_from monthly_rent months_per_payment name on_public_list parking",
 };
+const allOf = (table) => mayChange[table] ?? "terms"; // contracts: nobody may write them, and it is tried anyway
 /** The rows of the first owner and those tenants. The others may not change any of them. */
 const amina = `select id from properties where owner_id = '${idOf.owner}'`;
 const theirs = {
@@ -322,7 +328,7 @@ async function everyTable() {
     const tries = [];
     for (const [table, [key, query]] of Object.entries(theirs)) {
       const where = `/rest/v1/${table}?${key}=in.(${sql(query).split("\n").join()})`;
-      for (const column of mayChange[table].split(" ")) tries.push(() => ask(who, "PATCH", where, { [column]: table === "payments" && column === "status" ? "confirmed" : sample[type[`${table}.${column}`]] }).then(() => null));
+      for (const column of allOf(table).split(" ")) tries.push(() => ask(who, "PATCH", where, { [column]: table === "payments" && column === "status" ? "confirmed" : sample[type[`${table}.${column}`]] }).then(() => null));
       tries.push(() => ask(who, "DELETE", where).then(() => null));
     }
     const contract = sql(`select id from contracts limit 1`);

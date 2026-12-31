@@ -1,6 +1,7 @@
 import "server-only";
-import { isEmpty, rentRows, totals, type Home } from "./homes";
+import { rentRows, totals, type Home } from "./homes";
 import type { MenuFacts } from "./menu-facts";
+import { isEmpty } from "./signing";
 
 /** What the owner's menu and search field show. Only names of this owner's own homes and tenants. */
 export function menuFacts(homes: Home[]): MenuFacts {

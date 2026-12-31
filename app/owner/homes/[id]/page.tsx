@@ -10,11 +10,11 @@ import { ListSwitch } from "@/components/list-switch";
 import { MonthLegend, MonthStrip } from "@/components/month-strip";
 import { keepLastTwoTogether } from "@/components/page-title";
 import { lateWords, owesWords, paidToWords, rentWords, roomsWords } from "@/lib/home-words";
-import { getHomes, isEmpty, type Coming, type Home, type Tenant, type Unit } from "@/lib/homes";
+import { getHomes, type Coming, type Home, type Tenant, type Unit } from "@/lib/homes";
 import { isId } from "@/lib/payment";
 import { only } from "@/lib/person";
 import { nearLabel } from "@/lib/property";
-import { signWords } from "@/lib/signing";
+import { isEmpty, signWords } from "@/lib/signing";
 import { count, fullDate, money, shortDate, shortMonth, visitDate } from "@/lib/words";
 
 export const metadata: Metadata = { title: "Your home" };

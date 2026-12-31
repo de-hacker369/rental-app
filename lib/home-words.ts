@@ -1,4 +1,5 @@
-import { isEmpty, type Home, type Tenant, type Unit } from "./homes";
+import type { Home, Tenant, Unit } from "./homes";
+import { isEmpty } from "./signing";
 import { count, firstName, fullDate, lowerFirst, money, monthName, shortDate } from "./words";
 
 /** Owes 150,000 for December. Part paid, owes 650,000. */

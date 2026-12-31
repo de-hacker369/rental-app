@@ -35,7 +35,7 @@ export default async function ChangeContract({ params }: { params: Promise<{ id:
           <Hint icon="doc">{`This makes a new contract. You sign it first, and then ${name}. The old one stays on record and cannot be signed any more.`}</Hint>
           <div className="max-sm:hidden">
             <Card>
-              <h2 className="pb-1 text-[19px] leading-[26px] font-semibold">{homePlace(contract)} now</h2>
+              <h2 className="pb-1 text-[19px] leading-[26px] font-semibold">The contract now</h2>
               <Rows
                 rows={[
                   ["Start day", fullDate(contract.start)],
