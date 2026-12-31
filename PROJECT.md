@@ -153,7 +153,7 @@ Show Belmont a picture of each moved out screen and each Money screen, and wait 
 - Rent is paid for 3, 6 or 12 months at a time, never for 1 month. The database refuses 1 month too.
 - Deleting an account, property or unit never deletes payments, contracts or tenancies. A property or unit that has any cannot be deleted.
 - The role (owner or tenant) is set only by the server.
-- A current tenant can see the owner's phone number and the map link. A tenant who has moved out cannot, but still sees the home and room name on old receipts and the contract.
+- A current tenant can see the owner's phone number and the map link. A tenant who has moved out never sees the map, and sees the phone number only while undo is possible or rent is still owed. They still sees the home and room name on old receipts and the contract.
 - If only one room is on the public list, visitors cannot see the other rooms or their tenants.
 - Each tenant has their own payment period: 3, 6 or 12 months.
 - An invite link works once, for one unit, and expires after 7 days.
@@ -277,6 +277,18 @@ Part 2, sign first, then pay (approved by Belmont, with the pictures 08, 12, 33 
 - When two people tap at the same moment (sign and change, sign and cancel, pay and cancel), exactly one wins, and the other gets a clear message.
 - No "Make the contract" button (picture 17). On the real project the only tenancy without a contract is a cancelled one, and all 6 active ones have a contract. Check that this is still true before part 2 goes live.
 
+Part 3, moved out (approved by Belmont on 31 December 2026, with the 8 pictures 35 to 42 in docs/step-9):
+
+- The day of "Moved out" is empty at first. The owner chooses it, from the end of the paid time (or the start day, when nothing was paid) until today.
+- Undo works for 7 days, counted from the day it was marked, on the day of the app. The last day is day 7. It is refused when the home has a new tenant, or when the person already has another home.
+- After an undo the home leaves the public list. Everyone who asked to visit or applied, and whose visit was accepted for a later day, reads "The tenant is staying", when no other room in that building is left for them.
+- After an undo the rent counts for whole payment periods again. When a part of a period is paid, both sides see until when it is paid and how much of that period is still owed. For Baraka: paid until 31 December 2026, and 300,000 of the 3 months still owed.
+- "Amina undid it" stays on My rent for 30 days, and always on the contract page. The owner reads the same news.
+- A tenant who left still sees the owner's phone number while undo is possible, and as long as rent is owed. Never the map.
+- Old rent can be paid in parts. One payment is never 0 and never more than what is still owed.
+- The app asks "Has ... moved out?" only when both the contract and the paid time have ended. "Still living here" makes it ask again after 30 days.
+- In the sample data Salma's contract runs from 29 December 2025 to 28 December 2026, so Joseph's first page asks the question. Salma owes 300,000 since 29 December 2026.
+
 Parts 3 and 4, moved out, and staying or leaving:
 
 - A tenant chooses any last day from today, and can change it until the owner marks "Moved out".
@@ -285,7 +297,7 @@ Parts 3 and 4, moved out, and staying or leaving:
 - A waiting payment must be answered before "Moved out".
 - If the tenant changes to "I am staying", the home leaves the public list, and open visits and applications get a kind answer.
 - While someone still lives there, the home can be on the public list and guests can visit and apply, but the owner can accept someone only after "Moved out".
-- From part 3 on, the app reads its day only from the database, so Belmont can try a later day with one command. "Put sample data back" also puts the day back to 29 December 2026.
+- From part 4 on (moved there by Belmont), the app reads its day only from the database, so Belmont can try a later day with one command. "Put sample data back" also puts the day back to 29 December 2026.
 - On 1 February 2027, lib/rent.ts gives 4 tenants who owe 2,400,000 together, because Rehema's payment is not confirmed. Picture 26 said 3 tenants and 1,950,000. The page and the picture must agree with lib/rent.ts.
 - Before building part 4, show Belmont: "Are you sure?" for leaving, and pictures 30 and 31 again.
 
@@ -384,7 +396,7 @@ Dashboard totals: collected in December 3,600,000, still owed 450,000 (only Bara
 
 Two more homes of Amina are empty and on the public list: Goba House (3 bedrooms, 2 bathrooms, parking, 450,000 a month, every 6 months, own meter) and Kijitonyama Apartment (2 bedrooms, 1 bathroom, 650,000 a month, every 3 months, own meter). They have no tenant and no cost, so no total on the Money page changes. The dashboard says 8 homes, 5 rented.
 
-Joseph has Temeke Rooms: 4 rooms at 100,000 a month each, every 3 months, shared meter. Salma lives in Room 1 since 1 October 2026 and is paid until 31 March 2027. The other 3 rooms are free.
+Joseph has Temeke Rooms: 4 rooms at 100,000 a month each, every 3 months, shared meter. Salma lives in Room 1 since 29 December 2025 and is paid until 28 December 2026, so on the demo day Salma owes 300,000 and is 1 day late. The contract ended on 28 December 2026. The other 3 rooms are free.
 
 On the practice copy only, a third fake owner has a Mikocheni apartment at 700,000 and one cost of 100,000 for repairs. He exists to test that owners cannot see each other's data, including costs.
 

@@ -30,57 +30,57 @@ Pictures 18, 20, 23 and 25 stay as you approved them. These are drawings, not th
 
 The owner chooses it. Picture 19 filled it in. One wrong day can cost a tenant a whole month: if Juma left on 31 January and the page says 1 February, Juma owes 350,000 more.
 
-![Phone](pictures/01-day-phone.jpg)
-![Computer](pictures/01-day-computer.jpg)
+![Phone](step-9/35-day-phone.jpg)
+![Computer](step-9/35-day-computer.jpg)
 
 **2. A payment waits for an answer (new)**
 
 This is your rule: answer the payment first.
 
-![Phone](pictures/02-payment-first-phone.jpg)
-![Computer](pictures/02-payment-first-computer.jpg)
+![Phone](step-9/36-payment-first-phone.jpg)
+![Computer](step-9/36-payment-first-computer.jpg)
 
 **3. The paid time has not ended (changes 22)**
 
 The WhatsApp message about "I want to leave" is gone, because that button comes in part 4. The message comes back then. It also says "from 31 May", not "after 31 May", because the last paid day itself is allowed.
 
-![Phone](pictures/03-paid-time-phone.jpg)
-![Computer](pictures/03-paid-time-computer.jpg)
+![Phone](step-9/37-paid-time-phone.jpg)
+![Computer](step-9/37-paid-time-computer.jpg)
 
 **4. After saving (changes 21)**
 
 New words: after an undo, the room leaves the public list again. Everything else is the same.
 
-![Phone](pictures/04-undo-phone.jpg)
-![Computer](pictures/04-undo-computer.jpg)
+![Phone](step-9/38-undo-phone.jpg)
+![Computer](step-9/38-undo-computer.jpg)
 
 **5. What Amina sees after an undo (new)**
 
 The owner reads the same news as the tenant. Only the tenant's page was drawn before.
 
-![Phone](pictures/05-undone-phone.jpg)
-![Computer](pictures/05-undone-computer.jpg)
+![Phone](step-9/39-undone-phone.jpg)
+![Computer](step-9/39-undone-computer.jpg)
 
 **6. What Baraka sees after moving out (changes 24)**
 
 Picture 24 said "Talk to Amina", but Amina's number is hidden from that moment. So there is a WhatsApp button now. See question 3.
 
-![Phone](pictures/06-tenant-moved-out-phone.jpg)
-![Computer](pictures/06-tenant-moved-out-computer.jpg)
+![Phone](step-9/40-tenant-moved-out-phone.jpg)
+![Computer](step-9/40-tenant-moved-out-computer.jpg)
 
 **7. "Has Salma moved out?" on Joseph's first page (new sample)**
 
 This is how you can test the question without changing the day. See question 1. The other cards stay under it.
 
-![Phone](pictures/07-question-phone.jpg)
-![Computer](pictures/07-question-computer.jpg)
+![Phone](step-9/41-question-phone.jpg)
+![Computer](step-9/41-question-computer.jpg)
 
 **8. The same question on 1 February (changes 26)**
 
 Now 4 tenants owe 2,400,000, the same as lib/rent.ts.
 
-![Phone](pictures/08-question-february-phone.jpg)
-![Computer](pictures/08-question-february-computer.jpg)
+![Phone](step-9/42-question-february-phone.jpg)
+![Computer](step-9/42-question-february-computer.jpg)
 
 ### Small things without a picture
 
