@@ -1,114 +1,226 @@
-# Part 1 is online, and the pictures for part 2
+# Step 9, part 2 is ready on the practice copy: sign first, then pay
 
-Part 1 is merged and works on the main address: https://rental-app-neon-eta.vercel.app
+It is built, tested and pushed to my branch. It is **not merged**, and your real database is **not changed**.
 
-Part 2 is **not built**, and your real database is **not changed**. The pictures below are drawings.
+**You cannot test it on your phone yet.** The preview uses your real database, and the new pages need the new database first. So the order is the same as in step 8: your yes to the database, then your phone test, then your yes to the merge.
 
-## 1. Part 1
+## 1. Your six points
 
-- **The new words:** the tenant's Contract page now says "Contract ends in 9 months". The others are "Contract ends in 33 days", "Contract ends today", "Contract starts on 15 January 2027" and "Contract has ended". I checked each one at all 8 widths, in light and dark.
-- **The merge:** all browser checks passed first, and GitHub's own tests are green.
-- **The main address:** 7 pages for guests open without errors. A stranger who opens a contract page goes to Log in. A made-up log in gets the normal "not right" message. I have no passwords, so please look at Contracts there once as Amina.
-- **The old "Coming soon" file** is deleted.
+1. **Waiting for a signature:** the home is not rented and not empty. It stays off the public list, and nobody else can be accepted for it.
+2. **Amina changes the contract:** Daudi can't sign the old one from that moment, and sees "Amina is changing the contract" without a Sign button.
+3. **"Not received":** it does not count as paid, so both can cancel again until and on the start day. The cancel pages say so.
+4. **The new sentence** about Swahili and English is in.
+5. **"I do not want this home"** works before Daudi signs, with a reason, also before Amina signed and also after the start day.
+6. **Two people at the same moment:** exactly one wins, every time. See part 3.
 
-## 2. The four pictures
+## 2. The real pages
 
-On a phone: light on the left, dark on the right.
+These are photos of the working app with sample data. Phone: light on the left, dark on the right. Computer: light above, dark below.
 
-### Daudi waits for Amina to sign (new)
+### The normal way
 
-Daudi sees whose turn it is, and that nothing is owed yet.
+**1. Amina accepted Daudi**
 
-![Phone](pictures/33-waits-for-amina-phone.jpg)
-![Computer, light](pictures/33-waits-for-amina-computer-light.jpg)
-![Computer, dark](pictures/33-waits-for-amina-computer-dark.jpg)
+The contract is ready. Amina signs first.
 
-### Daudi cancels a signed contract (new)
+![Phone](pictures/01-accepted-phone.jpg)
+![Computer](pictures/01-accepted-computer.jpg)
 
-The page says the last day first. After a tap on "Cancel the contract", the app asks "Are you sure?".
+**2. Daudi waits for Amina**
 
-![Phone](pictures/34-tenant-cancels-phone.jpg)
-![Computer, light](pictures/34-tenant-cancels-computer-light.jpg)
-![Computer, dark](pictures/34-tenant-cancels-computer-dark.jpg)
+Daudi sees whose turn it is, and that nothing is owed yet. The new words are here: "It is in Swahili. You can read it in English too."
 
-### Picture 8 again: Amina signed
+![Phone](pictures/02-waits-phone.jpg)
+![Computer](pictures/02-waits-computer.jpg)
 
-The wrong sentence is gone. Each button now has its own rule under it: change until Daudi signs, cancel also after that.
+**3. All your homes**
 
-![Phone](pictures/08-owner-signed-phone.jpg)
-![Computer, light](pictures/08-owner-signed-computer-light.jpg)
-![Computer, dark](pictures/08-owner-signed-computer-dark.jpg)
+"5 of 8 rented, 2 empty, 1 waiting for a signature". Tegeta House is off the public list, and nobody else can be accepted for it.
 
-### Picture 12 again: Daudi did not sign in time
+![Phone](pictures/03-homes-phone.jpg)
+![Computer](pictures/03-homes-computer.jpg)
 
-The old picture still asked Daudi to sign. That is not possible any more after the start day, so the main button is now "Make a new contract". Tegeta House also does not count as rented here ("5 of 8 rented"), because unsigned means not counted anywhere.
+**4. Amina reads and signs**
 
-![Phone](pictures/12-not-signed-in-time-phone.jpg)
-![Computer, light](pictures/12-not-signed-in-time-computer-light.jpg)
-![Computer, dark](pictures/12-not-signed-in-time-computer-dark.jpg)
+A box asks "Are you sure?" first.
 
-## 3. One tenancy with several contract versions
+![Phone](pictures/04-owner-signs-phone.jpg)
+![Computer](pictures/04-owner-signs-computer.jpg)
 
-A **tenancy** is the record that says "Daudi rents Tegeta House". A **contract** is the paper that belongs to it.
+**5. Amina signed, now Daudi**
 
-**I suggest: keep one tenancy, and make a new version of the contract for each change.** Version 1, version 2, and so on. Only the newest one can be signed. The old ones stay on record.
+Each button has its own rule under it: change until Daudi signs, cancel also after that.
 
-Why this is the simplest:
+![Phone](pictures/06-owner-signed-phone.jpg)
+![Computer](pictures/06-owner-signed-computer.jpg)
 
-- **It is what really happens.** A new paper does not make a new tenant.
-- **The home is never free by accident.** With a new tenancy for each change, the old one must be cancelled first. Then Tegeta House is free for a moment, and Daudi's page and Amina's lists show a cancelled move-in that nobody cancelled.
-- **It is safer when two people tap at the same moment.** Daudi signs one exact version. If Amina made a new one a second before, the database refuses the old one.
-- **Everything stays together:** the application, the contracts and later the payments.
+**6. Daudi can read and sign**
 
-**What it costs:** today a tenancy's rent, start day and months per payment can never change. That rule becomes: they can change only until both have signed, and only together with a new contract version. After both have signed, they never change, as today.
+![Phone](pictures/07-read-and-sign-phone.jpg)
+![Computer](pictures/07-read-and-sign-computer.jpg)
 
-## 4. Every change in the real database
+**7. Daudi signs**
+
+![Phone](pictures/09-tenant-signs-phone.jpg)
+![Computer](pictures/09-tenant-signs-computer.jpg)
+
+**8. Daudi can pay**
+
+Only now. The database refuses a payment before this.
+
+![Phone](pictures/12-pay-phone.jpg)
+![Computer](pictures/12-pay-computer.jpg)
+
+**9. What Amina sees after both signed**
+
+![Phone](pictures/13-both-signed-phone.jpg)
+![Computer](pictures/13-both-signed-computer.jpg)
+
+### Amina changes the contract
+
+**10. Change the contract**
+
+Start day, rent and months. The old contract cannot be signed from that moment.
+
+![Phone](pictures/08-change-phone.jpg)
+![Computer](pictures/08-change-computer.jpg)
+
+**11. "Amina is changing the contract"**
+
+No Sign button. The red line shows only when Daudi tapped Sign at that same moment.
+
+![Phone](pictures/10-changing-phone.jpg)
+![Computer](pictures/10-changing-computer.jpg)
+
+**12. Daudi sees what is different**
+
+After Amina signed the new one.
+
+![Phone](pictures/11-changed-phone.jpg)
+![Computer](pictures/11-changed-computer.jpg)
+
+### Cancelling
+
+**13. "I do not want this home"**
+
+Before Daudi signs, always with a reason. Also when Amina has not signed yet, and also after the start day.
+
+![Phone](pictures/05-no-thanks-phone.jpg)
+![Computer](pictures/05-no-thanks-computer.jpg)
+
+**14. Daudi cancels a signed contract**
+
+New words: "A payment marked 'Not received' does not count."
+
+![Phone](pictures/14-tenant-cancels-phone.jpg)
+![Computer](pictures/14-tenant-cancels-computer.jpg)
+
+**15. Amina cancels a signed contract**
+
+![Phone](pictures/15-owner-cancels-phone.jpg)
+![Computer](pictures/15-owner-cancels-computer.jpg)
+
+**16. Daudi after cancelling**
+
+The contract stays readable, with "cancelled" on top.
+
+![Phone](pictures/16-cancelled-phone.jpg)
+![Computer](pictures/16-cancelled-computer.jpg)
+
+**17. Amina sees that Daudi cancelled, and why**
+
+![Phone](pictures/17-tenant-cancelled-phone.jpg)
+![Computer](pictures/17-tenant-cancelled-computer.jpg)
+
+### Not signed in time
+
+**18. Amina: Daudi did not sign in time**
+
+![Phone](pictures/18-late-phone.jpg)
+![Computer](pictures/18-late-computer.jpg)
+
+**19. Daudi: the start day has passed**
+
+![Phone](pictures/19-tenant-late-phone.jpg)
+![Computer](pictures/19-tenant-late-computer.jpg)
+
+## 3. Test results
+
+**Two people at the same moment.** I tried each pair in both orders, and also with both taps really together.
+
+| | The first one wins, and the other reads |
+|---|---|
+| Daudi signs first, Amina changes | Amina: "Not changed. Daudi just signed this contract, so it stays as it is." |
+| Amina changes first, Daudi signs | Daudi: "Not signed. Amina just changed the contract." |
+| Daudi signs first, Amina cancels | Amina: "Not cancelled. Daudi just signed, so the contract counts now. You can still cancel it below." |
+| Amina cancels first, Daudi signs | Daudi: "Not signed. This was just cancelled, and you owe nothing." |
+| Daudi pays first, Amina cancels | Amina: "Not cancelled. Daudi just sent a payment. Answer it first." |
+| Amina cancels first, Daudi pays | Daudi: "Not sent. This home was cancelled a moment ago, and you owe nothing. If you already paid, ask the owner to give it back." |
+
+**Everything else**
+
+- **All browser checks pass**, more than 19,000 in 26 parts, at all 8 widths, in light and dark. Some parts failed in the first full run. Most were old checks that did not know the new order. I corrected those and ran these parts again.
+- **One real mistake was found and fixed:** on a phone, the help under "Print or save as PDF" made the contract page too wide.
+- **350 smaller tests and all database tests** pass, also with the second owner.
+- **The app that is online now** also works with the new database. I ran its own checks for the owner, tenant, contracts, payments, visits and guest pages: no failures.
+- **"Put sample data back" works without a change.** I said earlier that you must replace your saved query once more. That is not needed. I also tried it with changed, half signed and signed contracts.
+- **Not tested:** a real phone and WhatsApp itself. That is your phone test.
+
+## 4. What will change in the real database
+
+A **database change** is one file that the database runs all at once, or not at all: [the file](https://github.com/de-hacker369/rental-app/blob/claude/gifted-johnson-g7rlin/supabase/migrations/20261231180000_sign_first.sql). It is the list of 15 that you saw, with three small additions, marked "added".
 
 **New**
 
-| | What | Why |
-|---|---|---|
-| 1 | A version number on each contract, and more than one contract for a tenancy | Changes before signing |
-| 2 | "Signed by both on" on each tenancy | One clear answer to: does rent count, and can the tenant pay? |
-| 3 | "Cancelled by" on each tenancy | The other side sees who cancelled. The reason already has a place |
-| 4 | The 9 rules in both languages, kept in the database | The database writes the contract itself, so nobody can send another text |
-| 5 | The action "Sign" | Checks the order (owner first), the newest version, and that the start day has not passed |
-| 6 | The action "Change the contract" | Makes a new version. Only the owner, only until the tenant signs, with a start day from today on |
-| 7 | The action "Cancel" for both sides, with a reason | Your rule 9: until and on the start day, nothing paid, no payment waiting. Before both have signed, the owner can also cancel after the start day |
+| | What |
+|---|---|
+| 1 | Contracts get a version number, and one tenancy can have more than one contract |
+| 2 | Tenancies get "signed by both on" |
+| 3 | Tenancies get "cancelled by": the owner or the tenant |
+| 4 | Added: tenancies get the number of the newest contract. So Daudi's page knows that Amina is changing it, without showing the unsigned text |
+| 5 | The 9 rules in both languages. The database writes each contract itself, with the names of that day |
+| 6 | The action "Sign" |
+| 7 | The action "Change the contract" |
+| 8 | The action "Cancel", for both sides, with a reason. Added: it stops when the other one signed a moment ago, so nobody cancels a signed contract by accident |
+| 9 | Added: signatures and cancels show the day of the app (29 December 2026 in the demo), not the real day |
 
 **Changed**
 
-| | What | Why |
-|---|---|---|
-| 8 | "Accept" also makes contract version 1 | Tenancy, contract, public list and the other applications: all or nothing |
-| 9 | Today's "Cancel this move-in" stops working after both have signed | It has no reason. It stays only until the new app is online, and a later update removes it |
-| 10 | The rule that protects a tenancy | See part 3. "Moved out" is also refused while it is not signed |
-| 11 | The rule for payments | A tenant can pay only after both have signed |
-| 12 | The rule that protects a contract | A contract is never edited, signed or not. A change is always a new version |
+| | What |
+|---|---|
+| 10 | "Accept" also makes contract version 1 |
+| 11 | The old "Cancel this move-in" stops after both have signed. It is only for the app that is online now |
+| 12 | Rent, start day and months can change only until both have signed, and only together with a new contract |
+| 13 | "Moved out" is refused while a contract is not signed by both |
+| 14 | Payments and receipt photos are refused until both have signed |
+| 15 | A contract is never edited, also not before signing |
+| 16 | The tenant's list of applications also says who cancelled, and why |
 
 **Closed**
 
-| | What | Why |
-|---|---|---|
-| 13 | Owners can no longer write or edit a contract directly | Your point 10. Only actions 6 and 8 can |
-| 14 | Nobody can add a signature directly | Someone technical could skip the checks of action 5 |
-| 15 | A tenant can read a contract only after the owner signed it | See question 4 |
+| | What |
+|---|---|
+| 17 | Owners can't write or edit a contract directly any more |
+| 18 | Nobody can add a signature directly |
+| 19 | A tenant can read a contract only after the owner signed it |
 
-**What happens to the records you have:** I looked at your real database, reading only and counting only. All 6 active and all 6 moved out tenancies have one contract, signed by both. Each contract gets the number 1, and each tenancy gets the day of the second signature. Nothing else changes: no rent, payment, account, log in or photo. I compare your own property and all accounts before and after, and stop if anything else is different.
+**Your records:** each contract gets the number 1, and each tenancy that is signed by both gets the day of its second signature. If someone who is accepted has no contract yet, the database makes one to sign. When I last counted, all 6 active tenancies had one, so this should make none. I count again just before. No rent, payment, account, log in or photo changes.
 
-**The app that is online now** keeps working with the new database. One thing to know: if an owner accepts someone after the database change and before the merge, that person cannot pay until the merge, because the old app has no "Sign" button.
+**When you say yes, I do this:**
 
-**Your command "Put sample data back"** gets a new version too, so you replace your saved query once more.
+1. Count again that every active tenancy has a contract. If not, I stop and tell you.
+2. Write down your own property, all accounts and all log ins, before and after, and compare. If anything else is different, I stop and tell you.
+3. Check the app that is online now, and send you the preview link and the phone test.
 
-I have not tried these changes yet. That is part of building part 2, on the practice copy. If the list changes while I build, I tell you before I ask for the real database.
+**One thing to know:** between the database change and the merge, the online app has no Sign button. Someone you accept there in that time can pay only after the merge.
 
-## 5. Questions
+## 5. Two new lines in Swahili
 
-1. **Are the four pictures good?**
-2. **One tenancy with several versions?** I suggest yes, for the reasons in part 3.
-3. **Can Daudi also say no before signing?** Your rule covers a signed contract. But one person gets one home. So if Daudi does not want Tegeta House any more, Daudi cannot apply for another home until Amina cancels. I suggest yes: the same cancel page, with a small link "I do not want this home". It costs almost nothing.
-4. **Does Daudi read the contract only after Amina signed it?** I suggest yes. Then Daudi never reads a text that Amina is still changing.
-5. **Does Amina always give a reason when cancelling, also before Daudi signed?** I suggest yes. It is one simple rule, and Daudi is never left without an answer.
-6. **May I build part 2 on the practice copy?** I ask again before I change the real database. The preview uses the real database, so your phone test comes after that change, like in step 8.
+They stand on top of a contract that no longer counts. Please let someone who speaks Swahili very well read them:
 
-You can write "yes to all", or only the numbers you want different.
+- "Mkataba umefutwa, 29 Desemba 2026": the contract was cancelled, with the date.
+- "Mkataba huu umebadilishwa, hautumiki tena": this contract was changed and no longer counts.
+
+## 6. My question
+
+May I change the real database for part 2? I do not merge before your second yes, after your phone test.

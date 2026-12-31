@@ -47,7 +47,7 @@ select c.*, s.* from public.contracts c join public.tenancies t on t.id = c.tena
 SQL
 }
 everything() { sample; others; run -At -c "select id, name from public.properties order by id" -c "select id, status from public.payments order by id"; }
-mess() { run <<SQL
+mess() { run <<SQL >/dev/null
 create temporary view owner as select id from auth.users where email = 'owner@example.com';
 -- Someone else's own home, added before the testers started: 9 rooms, a cost, a photo and a visit.
 insert into properties (id, owner_id, name, type, area, created_at) select '$own', id, 'Made-up own home', 'rooms', 'Somewhere', '2026-12-30 19:00+00' from owner on conflict do nothing;
