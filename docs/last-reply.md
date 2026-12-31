@@ -1,19 +1,87 @@
-# Step 9, part 2 is ready on the practice copy: sign first, then pay
+# Step 9, part 2: the real database is ready, and now your phone test
 
-It is built, tested and pushed to my branch. It is **not merged**, and your real database is **not changed**.
+The real database is changed for part 2, exactly as in the list of 19. Nothing else changed. The wrong numbers on "Daudi is not coming" are fixed on the branch. Nothing is merged.
 
-**You cannot test it on your phone yet.** The preview uses your real database, and the new pages need the new database first. So the order is the same as in step 8: your yes to the database, then your phone test, then your yes to the merge.
+## 1. The real database, before and after
 
-## 1. Your six points
+I counted first: all 6 active tenancies had a contract, signed by both. Then I made the change.
 
-1. **Waiting for a signature:** the home is not rented and not empty. It stays off the public list, and nobody else can be accepted for it.
-2. **Amina changes the contract:** Daudi can't sign the old one from that moment, and sees "Amina is changing the contract" without a Sign button.
-3. **"Not received":** it does not count as paid, so both can cancel again until and on the start day. The cancel pages say so.
-4. **The new sentence** about Swahili and English is in.
-5. **"I do not want this home"** works before Daudi signs, with a reason, also before Amina signed and also after the start day.
-6. **Two people at the same moment:** exactly one wins, every time. See part 3.
+| | Before | After |
+|---|---|---|
+| Accounts | 15 | 15 |
+| Log ins (email and password) | 15 | 15, all the same |
+| Testers' log ins with the lock | 7 | 7 |
+| Properties, yours too | 8 | 8, all the same |
+| Tenancies | 12 (6 active, 6 moved out) | 12 (6 active, 6 moved out) |
+| Contracts | 12 | 12, now each with the number 1 |
+| Signatures | 24 | 24 |
+| Tenancies with the day that both signed | not there yet | 12 of 12, each the right day |
+| Payments | 44 | 44 |
+| Costs | 34 | 34 |
+| Visits and applications | 2 and 1 | 2 and 1 |
+| Contracts that the database had to make | | 0 |
 
-## 2. The real pages
+I did not only count. I compared every record with a **fingerprint**, a short code that changes when even one letter changes. All 23 codes are the same before and after: your own property, all accounts, all log ins and all other records.
+
+The rules in the real database are now exactly the same as on the practice copy. The database file has its real number, 20261231210123.
+
+## 2. The app that is online now
+
+- 7 pages for guests open without errors.
+- A made-up log in gets the normal "not right" message, and a stranger can't open a contract.
+- I have no passwords, so I could not log in there. On the practice copy, the same version passed all its checks for the owner and the tenant with the new database.
+
+## 3. The numbers on picture 17
+
+Amina now sees 20 January and 480,000, from the newest contract. When these are different from the application, one line says so. On a computer, the box with the photo now says "Price now", because that is the price of the home for the next person.
+
+![Phone](pictures/17-tenant-cancelled-phone.jpg)
+![Computer](pictures/17-tenant-cancelled-computer.jpg)
+
+**I found the same mistake in two other places, and fixed both:**
+
+- **The list of older requests** said "Accepted, from" with the day of the application.
+- **Daudi's page after cancelling:** if Amina changed the contract, did not sign the new one, and someone cancelled, Daudi saw the old contract as if that one was cancelled. Now it stands under "Older versions", with a line on it that says it was changed.
+
+## 4. Your phone test
+
+**The preview link:** https://rental-app-git-claude-gifted-johnson-g7rlin-noob-f6e0.vercel.app
+
+I did these 12 steps myself on the practice copy, tap by tap, and they work.
+
+**First, a password for Daudi.** Daudi never had one. Open [daudi-password.sql](https://github.com/de-hacker369/rental-app/blob/claude/gifted-johnson-g7rlin/supabase/daudi-password.sql), copy all of it, and run it in Supabase's SQL Editor. It shows Daudi's email and new password once. Do not send them to me. It changes no other log in.
+
+**Two tabs:** Amina in a normal tab, Daudi in a private tab. Vercel asks for its own log in inside the private tab. Log in there with your Vercel account, and keep that tab open until the end.
+
+Use only **Tegeta House**. Your numbers of homes can be different from the pictures.
+
+| | Who | What you do | What you must see |
+|---|---|---|---|
+| 1 | Amina | Tap "Daudi wants to rent", then "Accept Daudi" | "Daudi has the home". In Homes: "1 waiting for a signature" |
+| 2 | Daudi | Log in | "Amina signs the contract" comes first, and "You owe nothing until both of you signed" |
+| 3 | Amina | Read and sign, then Sign | "Now it is Daudi's turn" |
+| 4 | Daudi | Load the page again. Tap "Read and sign", but **do not sign yet** | The contract from 15 January, 500,000 |
+| 5 | Amina | "Change the contract": start day 20 January 2027, rent 480,000. Do not sign yet | "Now you sign it again" |
+| 6 | Daudi | On the page that is still open, tap Sign | "Not signed. Amina just changed the contract." and no Sign button |
+| 7 | Amina | Read and sign the new one | "Now it is Daudi's turn" |
+| 8 | Daudi | Open My rent, "Read and sign", then "Sign the new contract" | First what is different, then "Pay TZS 1,440,000" |
+| 9 | Daudi | "Add a payment", with a made-up reference such as TEST12345 | "Your payment is on its way". On Contract there is no "Cancel the contract" now |
+| 10 | Amina | On Homes, tap "Daudi paid 1,440,000", then "Not received", and choose a reason | "Payment not received" |
+| 11 | Daudi | Contract, "Cancel the contract", type a reason, "Yes, cancel it" | "You cancelled, Daudi" |
+| 12 | Amina | On Homes, tap "All requests", then "Show" under Answered, then Daudi | "Daudi is not coming", 20 January 2027 and TZS 480,000 |
+
+**After the test:** run your saved "Put sample data back". It did not change. Daudi keeps the new password.
+
+**Until the merge, please do not accept anyone in the online app.** It has no Sign button yet, so that person can pay only after the merge.
+
+## 5. Test results
+
+- All 26 parts of the browser checks pass, at all 8 widths, in light and dark. In the full run, one page load and two image warnings on the tenant's Contract page failed while the computer was busy. Both parts passed when I ran them again.
+- New checks: the numbers after a change, a cancel while Amina is changing the contract, and the command for Daudi's password.
+- GitHub's own tests are green, and the preview is built.
+- Not tested: a real phone and WhatsApp itself.
+
+## 6. All pages again
 
 These are photos of the working app with sample data. Phone: light on the left, dark on the right. Computer: light above, dark below.
 
@@ -144,83 +212,13 @@ The contract stays readable, with "cancelled" on top.
 ![Phone](pictures/19-tenant-late-phone.jpg)
 ![Computer](pictures/19-tenant-late-computer.jpg)
 
-## 3. Test results
-
-**Two people at the same moment.** I tried each pair in both orders, and also with both taps really together.
-
-| | The first one wins, and the other reads |
-|---|---|
-| Daudi signs first, Amina changes | Amina: "Not changed. Daudi just signed this contract, so it stays as it is." |
-| Amina changes first, Daudi signs | Daudi: "Not signed. Amina just changed the contract." |
-| Daudi signs first, Amina cancels | Amina: "Not cancelled. Daudi just signed, so the contract counts now. You can still cancel it below." |
-| Amina cancels first, Daudi signs | Daudi: "Not signed. This was just cancelled, and you owe nothing." |
-| Daudi pays first, Amina cancels | Amina: "Not cancelled. Daudi just sent a payment. Answer it first." |
-| Amina cancels first, Daudi pays | Daudi: "Not sent. This home was cancelled a moment ago, and you owe nothing. If you already paid, ask the owner to give it back." |
-
-**Everything else**
-
-- **All browser checks pass**, more than 19,000 in 26 parts, at all 8 widths, in light and dark. Some parts failed in the first full run. Most were old checks that did not know the new order. I corrected those and ran these parts again.
-- **One real mistake was found and fixed:** on a phone, the help under "Print or save as PDF" made the contract page too wide.
-- **350 smaller tests and all database tests** pass, also with the second owner.
-- **The app that is online now** also works with the new database. I ran its own checks for the owner, tenant, contracts, payments, visits and guest pages: no failures.
-- **"Put sample data back" works without a change.** I said earlier that you must replace your saved query once more. That is not needed. I also tried it with changed, half signed and signed contracts.
-- **Not tested:** a real phone and WhatsApp itself. That is your phone test.
-
-## 4. What will change in the real database
-
-A **database change** is one file that the database runs all at once, or not at all: [the file](https://github.com/de-hacker369/rental-app/blob/claude/gifted-johnson-g7rlin/supabase/migrations/20261231210123_sign_first.sql). It is the list of 15 that you saw, with three small additions, marked "added".
-
-**New**
-
-| | What |
-|---|---|
-| 1 | Contracts get a version number, and one tenancy can have more than one contract |
-| 2 | Tenancies get "signed by both on" |
-| 3 | Tenancies get "cancelled by": the owner or the tenant |
-| 4 | Added: tenancies get the number of the newest contract. So Daudi's page knows that Amina is changing it, without showing the unsigned text |
-| 5 | The 9 rules in both languages. The database writes each contract itself, with the names of that day |
-| 6 | The action "Sign" |
-| 7 | The action "Change the contract" |
-| 8 | The action "Cancel", for both sides, with a reason. Added: it stops when the other one signed a moment ago, so nobody cancels a signed contract by accident |
-| 9 | Added: signatures and cancels show the day of the app (29 December 2026 in the demo), not the real day |
-
-**Changed**
-
-| | What |
-|---|---|
-| 10 | "Accept" also makes contract version 1 |
-| 11 | The old "Cancel this move-in" stops after both have signed. It is only for the app that is online now |
-| 12 | Rent, start day and months can change only until both have signed, and only together with a new contract |
-| 13 | "Moved out" is refused while a contract is not signed by both |
-| 14 | Payments and receipt photos are refused until both have signed |
-| 15 | A contract is never edited, also not before signing |
-| 16 | The tenant's list of applications also says who cancelled, and why |
-
-**Closed**
-
-| | What |
-|---|---|
-| 17 | Owners can't write or edit a contract directly any more |
-| 18 | Nobody can add a signature directly |
-| 19 | A tenant can read a contract only after the owner signed it |
-
-**Your records:** each contract gets the number 1, and each tenancy that is signed by both gets the day of its second signature. If someone who is accepted has no contract yet, the database makes one to sign. When I last counted, all 6 active tenancies had one, so this should make none. I count again just before. No rent, payment, account, log in or photo changes.
-
-**When you say yes, I do this:**
-
-1. Count again that every active tenancy has a contract. If not, I stop and tell you.
-2. Write down your own property, all accounts and all log ins, before and after, and compare. If anything else is different, I stop and tell you.
-3. Check the app that is online now, and send you the preview link and the phone test.
-
-**One thing to know:** between the database change and the merge, the online app has no Sign button. Someone you accept there in that time can pay only after the merge.
-
-## 5. Two new lines in Swahili
+## 7. Two new lines in Swahili
 
 They stand on top of a contract that no longer counts. Please let someone who speaks Swahili very well read them:
 
 - "Mkataba umefutwa, 29 Desemba 2026": the contract was cancelled, with the date.
 - "Mkataba huu umebadilishwa, hautumiki tena": this contract was changed and no longer counts.
 
-## 6. My question
+## 8. My question
 
-May I change the real database for part 2? I do not merge before your second yes, after your phone test.
+After your phone test: what did you see, and may I merge part 2 into main?
