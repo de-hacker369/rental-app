@@ -1,6 +1,6 @@
 # Handoff
 
-Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved and on main.** The small security step and the lock on the testers' log ins are on main too, see "Security step". Step 9 (contracts and moving out) is planned on the branch claude/step-9-plan and waits for Belmont's answers. Nothing of it is built. Do not start it before Belmont says so.
+Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved and on main.** The small security step and the lock on the testers' log ins are on main too, see "Security step". The plan of step 9 (contracts and moving out) is approved. **Part 1, reading contracts, is built on the branch claude/gifted-johnson-g7rlin and waits for Belmont's phone test.** It is not merged. Do not start part 2 before Belmont says yes.
 
 ## Done
 
@@ -101,14 +101,25 @@ Updated 31 December 2026. Steps 1 to 8, 10, "Edit property" and "Computer design
 
 ## Next
 
-1. Step 9. The plan, 11 questions for Belmont and the pictures are in docs/last-reply.md and docs/pictures. Four parts, each on its own branch, tested and approved before the next one: read contracts; sign first, then pay; moved out; staying or leaving. After Belmont's answers, write them in PROJECT.md and start with part 1.
+1. Step 9, in four parts. Belmont's answers are in PROJECT.md, "Contracts and moving out", with what to show before each part. The pictures are in docs/step-9, and the plan itself is docs/last-reply.md in commit "Plan step 9". After Belmont's phone test of part 1: merge it. Before part 2: show the pictures that PROJECT.md names, and ask for a yes. Ask again before each change in the real database.
    - Found while planning: with today's rules a new tenancy counts rent from the move-in day, also when nobody has signed, and cancel_move_in stops after that day. Part 2 must change both (question 4).
    - contracts.tenancy_id and tenancies.application_id are unique. A change of terms makes a new tenancy and a new contract in one action, so the second one needs a solution for the application.
    - Owners can still write moved_out_on, move_out_reason and still_living_on directly. Part 3 must turn that into functions.
-   - On the real project one tenancy has no contract. It comes from Belmont's own test of step 8.
+   - On the real project the only tenancy without a contract is a cancelled one (checked by Belmont on 31 December 2026). Check it again before part 2 goes live.
 2. After step 9: Swahili and English, "Movement on the guest pages", 11, 12.
 3. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 4. The first testers are Belmont's family. Before anyone outside the family gets the link, remind Belmont of the list "Before sharing outside the family" in PLAN.md.
+
+## Step 9, part 1 (reading contracts, not merged)
+
+- Owner: owner/contracts (the list) and owner/contracts/[id]. Tenant: tenant/contract (how long it runs) and tenant/contract/[id]. Both sides see the same document, components/contract.tsx.
+- lib/contracts.ts reads them, lib/contract-words.ts writes the words and sorts the list (tests/contracts.test.ts). components/my-top.tsx is the photo at the top of My rent and Contract.
+- **The database rules did not change.** The names, the area and the 9 rules in both languages are now in contracts.terms, so far only in the sample data (seed.sql and put-sample-data-back.sql). A test compares both files with the table in PROJECT.md. The page never shows a text that was not saved with the contract: an older one shows its main facts and a line that says so.
+- On the real project the contracts get their text when Belmont runs the new put-sample-data-back.sql. Its result has one new number, contracts_on_other_homes.
+- Printing is window.print() with a print style in app/globals.css: one white A4 page, without menu or buttons. Checked as a PDF in Chromium only. Developers report that on some versions of iOS 27 it does nothing in an app on the home screen, without an error. components/print-button.tsx notices that no print screen opened and shows a short help with a link to copy.
+- Someone accepted in the app now (step 8) has no contract until part 2. The list and the tenant's page say so.
+- components/coming-soon.tsx is not used any more. Ask Belmont before deleting it.
+- tests/browser/contracts.mjs checks all of this.
 
 ## Security step (merged on 31 December 2026)
 

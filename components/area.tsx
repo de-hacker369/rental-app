@@ -22,7 +22,7 @@ const visitorItems: Record<NonNullable<Looker> | "guest", MenuItem[]> = {
   tenant: [homes, { label: "My rent", icon: "rent", href: "/tenant" }, { label: "Account", icon: "user", href: "/tenant/account" }],
 };
 
-const page = "mx-auto flex max-w-[560px] flex-col gap-4 px-4 pt-8 pb-28 sm:max-w-[820px] sm:px-6 lg:pb-12";
+const page = "mx-auto flex max-w-[560px] flex-col gap-4 px-4 pt-8 pb-28 sm:max-w-[820px] sm:px-6 lg:pb-12 print:max-w-none print:p-0";
 
 /** The menu and the space around a page. It hides nothing: each page checks the person itself. */
 export function VisitorArea({ who, children }: { who: Looker; children: ReactNode }) {
@@ -82,10 +82,10 @@ export function TenantArea({ name, owner, hasHome, children }: { name: string; o
   const [newest, setNewest] = useState<boolean | null>(null);
   const items = (newest ?? hasHome) ? tenantItems : tenantItems.filter(({ href }) => href !== "/tenant/my-home" && href !== "/tenant/contract");
   // Payments and receipts belong to My rent. On a phone, My home opens from there too.
-  const active = tenantItems.find((item) => item.href === path)?.label ?? "My rent";
+  const active = path.startsWith("/tenant/contract") ? "Contract" : (tenantItems.find((item) => item.href === path)?.label ?? "My rent");
   return (
     <NewestHome value={setNewest}>
-      <div className="lg:pl-[228px] xl:pl-[264px]">
+      <div className="lg:pl-[228px] xl:pl-[264px] print:pl-0">
         <BallLandsHere />
         <Menu
           look="side"
@@ -102,7 +102,7 @@ export function TenantArea({ name, owner, hasHome, children }: { name: string; o
             </>
           }
         />
-        <main className={`${page} lg:max-w-[1180px] lg:pt-4`}>{children}</main>
+        <main className={`${page} lg:max-w-[1180px] lg:pt-4 print:max-w-none print:p-0`}>{children}</main>
       </div>
     </NewestHome>
   );
@@ -152,7 +152,7 @@ export function OwnerArea({ name, facts, children }: { name: string; facts: Prom
 
   return (
     <NewestFacts value={told.tell}>
-      <div className="lg:pl-[228px] xl:pl-[264px]">
+      <div className="lg:pl-[228px] xl:pl-[264px] print:pl-0">
         <BallLandsHere />
         <Menu
           look="side"
@@ -167,12 +167,12 @@ export function OwnerArea({ name, facts, children }: { name: string; facts: Prom
             </>
           }
         />
-        <header className="mx-auto hidden max-w-[1180px] px-6 pt-5 lg:block">
+        <header className="mx-auto hidden max-w-[1180px] px-6 pt-5 lg:block print:hidden">
           {show((facts) => (
             <TopBar facts={facts} />
           ))}
         </header>
-        <main className={`${page} lg:max-w-[1180px] lg:pt-4`}>{children}</main>
+        <main className={`${page} lg:max-w-[1180px] lg:pt-4 print:max-w-none print:p-0`}>{children}</main>
       </div>
     </NewestFacts>
   );

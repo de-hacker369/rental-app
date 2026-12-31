@@ -1,0 +1,107 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { ButtonLink } from "@/components/button";
+import { Card } from "@/components/cards";
+import { Icon } from "@/components/icons";
+import { MyTop } from "@/components/my-top";
+import { heading, Message, Rows, two } from "@/components/visit-pieces";
+import { getHomeState } from "@/lib/applicant";
+import { shortArea, timeLeft } from "@/lib/contract-words";
+import { getContracts, type Contract } from "@/lib/contracts";
+import { getMyHome } from "@/lib/my-home";
+import { homePlace } from "@/lib/payment-words";
+import { only } from "@/lib/person";
+import { today } from "@/lib/today";
+import { count, fullDate, money } from "@/lib/words";
+
+export const metadata: Metadata = { title: "Contract" };
+
+const Note = ({ children }: { children: string }) => <p className="text-pretty text-[15px] leading-5 text-soft">{children}</p>;
+
+/** How long it still runs, first and biggest. */
+function TimeCard({ contract }: { contract: Contract }) {
+  const { words, passed, ended } = timeLeft(contract, today());
+  const { movedOutOn, signed, start, end } = contract;
+  return (
+    <Card className="flex flex-col gap-3 pb-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 className="text-[25px] leading-8 font-semibold">{movedOutOn ? "This contract has ended" : words}</h2>
+        <p className={`text-[17px] leading-[23px] font-semibold ${signed ? "text-accent" : ""}`}>{signed ? "Signed by both" : "Not signed by both yet"}</p>
+      </div>
+      {!movedOutOn && (
+        <div aria-hidden="true" className="h-2.5 overflow-hidden rounded-[5px] bg-line">
+          <div className="h-full rounded-[5px] bg-paid" style={{ width: `${Math.round(passed * 100)}%` }} />
+        </div>
+      )}
+      <p className="flex justify-between gap-4 text-[15px] leading-5 text-soft">
+        <span>{fullDate(start)}</span>
+        <span>{fullDate(end)}</span>
+      </p>
+      {movedOutOn ? <Note>{`You moved out on ${fullDate(movedOutOn)}.`}</Note> : ended && <Note>You still live here, so the same rent and rules continue.</Note>}
+    </Card>
+  );
+}
+
+export default async function MyContract() {
+  const person = await only("tenant");
+  if ((await getHomeState(person.id)) === "never") redirect("/tenant"); // someone who only applied has no contract
+  const [all, home] = await Promise.all([getContracts(), getMyHome(person.id)]);
+  // Where they live now first, then the newest.
+  const contracts = all.filter(({ cancelled }) => !cancelled).sort((a, b) => Number(a.movedOutOn !== null) - Number(b.movedOutOn !== null) || b.start.localeCompare(a.start));
+  // Someone who just got a home, and has no contract for it yet, still finds the old ones below.
+  const none = !contracts.length || (home && !home.movedOutOn && contracts[0].movedOutOn !== null);
+  const contract = none ? null : contracts[0];
+  const older = none ? contracts : contracts.slice(1);
+  const area = contract?.area ?? home?.area ?? null;
+  const place = contract ? homePlace(contract) : home ? homePlace(home) : "";
+
+  return (
+    <>
+      <MyTop title={!area ? "Your contract" : contract?.movedOutOn ? `Your old place at ${shortArea(area)}` : `Your place at ${shortArea(area)}`} place={place} area={area} photo={contract ? contract.photo : (home?.photo ?? undefined)} />
+      <div className={two}>
+        {contract ? (
+          <>
+            <TimeCard contract={contract} />
+            <Card className="flex flex-col gap-3 pb-5">
+              <div className="-my-3">
+                <Rows
+                  rows={[
+                    ["Rent", `TZS ${money(contract.rent)} a month`],
+                    ["You pay", `Every ${count(contract.monthsPerPayment, "month")}`],
+                    ["If rent is late", "30 days written notice"],
+                  ]}
+                />
+              </div>
+              <ButtonLink href={`/tenant/contract/${contract.id}`}>Read the whole contract</ButtonLink>
+            </Card>
+          </>
+        ) : (
+          <Message icon="doc" title="No contract here yet">
+            <p className="max-w-[320px] pb-1 text-balance text-[17px] leading-[23px] text-soft">Signing it in the app is coming soon.</p>
+          </Message>
+        )}
+        {older.length > 0 && (
+          <Card className="pb-2">
+            <h2 className={`pb-2 ${heading}`}>Old contracts</h2>
+            <ul className="divide-y divide-line border-t border-line">
+              {older.map((one) => (
+                <li key={one.id}>
+                  <Link href={`/tenant/contract/${one.id}`} className="press flex items-center justify-between gap-4 py-3.5">
+                    <span className="min-w-0">
+                      <span className="block text-[17px] leading-[23px] font-semibold wrap-anywhere">{homePlace(one)}</span>
+                      <span className="block text-[15px] leading-5 text-soft">{`${fullDate(one.start)} to ${fullDate(one.end)}`}</span>
+                    </span>
+                    <span className="shrink-0 text-accent">
+                      <Icon name="next" />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
+      </div>
+    </>
+  );
+}

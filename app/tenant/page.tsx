@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ButtonLink } from "@/components/button";
-import { Card, PhotoTop } from "@/components/cards";
+import { Card } from "@/components/cards";
 import { ErrorMessage } from "@/components/error-message";
 import { Fold } from "@/components/fold";
-import { HeroPhoto } from "@/components/hero-photo";
 import { Icon, RentIcon } from "@/components/icons";
-import { keepLastTwoTogether } from "@/components/page-title";
 import { HomeNews } from "@/components/menu-news";
+import { MyTop } from "@/components/my-top";
 import { PaymentList } from "@/components/payment-pieces";
 import { PaymentSteps } from "@/components/payment-steps";
-import { ThemeButton } from "@/components/theme-switch";
 import { YearStrip } from "@/components/year-strip";
 import { lateWords } from "@/lib/home-words";
 import { getMyApplications } from "@/lib/applicant";
@@ -184,44 +181,10 @@ function ContractCard({ tenancy }: { tenancy: TenancyView }) {
           </li>
         ))}
       </ul>
-      <p className="pt-3 pb-1 text-[15px] leading-5 text-soft">Reading the whole contract here: coming soon.</p>
+      <ButtonLink look="second" href="/tenant/contract" className="mt-4 mb-1">
+        See my contract
+      </ButtonLink>
     </Card>
-  );
-}
-
-/** On a phone and a tablet the glass card on the photo, on a computer the wide photo with the words on it. */
-function Top({ title, place, area, photo, movedOut }: { title: string; place: string; area: string | null; photo?: string; movedOut: boolean }) {
-  const link = movedOut ? "See my old home" : "See my home";
-  return (
-    <>
-      <div className="lg:hidden">
-        <PhotoTop photo={photo}>
-          <div className="pt-4 pb-1">
-            <h1 className="font-title text-[21px] leading-[26px] font-bold break-words">{keepLastTwoTogether(title)}</h1>
-            <div className="flex flex-wrap items-center justify-between gap-x-4 text-base leading-[22px]">
-              <p>{place}</p>
-              <Link href="/tenant/my-home" className="flex min-h-11 items-center font-semibold underline underline-offset-4">
-                {link}
-              </Link>
-            </div>
-          </div>
-        </PhotoTop>
-      </div>
-      <header className="on-dark relative hidden h-[290px] items-end justify-between gap-6 overflow-hidden rounded-[26px] bg-bar p-6 text-white lg:flex">
-        {photo && <HeroPhoto src={photo} />}
-        <div className="relative min-w-0">
-          <h1 className="font-title text-[32px] leading-10 font-bold break-words">{keepLastTwoTogether(title)}</h1>
-          <p className="text-[19px] leading-[26px]">{[place, area].filter(Boolean).join(", ")}</p>
-        </div>
-        <div className="relative flex shrink-0 gap-3">
-          <Link href="/tenant/my-home" className="press flex min-h-12 items-center gap-2.5 rounded-[15px] bg-white px-4 pt-0.5 text-[17px] font-semibold text-[#0f766e]">
-            <Icon name="key" />
-            <span className="pt-0.5">{link}</span>
-          </Link>
-          <ThemeButton look="photo" />
-        </div>
-      </header>
-    </>
   );
 }
 
@@ -249,7 +212,13 @@ export default async function MyRent({ searchParams }: { searchParams: Promise<{
   return (
     <>
       {news}
-      <Top title={movedOutOn ? `Hello again, ${name}` : `Welcome home, ${name}`} place={homePlace(tenancy)} area={home?.area ?? null} photo={tenancy.photo} movedOut={movedOutOn !== null} />
+      <MyTop
+        title={movedOutOn ? `Hello again, ${name}` : `Welcome home, ${name}`}
+        place={homePlace(tenancy)}
+        area={home?.area ?? null}
+        photo={tenancy.photo}
+        link={{ href: "/tenant/my-home", words: movedOutOn ? "See my old home" : "See my home" }}
+      />
       {first && (
         <ErrorMessage>
           {`Your first payment was already sent: TZS\u00a0${money(first.sentAmount)}, ${methodWords(first)}, paid on ${fullDate(first.paidOn)}. Your later changes were not sent.`}

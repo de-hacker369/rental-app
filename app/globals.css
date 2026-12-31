@@ -133,6 +133,25 @@ h3 {
   color: var(--ink);
 }
 
+/* A printed contract: one white page, without the menu, the buttons and the lines that a browser adds at the edges. */
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  body {
+    background: white;
+  }
+
+  .print-page {
+    border-radius: 0;
+    padding: 16mm !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
