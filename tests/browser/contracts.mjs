@@ -29,11 +29,11 @@ const go = async (page, path) => {
   return clean(await page.locator("main").innerText());
 };
 /** The words on the page, and nothing of the contract in what the server sent. */
-async function notFound(page, name, path) {
+async function notFound(page, name, path, who = /Salma|Baraka/) {
   await page.goto(U + path, { waitUntil: "networkidle" });
   const words = clean(await page.locator("body").innerText());
   const sent = await (await page.request.get(U + path)).text();
-  ok(`${name}: not found, and nothing of it is sent`, words.includes("This page is not here") && !/Salma|Baraka|Mkataba|amesaini/.test(sent + words), words);
+  ok(`${name}: not found, and nothing of it is sent`, words.includes("This page is not here") && !/Mkataba|amesaini/.test(sent + words) && !who.test(sent + words), words);
   return words;
 }
 /** The PDF that the browser makes: how many pages, and the words on it. */
@@ -77,7 +77,7 @@ async function owner(browser) {
   // Six months, and a whole house.
   has("contract: Asha pays every 6 months", await go(page, `/owner/contracts/${idOf("asha")}`), ["kwa miezi 6 kila mara", "Mbezi House, Mbezi", "Kila miezi 6, mapema", "TZS 3,600,000", "6 months each time"], ["Whole house"]);
   for (const [name, id] of [["of another owner", idOf("salma")], ["that does not exist", crypto.randomUUID()], ["with a strange address", "nonsense"]]) {
-    answers.push(await notFound(page, `a contract ${name}`, `/owner/contracts/${id}`));
+    answers.push(await notFound(page, `a contract ${name}`, `/owner/contracts/${id}`, /Salma/)); // the search has the names of their own tenants
   }
   ok("a contract of another owner gets the same answer as one that does not exist", new Set(answers).size === 1, answers);
   await context.close();
@@ -124,6 +124,13 @@ async function button(browser) {
   await go(page, path);
   await page.getByRole("button", { name: "Print or save as PDF" }).click();
   await page.getByText("Did nothing open?").waitFor({ timeout: 3000 });
+  await page.waitForTimeout(300);
+  const seen = await page.evaluate(() => {
+    const menu = [...document.querySelectorAll("nav[aria-label='Main menu']")].find((e) => e.getClientRects().length).getBoundingClientRect();
+    const copy = [...document.querySelectorAll("main button")].find((e) => /Copy/.test(e.textContent)).getBoundingClientRect();
+    return { copy: copy.bottom, menu: menu.top };
+  });
+  ok("print help: all of it is above the menu", seen.copy > 0 && seen.copy < seen.menu, seen);
   await look(page, "print help on a phone");
   await page.screenshot({ path: `${OUT}/print-help.png` });
   await page.getByRole("button", { name: /Copy/ }).click();

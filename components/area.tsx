@@ -22,7 +22,7 @@ const visitorItems: Record<NonNullable<Looker> | "guest", MenuItem[]> = {
   tenant: [homes, { label: "My rent", icon: "rent", href: "/tenant" }, { label: "Account", icon: "user", href: "/tenant/account" }],
 };
 
-const page = "mx-auto flex max-w-[560px] flex-col gap-4 px-4 pt-8 pb-28 sm:max-w-[820px] sm:px-6 lg:pb-12 print:max-w-none print:p-0";
+const page = "mx-auto flex max-w-[560px] flex-col gap-4 px-4 pt-8 pb-28 sm:max-w-[820px] sm:px-6 lg:pb-12 print:has-[.print-page]:max-w-none print:has-[.print-page]:p-0";
 
 /** The menu and the space around a page. It hides nothing: each page checks the person itself. */
 export function VisitorArea({ who, children }: { who: Looker; children: ReactNode }) {
@@ -102,7 +102,7 @@ export function TenantArea({ name, owner, hasHome, children }: { name: string; o
             </>
           }
         />
-        <main className={`${page} lg:max-w-[1180px] lg:pt-4 print:max-w-none print:p-0`}>{children}</main>
+        <main className={`${page} lg:max-w-[1180px] lg:pt-4`}>{children}</main>
       </div>
     </NewestHome>
   );
@@ -172,7 +172,7 @@ export function OwnerArea({ name, facts, children }: { name: string; facts: Prom
             <TopBar facts={facts} />
           ))}
         </header>
-        <main className={`${page} lg:max-w-[1180px] lg:pt-4 print:max-w-none print:p-0`}>{children}</main>
+        <main className={`${page} lg:max-w-[1180px] lg:pt-4`}>{children}</main>
       </div>
     </NewestFacts>
   );

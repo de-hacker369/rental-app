@@ -69,7 +69,7 @@ export default async function MyContract() {
                   rows={[
                     ["Rent", `TZS ${money(contract.rent)} a month`],
                     ["You pay", `Every ${count(contract.monthsPerPayment, "month")}`],
-                    ["If rent is late", "30 days written notice"],
+                    ...(contract.rules.length ? [["If rent is late", "30 days written notice"] satisfies [string, string]] : []),
                   ]}
                 />
               </div>
