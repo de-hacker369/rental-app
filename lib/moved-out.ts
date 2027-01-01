@@ -94,3 +94,18 @@ export function lostOutWords(what: Lost, name: string, room: string): string {
   };
   return words[what];
 }
+
+/** One "Moved out", as the database keeps it. */
+export type MoveOutRow = { number: number; marked_at: string; undone_at: string | null };
+
+/**
+ * The newest one that still counts, and the newest one that was undone. Only the number shows what came first:
+ * in the demo the day stands still, so 08:00 the next morning looks earlier than 23:30.
+ */
+export function newestMoveOuts(rows: MoveOutRow[]) {
+  const marks = [...rows].sort((a, b) => b.number - a.number);
+  return {
+    open: marks.find(({ undone_at }) => !undone_at),
+    undone: marks.find((mark): mark is MoveOutRow & { undone_at: string } => mark.undone_at !== null),
+  };
+}

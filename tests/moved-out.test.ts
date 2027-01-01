@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { askIfMovedOut, checkOldRent, checkOutDay, isNews, owedAfter, owedAgain, owedMonths, partPaid, readOutReason, undoUntil } from "../lib/moved-out";
+import { newestMoveOuts, askIfMovedOut, checkOldRent, checkOutDay, isNews, owedAfter, owedAgain, owedMonths, partPaid, readOutReason, undoUntil } from "../lib/moved-out";
 import { rentDetails } from "../lib/rent";
 
 const baraka = { start: "2026-09-01", rent: 150_000, monthsPerPayment: 3 };
@@ -40,6 +40,14 @@ describe("moving out", () => {
   test("old rent: a part is fine, 0 and too much are not", () => {
     expect(["0", "150,001", "", "abc", "-5"].map((value) => checkOldRent(value, 150_000))).toEqual(["Type more than 0", "Only 150,000 is still owed", "Type the amount", "Use numbers only", "Use numbers only"]);
     for (const value of ["1", "50,000", "150000"]) expect(checkOldRent(value, 150_000)).toBeUndefined();
+  });
+  test("the newest one goes by its number, not by the clock", () => {
+    const evening = { number: 7, marked_at: "2026-12-29T20:30:00+00:00", undone_at: "2026-12-29T20:30:00+00:00" };
+    const morning = { number: 8, marked_at: "2026-12-29T05:00:00+00:00", undone_at: null };
+    const undone = { ...morning, undone_at: "2026-12-29T06:00:00+00:00" };
+    for (const rows of [[evening, morning], [morning, evening]]) expect(newestMoveOuts(rows)).toEqual({ open: morning, undone: evening });
+    for (const rows of [[evening, undone], [undone, evening]]) expect(newestMoveOuts(rows)).toEqual({ open: undefined, undone });
+    expect(newestMoveOuts([])).toEqual({ open: undefined, undone: undefined });
   });
   test("undo for 7 days, the news for 30", () => {
     expect(undoUntil(today)).toBe("2027-01-05");

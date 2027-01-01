@@ -143,7 +143,21 @@ begin
     (1002, 'joseph', 'update units set on_public_list = true where id = {u81}', ''),
     (1003, 'server', 'select ask_visit({tz}, {u81}, ''Room'', ''0700 000 024'', ''2027-01-10'', ''10:00'', ''c4'')', 'saved'),
     (1004, 'joseph', 'select undo_moved_out({t12})', 'done'),
-    (1005, 'visitor', 'select read_visit({tz}) ->> ''state''', 'waiting')
+    (1005, 'visitor', 'select read_visit({tz}) ->> ''state''', 'waiting'),
+    -- 11. In the demo the day stands still and the clock moves on: marked late in the evening, undone the next morning, and marked again
+    (1101, 'joseph', 'select mark_moved_out({t12}, ''2026-12-28'', ''Evening'')', 'done'),
+    (1102, 'admin', 'alter table move_outs disable trigger keep_move_out; update move_outs set marked_at = ''2026-12-29 23:59:59.999+03'' where undone_at is null and tenancy_id = {t12}; alter table move_outs enable trigger keep_move_out', ''),
+    (1103, 'joseph', 'select after_moving_out({t12}) ->> ''undo''', 'yes'),
+    (1104, 'joseph', 'select undo_moved_out({t12})', 'done'),
+    (1105, 'salma', 'select concat(moved_out_on, move_out_reason) from tenancies', ''),
+    (1106, 'admin', 'select undone_at = marked_at from move_outs where reason = ''Evening''', 'true'),
+    (1107, 'joseph', 'select undo_moved_out({t12})', 'done'),
+    (1108, 'joseph', 'select mark_moved_out({t12}, ''2026-12-29'', ''Morning'')', 'done'),
+    (1109, 'admin', 'select reason from move_outs where tenancy_id = {t12} order by marked_at desc limit 1', 'Evening'), -- the clock is wrong about what is newest
+    (1110, 'salma', 'select concat_ws('' '', reason, undone_at is null) from move_outs order by number desc limit 1', 'Morning t'),
+    (1111, 'joseph', 'update move_outs set number = 1', 'permission denied'),
+    (1112, 'joseph', 'select undo_moved_out({t12})', 'done'),
+    (1113, 'admin', 'select string_agg(concat(reason, undone_at is null), '' '' order by number desc) from move_outs where tenancy_id = {t12} and reason in (''Morning'', ''Evening'')', 'Morningf Eveningf')
   ) as t (nr, who, sql, wanted) order by nr loop
     total := total + 1;
     q := c.sql;

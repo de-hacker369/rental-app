@@ -190,7 +190,7 @@ export default async function TenantPayments({ params, searchParams }: Props) {
       {left ? <PageTitle title={`${name} has moved out`}>{`${place}, until ${fullDate(movedOutOn)}`}</PageTitle> : <PageTitle title={`${name}'s payments`}>{place}</PageTitle>}
       {saved && <SavedNote>{saved}</SavedNote>}
       {lost && <ErrorMessage>{lost}</ErrorMessage>}
-      {undone && isNews(undone.undoneOn, today()) && <UndoneNews undone={undone} tenant={name} />}
+      {undone && !left && isNews(undone.undoneOn, today()) && <UndoneNews undone={undone} tenant={name} />}
       <div className="grid items-start gap-4 *:min-w-0 sm:grid-cols-2">
         {cancelled ? (
           <>

@@ -280,7 +280,7 @@ export default async function MyRent({ searchParams }: { searchParams: Promise<{
         </ErrorMessage>
       )}
       {isLost(not) && <ErrorMessage>{lostWords(not, "tenant", home?.owner?.name ?? "The owner")}</ErrorMessage>}
-      {undone && isNews(undone.undoneOn, today()) && <UndoneNews undone={undone} owner={ownerName} livesHere={!movedOutOn} />}
+      {undone && !movedOutOn && isNews(undone.undoneOn, today()) && <UndoneNews undone={undone} owner={ownerName} livesHere />}
       <ApplicationList title="Your applications" applications={looking} />
       <div className={`grid gap-4 sm:grid-flow-dense sm:grid-cols-2 lg:grid-cols-5 ${movedOutOn ? "items-start" : ""}`}>
         {movedOutOn ? (

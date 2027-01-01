@@ -218,6 +218,32 @@ async function kindAnswer(browser) {
   await Promise.all([owner, guest].map((page) => page.context().close()));
 }
 
+/** Belmont's case. In the demo the day stands still and the clock moves on: marked late in the evening, undone the next morning, and marked again. */
+async function nextMorning(browser) {
+  freshData();
+  const [owner, tenant] = await Promise.all([open(browser, "owner", phone), open(browser, "baraka", phone)]);
+  markSql();
+  sql(`begin; set local session_replication_role = replica; update move_outs set marked_at = '2026-12-29 23:59:59.999+03' where tenancy_id = '${stay("04")}'; commit`);
+  await go(owner, baraka);
+  await button(owner, "Undo").click();
+  await yes(owner, "Yes, undo it");
+  await owner.waitForURL(/now=undone/);
+  has("marked in the evening, undone the next morning", await text(owner), ["Undone. Baraka lives in Room 2 again.", "You undid it on the same day."]);
+  has("the tenant sees the undo", await go(tenant, "/tenant"), ["Welcome home, Baraka", "Amina undid it on the same day. You live here as before."]);
+  await go(owner, `${baraka}/moved-out`);
+  await mark(owner, "2026-12-29", "The tenant chose to leave");
+  await yes(owner, "Moved out");
+  await owner.waitForURL(/now=out/);
+  has("marked again: the newest one counts", await text(owner), ["Baraka has moved out", "until 29 December 2026", "Was this a mistake?", "until 5 January 2027"], ["You undid it"]);
+  has("the tenant reads only the newest one", await go(tenant, "/tenant"), ["29 December 2026", 'Amina: "The tenant chose to leave"', "Is this wrong?"], ["undid it", "Rent was not paid"]);
+  has("the contract page keeps the undo", await go(tenant, "/tenant/contract"), ["Amina undid it on the same day."], ["You live here as before"]);
+  await button(owner, "Undo").click();
+  await yes(owner, "Yes, undo it");
+  await owner.waitForURL(/now=undone/);
+  ok("and it can be undone again", state() === "450000|2", state());
+  await Promise.all([owner, tenant].map((page) => page.context().close()));
+}
+
 /** A server with another day, with the same day in the database. */
 async function onDay(date, port, check) {
   const server = spawn("node", ["node_modules/next/dist/bin/next", "start", "-p", String(port)], { env: { ...process.env, DEMO_TODAY: date }, stdio: "ignore" });
@@ -314,7 +340,7 @@ async function question(browser) {
   }
 }
 
-const parts = { whole, sameMoment, kindAnswer, lastDays, question };
+const parts = { whole, nextMorning, sameMoment, kindAnswer, lastDays, question };
 const wanted = (process.env.MOVED_OUT ?? Object.keys(parts).join(" ")).split(" ");
 for (const part of wanted) {
   freshData();

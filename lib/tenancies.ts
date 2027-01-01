@@ -1,4 +1,5 @@
 import "server-only";
+import { newestMoveOuts, type MoveOutRow } from "./moved-out";
 import { photoUrl } from "./photo-url";
 import { paymentStories, rentDetails, type Payment, type RentDetails } from "./rent";
 import { supabaseForVisitor } from "./supabase";
@@ -35,13 +36,13 @@ type TenancyRow = {
   application_id: string | null;
   tenant_id: string;
   tenant: { name: string } | null;
-  move_outs: { moved_out_on: string; marked_at: string; undone_at: string | null }[];
+  move_outs: MoveOutRow[];
   units: { id: string; property_id: string; properties: { photos: { path: string; position: number }[] } | null } | null;
   payments: PaymentRow[];
 };
 
 const columns = `id, home_name, unit_name, start_on, end_on, monthly_rent, months_per_payment, moved_out_on, move_out_reason, signed_at, contract_version, cancelled_by, application_id, tenant_id,
-  tenant:profiles (name), move_outs (moved_out_on, marked_at, undone_at), units (id, property_id, properties (photos (path, position))),
+  tenant:profiles (name), move_outs (number, marked_at, undone_at), units (id, property_id, properties (photos (path, position))),
   payments (id, amount, method, reference, paid_on, receipt_path, status, reason, corrects, created_at, answered_at)`;
 
 export type PaymentEntry = {
@@ -121,9 +122,7 @@ function toView(row: TenancyRow): TenancyView {
     covers,
     paidUntil,
   }));
-  const marks = row.move_outs.sort((a, b) => b.marked_at.localeCompare(a.marked_at));
-  const open = marks.find(({ undone_at }) => !undone_at);
-  const undone = marks.find(({ undone_at }) => undone_at);
+  const { open, undone } = newestMoveOuts(row.move_outs);
   const [photo] = (row.units?.properties?.photos ?? []).sort((a, b) => a.position - b.position);
 
   return {
@@ -142,7 +141,7 @@ function toView(row: TenancyRow): TenancyView {
     movedOutOn: row.moved_out_on,
     moveOutReason: row.move_out_reason,
     markedOn: open ? dayOf(open.marked_at) : null,
-    undone: undone ? { markedOn: dayOf(undone.marked_at), undoneOn: dayOf(undone.undone_at!) } : null,
+    undone: undone ? { markedOn: dayOf(undone.marked_at), undoneOn: dayOf(undone.undone_at) } : null,
     signedOn: row.signed_at && dayOf(row.signed_at),
     version: row.contract_version,
     cancelledBy: row.cancelled_by,
