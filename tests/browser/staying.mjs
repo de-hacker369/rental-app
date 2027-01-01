@@ -1,7 +1,7 @@
 // Staying or leaving, through the real pages: the question, the last day, the 3 days to pay, parts, time to meet, and what guests read.
 // Everyone uses a phone. The day of the app is changed only in the database, so this also shows that the app reads it there.
 import { button, clean, go, has, link, open, phone, text, yes } from "./people.mjs";
-import { answer, apply, mbezi, pay, stay, visit } from "./stay-scenes.mjs";
+import { answer, apply, list, mbezi, pay, stay, visit } from "./stay-scenes.mjs";
 import { freshData, look, ok, run, setDay, sql } from "./tools.mjs";
 
 const tenantPage = (n) => `/owner/tenants/${stay(n)}`;
@@ -232,6 +232,105 @@ async function waiting(browser) {
   await close(juma, owner);
 }
 
+/** Belmont's two cases: paying after "I am leaving", and a payment that already waits when they choose to leave. */
+async function paying(browser) {
+  const [asha, rehema, juma, owner, guest] = await Promise.all([...["asha", "rehema", "juma", "owner"], null].map((who) => open(browser, who, phone)));
+  const fill = async (page, amount, reference, on) => {
+    await page.getByLabel("Amount paid (TZS)").fill(amount);
+    await page.getByLabel("Payment reference").fill(reference);
+    if (on) await page.getByLabel("Date paid").fill(on);
+    await button(page, "Send to the owner").click();
+  };
+  const sent = (reference) => sql(`select coalesce(string_agg(status, ' '), 'nothing') from payments where reference = '${reference}'`);
+  const money = (n) => sql(`select count(*) from payments where tenancy_id = '${stay(n)}'`);
+  const confirm = (reference) => sql(`update payments set status = 'confirmed' where reference = '${reference}'`);
+  const asks = "You told Amina that you leave on 31 May 2027. This pays for the time after that day. Are you staying?";
+
+  // A. Asha leaves on 31 May, and pays 6 more months on 25 May.
+  answer("01", "2027-05-31");
+  list();
+  setDay("2027-05-25");
+  const before = money("01");
+  await go(asha, "/tenant/pay");
+  await fill(asha, "3600000", "LATER-1", "2027-05-20");
+  has("the form asks", await box(asha), ["Before you send it", asks, "Yes, I am staying", "Cancel"]);
+  await look(asha, "are you staying", false);
+  await yes(asha, "Cancel");
+  await asha.waitForTimeout(400);
+  ok("Cancel sends nothing", money("01") === before);
+  ok("and what was typed is still there", (await asha.getByLabel("Payment reference").inputValue()) === "LATER-1");
+  await button(asha, "Send to the owner").click();
+  await yes(asha, "Yes, I am staying");
+  await asha.waitForURL(/\/tenant$/);
+  ok("Yes sends it", sent("LATER-1") === "waiting");
+  has("it waits: still leaving, and what happens next", await text(asha), ["You leave on", "31 May 2027", "You sent TZS 3,600,000 for the time after that day. When Amina confirms it, you are staying."], ["not refunded"]);
+  setDay("2027-05-31");
+  const note = 'Asha told you: "I leave on 31 May 2027". This pays for the time after that day. If you confirm it, Asha stays.';
+  has("Amina reads what confirming means, on the first page", await go(owner, "/owner"), [note]);
+  has("on the tenant's page", await go(owner, tenantPage("01")), [note]);
+  has("and Moved out has to wait", await go(owner, `${tenantPage("01")}/moved-out`), ["First answer Asha's payment", note], ["Which day"]);
+  has("the home is still on the list", await go(guest, "/homes"), ["Mbezi House"]);
+  sql("update payments set status = 'not received', reason = 'The money did not come' where reference = 'LATER-1'");
+  has("not received: the old last day still counts", await go(asha, "/tenant"), ["You leave on", "31 May 2027", "Payment not received"], ["you are staying"]);
+  has("and Amina can mark Moved out again", await go(owner, `${tenantPage("01")}/moved-out`), ["Which day"]);
+
+  // The page was open before Asha chose to leave, so only the server knows.
+  answer("01", null);
+  await go(asha, "/tenant/pay");
+  answer("01", "2027-05-31");
+  await fill(asha, "3600000", "LATER-2");
+  await asha.getByRole("dialog").waitFor();
+  has("an old page: the server asks the same", await box(asha), [asks]);
+  ok("and saved nothing", sent("LATER-2") === "nothing");
+  await yes(asha, "Yes, I am staying");
+  await asha.waitForURL(/\/tenant$/);
+  ok("after Yes it is sent", sent("LATER-2") === "waiting");
+  await go(owner, tenantPage("01"));
+  await button(owner, "Confirm").click();
+  has("are you sure, for Amina", await box(owner), ["Asha then stays, and does not leave on 31 May 2027."]);
+  await yes(owner, "Confirm");
+  await owner.waitForURL((url) => !url.pathname.includes(stay("01")));
+  setDay("2027-06-10");
+  has("confirmed: Asha stays", await go(asha, "/tenant"), ["30 November 2027"], ["You leave on", "Your last day was"]);
+  has("the home left the list", await go(guest, "/homes"), ["Goba House"], ["Mbezi"]);
+  has("Amina cannot mark 31 May any more", await go(owner, `${tenantPage("01")}/moved-out`), ["Asha has paid until 30 November 2027"], ["Which day"]);
+  has("Amina's first page says it", await go(owner, "/owner"), ["Asha is staying"], ["Has Asha moved out?"]);
+
+  // B. Rehema's 450,000 already waits.
+  setDay("2026-12-29");
+  await go(rehema, "/tenant/leave");
+  await choose(rehema, "2026-12-31");
+  const warning = "Your payment of TZS 450,000 still waits for an answer. If Amina confirms it, TZS 450,000 is not refunded.";
+  has("the page says what can be lost", await text(rehema), ["What you can lose", warning], ["Nothing more to pay"]);
+  has("and Are you sure too", await box(rehema), ["Your last day is 31 December 2026.", warning]);
+  await look(rehema, "what can be lost", false);
+  await yes(rehema, "I am leaving");
+  await rehema.waitForURL(/now=leaving/);
+  has("and My rent after it", await text(rehema), ["You leave on", "Amina has not answered your payment of TZS 450,000 yet. If Amina confirms it, TZS 450,000 is not refunded."], ["you are staying"]);
+  has("for Amina this payment does not mean staying", await go(owner, tenantPage("05")), ["Rehema paid 450,000"], ["Rehema stays"]);
+  sql(`update payments set status = 'confirmed' where tenancy_id = '${stay("05")}' and status = 'waiting'`);
+  has("confirmed: still leaving, and it is lost", await go(rehema, "/tenant"), ["You leave on", "31 December 2026", "TZS 450,000", "is not refunded"]);
+
+  // Late: one month is owed until the last day, so the form does not ask. More than that is not refunded.
+  setDay("2027-02-21");
+  answer("02", "2027-02-28");
+  await go(juma, "/tenant/pay");
+  await juma.getByLabel("Amount paid (TZS)").fill("700000");
+  has("more than what is owed, but not 3 months: the form says it", await text(juma), ["TZS 350,000 of this is for the time after your last day, 28 February 2027. It is not refunded."]);
+  await fill(juma, "350000", "ONE-MONTH");
+  await juma.waitForURL(/\/tenant$/);
+  ok("only what is owed: sent without a question", sent("ONE-MONTH") === "waiting");
+  confirm("ONE-MONTH");
+  has("and Juma still leaves", await go(juma, "/tenant"), ["You leave on", "28 February 2027"], ["You still pay"]);
+  setDay("2027-03-02");
+  await go(juma, "/tenant/pay");
+  await fill(juma, "700000", "THE-REST");
+  has("after the last day the question fits", await box(juma), ["You told Amina that your last day was 28 February 2027. This pays for the time after that day. Are you staying?"]);
+  await yes(juma, "Cancel");
+  quiet(asha, rehema, juma, owner, guest);
+  await close(asha, rehema, juma, owner, guest);
+}
+
 /** Old pages, and two people at the same moment. */
 async function sameMoment(browser) {
   setDay("2027-02-21");
@@ -270,7 +369,7 @@ async function sameMoment(browser) {
   await close(juma, asha, owner);
 }
 
-const all = { whole, days, late, parts, waiting, sameMoment };
+const all = { whole, days, late, parts, waiting, paying, sameMoment };
 for (const part of (process.env.STAYING ?? Object.keys(all).join(" ")).split(" ")) {
   freshData();
   await run([all[part]]);

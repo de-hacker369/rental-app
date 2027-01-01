@@ -6,6 +6,7 @@ import { PageTitle } from "@/components/page-title";
 import { PaymentToAnswer } from "@/components/payment-answer";
 import { Details, PaymentRecords, paymentRows, ReceiptPhotoLink } from "@/components/payment-pieces";
 import { methodWords, receiptPlace } from "@/lib/payment-words";
+import { staysAfter } from "@/lib/staying";
 import { today } from "@/lib/today";
 import { firstName, fullDate, money } from "@/lib/words";
 import { paymentOrNothing } from "./read";
@@ -37,7 +38,7 @@ export default async function Payment({ params, searchParams }: { params: Promis
         <ErrorMessage>{`Your first correction was already saved: TZS\u00a0${money(correction.amount)}, "${correction.reason}". Your later changes were not saved. If it is wrong, you can correct it again.`}</ErrorMessage>
       )}
       <div className="grid items-start gap-4 sm:grid-cols-2">
-        {entry.status === "waiting" && <PaymentToAnswer id={entry.id} tenant={tenancy.name} amount={entry.amount} words={methodWords(entry)} hasPhoto={entry.hasPhoto} />}
+        {entry.status === "waiting" && <PaymentToAnswer stays={staysAfter(tenancy.stay)} id={entry.id} tenant={tenancy.name} amount={entry.amount} words={methodWords(entry)} hasPhoto={entry.hasPhoto} />}
         <Card className="flex flex-col gap-4">
           <div className="border-b border-line pb-4">
             <h2 className="text-base leading-[22px] text-soft">{entry.status === "confirmed" ? "Amount received" : "Amount"}</h2>

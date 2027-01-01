@@ -3,7 +3,7 @@ import { allSent, lateWords } from "@/lib/home-words";
 import { monthNames, partPaid } from "@/lib/moved-out";
 import { whatsAppLink } from "@/lib/phone";
 import { homePlace } from "@/lib/payment-words";
-import { costOfLeaving, meetBy } from "@/lib/staying";
+import { costOfLeaving, lostIfConfirmed, meetBy } from "@/lib/staying";
 import type { TenancyView } from "@/lib/tenancies";
 import { fullDate, money } from "@/lib/words";
 import { ButtonLink } from "./button";
@@ -86,6 +86,10 @@ export function LeavingCard({ tenancy, owner, today }: Props) {
   const late = today > (stay.paidUntil ?? "") || on > (stay.paidUntil ?? "");
   const lost = cost.lost ? `${tzs(cost.lost)}${cost.loses ? ` for ${monthNames(cost.loses)}` : ""} is not refunded.` : "";
   const sent = allSent(details);
+  const loses = stay.over ? 0 : lostIfConfirmed(tenancy, details.paid, details.toConfirm, on);
+  // A payment that waits: sent after this answer it means staying, sent before it the money can be lost.
+  const waits = stay.staysIfConfirmed ? `You sent ${tzs(details.toConfirm)} for the time after that day. When ${owner} confirms it, you are staying.`
+    : loses > 0 ? `${owner} has not answered your payment of ${tzs(details.toConfirm)} yet. If ${owner} confirms it, ${tzs(loses)} is not refunded.` : "";
   const pay = !details.owed || sent ? "" : stay.over ? `The ${months} months are owed again: ${tzs(details.owed)}.` : `You still pay ${tzs(details.owed)}${cost.owes ? ` for ${monthNames(cost.owes)}` : ""}.`;
   const question = `You stay in ${homePlace(tenancy)}, and the rent goes on. The home leaves the public list, and people who asked to visit read that it is not free.${
     late ? ` All ${months} months are owed again. If you choose to leave again before you paid them, they stay owed while you live here.` : ""
@@ -97,6 +101,7 @@ export function LeavingCard({ tenancy, owner, today }: Props) {
         <p className={big}>{fullDate(on)}</p>
         <p className="text-pretty text-base leading-[22px] text-soft">{[stay.over ? "" : `${owner} knows.`, pay, stay.over ? "" : lost].filter(Boolean).join(" ")}</p>
       </div>
+      {waits && <p className={body} data-waits>{waits}</p>}
       <NotReceived tenancy={tenancy} />
       {details.owed > 0 && !details.toConfirm && <PayLink tenancy={tenancy} />}
       <div className="flex flex-col gap-3">

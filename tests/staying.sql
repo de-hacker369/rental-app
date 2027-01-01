@@ -149,7 +149,68 @@ begin
     (808, 'daudi', 'select stay_or_leave((select id from tenancies where unit_id = {u40} and moved_out_on is null), ''2027-02-15'')', 'later'),
     (809, 'daudi', 'select stay_or_leave((select id from tenancies where unit_id = {u40} and moved_out_on is null), ''2027-02-14'')', 'done'),
     -- 9. The new contract has the new rule 4, and a contract that was signed before keeps its own
-    (901, 'admin', 'select count(*) from contracts c join tenancies t on t.id = c.tenancy_id where t.unit_id = {u40} and t.moved_out_on is null and c.terms::text like ''%ana siku 3 za kulipa%''', '1')
+    (901, 'admin', 'select count(*) from contracts c join tenancies t on t.id = c.tenancy_id where t.unit_id = {u40} and t.moved_out_on is null and c.terms::text like ''%ana siku 3 za kulipa%''', '1'),
+    -- 10. Belmont's case A: Asha leaves on 31 May 2027, and sends 6 more months before, on and after that day. Undone each time with a new answer
+    (1001, 'admin', 'update private.settings set app_day = ''2026-12-29''', ''),
+    (1002, 'asha', 'select stay_or_leave({t01}, null)', 'done'),
+    (1003, 'asha', 'select stay_or_leave({t01}, ''2027-05-31'')', 'done'),
+    (1004, 'owner', 'update units set on_public_list = true where id = {u10}', ''),
+    (1005, 'admin', 'update private.settings set app_day = ''2027-05-25''', ''),
+    (1006, 'asha', 'insert into payments (tenancy_id, amount, method, reference, paid_on) values ({t01}, 3600000, ''M-Pesa'', ''A1'', ''2027-05-25'')', ''), -- before the last day
+    (1007, 'admin', 'select coalesce(private.leaving_on({t01})::text, ''stays'')', '2027-05-31'), -- it waits, so nothing changes yet
+    (1008, 'admin', 'update private.settings set app_day = ''2027-05-31''', ''),
+    (1009, 'owner', 'select mark_moved_out({t01}, ''2027-05-31'', ''x'')', 'waiting'),
+    (1010, 'owner', 'update payments set status = ''not received'', reason = ''x'' where reference = ''A1''', ''),
+    (1011, 'admin', 'select coalesce(private.leaving_on({t01})::text, ''stays'')', '2027-05-31'), -- after Not received the old last day still counts
+    (1012, 'asha', 'insert into payments (tenancy_id, amount, method, reference, paid_on) values ({t01}, 3600000, ''M-Pesa'', ''A2'', ''2027-05-20'')', ''), -- on the last day, and with a date paid from before
+    (1013, 'owner', 'update payments set status = ''confirmed'' where reference = ''A2''', ''),
+    (1014, 'admin', 'select coalesce(private.leaving_on({t01})::text, ''stays'')', 'stays'),
+    (1015, 'admin', 'select on_public_list::text || coalesce(free_from::text, '' no day'') from units where id = {u10}', 'false no day'),
+    (1016, 'admin', 'update private.settings set app_day = ''2027-06-10''', ''),
+    (1017, 'admin', 'select private.paid_until({t01})', '2027-11-30'),
+    (1018, 'owner', 'select mark_moved_out({t01}, ''2027-05-31'', ''x'')', 'staying'), -- what Belmont tried
+    (1019, 'owner', 'select mark_moved_out({t01}, ''2027-06-10'', ''x'')', 'staying'),
+    (1020, 'server', 'update tenancies set moved_out_on = ''2027-05-31'', move_out_reason = ''x'' where id = {t01}', 'can stay longer'),
+    (1021, 'asha', 'select stay_or_leave({t01}, ''2027-11-30'')', 'done'), -- and they can leave again
+    (1022, 'admin', 'update private.settings set app_day = ''2027-12-05''', ''),
+    (1023, 'asha', 'insert into payments (tenancy_id, amount, method, reference, paid_on) values ({t01}, 3600000, ''M-Pesa'', ''A3'', ''2026-12-29'')', ''), -- after the last day, with a very old date paid
+    (1024, 'owner', 'update payments set status = ''confirmed'' where reference = ''A3''', ''),
+    (1025, 'admin', 'select coalesce(private.leaving_on({t01})::text, ''stays'')', 'stays'),
+    (1026, 'admin', 'insert into payments (tenancy_id, amount, method, paid_on, status, reason, corrects, recorded_by) select tenancy_id, 0, method, paid_on, ''confirmed'', ''x'', id, recorded_by from payments where reference = ''A3''', ''),
+    (1027, 'admin', 'select coalesce(private.leaving_on({t01})::text, ''stays'')', '2027-11-30'), -- corrected to 0: the money never came, so the last day counts again
+    -- 11. Belmont's case B: Rehema's 450,000 already waits, and they choose 31 December
+    (1028, 'admin', 'update private.settings set app_day = ''2026-12-29''', ''),
+    (1029, 'rehema', 'select stay_or_leave({t05}, ''2026-12-31'')', 'done'),
+    (1030, 'rehema', 'select stay_or_leave({t05}, ''2026-12-31'')', 'done'), -- the second tap
+    (1031, 'admin', 'select count(*) from stay_answers where tenancy_id = {t05}', '1'),
+    (1032, 'owner', 'select mark_moved_out({t05}, ''2026-12-29'', ''x'')', 'waiting'),
+    (1033, 'owner', 'update payments set status = ''confirmed'' where tenancy_id = {t05} and status = ''waiting''', ''),
+    (1034, 'admin', 'select private.leaving_on({t05}) || '' '' || private.paid_until({t05})', '2026-12-31 2027-03-31'), -- still leaving: they read before that this money is not refunded
+    (1035, 'rehema', 'select stay_or_leave({t05}, ''2027-03-31'')', 'done'), -- and the day can still move to the end of the paid time
+    (1036, 'rehema', 'insert into payments (tenancy_id, amount, method, reference, paid_on) values ({t05}, 450000, ''M-Pesa'', ''R1'', ''2026-12-29'')', ''), -- after this answer
+    (1037, 'rehema', 'select stay_or_leave({t05}, ''2027-03-31'')', 'done'), -- the same day again, now with a payment that waits: a new answer
+    (1038, 'admin', 'select count(*) from stay_answers where tenancy_id = {t05}', '3'),
+    (1039, 'owner', 'update payments set status = ''confirmed'' where reference = ''R1''', ''),
+    (1040, 'admin', 'select coalesce(private.leaving_on({t05})::text, ''stays'')', '2027-03-31'), -- so it was already waiting, and they still leave
+    -- 12. Late, and paying only what is owed until the last day. Juma is paid until 31 January, 350,000 a month
+    (1041, 'admin', 'update private.settings set app_day = ''2027-02-21''', ''),
+    (1042, 'admin', 'select count(*) from move_outs where tenancy_id = {t02}', '1'),
+    (1043, 'juma', 'select stay_or_leave({t02}, ''2027-02-28'')', 'done'),
+    (1044, 'juma', 'insert into payments (tenancy_id, amount, method, reference, paid_on) values ({t02}, 350000, ''M-Pesa'', ''J1'', ''2027-02-21'')', ''),
+    (1045, 'owner', 'update payments set status = ''confirmed'' where reference = ''J1''', ''),
+    (1046, 'admin', 'select coalesce(private.leaving_on({t02})::text, ''stays'')', '2027-02-28'),
+    (1047, 'juma', 'insert into payments (tenancy_id, amount, method, reference, paid_on) values ({t02}, 350000, ''M-Pesa'', ''J2'', ''2027-02-21'')', ''), -- a second month is still a part
+    (1048, 'owner', 'update payments set status = ''confirmed'' where reference = ''J2''', ''),
+    (1049, 'admin', 'select coalesce(private.leaving_on({t02})::text, ''stays'')', '2027-02-28'),
+    (1050, 'juma', 'insert into payments (tenancy_id, amount, method, reference, paid_on) values ({t02}, 350000, ''M-Pesa'', ''J3'', ''2027-02-21'')', ''), -- and now the whole period is paid
+    (1051, 'owner', 'update payments set status = ''confirmed'' where reference = ''J3''', ''),
+    (1052, 'admin', 'select coalesce(private.leaving_on({t02})::text, ''stays'')', 'stays'),
+    (1053, 'admin', 'update private.settings set app_day = ''2027-07-20''', ''),
+    (1054, 'juma', 'select stay_or_leave({t02}, ''2027-07-31'')', 'done'),
+    (1055, 'juma', 'select stay_or_leave({t02}, ''2027-07-25'')', 'done'),
+    (1056, 'juma', 'insert into payments (tenancy_id, amount, method, reference, paid_on) values ({t02}, 1050000, ''M-Pesa'', ''J4'', ''2027-07-20'')', ''), -- all 3 months are owed until the last day, also when it is earlier in the last month
+    (1057, 'owner', 'update payments set status = ''confirmed'' where reference = ''J4''', ''),
+    (1058, 'admin', 'select coalesce(private.leaving_on({t02})::text, ''stays'')', '2027-07-25')
   ) as t (nr, who, sql, wanted) order by nr loop
     total := total + 1;
     q := c.sql;

@@ -266,7 +266,7 @@ const mayChange = {
   units: "bathrooms bedrooms free_from monthly_rent months_per_payment name on_public_list parking",
 };
 /** Nobody may write these, and it is tried anyway. */
-const never = { contracts: "terms", tenancies: "move_out_reason moved_out_on still_living_on", move_outs: "undone_at reason", stay_answers: "full_rent last_on paid_until" };
+const never = { contracts: "terms", tenancies: "move_out_reason moved_out_on still_living_on", move_outs: "undone_at reason", stay_answers: "full_rent last_on paid_until sent_before" };
 const allOf = (table) => mayChange[table] ?? never[table];
 /** The rows of the first owner and those tenants. The others may not change any of them. */
 const amina = `select id from properties where owner_id = '${idOf.owner}'`;

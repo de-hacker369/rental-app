@@ -4,7 +4,7 @@ import { unstable_rethrow } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { confirmPayment } from "@/app/owner/payment-actions";
 import { whyNoAnswer } from "@/lib/no-answer";
-import { firstName, money } from "@/lib/words";
+import { firstName, fullDate, money } from "@/lib/words";
 import { ButtonLink } from "./button";
 import { Card } from "./cards";
 import { ErrorMessage } from "./error-message";
@@ -19,10 +19,11 @@ const problems = {
   form: "Not confirmed. Open the page again, then try again.",
 };
 
-type Asked = { id: string; tenant: string; amount: number };
+/** "stays": the last day of a tenant who sent this after choosing to leave. Confirming it means that they stay. */
+type Asked = { id: string; tenant: string; amount: number; stays: string | null };
 
 /** Confirm (hold it, or tap it once) and "Not received". */
-export function AnswerButtons({ id, tenant, amount }: Asked) {
+export function AnswerButtons({ id, tenant, amount, stays }: Asked) {
   const [busy, startConfirming] = useTransition();
   const [problem, setProblem] = useState<keyof typeof problems | null>(null);
   const sending = useRef(false);
@@ -47,8 +48,9 @@ export function AnswerButtons({ id, tenant, amount }: Asked) {
   return (
     <div className="flex flex-col gap-3">
       {problem && <ErrorMessage>{problems[problem]}</ErrorMessage>}
+      {stays && <p className="text-pretty text-[17px] leading-[23px]" data-stays>{`${name} told you: "I leave on ${fullDate(stays)}". This pays for the time after that day. If you confirm it, ${name} stays.`}</p>}
       <div className="flex gap-2.5">
-        <HoldButton busy={busy} onConfirm={confirm} question={`TZS ${money(amount)} from ${name}. After you confirm it, this payment stays on record and cannot be deleted.`} />
+        <HoldButton busy={busy} onConfirm={confirm} question={`TZS ${money(amount)} from ${name}. After you confirm it, this payment stays on record and cannot be deleted.${stays ? ` ${name} then stays, and does not leave on ${fullDate(stays)}.` : ""}`} />
         <ButtonLink look="second" className="min-w-0 flex-1 px-2" href={`/owner/payments/${id}/not-received`}>
           Not received
         </ButtonLink>

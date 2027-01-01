@@ -5,8 +5,8 @@ import { checkFreeFrom as checkDate } from "./property";
 import { countedPayments, monthsStarted, monthStart, paidTime, rentDetails, toDate, toDayNumber, type CalendarDate, type Payment, type Tenancy } from "./rent";
 import { fullDate } from "./words";
 
-/** One answer, as the database keeps it. No last_on: staying. */
-export type AnswerRow = { number: number; last_on: string | null; paid_until: string | null; full_rent: boolean; after_move_out: number | null; answered_at: string };
+/** One answer, as the database keeps it. No last_on: staying. "sent_before" has the payments that were already sent: only the others came after it. */
+export type AnswerRow = { number: number; last_on: string | null; paid_until: string | null; full_rent: boolean; after_move_out: number | null; answered_at: string; sent_before: string[] };
 
 type Terms = Pick<Tenancy, "start" | "rent" | "monthsPerPayment">;
 export type Stay = {
@@ -21,6 +21,8 @@ export type Stay = {
   fullRent: boolean;
   /** The day they changed from leaving to staying, or null. */
   stays: CalendarDate | null;
+  /** A payment waits that was sent after the last day was chosen, for a whole period past it. When the owner confirms it, they stay. */
+  staysIfConfirmed: boolean;
   /** The latest last day that the tenant can choose now. */
   latest: CalendarDate;
   /** A last day after this one costs the months that start until then, or the whole period when "again" is true. */
@@ -30,19 +32,38 @@ export type Stay = {
   ask: boolean;
 };
 
+/** The same terms as private.leaving_on: more whole periods than before, and more months than the ones that start until the last day. */
+const paysPast = ({ start, rent, monthsPerPayment }: Terms, before: number, paid: number, on: CalendarDate) => {
+  const periods = (money: number) => Math.floor(money / (rent * monthsPerPayment));
+  return periods(paid) > periods(before) && periods(paid) * monthsPerPayment > monthsStarted(start, toDayNumber(on));
+};
+/** Does this new payment mean "I am staying" for someone who leaves on this day? */
+export const meansStaying = (terms: Terms, paid: number, amount: number, on: CalendarDate) => paysPast(terms, paid, paid + amount, on);
+
+/** The payments that this answer knew, with their corrections. */
+function knownTo({ sent_before }: AnswerRow, payments: Payment[]) {
+  const byId = new Map(payments.map((payment) => [payment.id, payment]));
+  const first = (payment: Payment): string => (payment.corrects !== undefined && byId.has(payment.corrects) ? first(byId.get(payment.corrects)!) : payment.id);
+  return (payment: Payment) => sent_before.includes(first(payment));
+}
+
 const later = (...days: (CalendarDate | null)[]) => days.filter((day) => day !== null).sort().at(-1)!;
 
 /** "moveOut" is the number of the newest "Moved out". An answer from before it does not count any more. */
 export function stayOf(terms: Terms, answers: AnswerRow[], moveOut: number | null, payments: Payment[], today: CalendarDate): Stay {
   const now = toDayNumber(today);
-  const paid = countedPayments(payments).reduce((total, { amount }) => total + amount, 0);
+  const sum = (list: Payment[]) => list.reduce((total, { amount }) => total + amount, 0);
+  const counted = countedPayments(payments);
+  const paid = sum(counted);
   const { realUntil, fullUntil, periodsPaid } = paidTime(terms, paid);
   const end = fullUntil ?? toDate(toDayNumber(terms.start) - 1);
 
-  const [newest, before] = answers.filter((one) => one.after_move_out === moveOut).sort((a, b) => b.number - a.number);
-  // Someone who paid for a later time after the last day still lives there.
-  const paidAgain = (on: string) => realUntil !== null && realUntil > on && payments.some(({ status, corrects, paidOn }) => status === "confirmed" && corrects === undefined && paidOn !== undefined && paidOn > on);
-  const on = newest?.last_on && !paidAgain(newest.last_on) ? newest.last_on : null;
+  const [newest, older] = answers.filter((one) => one.after_move_out === moveOut).sort((a, b) => b.number - a.number);
+  // Someone who sent a payment for a later time after this answer stays, from the moment that the owner confirms it. Not the "date paid" but the order counts.
+  const known = newest ? knownTo(newest, payments) : () => true;
+  const before = sum(counted.filter(known));
+  const on = newest?.last_on && !paysPast(terms, before, paid, newest.last_on) ? newest.last_on : null;
+  const waits = payments.filter(({ status }) => status === "waiting");
   const valid = on !== null && on >= today;
 
   const thisMonth = toDate(monthStart(terms.start, monthsStarted(terms.start, now)) - 1);
@@ -54,8 +75,9 @@ export function stayOf(terms: Terms, answers: AnswerRow[], moveOut: number | nul
     on,
     over: on !== null && !valid,
     stays:
-      newest && !newest.last_on && before?.last_on ? dayAdded(newest.answered_at, today)
-      : newest?.last_on && !on ? later(...payments.map(({ status, paidOn }) => (status === "confirmed" && paidOn) || null)) : null,
+      newest && !newest.last_on && older?.last_on ? dayAdded(newest.answered_at, today)
+      : newest?.last_on && !on ? later(dayAdded(newest.answered_at, today), ...counted.filter((payment) => !known(payment)).map(({ paidOn }) => paidOn ?? null)) : null,
+    staysIfConfirmed: on !== null && paysPast(terms, before + sum(waits.filter(known)), paid + sum(waits), on),
     fullRent: on !== null && newest.full_rent,
     latest: capped && on < most ? on : most,
     paidUntil: fullUntil,
@@ -65,6 +87,9 @@ export function stayOf(terms: Terms, answers: AnswerRow[], moveOut: number | nul
       now >= monthStart(terms.start, periodsPaid * terms.monthsPerPayment - 1) && !payments.some(({ status }) => status === "waiting"),
   };
 }
+
+/** For the owner, before the answer to a payment: the last day that no longer counts once it is confirmed. */
+export const staysAfter = ({ on, staysIfConfirmed }: Pick<Stay, "on" | "staysIfConfirmed">) => (staysIfConfirmed ? on : null);
 
 /** What lib/rent.ts needs to count only the months that start until the last day. */
 export const leavingOf = ({ on, fullRent }: Pick<Stay, "on" | "fullRent">) => (on ? { on, fullRent } : undefined);
@@ -98,6 +123,12 @@ export function checkLastDay(value: string, { today, latest, paidUntil, on, mont
   // The day that someone already chose after the paid time moves only earlier.
   if (value > latest && on === latest && latest > (paidUntil ?? "")) return `You chose ${fullDate(on)}. You can only move it earlier. ${tooLateWords(monthsPerPayment)}`;
   if (value > latest) return tooLateWords(monthsPerPayment);
+}
+
+/** What more is not refunded if the owner confirms this payment too, for someone who leaves on this day. */
+export function lostIfConfirmed({ start, rent }: Terms, paid: number, sent: number, day: CalendarDate) {
+  const used = monthsStarted(start, toDayNumber(day)) * rent;
+  return Math.max(0, paid + sent - used) - Math.max(0, paid - used);
 }
 
 /** What leaving on this day costs: paid months that are lost, or rent that is still owed. */

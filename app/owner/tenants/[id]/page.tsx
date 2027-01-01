@@ -22,7 +22,7 @@ import { homePlace, methodWords, roomWords } from "@/lib/payment-words";
 import { getPhone, only } from "@/lib/person";
 import { getSentAway } from "@/lib/requests";
 import { canCancel, isEmpty } from "@/lib/signing";
-import { timeToMeet } from "@/lib/staying";
+import { staysAfter, timeToMeet } from "@/lib/staying";
 import { getAfterMovingOut, getTenancy, isCancelled, type TenancyView } from "@/lib/tenancies";
 import { today } from "@/lib/today";
 import { firstName, fullDate, money, shortMonth } from "@/lib/words";
@@ -130,7 +130,7 @@ async function LivesThere({ tenancy, name, room, ownerId }: PageProps & { ownerI
   return (
     <>
       <div className="flex flex-col gap-4">
-        {waiting && <PaymentToAnswer id={waiting.id} tenant={tenancy.name} amount={waiting.amount} words={methodWords(waiting)} hasPhoto={waiting.hasPhoto} />}
+        {waiting && <PaymentToAnswer stays={staysAfter(tenancy.stay)} id={waiting.id} tenant={tenancy.name} amount={waiting.amount} words={methodWords(waiting)} hasPhoto={waiting.hasPhoto} />}
         <Card className="flex flex-col gap-3">
           <div>
             <h2 className={`text-[21px] leading-7 font-semibold ${pink ? "text-late" : ""}`}>{title}</h2>

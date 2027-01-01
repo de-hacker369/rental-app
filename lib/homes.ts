@@ -7,7 +7,7 @@ import { calendarMonths, collectedIn, rentDetails, rentGroup, type Payment, type
 import { signState, type SignRow, type SignState } from "./signing";
 import { supabaseForVisitor } from "./supabase";
 import { dayAdded } from "./clock";
-import { leavingOf, stayOf, type AnswerRow, type Stay } from "./staying";
+import { leavingOf, stayOf, staysAfter, type AnswerRow, type Stay } from "./staying";
 import { today } from "./today";
 
 type PaymentRow = {
@@ -68,7 +68,7 @@ const columns = `id, name, type, created_at, area, water, electricity_meter, sec
   property_locations (google_maps_link), photos (path, position),
   units (id, name, bedrooms, bathrooms, parking, monthly_rent, months_per_payment, free_from, on_public_list, created_at,
     tenancies (id, application_id, signed_at, contract_version, contracts (version, signatures (signer_id)), start_on, end_on, monthly_rent, months_per_payment, moved_out_on, still_living_on, tenant_id, tenant:profiles (name),
-      payments (id, amount, method, reference, paid_on, receipt_path, status, corrects), stay_answers (number, last_on, paid_until, full_rent, after_move_out, answered_at), move_outs (number)),
+      payments (id, amount, method, reference, paid_on, receipt_path, status, corrects), stay_answers (number, last_on, paid_until, full_rent, after_move_out, answered_at, sent_before), move_outs (number)),
     viewings (id, visitor_name, visit_on, status),
     applications (id, move_in_on, status, applicant:profiles (name)))`;
 
@@ -106,7 +106,7 @@ export type Unit = Omit<UnitRow, "tenancies" | "viewings" | "applications" | "mo
   viewings: { id: string; name: string; visitOn: string }[];
   applications: { id: string; name: string; moveInOn: string }[];
 };
-export type Waiting = { id: string; tenant: string; amount: number; method: string; reference: string | null; hasPhoto: boolean };
+export type Waiting = { id: string; tenant: string; amount: number; method: string; reference: string | null; hasPhoto: boolean; stays: string | null };
 export type Home = Omit<PropertyRow, "units" | "photos" | "property_locations" | "created_at"> & {
   mapLink: string | null;
   photos: string[];
@@ -184,10 +184,10 @@ function toHome({ units, photos, property_locations, created_at, ...property }: 
     mapLink: property_locations?.google_maps_link ?? null,
     photos: photos.sort((a, b) => a.position - b.position).map(({ path }) => photoUrl(path)),
     units: units.map((unit) => toUnit(unit, created_at, now)).sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true })),
-    waiting: tenancies.flatMap(({ tenant, payments }) =>
-      payments
+    waiting: tenancies.flatMap((row) =>
+      row.payments
         .filter(({ status }) => status === "waiting")
-        .map(({ id, amount, method, reference, receipt_path }) => ({ id, tenant: tenant?.name ?? "Tenant", amount, method, reference, hasPhoto: receipt_path !== null })),
+        .map(({ id, amount, method, reference, receipt_path }) => ({ id, tenant: row.tenant?.name ?? "Tenant", amount, method, reference, hasPhoto: receipt_path !== null, stays: staysAfter(toTenant(row, now).stay) })),
     ),
     collectedThisMonth: tenancies.reduce((total, { payments }) => total + collectedIn(now.slice(0, 7), toPayments(payments)), 0),
   };

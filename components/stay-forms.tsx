@@ -3,7 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { stayOrLeave, type StayProblem } from "@/app/tenant/stay-actions";
 import { monthNames } from "@/lib/moved-out";
-import { checkLastDay, costOfLeaving, latestWords, type Stay } from "@/lib/staying";
+import { checkLastDay, costOfLeaving, latestWords, lostIfConfirmed, type Stay } from "@/lib/staying";
 import { fullDate, money } from "@/lib/words";
 import { Send, useAnswer } from "./answer";
 import { ButtonLink } from "./button";
@@ -19,6 +19,7 @@ const problems: Record<StayProblem, string> = {
   loggedOut: "You are logged out. Log in, then try again.",
   unsure: "We could not check if this was saved. Try again. It will not be saved twice.",
 };
+const body = "text-pretty text-[17px] leading-[23px]";
 const small = "text-pretty text-[15px] leading-5 text-soft";
 /** The day and the amount never break over two lines. */
 const day = (value: string) => fullDate(value).replaceAll(" ", "\u00a0");
@@ -70,19 +71,22 @@ export function LeaveForm({ tenancyId, owner, terms, paid, realUntil, stay, next
   const again = after && stay.again;
   const cost = right ? costOfLeaving(terms, paid, last, again, today) : null;
   const period = terms.rent * months;
+  // Sent before this answer, and not answered yet: they can still leave, but that money can be lost.
+  const waits = right ? lostIfConfirmed(terms, paid, toConfirm, last) : 0;
+  const notRefunded = waits ? `Your payment of ${tzs(toConfirm)} still waits for an answer. If ${owner} confirms it, ${tzs(waits)} is not refunded.` : "";
   const forMonths = (span: { from: string; to: string } | null) => (span ? ` for ${monthNames(span)}` : "");
 
   function question() {
     if (!cost) return "";
     const yours = `Your last day is ${day(last)}`;
-    if (again) return `${yours}. The ${months} months stay owed until you have left: ${tzs(cost.owed)}. You can move this day earlier, but not later.`;
-    if (cost.owed) return `${yours}, and you pay ${tzs(cost.owed)}${forMonths(cost.owes)}. You can move this day earlier, but not later. If you stay after it, the ${months} months are owed again.`;
-    const lost = cost.lost ? `${tzs(cost.lost)}${forMonths(cost.loses)} is not refunded.` : "You owe nothing more.";
+    if (again) return `${yours}. The ${months} months stay owed until you have left: ${tzs(cost.owed)}. You can move this day earlier, but not later.${waits ? ` ${notRefunded}` : ""}`;
+    if (cost.owed) return `${yours}, and you pay ${tzs(cost.owed)}${forMonths(cost.owes)}. You can move this day earlier, but not later. If you stay after it, the ${months} months are owed again.${waits ? ` ${notRefunded}` : ""}`;
+    const lost = cost.lost ? `${tzs(cost.lost)}${forMonths(cost.loses)} is not refunded.${waits ? ` ${notRefunded}` : ""}` : waits ? notRefunded : "You owe nothing more.";
     return `${yours}. ${lost} ${after ? "You can move this day earlier, but not later." : `${owner} sees this at once. You can change your mind until ${owner} marks "Moved out".`}`;
   }
 
   const inTime = `${owner} sees your last day at once and can look for a new tenant. You can stay in the home until your last day.`;
-  const sent = toConfirm > 0 && <p className={small}>{`Your payment of ${tzs(toConfirm)} is not counted here, because ${owner} has not answered it yet.`}</p>;
+  const sent = notRefunded ? <p className={body} data-waits>{notRefunded}</p> : toConfirm > 0 && <p className={small}>{`Your payment of ${tzs(toConfirm)} is not counted here, because ${owner} has not answered it yet.`}</p>;
   function side() {
     if (last > stay.latest) {
       return (
@@ -122,10 +126,10 @@ export function LeaveForm({ tenancyId, owner, terms, paid, realUntil, stay, next
     }
     return (
       <>
-        <h2 className={heading}>{cost.lost ? "What you lose" : "Nothing more to pay"}</h2>
+        <h2 className={heading}>{cost.lost ? "What you lose" : waits ? "What you can lose" : "Nothing more to pay"}</h2>
         {cost.lost > 0 && <Table rows={[...(cost.loses ? [["Paid, but not used", monthNames(cost.loses)] satisfies [string, string]] : []), ["Not refunded", tzs(cost.lost)]]} />}
-        <p className={small}>{inTime}</p>
         {sent}
+        <p className={small}>{inTime}</p>
       </>
     );
   }

@@ -5,6 +5,7 @@ import { Button } from "./button";
 
 type SureBoxProps = {
   ref: Ref<HTMLDialogElement>;
+  title?: string;
   question: string;
   yes: string;
   no?: string;
@@ -14,11 +15,13 @@ type SureBoxProps = {
 };
 
 /** The "Are you sure?" box. Open it with ref.current.showModal(). */
-export function SureBox({ ref, question, yes, no = "Cancel", onYes, careful = false }: SureBoxProps) {
+export function SureBox({ ref, title: words = "Are you sure?", question, yes, no = "Cancel", onYes, careful = false }: SureBoxProps) {
   const title = useId();
+  // The same width, but a long answer gets more room and stays on one line.
+  const side = "w-auto flex-1 px-3 whitespace-nowrap";
   const close = (button: HTMLElement) => button.closest("dialog")?.close();
   const cancel = (
-    <Button key="cancel" look={careful ? "main" : "second"} onClick={(event) => close(event.currentTarget)}>
+    <Button key="cancel" className={side} look={careful ? "main" : "second"} onClick={(event) => close(event.currentTarget)}>
       {no}
     </Button>
   );
@@ -26,12 +29,13 @@ export function SureBox({ ref, question, yes, no = "Cancel", onYes, careful = fa
   return (
     <dialog ref={ref} aria-labelledby={title} className="m-auto w-[min(92vw,400px)] rounded-[22px] bg-card p-5 text-ink">
       <h2 id={title} className="font-title text-[21px] leading-[27px] font-bold">
-        Are you sure?
+        {words}
       </h2>
       <p className="pt-2 pb-4 text-[17px] leading-[23px] text-soft">{question}</p>
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
         {careful && cancel}
         <Button
+          className={side}
           look={careful ? "second" : "main"}
           onClick={(event) => {
             close(event.currentTarget);

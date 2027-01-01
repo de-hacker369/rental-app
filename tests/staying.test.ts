@@ -1,12 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { rentDetails, toDate, toDayNumber, type Payment } from "../lib/rent";
-import { checkLastDay, costOfLeaving, latestWords, leavingOf, meetBy, stayOf, timeToMeet, tooLateWords, type AnswerRow } from "../lib/staying";
+import { checkLastDay, costOfLeaving, latestWords, leavingOf, lostIfConfirmed, meansStaying, meetBy, staysAfter, stayOf, timeToMeet, tooLateWords, type AnswerRow } from "../lib/staying";
 
 // Belmont's own examples: Juma is paid until 31 January 2027 and pays 350,000 a month, 3 months each time.
 const juma = { start: "2026-02-01", rent: 350_000, monthsPerPayment: 3 };
 const pay = (amount: number, status: Payment["status"] = "confirmed", paidOn = "2026-02-01"): Payment => ({ id: `${amount}${status}${paidOn}`, amount, status, paidOn });
 const year = [pay(4_200_000)];
-const said = (number: number, last_on: string | null, more: Partial<AnswerRow> = {}): AnswerRow => ({ number, last_on, paid_until: "2027-01-31", full_rent: false, after_move_out: null, answered_at: "2027-02-10T09:00:00Z", ...more });
+const said = (number: number, last_on: string | null, more: Partial<AnswerRow> = {}): AnswerRow => ({ number, last_on, paid_until: "2027-01-31", full_rent: false, after_move_out: null, answered_at: "2027-02-10T09:00:00Z", sent_before: year.map(({ id }) => id), ...more });
 const at = (today: string, answers: AnswerRow[] = [], more: Payment[] = [], terms = juma) => {
   const payments = [...(terms === juma ? year : []), ...more];
   const stay = stayOf(terms, answers, null, payments, today);
@@ -92,6 +92,47 @@ describe("what leaving costs", () => {
     expect(at("2027-05-10", first, [pay(1_050_000)]).stay.again).toBe(false);
     // Leaving inside the paid time does not use it up.
     expect(at("2027-02-21", [said(1, "2027-01-20"), said(2, null)]).stay.again).toBe(false);
+  });
+});
+
+describe("paying after I am leaving", () => {
+  // Case A: paid until 31 May, 600,000 a month, 6 months each time.
+  const asha = { start: "2026-12-01", rent: 600_000, monthsPerPayment: 6 };
+  const paid = pay(3_600_000, "confirmed", "2026-12-01");
+  const leaves = [said(1, "2027-05-31", { paid_until: "2027-05-31", sent_before: [paid.id] })];
+  const stay = (status: Payment["status"], paidOn: string, today: string, amount = 3_600_000) => at(today, leaves, [paid, { ...pay(amount, status, paidOn), id: "new" }], asha).stay;
+
+  test.each(["2026-12-28", "2027-05-25", "2027-05-31", "2027-06-09"])("date paid %s: staying once it is confirmed", (paidOn) => {
+    expect(stay("waiting", paidOn, "2027-06-10")).toMatchObject({ on: "2027-05-31", staysIfConfirmed: true });
+    expect(staysAfter(stay("waiting", paidOn, "2027-06-10"))).toBe("2027-05-31");
+    expect(stay("confirmed", paidOn, "2027-06-10")).toMatchObject({ on: null, staysIfConfirmed: false });
+    expect(stay("not received", paidOn, "2027-06-10")).toMatchObject({ on: "2027-05-31", staysIfConfirmed: false });
+  });
+  test("only a whole period counts", () => {
+    expect(stay("confirmed", "2027-05-25", "2027-06-10", 3_000_000).on).toBe("2027-05-31");
+    expect(meansStaying(asha, 3_600_000, 3_000_000, "2027-05-31")).toBe(false);
+    expect(meansStaying(asha, 3_600_000, 3_600_000, "2027-05-31")).toBe(true);
+    expect(lostIfConfirmed(asha, 3_600_000, 3_000_000, "2027-05-31")).toBe(3_000_000);
+  });
+  test("a correction belongs to its payment", () => {
+    const wrong = { ...pay(3_600_000, "confirmed", "2027-05-25"), id: "new" };
+    expect(at("2027-06-10", leaves, [paid, wrong, { ...wrong, id: "fixed", amount: 0, corrects: "new" }], asha).stay.on).toBe("2027-05-31");
+    expect(at("2027-06-10", leaves, [{ ...paid, amount: 3_000_000 }, { ...paid, id: "up", amount: 7_200_000, corrects: paid.id }], asha).stay.on).toBe("2027-05-31");
+  });
+  test("late, and only what is owed until the last day: still leaving", () => {
+    expect(meansStaying(juma, 4_200_000, 350_000, "2027-02-28")).toBe(false);
+    expect(meansStaying(juma, 4_200_000, 700_000, "2027-02-28")).toBe(false);
+    expect(meansStaying(juma, 4_200_000, 1_050_000, "2027-02-28")).toBe(true);
+    expect(meansStaying(juma, 4_200_000, 1_050_000, "2027-04-10")).toBe(false); // all 3 months are owed until that day
+  });
+  test("case B: it already waited, so they still leave, and the page says what can be lost", () => {
+    const rehema = { start: "2026-10-01", rent: 150_000, monthsPerPayment: 3 };
+    const [old, sent] = [pay(450_000, "confirmed", "2026-10-01"), { ...pay(450_000, "waiting", "2026-12-28"), id: "sent" }];
+    const answer = [said(1, "2026-12-31", { paid_until: "2026-12-31", sent_before: [old.id, "sent"] })];
+    expect(at("2026-12-29", answer, [old, sent], rehema).stay).toMatchObject({ on: "2026-12-31", staysIfConfirmed: false });
+    expect(at("2026-12-31", answer, [old, { ...sent, status: "confirmed" }], rehema).stay.on).toBe("2026-12-31");
+    expect(lostIfConfirmed(rehema, 450_000, 450_000, "2026-12-31")).toBe(450_000);
+    expect(lostIfConfirmed(rehema, 450_000, 450_000, "2027-01-31")).toBe(300_000);
   });
 });
 

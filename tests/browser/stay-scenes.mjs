@@ -36,6 +36,14 @@ export const scenes = [
     visit("Grace");
     answer("01", null);
   }, [["owner", "/owner", "first-stays"], ["owner", tenantPage("01"), "who-to-tell"], ["visitor", `/visit/${"Grace".padEnd(43, "x")}`, "guest-stays"]]),
+  // Asha pays for the time after the last day, and it waits.
+  scene("paid-after", "2027-05-25", () => {
+    answer("01", "2027-05-31");
+    list();
+    pay("01", 3600000, "waiting", "2027-05-20");
+  }, [["asha", "/tenant", "paid-after"], ["asha", "/tenant/leave", "paid-after-leave"], ["owner", "/owner", "paid-after-first"], ["owner", tenantPage("01"), "paid-after-owner"], ["owner", `${tenantPage("01")}/moved-out`, "paid-after-moved-out"]]),
+  // Rehema's payment already waited.
+  scene("waited-before", "2026-12-29", () => void answer("05", "2026-12-31"), [["rehema", "/tenant", "waited-before"], ["rehema", "/tenant/leave", "waited-before-leave"], ["owner", tenantPage("05"), "waited-before-owner"]]),
   scene("last-day", "2026-12-29", () => {
     answer("01", "2027-02-28");
     setDay("2027-03-02");

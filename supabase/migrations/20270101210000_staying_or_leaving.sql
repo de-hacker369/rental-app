@@ -25,6 +25,9 @@ create table public.stay_answers (
   full_rent boolean not null default false,
   -- The newest "Moved out" before this answer. After an undo the old answer does not count any more.
   after_move_out bigint,
+  -- The payments that were already sent at this moment. Only a payment that is not in this list was sent after the answer.
+  -- The tenant types the "date paid", so that day cannot show what came first.
+  sent_before uuid[] not null default '{}',
   answered_at timestamptz not null default private.app_time(),
   check (not full_rent or last_on is not null)
 );
@@ -65,13 +68,25 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- The last day that the tenant chose. It also counts after that day, until "Moved out".
--- Null when they stay, or when they paid for a later time after that day: then they still live there.
+-- Null when they stay. A payment that was sent after this answer, and pays a whole period past that day, means staying once the owner confirmed it.
+-- Who pays only the months until the last day still leaves. So does someone whose payment was already waiting when they chose the day.
 create function private.leaving_on(tenancy uuid) returns date
 language sql stable security definer set search_path = '' as $$
   select a.last_on from public.tenancies t cross join lateral private.stay_answer(t.id) a
+  cross join lateral (
+    with recursive sent as (
+      select p.id, p.amount, p.status from public.payments p where p.tenancy_id = t.id and p.id = any (a.sent_before)
+      union all
+      -- A correction belongs to the payment that it corrects.
+      select p.id, p.amount, p.status from public.payments p join sent on p.corrects = sent.id)
+    select coalesce(sum(s.amount), 0)::bigint as paid from sent s where s.status = 'confirmed' and not exists (select from public.payments newer where newer.corrects = s.id)
+  ) before
+  cross join lateral (select (extract(year from a.last_on) - extract(year from t.start_on))::int * 12 + (extract(month from a.last_on) - extract(month from t.start_on))::int as n) m
+  cross join lateral (select private.paid(t.id) / (t.monthly_rent::bigint * t.months_per_payment) as now, before.paid / (t.monthly_rent::bigint * t.months_per_payment) as old) periods
   where t.id = tenancy and t.moved_out_on is null and a.last_on is not null
-    and not (coalesce(private.paid_until(t.id) > a.last_on, false) and exists (
-      select from public.payments p where p.tenancy_id = t.id and p.status = 'confirmed' and p.corrects is null and p.paid_on > a.last_on))
+    and not (periods.now > periods.old
+      -- More months than the ones that started until the last day.
+      and periods.now * t.months_per_payment > m.n + case when (t.start_on + make_interval(months => m.n))::date <= a.last_on then 1 else 0 end)
 $$;
 
 -- The latest last day a tenant can choose. In the paid time: its end. After it: the end of this rent month.
@@ -145,6 +160,7 @@ declare
   leaving date;
   paid date;
   again boolean := false;
+  sent uuid[];
 begin
   perform private.one_line();
   select * into t from public.tenancies where id = p_tenancy and tenant_id = (select auth.uid()) for update;
@@ -154,12 +170,15 @@ begin
   before := private.stay_answer(t.id);
   leaving := private.leaving_on(t.id);
   paid := private.full_until(t.id);
+  -- Sending a payment locks the same tenancy, so each payment is clearly before or after this answer.
+  sent := array(select id from public.payments where tenancy_id = t.id and corrects is null order by id);
 
   if p_last is null then
     -- The second tap.
     if before.id is not null and before.last_on is null and before.paid_until is not distinct from paid then return 'done'; end if;
   else
-    if p_last = leaving and p_last >= private.today() then return 'done'; end if;
+    -- The second tap. After a new payment the same day is a new answer: they leave, also when the owner confirms it.
+    if p_last = leaving and p_last >= private.today() and sent <@ before.sent_before then return 'done'; end if;
     if p_last < private.today() then return 'day'; end if;
     if p_last > private.latest_last_day(t.id) then return 'later'; end if;
     -- Only the months that start until this day are owed, but only once in each unpaid period. Moving the day earlier is the same time.
@@ -169,8 +188,8 @@ begin
     end if;
   end if;
 
-  insert into public.stay_answers (tenancy_id, last_on, paid_until, full_rent, after_move_out)
-  values (t.id, p_last, paid, again, (select max(number) from public.move_outs where tenancy_id = t.id));
+  insert into public.stay_answers (tenancy_id, last_on, paid_until, full_rent, after_move_out, sent_before)
+  values (t.id, p_last, paid, again, (select max(number) from public.move_outs where tenancy_id = t.id), sent);
   if p_last is not null then
     update public.units set free_from = p_last + 1 where id = t.unit_id;
   elsif before.last_on is not null then
@@ -179,7 +198,7 @@ begin
   return 'done';
 end $$;
 
--- Someone whose last day has passed pays for a later time: they still live there, so it is the same as "I am staying".
+-- The owner confirms a payment that was sent after "I am leaving", for a whole period past the last day: the same as "I am staying".
 create function private.paid_after_leaving() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare

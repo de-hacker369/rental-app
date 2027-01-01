@@ -44,7 +44,7 @@ type TenancyRow = {
 };
 
 const columns = `id, home_name, unit_name, start_on, end_on, monthly_rent, months_per_payment, moved_out_on, move_out_reason, signed_at, contract_version, cancelled_by, application_id, tenant_id,
-  tenant:profiles (name), move_outs (number, marked_at, undone_at), stay_answers (number, last_on, paid_until, full_rent, after_move_out, answered_at), units (id, property_id, properties (photos (path, position))),
+  tenant:profiles (name), move_outs (number, marked_at, undone_at), stay_answers (number, last_on, paid_until, full_rent, after_move_out, answered_at, sent_before), units (id, property_id, properties (photos (path, position))),
   payments (id, amount, method, reference, paid_on, receipt_path, status, reason, corrects, created_at, answered_at)`;
 
 export type PaymentEntry = {
