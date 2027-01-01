@@ -1,0 +1,80 @@
+// Every sentence of the app stands in both lists, and the Swahili one is really Swahili.
+import { readdirSync } from "node:fs";
+import { expect, test } from "vitest";
+import { languageOf } from "../lib/language";
+import { datesIn } from "../lib/words";
+import { roomName } from "../lib/visits";
+import { reasons, reasonWords } from "../lib/payment";
+import { outReasons, outReasonWords } from "../lib/moved-out";
+import { speak } from "../lib/speak";
+import { allSentences } from "./words";
+import { wordList } from "./word-list";
+
+const { list, missing } = allSentences();
+const sw = speak("sw");
+
+test("no sentence is missing in one language", () => {
+  expect(missing).toEqual([]);
+  expect(list.length).toBeGreaterThan(800);
+  for (const { path, english, swahili } of list) {
+    expect(english.trim(), path).not.toBe("");
+    expect(swahili.trim(), path).not.toBe("");
+    expect(english + swahili, path).not.toMatch(/undefined|NaN|\[object/);
+  }
+});
+
+test("both sentences use the same names, days and amounts", () => {
+  const parts = (words: string) => [...new Set(words.match(/‹\w+›|\{\}|\]\(\w+\)/g) ?? [])].sort();
+  for (const { path, english, swahili } of list) expect(parts(swahili), path).toEqual(parts(english));
+});
+
+test("no English words in the Swahili list", () => {
+  // These are names, or the same in both languages.
+  const same = ["methods.M-Pesa", "methods.Airtel", "myRent.said"];
+  const english = /\b(the|and|your|you|is|are|was|not|to|of|for|with|this|that|it|its|in|on|at|can|a|an|home|homes|rent|owner|tenant|day|days|month|months|see|by|from|until|after|before|when|what|who|no|yes|log|sent|saved|paid|pay|open|look)\b/i;
+  for (const { path, english: original, swahili } of list) {
+    if (!same.includes(path)) expect(swahili, path).not.toBe(original);
+    expect(swahili.replaceAll(/‹\w+›|\]\(\w+\)|Where Comfort Meets Home/g, ""), path).not.toMatch(english);
+  }
+});
+
+test("no two groups of sentences share a name, because the last one would win", async () => {
+  const names: string[] = [];
+  for (const file of readdirSync("lib/sentences/en").filter((one) => one !== "index.ts")) for (const group of Object.values(await import(`../lib/sentences/en/${file.slice(0, -3)}.ts`))) names.push(...Object.keys(group as object));
+  expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([]);
+});
+
+test("Swahili when the phone is in Swahili, and a tap wins", () => {
+  expect(languageOf(undefined, "sw-TZ,sw;q=0.9,en;q=0.8")).toBe("sw");
+  expect(languageOf(undefined, "en-GB,en;q=0.9,sw;q=0.5")).toBe("en");
+  expect(languageOf(undefined, "fr-FR,fr;q=0.9")).toBe("en");
+  expect(languageOf(undefined, null)).toBe("en");
+  expect(languageOf("en", "sw-TZ")).toBe("en");
+  expect(languageOf("sw", "en-GB")).toBe("sw");
+  expect(languageOf("<script>", "sw")).toBe("sw");
+});
+
+test("dates, months and the time of a visit in Swahili", () => {
+  const { fullDate, visitDate, clock } = datesIn("sw");
+  expect(fullDate("2027-05-31")).toBe("31 Mei 2027");
+  expect(visitDate("2027-01-09")).toBe("Jumamosi 9 Januari");
+  expect(["08:00", "10:00", "12:00", "14:00", "16:00", "18:00"].map(clock)).toEqual(["saa 2 asubuhi (08:00)", "saa 4 asubuhi (10:00)", "saa 6 mchana (12:00)", "saa 8 mchana (14:00)", "saa 10 jioni (16:00)", "saa 12 jioni (18:00)"]);
+  expect(datesIn("en").clock("10:00")).toBe("10:00");
+});
+
+test("English words that the database keeps are shown in Swahili, and what someone typed stays", () => {
+  expect(["Whole house", "Whole apartment", "Room 2", "Mama Zawadi"].map((room) => roomName(room, sw))).toEqual(["Nyumba nzima", "Apartimenti nzima", "Chumba 2", "Mama Zawadi"]);
+  for (const reason of reasons) expect(reasonWords(reason, sw)).not.toBe(reason);
+  expect(reasonWords("The amount is wrong. I got 100,000 only", sw)).toBe("Kiasi si sahihi. I got 100,000 only");
+  expect(reasonWords("Something else", sw)).toBe("Something else");
+  expect(outReasonWords(outReasons[2], sw)).toBe("Kodi haikulipwa");
+  expect(outReasonWords("Amepata kazi Arusha", sw)).toBe("Amepata kazi Arusha");
+});
+
+// After a change: npm run words
+test("docs/swahili-words.md shows the sentences as they are now", async () => {
+  const { text, missing, forgotten } = wordList();
+  expect(missing).toEqual([]);
+  expect(forgotten).toEqual([]);
+  await expect(text).toMatchFileSnapshot("../docs/swahili-words.md");
+});

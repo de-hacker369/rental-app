@@ -1,6 +1,11 @@
 import type { shared as english } from "../en/shared";
 
 export const shared: typeof english = {
+  /** What a search engine or a shared link shows. The slogan stays in English. */
+  app: {
+    about: "Where Comfort Meets Home. Programu ya majaribio yenye taarifa za mfano.",
+  },
+
   language: {
     change: (other) => `Badilisha kuwa ${other}`,
     failed: "Lugha haijabadilika. Angalia intaneti yako, kisha ujaribu tena.",

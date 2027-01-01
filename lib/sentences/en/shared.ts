@@ -1,6 +1,11 @@
 // Words that stand on many pages: the menus, buttons, messages, and what is wrong in a form.
 
 export const shared = {
+  /** What a search engine or a shared link shows. The slogan stays in English. */
+  app: {
+    about: "Where Comfort Meets Home. A demo that runs on fake data.",
+  },
+
   language: {
     change: (other: string) => `Change to ${other}`,
     failed: "The language did not change. Check your internet, then try again.",

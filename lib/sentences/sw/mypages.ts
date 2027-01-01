@@ -59,9 +59,9 @@ export const mypages: typeof english = {
   },
 
   payProblems: {
-    unsure: "Hatukuweza kuhakikisha kama imetumwa. Jaribu tena. Haitatumwa mara mbili.",
-    loggedOut: "Umetoka kwenye akaunti, kwa hiyo hatukuweza kuhakikisha kama imetumwa. Ingia tena kwenye ukurasa huu, kisha jaribu tena. Haitatumwa mara mbili.",
-    form: "Haijatumwa. Angalia ulichoandika, kisha jaribu tena.",
+    unsure: "Hatukuweza kujua kama imetumwa. Jaribu tena. Haitatumwa mara mbili.",
+    loggedOut: "Umetoka kwenye akaunti, kwa hiyo hatukuweza kujua kama imetumwa. Ingia tena kwenye ukurasa huu, kisha ujaribu tena. Haitatumwa mara mbili.",
+    form: "Haijatumwa. Angalia ulichoandika, kisha ujaribu tena.",
     waiting: "Haijatumwa. Kuna malipo mengine yanayomsubiri mwenye nyumba.",
     same: "Haijatumwa. Malipo haya yameshaandikwa. Angalia namba ya muamala na tarehe.",
     photo: "Haijatumwa. Picha haipo tena. Iondoe kisha uiongeze tena.",
@@ -85,7 +85,7 @@ export const mypages: typeof english = {
     loggedOut: "Picha haikutumwa, kwa sababu umetoka kwenye akaunti",
     photo: "Picha hii haiwezi kutumika. Chagua nyingine",
     big: "Picha hii ni kubwa mno. Chagua nyingine",
-    server: "Picha haikutumwa. Ni kosa letu",
+    server: "Picha haikutumwa. Kosa ni letu",
     cannotOpen: "Faili hili halifunguki. Tumia picha ya JPG au PNG",
     page: "Picha ya risiti",
     about: (amount, day) => `${amount}, ililipwa ${day}`,
@@ -124,13 +124,13 @@ export const mypages: typeof english = {
     bothSee: "Nyote wawili mnaona kila kumbukumbu. Ya mwisho tu ndiyo inayohesabika.",
     countsNow: "Inahesabika sasa",
     replaced: "Imebadilishwa",
-    waitsOwner: "Yanamsubiri mwenye nyumba",
-    waitsYou: "Yanakusubiri wewe",
-    wasNotReceived: "Hayajapokelewa",
-    isCorrected: "Yamerekebishwa",
-    isConfirmed: "Yamethibitishwa",
-    correctedSee: "Yamerekebishwa. Ona risiti",
-    confirmedSee: "Yamethibitishwa. Ona risiti",
+    waitsOwner: "Inamsubiri mwenye nyumba",
+    waitsYou: "Inakusubiri wewe",
+    wasNotReceived: "Haijapokelewa",
+    isCorrected: "Imerekebishwa",
+    isConfirmed: "Imethibitishwa",
+    correctedSee: "Imerekebishwa. Ona risiti",
+    confirmedSee: "Imethibitishwa. Ona risiti",
   },
 
   contract: {
@@ -192,11 +192,11 @@ export const mypages: typeof english = {
   },
 
   contractProblems: {
-    form: "Haijahifadhiwa. Angalia ulichojaza, kisha jaribu tena.",
+    form: "Haijahifadhiwa. Angalia ulichojaza, kisha ujaribu tena.",
     same: "Bado hakuna kilichobadilika. Kwanza badilisha siku ya kuanza, kodi au miezi.",
     day: "Haijabadilishwa. Nyumba haiko wazi siku hii. Chagua siku ya baadaye.",
-    loggedOut: "Umetoka kwenye akaunti. Ingia, kisha jaribu tena.",
-    unsure: "Hatukuweza kuhakikisha kama imehifadhiwa. Jaribu tena. Haitahifadhiwa mara mbili.",
+    loggedOut: "Umetoka kwenye akaunti. Ingia, kisha ujaribu tena.",
+    unsure: "Hatukuweza kujua kama imehifadhiwa. Jaribu tena. Haitahifadhiwa mara mbili.",
   },
 
   cancel: {
@@ -228,9 +228,9 @@ export const mypages: typeof english = {
     staying: "Ninaendelea kukaa",
     saving: "Inahifadhi",
     day: "Haijahifadhiwa. Chagua tena siku yako ya mwisho.",
-    later: "Haijahifadhiwa. Siku hii ni ya mbali mno sasa. Angalia siku ya mwisho unayoweza kuchagua, kisha jaribu tena.",
-    loggedOut: "Umetoka kwenye akaunti. Ingia, kisha jaribu tena.",
-    unsure: "Hatukuweza kuhakikisha kama imehifadhiwa. Jaribu tena. Haitahifadhiwa mara mbili.",
+    later: "Haijahifadhiwa. Siku hii ni ya mbali mno sasa. Angalia siku ya mwisho unayoweza kuchagua, kisha ujaribu tena.",
+    loggedOut: "Umetoka kwenye akaunti. Ingia, kisha ujaribu tena.",
+    unsure: "Hatukuweza kujua kama imehifadhiwa. Jaribu tena. Haitahifadhiwa mara mbili.",
     waits: (sent, owner, lost) => `Malipo yako ya ${sent} bado yanasubiri jibu. ${owner} akithibitisha, ${lost} haitarudishwa.`,
     notCounted: (sent, owner) => `Malipo yako ya ${sent} hayajahesabiwa hapa, kwa sababu ${owner} bado hajayajibu.`,
     sureAgain: (day, number, amount) => `Siku yako ya mwisho ni ${day}. Utaendelea kudaiwa kodi ya ${months(number)} hadi uwe umehama: ${amount}. Unaweza kurudisha siku hii mapema zaidi, lakini si kuisogeza mbele.`,
@@ -268,8 +268,8 @@ export const mypages: typeof english = {
 
   wrong: {
     title: "Kuna hitilafu",
-    about: "Ni kosa letu, si lako",
-    words: "Angalia intaneti yako, kisha jaribu tena. Ikiendelea, subiri dakika chache.",
+    about: "Kosa ni letu, si lako",
+    words: "Angalia intaneti yako, kisha ujaribu tena. Ikiendelea, subiri dakika chache.",
     again: "Jaribu tena",
     start: "Nenda mwanzo",
     notFound: "Haipo",
