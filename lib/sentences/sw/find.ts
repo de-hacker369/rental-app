@@ -61,7 +61,7 @@ export const find: typeof english = {
     show: (homes, rooms) => `Onyesha ${many(homes, rooms).toLowerCase()}`,
     nothingHere: "Leo hakuna iliyo wazi hapa",
     nothing: "Hakuna inayolingana",
-    from: (homes, rooms, rent) => `${many(homes, rooms)}, kodi kuanzia ${rent} kwa mwezi`,
+    from: (homes, rooms, rent) => `${many(homes, rooms)}, kuanzia ${rent} kwa mwezi`,
     match: (homes, rooms) => (rooms ? `${many(homes, rooms)} ${homes === 1 ? "kinalingana" : "vinalingana"}` : `${many(homes, rooms)} ${homes === 1 ? "inalingana" : "zinalingana"}`),
     free: (homes, rooms) => `${many(homes, rooms)} ${are(homes, rooms)} wazi`,
     noneToday: "Leo hakuna nyumba iliyo wazi",
