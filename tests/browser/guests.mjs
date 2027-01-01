@@ -269,7 +269,7 @@ async function apart(browser) {
   await Promise.all([
     look("owner", owner, joseph, ["Goba House", "Kijitonyama Apartment", "Rehema"]),
     look("joseph", owner, amina, ["Temeke Rooms", "Salma"]),
-    look("salma", ["/tenant", "/tenant/my-home", "/tenant/contract", "/tenant/account"], amina, ["Temeke Rooms", "Joseph", "31 March 2027"]),
+    look("salma", ["/tenant", "/tenant/my-home", "/tenant/contract", "/tenant/account"], amina, ["Temeke Rooms", "Joseph", "28 December 2026"]),
   ]);
 }
 

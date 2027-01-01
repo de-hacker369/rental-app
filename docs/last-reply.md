@@ -1,224 +1,166 @@
-# Step 9, part 2: the real database is ready, and now your phone test
+# Step 9, part 3: the real database is ready for your phone test
 
-The real database is changed for part 2, exactly as in the list of 19. Nothing else changed. The wrong numbers on "Daudi is not coming" are fixed on the branch. Nothing is merged.
+The fix is done, all tests are green, and your real database has the 20 changes. Nothing else in it changed. Part 3 is not merged.
 
-## 1. The real database, before and after
+**Three links**
 
-I counted first: all 6 active tenancies had a contract, signed by both. Then I made the change.
+- Preview: https://rental-app-git-claude-gifted-johnson-g7rlin-noob-f6e0.vercel.app
+- The new "Put sample data back": https://github.com/de-hacker369/rental-app/blob/claude/gifted-johnson-g7rlin/supabase/put-sample-data-back.sql
+- New passwords for the 7 test log ins, only if you need them: https://github.com/de-hacker369/rental-app/blob/main/supabase/new-tester-passwords.sql
+
+## 1. The fix
+
+You were right. I first made a test for it, and the database refused the undo, exactly as you said.
+
+- **Undo the next morning works now.** An undo is never earlier than its "Moved out".
+- **The newest one always counts.** Each "Moved out" now has a number. The app looks at the number, not at the clock. If someone is marked again, My rent and your page show only the newest one. The contract page keeps the older undo, as agreed.
+- **Tests:** in the database, in the app's own calculation, and in a real browser: marked late in the evening, undone the next morning, marked again, and undone again.
+
+This is inside changes 1 and 8 of your list, so there are still 20.
+
+## 2. Tests, all run again
+
+| | Result |
+|---|---|
+| Browser checks, every page at 8 widths, light and dark | All pass |
+| Smaller tests | 358 pass |
+| Database checks | 642 pass |
+| The database against lib/rent.ts | Same in 400 made-up cases |
+| "Put sample data back", twice in a row | Passes, and leaves other homes alone |
+| GitHub's own tests | Pass |
+| The app that is online now, with the new database | Works |
+
+The online app gave one red line. That was the old test itself: it still looks for Salma's old contract date, which you changed in question 1.
+
+## 3. The real database, before and after
 
 | | Before | After |
 |---|---|---|
-| Accounts | 15 | 15 |
-| Log ins (email and password) | 15 | 15, all the same |
-| Testers' log ins with the lock | 7 | 7 |
+| Accounts and log ins | 15 | 15, all the same |
 | Properties, yours too | 8 | 8, all the same |
-| Tenancies | 12 (6 active, 6 moved out) | 12 (6 active, 6 moved out) |
-| Contracts | 12 | 12, now each with the number 1 |
-| Signatures | 24 | 24 |
-| Tenancies with the day that both signed | not there yet | 12 of 12, each the right day |
-| Payments | 44 | 44 |
-| Costs | 34 | 34 |
-| Visits and applications | 2 and 1 | 2 and 1 |
-| Contracts that the database had to make | | 0 |
+| Tenancies | 14 (6 active) | 14 (6 active), all the same |
+| Contracts | 15 | 15, all the same |
+| Payments | 45 | 45, all the same |
+| "Moved out" records | did not exist | 0, a new empty table |
 
-I did not only count. I compared every record with a **fingerprint**, a short code that changes when even one letter changes. All 23 codes are the same before and after: your own property, all accounts, all log ins and all other records.
-
-The rules in the real database are now exactly the same as on the practice copy. The database file has its real number, 20261231210123.
-
-## 2. The app that is online now
-
-- 7 pages for guests open without errors.
-- A made-up log in gets the normal "not right" message, and a stranger can't open a contract.
-- I have no passwords, so I could not log in there. On the practice copy, the same version passed all its checks for the owner and the tenant with the new database.
-
-## 3. The numbers on picture 17
-
-Amina now sees 20 January and 480,000, from the newest contract. When these are different from the application, one line says so. On a computer, the box with the photo now says "Price now", because that is the price of the home for the next person.
-
-![Phone](pictures/17-tenant-cancelled-phone.jpg)
-![Computer](pictures/17-tenant-cancelled-computer.jpg)
-
-**I found the same mistake in two other places, and fixed both:**
-
-- **The list of older requests** said "Accepted, from" with the day of the application.
-- **Daudi's page after cancelling:** if Amina changed the contract, did not sign the new one, and someone cancelled, Daudi saw the old contract as if that one was cancelled. Now it stands under "Older versions", with a line on it that says it was changed.
+- I compared every record, not only the counts: also rooms, photos, costs, signatures, visits, applications, files and the lock. Nothing is different.
+- All rules in the real database are exactly the same as on the practice copy, where everything was tested.
+- The app online now works: 7 guest pages open without errors, private pages ask for a log in, and a made-up log in gets the normal message. I have no passwords, so I could not look inside.
 
 ## 4. Your phone test
 
-**The preview link:** https://rental-app-git-claude-gifted-johnson-g7rlin-noob-f6e0.vercel.app
+**First, once:** open the new "Put sample data back" (link above), copy all of it, and replace your saved query in Supabase with it. Then run it. Do not use the old one any more.
 
-I did these 12 steps myself on the practice copy, tap by tap, and they work.
-
-**First, a password for Daudi.** Daudi never had one. Open [daudi-password.sql](https://github.com/de-hacker369/rental-app/blob/claude/gifted-johnson-g7rlin/supabase/daudi-password.sql), copy all of it, and run it in Supabase's SQL Editor. It shows Daudi's email and new password once. Do not send them to me. It changes no other log in.
-
-**Two tabs:** Amina in a normal tab, Daudi in a private tab. Vercel asks for its own log in inside the private tab. Log in there with your Vercel account, and keep that tab open until the end.
-
-Use only **Tegeta House**. Your numbers of homes can be different from the pictures.
+Vercel asks for its own log in first. Use a normal tab for Amina, and a private tab for Baraka.
 
 | | Who | What you do | What you must see |
 |---|---|---|---|
-| 1 | Amina | Tap "Daudi wants to rent", then "Accept Daudi" | "Daudi has the home". In Homes: "1 waiting for a signature" |
-| 2 | Daudi | Log in | "Amina signs the contract" comes first, and "You owe nothing until both of you signed" |
-| 3 | Amina | Read and sign, then Sign | "Now it is Daudi's turn" |
-| 4 | Daudi | Load the page again. Tap "Read and sign", but **do not sign yet** | The contract from 15 January, 500,000 |
-| 5 | Amina | "Change the contract": start day 20 January 2027, rent 480,000. Do not sign yet | "Now you sign it again" |
-| 6 | Daudi | On the page that is still open, tap Sign | "Not signed. Amina just changed the contract." and no Sign button |
-| 7 | Amina | Read and sign the new one | "Now it is Daudi's turn" |
-| 8 | Daudi | Open My rent, "Read and sign", then "Sign the new contract" | First what is different, then "Pay TZS 1,440,000" |
-| 9 | Daudi | "Add a payment", with a made-up reference such as TEST12345 | "Your payment is on its way". On Contract there is no "Cancel the contract" now |
-| 10 | Amina | On Homes, tap "Daudi paid 1,440,000", then "Not received", and choose a reason | "Payment not received" |
-| 11 | Daudi | Contract, "Cancel the contract", type a reason, "Yes, cancel it" | "You cancelled, Daudi" |
-| 12 | Amina | On Homes, tap "All requests", then "Show" under Answered, then Daudi | "Daudi is not coming", 20 January 2027 and TZS 480,000 |
+| 1 | Amina | Rent, Baraka, "Baraka moved out", 28 December 2026, "Rent was not paid" | Baraka still owes 150,000, and Room 2 is empty |
+| 2 | Baraka | Log in | "You moved out on 28 December 2026", the reason, and "Ask Amina on WhatsApp" |
+| 3 | Amina | "Record old rent", first 100,000, then 50,000 | First "Owes TZS 50,000", then "Nothing owed" |
+| 4 | Amina | "Undo", "Yes, undo it" | Baraka lives there again, is paid until 31 December, and **still owes 300,000 of the 3 months** |
+| 5 | Baraka | Load the page again | "Amina undid it on the same day", and the same 300,000 |
+| 6 | Amina | Tap "Baraka moved out" again | Only from 31 December 2026, because the paid time is protected |
+| 7 | Amina | Rent, Rehema, "Rehema moved out" | "First answer Rehema's payment" |
+| 8 | Joseph | Log in, tap "Still living here" | The question about Salma goes away |
+| 9 | Joseph, if you like | In the evening: Rent, Salma, "Salma moved out", 29 December 2026. The next morning: "Undo" | The undo works. This is the mistake you found |
 
-**After the test:** run your saved "Put sample data back". It did not change. Daudi keeps the new password.
+**After the test:** run "Put sample data back" again.
 
-**Until the merge, please do not accept anyone in the online app.** It has no Sign button yet, so that person can pay only after the merge.
+Until the merge, please use only the preview for "Moved out". The app on the main address has no Undo yet.
 
-## 5. Test results
+## 5. Written down, not built
 
-- All 26 parts of the browser checks pass, at all 8 widths, in light and dark. In the full run, one page load and two image warnings on the tenant's Contract page failed while the computer was busy. Both parts passed when I ran them again.
-- New checks: the numbers after a change, a cancel while Amina is changing the contract, and the command for Daudi's password.
-- GitHub's own tests are green, and the preview is built.
-- Not tested: a real phone and WhatsApp itself.
+- **PROJECT.md:** the plain header without the house photo for a tenant who left.
+- **PLAN.md, step 11:** the security test on the practice copy, the speed test behind the log in, and the pale text on /where.
+- **One thing to know:** CodeQL is free only while this repository is public. So I wrote that it must run before you make the repository private.
 
-## 6. All pages again
+## 6. The real pages
 
-These are photos of the working app with sample data. Phone: light on the left, dark on the right. Computer: light above, dark below.
+These are the same as last time.
 
-### The normal way
+Fake people only. Phone: light left, dark right. Computer: light above, dark below.
 
-**1. Amina accepted Daudi**
+**1. Baraka owes rent**
 
-The contract is ready. Amina signs first.
+"Remind on WhatsApp" has a ready message. "Baraka moved out" is at the bottom.
 
-![Phone](pictures/01-accepted-phone.jpg)
-![Computer](pictures/01-accepted-computer.jpg)
+![Phone](pictures/01-late-tenant-phone.jpg)
+![Computer](pictures/01-late-tenant-computer.jpg)
 
-**2. Daudi waits for Amina**
+**2. Joseph's first page asks about Salma**
 
-Daudi sees whose turn it is, and that nothing is owed yet. The new words are here: "It is in Swahili. You can read it in English too."
+Only after the contract and the paid time have both ended.
 
-![Phone](pictures/02-waits-phone.jpg)
-![Computer](pictures/02-waits-computer.jpg)
+![Phone](pictures/02-question-phone.jpg)
+![Computer](pictures/02-question-computer.jpg)
 
-**3. All your homes**
+**3. The day and the reason**
 
-"5 of 8 rented, 2 empty, 1 waiting for a signature". Tegeta House is off the public list, and nobody else can be accepted for it.
+The day is empty at first. What Baraka still owes changes with the day you choose.
 
-![Phone](pictures/03-homes-phone.jpg)
-![Computer](pictures/03-homes-computer.jpg)
+![Phone](pictures/03-form-phone.jpg)
+![Computer](pictures/03-form-computer.jpg)
 
-**4. Amina reads and signs**
+**4. Are you sure?**
 
-A box asks "Are you sure?" first.
+![Phone](pictures/04-are-you-sure-phone.jpg)
+![Computer](pictures/04-are-you-sure-computer.jpg)
 
-![Phone](pictures/04-owner-signs-phone.jpg)
-![Computer](pictures/04-owner-signs-computer.jpg)
+**5. A payment waits, so answer it first**
 
-**5. Amina signed, now Daudi**
+![Phone](pictures/05-first-answer-phone.jpg)
+![Computer](pictures/05-first-answer-computer.jpg)
 
-Each button has its own rule under it: change until Daudi signs, cancel also after that.
+**6. Amina, after "Moved out"**
 
-![Phone](pictures/06-owner-signed-phone.jpg)
-![Computer](pictures/06-owner-signed-computer.jpg)
+![Phone](pictures/06-owner-after-phone.jpg)
+![Computer](pictures/06-owner-after-computer.jpg)
 
-**6. Daudi can read and sign**
+**7. Baraka, after "Moved out"**
 
-![Phone](pictures/07-read-and-sign-phone.jpg)
-![Computer](pictures/07-read-and-sign-computer.jpg)
+With the button to ask Amina.
 
-**7. Daudi signs**
+![Phone](pictures/07-tenant-after-phone.jpg)
+![Computer](pictures/07-tenant-after-computer.jpg)
 
-![Phone](pictures/09-tenant-signs-phone.jpg)
-![Computer](pictures/09-tenant-signs-computer.jpg)
+**8. Old rent, also in parts**
 
-**8. Daudi can pay**
+The page counts what is left.
 
-Only now. The database refuses a payment before this.
+![Phone](pictures/08-old-rent-phone.jpg)
+![Computer](pictures/08-old-rent-computer.jpg)
 
-![Phone](pictures/12-pay-phone.jpg)
-![Computer](pictures/12-pay-computer.jpg)
+**9. Baraka's old home: the number, never the map**
 
-**9. What Amina sees after both signed**
+![Phone](pictures/09-tenant-home-phone.jpg)
+![Computer](pictures/09-tenant-home-computer.jpg)
 
-![Phone](pictures/13-both-signed-phone.jpg)
-![Computer](pictures/13-both-signed-computer.jpg)
+**10. Undo asks first, and says what is owed again**
 
-### Amina changes the contract
+![Phone](pictures/10-undo-phone.jpg)
+![Computer](pictures/10-undo-computer.jpg)
 
-**10. Change the contract**
+**11. Amina after the undo: your point 1**
 
-Start day, rent and months. The old contract cannot be signed from that moment.
+Paid until 31 December, and 300,000 of the 3 months still owed.
 
-![Phone](pictures/08-change-phone.jpg)
-![Computer](pictures/08-change-computer.jpg)
+![Phone](pictures/11-owner-undone-phone.jpg)
+![Computer](pictures/11-owner-undone-computer.jpg)
 
-**11. "Amina is changing the contract"**
+**12. Baraka after the undo: the same numbers**
 
-No Sign button. The red line shows only when Daudi tapped Sign at that same moment.
+![Phone](pictures/12-tenant-undone-phone.jpg)
+![Computer](pictures/12-tenant-undone-computer.jpg)
 
-![Phone](pictures/10-changing-phone.jpg)
-![Computer](pictures/10-changing-computer.jpg)
+**13. A guest whose visit was already accepted: your point 4**
 
-**12. Daudi sees what is different**
+The map and the number are gone too.
 
-After Amina signed the new one.
+![Phone](pictures/13-guest-phone.jpg)
+![Computer](pictures/13-guest-computer.jpg)
 
-![Phone](pictures/11-changed-phone.jpg)
-![Computer](pictures/11-changed-computer.jpg)
+**14. The paid time is protected**
 
-### Cancelling
-
-**13. "I do not want this home"**
-
-Before Daudi signs, always with a reason. Also when Amina has not signed yet, and also after the start day.
-
-![Phone](pictures/05-no-thanks-phone.jpg)
-![Computer](pictures/05-no-thanks-computer.jpg)
-
-**14. Daudi cancels a signed contract**
-
-New words: "A payment marked 'Not received' does not count."
-
-![Phone](pictures/14-tenant-cancels-phone.jpg)
-![Computer](pictures/14-tenant-cancels-computer.jpg)
-
-**15. Amina cancels a signed contract**
-
-![Phone](pictures/15-owner-cancels-phone.jpg)
-![Computer](pictures/15-owner-cancels-computer.jpg)
-
-**16. Daudi after cancelling**
-
-The contract stays readable, with "cancelled" on top.
-
-![Phone](pictures/16-cancelled-phone.jpg)
-![Computer](pictures/16-cancelled-computer.jpg)
-
-**17. Amina sees that Daudi cancelled, and why**
-
-![Phone](pictures/17-tenant-cancelled-phone.jpg)
-![Computer](pictures/17-tenant-cancelled-computer.jpg)
-
-### Not signed in time
-
-**18. Amina: Daudi did not sign in time**
-
-![Phone](pictures/18-late-phone.jpg)
-![Computer](pictures/18-late-computer.jpg)
-
-**19. Daudi: the start day has passed**
-
-![Phone](pictures/19-tenant-late-phone.jpg)
-![Computer](pictures/19-tenant-late-computer.jpg)
-
-## 7. Two new lines in Swahili
-
-They stand on top of a contract that no longer counts. Please let someone who speaks Swahili very well read them:
-
-- "Mkataba umefutwa, 29 Desemba 2026": the contract was cancelled, with the date.
-- "Mkataba huu umebadilishwa, hautumiki tena": this contract was changed and no longer counts.
-
-## 8. My question
-
-After your phone test: what did you see, and may I merge part 2 into main?
+![Phone](pictures/14-paid-time-phone.jpg)
+![Computer](pictures/14-paid-time-computer.jpg)

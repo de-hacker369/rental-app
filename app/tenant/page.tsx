@@ -7,16 +7,20 @@ import { Icon, RentIcon } from "@/components/icons";
 import { HomeNews } from "@/components/menu-news";
 import { MyTop } from "@/components/my-top";
 import { PaymentList } from "@/components/payment-pieces";
+import { UndoneNews } from "@/components/undone-news";
+import { heading } from "@/components/visit-pieces";
 import { PaymentSteps } from "@/components/payment-steps";
 import { YearStrip } from "@/components/year-strip";
 import { lateWords } from "@/lib/home-words";
+import { isNews, owedMonths, partPaid, undoUntil } from "@/lib/moved-out";
+import { whatsAppLink } from "@/lib/phone";
 import { getMyApplications } from "@/lib/applicant";
 import { getMySigning } from "@/lib/my-contract";
 import { getMyHome } from "@/lib/my-home";
 import { homePlace, methodWords } from "@/lib/payment-words";
 import { only } from "@/lib/person";
 import { isLost, lostWords } from "@/lib/signing";
-import { getMyTenancies, type TenancyView } from "@/lib/tenancies";
+import { getAfterMovingOut, getMyTenancies, type TenancyView } from "@/lib/tenancies";
 import { today } from "@/lib/today";
 import { count, firstName, fullDate, money, shortMonth } from "@/lib/words";
 import { ApplicationList, Applied } from "./applied";
@@ -33,19 +37,33 @@ function Fact({ label, value, pink = false }: { label: string; value: string; pi
   );
 }
 
-function MovedOutCard({ tenancy }: { tenancy: TenancyView }) {
+function MovedOutCard({ tenancy, owner }: { tenancy: TenancyView; owner: string }) {
   const { movedOutOn, moveOutReason, details } = tenancy;
+  const months = details.owed ? owedMonths(tenancy, details.paid, details.owed) : "";
   return (
     <Card className="flex flex-col gap-3">
       <div>
         <h2 className="text-base leading-[22px] text-soft">You moved out on</h2>
         <p className="text-[27px] leading-9 font-semibold">{fullDate(movedOutOn!)}</p>
-        {moveOutReason && <p className="text-[15px] leading-5 text-soft">{`Owner: "${moveOutReason}"`}</p>}
+        {moveOutReason && <p className="text-[15px] leading-5 text-soft wrap-anywhere">{`${owner}: "${moveOutReason}"`}</p>}
       </div>
-      <dl className="grid grid-cols-[1fr_auto] gap-4 border-t border-line pt-3">
-        <Fact label="Unpaid rent" value={details.owed ? `TZS ${money(details.owed)}` : "Nothing"} pink={details.owed > 0} />
+      <dl className="flex flex-wrap justify-between gap-x-6 gap-y-3 border-t border-line pt-3">
+        <Fact label={months ? `Unpaid rent, ${months}` : "Unpaid rent"} value={details.owed ? `TZS ${money(details.owed)}` : "Nothing"} pink={details.owed > 0} />
         {details.paidUntil && <Fact label="Paid until" value={fullDate(details.paidUntil)} />}
       </dl>
+    </Card>
+  );
+}
+
+/** The phone number comes from the database only while undo is possible or rent is still owed. */
+function AskOwner({ owner, phone, undoDay }: { owner: string; phone: string; undoDay: string | null }) {
+  return (
+    <Card className="flex flex-col gap-3 pb-5">
+      <h2 className={heading}>{undoDay ? "Is this wrong?" : "You still owe rent"}</h2>
+      <p className="text-pretty text-[17px] leading-[23px]">{undoDay ? `Talk to ${owner}. ${owner} can undo it until ${fullDate(undoDay)}.` : `Talk to ${owner} about how to pay it. ${owner} records the payment, and you see it here.`}</p>
+      <ButtonLink href={whatsAppLink(phone)} target="_blank" rel="noopener noreferrer" className="[&>svg]:-mt-1">
+        <Icon name="chat" /> {`Ask ${owner} on WhatsApp`}
+      </ButtonLink>
     </Card>
   );
 }
@@ -55,6 +73,7 @@ function PaidUntilCard({ tenancy }: { tenancy: TenancyView }) {
   const { paidUntil, owed, daysLate, daysLeft, partPaid, movesIn, paid, year } = tenancy.details;
   const news = daysLate ? lateWords(daysLate) : owed ? (partPaid ? "Part paid" : "Owed now") : paidUntil ? (daysLeft ? `${count(daysLeft, "day")} left` : "Last day today") : "";
   const month = today().slice(0, 7);
+  const pink = owed > 0 && !(paidUntil && paidUntil >= today()); // a day that is really paid is never pink
   return (
     <Card className="flex flex-col gap-4 sm:col-span-2 lg:col-span-3 lg:gap-6">
       <div>
@@ -62,7 +81,7 @@ function PaidUntilCard({ tenancy }: { tenancy: TenancyView }) {
           <h2 className="text-base leading-[22px] text-soft">{paidUntil ? "Your rent is paid until" : movesIn ? "You move in on" : "Your rent started on"}</h2>
           {news && <p className={`-mt-1 shrink-0 rounded-[13px] bg-page px-3 pt-2 pb-1 text-[17px] leading-[22px] font-semibold ${owed ? "text-late" : "text-accent"}`}>{news}</p>}
         </div>
-        <p className={`text-[27px] leading-9 font-semibold lg:text-[34px] lg:leading-[44px] ${owed ? "text-late" : ""}`}>{fullDate(paidUntil ?? movesIn ?? tenancy.start)}</p>
+        <p className={`text-[27px] leading-9 font-semibold lg:text-[34px] lg:leading-[44px] ${pink ? "text-late" : ""}`}>{fullDate(paidUntil ?? movesIn ?? tenancy.start)}</p>
         {!paidUntil && paid > 0 && <p className="text-[15px] leading-5 text-soft">{money(paid)} paid so far</p>}
       </div>
       <YearStrip months={year.months.map(({ start, status }) => ({ name: shortMonth(start), status, now: start.slice(0, 7) === month }))} />
@@ -86,6 +105,7 @@ function PayCard({ tenancy, owner }: { tenancy: TenancyView; owner: string | nul
           <p className="text-[15px] leading-5 break-words">{`Owner: "${newest.reason}"`}</p>
         </div>
         {next && <NextPayment amount={next.amount} dueOn={next.dueOn} owed={owed > 0} />}
+        <PartWords tenancy={tenancy} />
         <ButtonLink href={`/tenant/pay?again=${newest.id}`} className="mt-auto">
           Send the payment again
         </ButtonLink>
@@ -110,12 +130,20 @@ function PayCard({ tenancy, owner }: { tenancy: TenancyView; owner: string | nul
   return (
     <Card className="flex flex-col gap-4 pb-5">
       {next && <NextPayment amount={next.amount} dueOn={next.dueOn} owed={owed > 0} />}
+      <PartWords tenancy={tenancy} />
       <p className="text-[15px] leading-5 text-pretty text-soft">Pay the owner first. Then add the payment here, and you get a receipt when the owner confirms it.</p>
       <ButtonLink href="/tenant/pay" className="mt-auto">
         Add a payment
       </ButtonLink>
     </Card>
   );
+}
+
+/** After a part of the payment came in, for example old rent. */
+function PartWords({ tenancy }: { tenancy: TenancyView }) {
+  const part = partPaid(tenancy, tenancy.details);
+  if (!part) return null;
+  return <p className="text-pretty text-[17px] leading-[23px]" data-part>{`You paid TZS\u00a0${money(part.got)} of the TZS\u00a0${money(part.period)} for ${fullDate(part.from)} to ${fullDate(part.to)}.`}</p>;
 }
 
 function NextPayment({ amount, dueOn, owed }: { amount: number; dueOn: string; owed: boolean }) {
@@ -207,7 +235,9 @@ export default async function MyRent({ searchParams }: { searchParams: Promise<{
     );
   }
 
-  const { payments, movedOutOn } = tenancy;
+  const { payments, movedOutOn, undone } = tenancy;
+  const after = movedOutOn ? await getAfterMovingOut(tenancy.id) : null;
+  const ownerName = firstName(after?.owner ?? home?.owner?.name ?? "Owner");
   const olderHomes = older
     .filter((old) => old.payments.length)
     .map((old) => (
@@ -250,11 +280,18 @@ export default async function MyRent({ searchParams }: { searchParams: Promise<{
         </ErrorMessage>
       )}
       {isLost(not) && <ErrorMessage>{lostWords(not, "tenant", home?.owner?.name ?? "The owner")}</ErrorMessage>}
+      {undone && !movedOutOn && isNews(undone.undoneOn, today()) && <UndoneNews undone={undone} owner={ownerName} livesHere />}
       <ApplicationList title="Your applications" applications={looking} />
       <div className={`grid gap-4 sm:grid-flow-dense sm:grid-cols-2 lg:grid-cols-5 ${movedOutOn ? "items-start" : ""}`}>
         {movedOutOn ? (
-          <div className="lg:col-span-2">
-            <MovedOutCard tenancy={tenancy} />
+          <div className="flex flex-col gap-4 lg:col-span-2">
+            <MovedOutCard tenancy={tenancy} owner={ownerName} />
+            {after?.phone && <AskOwner owner={ownerName} phone={after.phone} undoDay={after.undo === "yes" && tenancy.markedOn ? undoUntil(tenancy.markedOn) : null} />}
+            {tenancy.signedOn && (
+              <ButtonLink look="second" href="/tenant/contract">
+                Read your contract
+              </ButtonLink>
+            )}
           </div>
         ) : (
           <>

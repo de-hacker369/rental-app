@@ -32,6 +32,7 @@ function answerOf(application: ApplicationRow, name: string, place: string) {
   }
   if (tenancy?.moved_out_on) return { title: `${name} moved out`, saved: "", message: null };
   if (closed === "other home") return { title: `${name} got another home`, saved: "", message: null };
+  if (closed === "staying") return { title: `Not this time for ${name}`, saved: "", message: messages.staying(who, unit.property.name) };
   const taken = closed === "taken" && homeNow(unit) === "rented";
   return { title: `Not this time for ${name}`, saved: `Application declined. Now tell ${name}.`, message: taken ? messages.taken(who, unit.property.name) : messages.declined(who, unit.property.name) };
 }

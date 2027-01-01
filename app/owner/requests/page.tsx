@@ -59,6 +59,7 @@ function answeredWords(row: ApplicationRow) {
   if (tenancy && !tenancy.moved_out_on && !tenancy.signed_at) return `Accepted. ${signWords(signState(tenancy, today()), nameOf(row))}`;
   if (row.status === "accepted") return `Accepted, from ${shortDate(tenancy?.start_on ?? row.move_in_on)}`;
   if (row.closed === "other home") return "Got another home";
+  if (row.closed === "staying") return "Closed, the tenant is staying";
   return "Application declined";
 }
 
@@ -84,7 +85,7 @@ export default async function Requests() {
     ...applications.filter((row) => row.status !== "waiting" && !toSign(row)).map((row) => applicationAsk(row, `${firstName(nameOf(row))}, ${row.unit.property.name}`, answeredWords(row))),
     ...visits
       .filter((row) => row.status !== "waiting" && !isNext(row))
-      .map((row) => visitAsk(row, `${firstName(row.visitor_name)}, ${row.unit.property.name}`, row.status === "accepted" ? `Visit on ${visitDate(row.visit_on)}` : `Visit on ${visitDate(row.visit_on)}, declined`)),
+      .map((row) => visitAsk(row, `${firstName(row.visitor_name)}, ${row.unit.property.name}`, row.status === "accepted" ? `Visit on ${visitDate(row.visit_on)}` : row.closed === "staying" ? "Visit closed, the tenant is staying" : `Visit on ${visitDate(row.visit_on)}, declined`)),
   ].sort((a, b) => b.at.localeCompare(a.at));
 
   return (

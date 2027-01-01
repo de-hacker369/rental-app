@@ -36,14 +36,15 @@ export default async function Visit({ params, searchParams }: Props) {
     ["Phone", phone],
   ];
 
-  const title = status === "waiting" ? `${name} wants to visit` : status === "declined" ? `${name}'s visit was declined` : late ? `${name}'s visit` : `${name} is coming`;
+  const staying = visit.closed === "staying";
+  const title = staying ? `${name} cannot visit now` : status === "waiting" ? `${name} wants to visit` : status === "declined" ? `${name}'s visit was declined` : late ? `${name}'s visit` : `${name} is coming`;
   const message =
-    status === "accepted" ? messages.visitAccepted(visitor_name, home, day, time) : free === "rented" ? messages.visitTaken(visitor_name, home) : free === "hidden" ? messages.visitClosed(visitor_name, home) : messages.visitDeclined(visitor_name, home, day, time);
+    staying ? messages.visitStaying(visitor_name, home) : status === "accepted" ? messages.visitAccepted(visitor_name, home, day, time) : free === "rented" ? messages.visitTaken(visitor_name, home) : free === "hidden" ? messages.visitClosed(visitor_name, home) : messages.visitDeclined(visitor_name, home, day, time);
 
   return (
     <>
       <BackLink href="/owner/requests" label="Back to all requests" />
-      <PageTitle title={title}>{status === "waiting" && free !== "rented" ? `${home}, your empty home` : home}</PageTitle>
+      <PageTitle title={title}>{status === "waiting" && free !== "rented" ? `${home}, your empty home` : staying ? `The tenant is staying in ${home}` : home}</PageTitle>
       {now && status !== "waiting" && <SavedNote>{status === "accepted" ? `Visit accepted. Now tell ${name}.` : `Visit declined. Now tell ${name}.`}</SavedNote>}
       <div className={two}>
         {status === "waiting" ? (

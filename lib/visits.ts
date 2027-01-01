@@ -21,6 +21,8 @@ export type HomeFacts = {
 export type Contacts = { map: string | null; owner: string; phone: string | null };
 export type VisitLink =
   | { state: "gone" | "unknown" }
+  /** "Moved out" was undone, so the home is not free after all. Place is the name of the home. */
+  | { state: "staying"; name: string; place: string }
   | {
       state: "waiting" | "accepted" | "declined";
       name: string;
@@ -43,6 +45,8 @@ export type MyApplication = {
   owner: string;
   someoneElse: boolean;
   otherHome: boolean;
+  /** "Moved out" was undone. An older database does not send this. */
+  staying?: boolean;
   cancelled: boolean;
   cancelledBy: "owner" | "tenant" | null;
   tenancyId: string | null;
@@ -88,13 +92,17 @@ export const messages = {
   visitAccepted: (name: string, home: string, day: string, time: string) => `Hello ${firstName(name)}, you can visit ${home} on ${visitDate(day)} at ${time}. Open your private link to see where it is.`,
   visitDeclined: (name: string, home: string, day: string, time: string) => `Hello ${firstName(name)}, I cannot show you ${home} on ${visitDate(day)} at ${time}. Open your private link to choose another time.`,
   visitTaken: (name: string, home: string) => `Hello ${firstName(name)}, ${home} went to someone else. Thank you for asking. Other homes are on the same website.`,
+  visitStaying: (name: string, home: string) => `Hello ${firstName(name)}, the tenant of ${home} is staying after all, so I cannot show it to you. Thank you for asking. Other homes are on the same website.`,
   visitClosed: (name: string, home: string) => `Hello ${firstName(name)}, ${home} is no longer available. Thank you for asking. Other homes are on the same website.`,
   accepted: (name: string, home: string, day: string) => `Hello ${firstName(name)}, ${home} is yours from ${fullDate(day)}. Log in to read and sign the contract. After that you can pay the first rent.`,
   newContract: (name: string, home: string, day: string) => `Hello ${firstName(name)}, I made a new contract for ${home}. It starts on ${fullDate(day)}. Log in to see what is different, and to sign it.`,
   notInTime: (name: string, home: string) => `Hello ${firstName(name)}, the contract for ${home} was not signed in time. Do you still want the home? Then I make a new one with a later start day.`,
   bothSigned: (name: string, home: string, payment: number) => `Hello ${firstName(name)}, the contract for ${home} is signed by both of us. Now you can pay the first rent, TZS ${money(payment)}.`,
   declined: (name: string, home: string) => `Hello ${firstName(name)}, thank you for applying for ${home}. This time I cannot say yes. I wish you luck with your next home.`,
+  staying: (name: string, home: string) => `Hello ${firstName(name)}, thank you for applying for ${home}. The tenant is staying after all, so it is not free. I wish you luck with your next home.`,
   taken: (name: string, home: string) => `Hello ${firstName(name)}, thank you for applying for ${home}. It went to someone else. I wish you luck with your next home.`,
+  rentDue: (name: string, place: string, day: string, owed: number) => `Hello ${firstName(name)}, the rent for ${place} was due on ${fullDate(day)}: TZS ${money(owed)}. When can you pay?`,
+  rentPart: (name: string, place: string, day: string, owed: number) => `Hello ${firstName(name)}, thank you for your last payment. TZS ${money(owed)} of the rent for ${place} is still owed since ${fullDate(day)}. When can you pay?`,
   cancelled: (name: string, home: string, day: string) => `Hello ${firstName(name)}, I cancelled your move-in to ${home} on ${fullDate(day)}. You owe nothing. Log in to read why.`,
   invite: (home: string, rent: number, link: string, until: string) => `Hello, you can apply for ${home} here, TZS ${money(rent)} a month. The link works once, until ${fullDate(until)}: ${link}`,
 };

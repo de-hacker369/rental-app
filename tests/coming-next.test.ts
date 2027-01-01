@@ -16,7 +16,7 @@ function row(name: string, start: string, ends: string, paidMonths: number, wait
     { id: "2", amount: waitingMonths * 100_000, status: "waiting", paidOn: today },
   ].filter(({ amount }) => amount) as Payment[];
   const details = rentDetails(terms, payments, today);
-  return { id: name, name: `${name} (sample)`, rent: 100_000, movedOut: false, homeId: "h", homeName: "Kigamboni House", place: "", group: rentGroup(details), contractEnds: ends, waitingId: null, calendar: [], ...details };
+  return { id: name, name: `${name} (sample)`, rent: 100_000, movedOut: false, homeId: "h", homeName: "Kigamboni House", place: "", group: rentGroup(details), contractEnds: ends, waitingId: null, askIfMovedOut: false, calendar: [], ...details };
 }
 
 describe("Coming next", () => {

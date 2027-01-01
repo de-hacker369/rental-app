@@ -13,6 +13,7 @@ import { getMyHome, type MyHome } from "@/lib/my-home";
 import { homePlace } from "@/lib/payment-words";
 import { only } from "@/lib/person";
 import { callLink, whatsAppLink } from "@/lib/phone";
+import { getAfterMovingOut, getMyTenancies } from "@/lib/tenancies";
 import { count, firstName, fullDate } from "@/lib/words";
 
 export const metadata: Metadata = { title: "My home" };
@@ -69,6 +70,10 @@ export default async function MyHomePage() {
   const { owner, movedOutOn, facts, photo, area, mapLink } = home;
   const place = homePlace(home);
   if (movedOutOn) {
+    const [last] = await getMyTenancies(person.id);
+    const after = last && (await getAfterMovingOut(last.id));
+    const phone = after?.phone ?? null;
+    const name = after?.owner ?? owner?.name;
     return (
       <>
         <Top>{place}</Top>
@@ -83,9 +88,9 @@ export default async function MyHomePage() {
               See my receipts
             </ButtonLink>
           </Card>
-          {owner && (
-            <Owner owner={owner}>
-              <p className="text-[17px] leading-[23px] text-soft">The phone number and the map are only for tenants who live there now.</p>
+          {name && (
+            <Owner owner={{ name, phone }}>
+              <p className="text-[17px] leading-[23px] text-soft">{phone ? "The map is only for tenants who live there now." : "The phone number and the map are only for tenants who live there now."}</p>
             </Owner>
           )}
         </div>

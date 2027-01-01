@@ -3,6 +3,9 @@ import Link from "next/link";
 import { HomeCard, PhotoTop } from "@/components/cards";
 import { Icon } from "@/components/icons";
 import { MenuNews } from "@/components/menu-news";
+import { MovedOutQuestions } from "@/components/moved-out-question";
+import { ErrorMessage } from "@/components/error-message";
+import { SavedNote } from "@/components/saved-note";
 import { NewOwner } from "@/components/new-owner";
 import { PageTitle } from "@/components/page-title";
 import { ProfitCard } from "@/components/profit-card";
@@ -14,6 +17,7 @@ import { getHomes, rentRows, totals } from "@/lib/homes";
 import { menuFacts } from "@/lib/menu-news";
 import { moneyFigures } from "@/lib/money";
 import { getMoneyHomes } from "@/lib/money-data";
+import { isLostOut, lostOutWords } from "@/lib/moved-out";
 import { only } from "@/lib/person";
 import { isEmpty } from "@/lib/signing";
 import { greeting, today } from "@/lib/today";
@@ -44,8 +48,9 @@ function News({ owing, people }: { owing: { name: string; owed: number }[]; peop
   );
 }
 
-export default async function Dashboard() {
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ now?: string; not?: string }> }) {
   const person = await only("owner");
+  const { now, not } = await searchParams;
   const [homes, moneyHomes] = await Promise.all([getHomes(person.id), getMoneyHomes(person.id)]);
   const facts = <MenuNews facts={menuFacts(homes)} />;
   if (!homes.length) {
@@ -100,6 +105,10 @@ export default async function Dashboard() {
         <PageTitle title={`${greeting()}, ${firstName(person.name)}`}>{news}</PageTitle>
         <p className="hidden shrink-0 px-1 text-[17px] leading-[23px] text-soft xl:block">{longDate(today())}</p>
       </div>
+
+      {now === "still" && <SavedNote>Saved. The rent and the rules stay the same.</SavedNote>}
+      {isLostOut(not) && <ErrorMessage>{lostOutWords(not, "", "")}</ErrorMessage>}
+      <MovedOutQuestions homes={homes} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-[1fr_1.25fr_1.1fr]">
         <RentCard month={monthName(today())} collected={collected} toConfirm={toConfirm} owed={owed} next={next} />

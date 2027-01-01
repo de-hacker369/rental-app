@@ -6,6 +6,7 @@ import { Card } from "@/components/cards";
 import { Icon } from "@/components/icons";
 import { MyTop } from "@/components/my-top";
 import { keepLastTwoTogether } from "@/components/page-title";
+import { UndoneNews } from "@/components/undone-news";
 import { heading, Message, Rows, two } from "@/components/visit-pieces";
 import { getHomeState } from "@/lib/applicant";
 import { shortArea, timeLeft } from "@/lib/contract-words";
@@ -62,6 +63,7 @@ export default async function MyContract() {
   // Someone who just got a home, and has no contract for it yet, still finds the old ones below.
   const none = !contracts.length || (home && !home.movedOutOn && contracts[0].movedOutOn !== null);
   const contract = none ? null : contracts[0];
+  const contractUndone = tenancies.find(({ id }) => id === contract?.tenancyId)?.undone;
   const older = none ? contracts : contracts.slice(1);
   const area = contract?.area ?? home?.area ?? null;
   const place = contract ? homePlace(contract) : home ? homePlace(home) : "";
@@ -69,6 +71,7 @@ export default async function MyContract() {
   return (
     <>
       <MyTop title={!area ? "Your contract" : contract?.movedOutOn ? `Your old place at ${shortArea(area)}` : `Your place at ${shortArea(area)}`} place={place} area={area} photo={contract ? contract.photo : (home?.photo ?? undefined)} />
+      {contractUndone && <UndoneNews undone={contractUndone} owner={owner} livesHere={!contract?.movedOutOn} />}
       <div className={two}>
         {contract ? (
           <>

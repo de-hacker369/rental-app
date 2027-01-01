@@ -153,9 +153,9 @@ begin
     (823, 'joseph', 'select count(*) from profiles where id = {daudi}', '0'),
     -- 9. Cancelling. The real day is after 30 December, and only the day of the app counts
     (901, 'owner', 'select accept_application({a60}, {u60})', 'done'),
-    (902, 'rehema', 'select cancel_move_in({n60})', 'gone'),
-    (903, 'joseph', 'select cancel_move_in({n60})', 'gone'),
-    (904, 'visitor', 'select cancel_move_in({n60})', 'permission denied'),
+    (902, 'rehema', 'select cancel_tenancy({n60}, ''x'', false)', 'gone'),
+    (903, 'joseph', 'select cancel_tenancy({n60}, ''x'', false)', 'gone'),
+    (904, 'visitor', 'select cancel_tenancy({n60}, ''x'', false)', 'permission denied'),
     (905, 'owner', 'update tenancies set cancelled_at = now()', 'permission denied'),
     -- Nothing can be paid before both have signed
     (905.1, 'new2', 'insert into payments (tenancy_id, amount, method, paid_on) values ({n60}, 5000, ''Cash'', ''2026-12-29'')', 'Not signed by both'),
@@ -163,7 +163,7 @@ begin
     (905.3, 'new2', 'insert into payments (tenancy_id, amount, method, paid_on) values ({n60}, 5000, ''Cash'', ''2026-12-29'')', 'Not signed by both'),
     (905.4, 'new2', 'select sign_contract({c60})', 'done'),
     (906, 'new2', 'insert into payments (tenancy_id, amount, method, paid_on) values ({n60}, 5000, ''Cash'', ''2026-12-29'')', ''),
-    (906.1, 'owner', 'select cancel_move_in({n60})', 'late'),
+    (906.1, 'owner', 'select cancel_tenancy({n60}, ''x'', true)', 'waiting'),
     (906.2, 'new2', 'select cancel_tenancy({n60}, ''x'', true)', 'waiting'),
     (907, 'owner', 'select cancel_tenancy({n60}, ''x'', true)', 'waiting'),
     (908, 'server', 'update tenancies set cancelled_at = now(), moved_out_on = start_on - 1, move_out_reason = ''x'' where id = {n60}', 'without payments'),
@@ -189,12 +189,10 @@ begin
     -- The move-in day is 30 December. The real day is later, but the app says 29 December, so cancelling still works
     (923, 'admin', 'select (now() at time zone ''Africa/Dar_es_Salaam'')::date > ''2026-12-30''', 'true'),
     (924, 'admin', 'update private.settings set app_day = ''2026-12-31''', ''),
-    (925, 'owner', 'select cancel_move_in({n60})', 'late'),
     (926, 'admin', 'update private.settings set app_day = null', ''),
-    (927, 'owner', 'select cancel_move_in({n60})', 'late'),
     (928, 'admin', 'update private.settings set app_day = ''2026-12-30''', ''),
     (929, 'new2', 'insert into payments (tenancy_id, amount, method, paid_on) values ({n60}, 5000, ''Cash'', ''2026-12-31'')', 'future'),
-    (930, 'owner', 'select cancel_move_in({n60})', 'done'),
+    (930, 'owner', 'select cancel_tenancy({n60}, ''x'', false)', 'done'),
     (931, 'admin', 'update private.settings set app_day = ''2026-12-29''', ''),
     -- A confirmed payment blocks it too
     (932, 'owner', 'select make_invite({u60}, {ie}) is not null', 'true'),
@@ -207,7 +205,7 @@ begin
     (937, 'owner', 'select cancel_tenancy({n60}, ''x'', true)', 'paid'),
     (937.1, 'new2', 'select cancel_tenancy({n60}, ''x'', true)', 'paid'),
     -- After Tegeta's move-in is cancelled, it did not go to someone else any more
-    (938, 'owner', 'select cancel_move_in((select id from tenancies where unit_id = {u40} and moved_out_on is null))', 'done'),
+    (938, 'owner', 'select cancel_tenancy((select id from tenancies where unit_id = {u40} and moved_out_on is null), ''x'', true)', 'done'),
     (939, 'daudi', 'select my_applications() -> 0 ->> ''someoneElse''', 'false'),
     -- The owner says no: not "someone else"
     (940, 'owner', 'select make_invite({u40}, {if}) is not null', 'true'),
@@ -243,7 +241,7 @@ begin
     (955.5, 'owner', 'update tenancies set signed_at = now() where id = {n40}', 'permission denied'),
     (955.6, 'owner', 'update tenancies set monthly_rent = 1 where id = {n40}', 'permission denied'),
     (955.7, 'server', 'update tenancies set monthly_rent = 1 where id = {n40}', 'Only "Moved out"'),
-    (955.8, 'owner', 'update tenancies set moved_out_on = ''2026-12-29'', move_out_reason = ''x'' where id = {n40}', 'Not signed by both'),
+    (955.8, 'server', 'update tenancies set moved_out_on = ''2026-12-29'', move_out_reason = ''x'' where id = {n40}', 'Not signed by both'),
     (956, 'owner', 'select sign_contract({c40})', 'done'),
     (956.1, 'owner', 'select sign_contract({c40})', 'done'),
     (956.2, 'admin', 'select concat_ws('' '', count(*), max(signed_at at time zone ''Africa/Dar_es_Salaam'')::date) from signatures where contract_id = {c40}', '1 2026-12-29'),

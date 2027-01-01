@@ -20,14 +20,14 @@ type UnitRow = {
   tenancies: { moved_out_on: string | null }[];
 };
 type Place = UnitRow & { property: { id: string; name: string; type: HomeFacts["type"]; area: string; photos: { path: string; position: number }[]; units: UnitRow[] } };
-export type VisitRow = { id: string; visitor_name: string; visitor_phone: string; visit_on: string; visit_at: string; status: Status; closed: "taken" | null; created_at: string; unit: Place };
+export type VisitRow = { id: string; visitor_name: string; visitor_phone: string; visit_on: string; visit_at: string; status: Status; closed: "taken" | "staying" | null; created_at: string; unit: Place };
 export type ApplicationRow = {
   id: string;
   applicant_id: string;
   move_in_on: string;
   people: number;
   status: Status;
-  closed: "taken" | "other home" | null;
+  closed: "taken" | "other home" | "staying" | null;
   monthly_rent: number;
   months_per_payment: number;
   created_at: string;
@@ -84,6 +84,16 @@ export async function getApplication(id: string) {
   const [application] = check({ data: [found.data], error: found.error });
   if (!application) return null;
   return { application, rooms: check(rooms) as { id: string; name: string; in_time: boolean }[], phone: await getPhone(application.applicant_id) };
+}
+
+/** Who was sent away because a tenant of this home stays. The owner tells them. */
+export async function getSentAway(homeId: string) {
+  const { visits, applications } = await getRequests();
+  const here = ({ closed, unit }: VisitRow | ApplicationRow) => closed === "staying" && unit.property.id === homeId;
+  return [
+    ...visits.filter(here).map(({ id, visitor_name }) => ({ id, name: visitor_name, href: `/owner/requests/visits/${id}` })),
+    ...applications.filter(here).map(({ id, applicant }) => ({ id, name: applicant?.name ?? "Someone", href: `/owner/requests/applications/${id}` })),
+  ];
 }
 
 const isEmpty = ({ tenancies }: UnitRow) => tenancies.every(({ moved_out_on }) => moved_out_on);

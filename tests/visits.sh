@@ -1,5 +1,5 @@
 #!/bin/bash
-# Visits and applications in the database, on the practice copy only: npm run test:visits
+# Visits, applications, contracts and moving out in the database, on the practice copy only: npm run test:visits
 # First every rule, one step after another. Then two taps and two phones at the same moment.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -8,7 +8,7 @@ run() { psql $db -Xq -v ON_ERROR_STOP=1 "$@"; }
 failed=0
 check() { if [ "$2" = "$3" ]; then echo "PASS $1"; else echo "FAIL $1: wanted \"$2\", got \"$3\""; failed=1; fi; }
 
-for file in rules visits; do
+for file in rules visits moved-out; do
   report=$(run -f tests/$file.sql 2>&1 | grep -v CONTEXT)
   echo "$report" | sed 's/.*REPORT/'"$file"'/' | cut -c1-300
   grep -q ' 0 failed' <<<"$report" || failed=1
@@ -49,7 +49,7 @@ check "two taps on Send application make one application" "sent sent" "$(togethe
 check "it is there once" "1" "$(count "applications where unit_id = '${E}60'")"
 check "two taps on Accept both say yes" "done done" "$(together owner "select accept_application($(of 60), '${E}60')" owner "select accept_application($(of 60), '${E}60')")"
 check "and make one tenancy" "1" "$(count "tenancies where unit_id = '${E}60'")"
-check "two taps on Cancel both say yes" "done done" "$(together owner "select cancel_move_in((select id from tenancies where unit_id = '${E}60'))" owner "select cancel_move_in((select id from tenancies where unit_id = '${E}60'))")"
+check "two taps on Cancel both say yes" "done done" "$(together owner "select cancel_tenancy((select id from tenancies where unit_id = '${E}60'), 'x', false)" owner "select cancel_tenancy((select id from tenancies where unit_id = '${E}60'), 'x', false)")"
 
 fresh; invite owner 60 A
 check "two people with one invite: one gets in" "sent used" "$(together phone1 "$(apply A 450000 6)" phone2 "$(apply A 450000 6)")"
@@ -89,6 +89,32 @@ accepted; check "both cancel at once: one wins, the other reads that" "done alre
 accepted; check "Amina changes on two phones: one new version" "change: changed change: done, version 2 0 paid" "$(race owner "$change" owner "${change/460000/470000}"), $(state)"
 accepted; as phone1 "$sign" >/dev/null; check "two taps on Sign make one signature" "2" "$(run -At -c "select count(*) from signatures where contract_id = '$paper'")"
 
+# Moved out. Each pair in both orders, and exactly one wins.
+B="'c0000000-0000-4000-8000-000000000004'"
+out="select 'out: ' || mark_moved_out($B, '2026-12-28', 'x')" undo="select 'undo: ' || undo_moved_out($B)"
+money() { echo "with sent as (insert into payments (tenancy_id, amount, method, reference, paid_on) values ($B, $1, '$2', $3, '2026-12-29') returning 1) select 'pay: done' from sent"; }
+short() { sed -E 's/^ERROR:  (The owner marked|This is more|duplicate key|Old rent is only).*/pay: \1/' | sort | tr '\n' ' ' | sed 's/ $//'; }
+both() { local dir; dir=$(mktemp -d); as "$1" "$2; select null where pg_sleep(0.5) is null" >"$dir/0" & sleep 0.25; as "$3" "$4" >"$dir/1"; wait; cat "$dir"/* | short; rm -r "$dir"; }
+at_once() { local dir; dir=$(mktemp -d); as "$1" "$2" >"$dir/0" & as "$3" "$4" >"$dir/1" & wait; cat "$dir"/* | short; rm -r "$dir"; }
+baraka() { run -At -c "select concat_ws(' ', case when moved_out_on is null then 'lives there' else 'left' end, (select sum(amount) from payments where tenancy_id = t.id), (select count(*) from move_outs where tenancy_id = t.id and undone_at is null)) from tenancies t where id = $B"; }
+gone() { fresh; as owner "$out" >/dev/null; }
+fresh; check "Baraka pays, and Amina marks a moment later: the payment wins" "out: waiting pay: done, lives there 900000 0" "$(both baraka "$(money 450000 Cash null)" owner "$out"), $(baraka)"
+fresh; check "Amina marks, and Baraka pays a moment later: no payment is lost in between" "out: done pay: The owner marked, left 450000 1" "$(both owner "$out" baraka "$(money 450000 Cash null)"), $(baraka)"
+fresh; check "Moved out on two phones, with another day: one wins" "out: already out: done, left 450000 1" "$(both owner "$out" owner "${out/12-28/12-27}"), $(baraka)"
+gone; check "two taps on Undo" "undo: done undo: done, lives there 450000 0" "$(both owner "$undo" owner "$undo"), $(baraka)"
+gone; check "old rent on two phones, both the whole amount in cash: one counts" "pay: This is more pay: done, left 600000 1" "$(both owner "$(money 150000 Cash null)" owner "$(money 150000 Cash null)"), $(baraka)"
+gone; check "the same at exactly the same moment" "pay: This is more pay: done, left 600000 1" "$(at_once owner "$(money 150000 Cash null)" owner "$(money 150000 Cash null)"), $(baraka)"
+gone; check "old rent on two phones, two parts that are too much together: one counts" "pay: This is more pay: done, left 550000 1" "$(both owner "$(money 100000 Cash null)" owner "$(money 100000 Bank "'SLIP-1'")"), $(baraka)"
+gone; check "old rent on two phones, the same M-Pesa reference: one counts" "pay: done pay: duplicate key, left 500000 1" "$(both owner "$(money 50000 M-Pesa "'OLD-1'")" owner "$(money 50000 M-Pesa "'old-1 '")"), $(baraka)"
+gone; check "old rent, and an undo a moment later: both count" "pay: done undo: done, lives there 600000 0" "$(both owner "$(money 150000 Cash null)" owner "$undo"), $(baraka)"
+gone; check "an undo, and old rent a moment later: only the undo" "pay: Old rent is only undo: done, lives there 450000 0" "$(both owner "$undo" owner "$(money 150000 Cash null)"), $(baraka)"
+asked() { gone; invite owner 32 A; as phone1 "$(apply A 150000 3)" >/dev/null; accept="select 'accept: ' || accept_application($(mine phone1 32), '${E}32')"; }
+living() { run -At -c "select string_agg(p.name, ' ') from tenancies t join profiles p on p.id = t.tenant_id where unit_id = '${E}32' and moved_out_on is null"; }
+asked; check "a new tenant, and an undo a moment later: the new tenant stays" "accept: done undo: taken, New" "$(both owner "$accept" owner "$undo"), $(living)"
+asked; check "an undo, and a new tenant a moment later: Baraka stays" "accept: answered undo: done, Baraka (sample)" "$(both owner "$undo" owner "$accept"), $(living)"
+check "the application reads that the tenant stays" "declined staying" "$(run -At -c "select status || ' ' || closed from applications where unit_id = '${E}32'")"
+asked; at_once owner "$accept" owner "$undo" >/dev/null; check "at exactly the same moment: one person lives there" "1" "$(count "tenancies where unit_id = '${E}32' and moved_out_on is null")"
+
 # All or nothing: when the last part of accepting fails, no part stays.
 fresh; invite owner 60 A; as phone1 "$(apply A 450000 6)" >/dev/null; invite owner 60 B; as phone2 "$(apply B 450000 6)" >/dev/null
 run -c "create function public.harm() returns trigger language plpgsql as \$\$ begin if new.closed = 'taken' then raise exception 'broken'; end if; return new; end \$\$" -c "create trigger harm before update on public.applications for each row execute function public.harm()"
@@ -96,5 +122,6 @@ as owner "select accept_application($(mine phone1 60), '${E}60')" >/dev/null
 check "a failure at the end keeps nothing" "0 true waiting waiting" "$(run -At -c "select concat_ws(' ', (select count(*) from tenancies where unit_id = '${E}60'), (select on_public_list::text from units where id = '${E}60'), (select string_agg(status, ' ') from applications where unit_id = '${E}60'))")"
 run -c "drop trigger harm on public.applications" -c "drop function public.harm()"
 fresh; run -c "delete from auth.users where email like 'phone%@example.com'"
+node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/sums.mjs || failed=1
 [ $failed = 0 ] && echo "All good" || echo "Something failed"
 exit $failed
