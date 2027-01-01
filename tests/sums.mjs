@@ -35,8 +35,8 @@ const answers = execFileSync("psql", ["postgresql://postgres:postgres@127.0.0.1:
 
 let bad = 0;
 cases.forEach((one, i) => {
-  const { paidUntil, owed } = rentStatus({ ...one, movedOutOn: one.left }, one.payments, today);
-  const wanted = `${one.n}|${paidUntil ?? ""}|${owed}`;
+  const { realUntil, owed } = rentStatus({ ...one, movedOutOn: one.left }, one.payments, today);
+  const wanted = `${one.n}|${realUntil ?? ""}|${owed}`;
   if (answers[i] === wanted) return;
   bad++;
   if (bad < 6) console.log(`FAIL wanted ${wanted}, got ${answers[i]}`, JSON.stringify(one));

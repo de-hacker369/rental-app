@@ -23,7 +23,7 @@ export default async function CancelMyContract() {
   const tenancy = tenancies.find(({ movedOutOn }) => !movedOutOn);
   if (!tenancy) redirect("/tenant");
   const signed = tenancy.signedOn !== null;
-  const can = canCancel({ signed, start: tenancy.start, statuses: tenancy.payments.map(({ status }) => status) }, today());
+  const can = canCancel({ signed, start: tenancy.start, statuses: tenancy.payments.map(({ status }) => status) }, await today());
   if (can !== "yes") redirect(`/tenant?not=cancel-${can}`);
 
   const owner = home?.owner ? firstName(home.owner.name) : "The owner";

@@ -18,7 +18,7 @@ export default async function Receipt({ params }: { params: Promise<{ id: string
   const found = findPayment(await getMyTenancies(person.id), (await params).id);
   if (!found) notFound(); // the same answer for a payment that does not exist and one of someone else
   const { entry, tenancy } = found;
-  const now = today();
+  const now = await today();
   const confirmed = entry.status === "confirmed";
   const text = receiptText(entry, tenancy, now);
 

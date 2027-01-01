@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { RentRow } from "@/lib/homes";
-import { boxWords, lateWords, type BoxState } from "@/lib/home-words";
+import { allSent, boxWords, lateWords, type BoxState } from "@/lib/home-words";
 import { money } from "@/lib/words";
 import type { MonthStatus } from "./month-strip";
 
@@ -28,7 +28,7 @@ export const rowHref = ({ id, waitingId }: RentRow) => (waitingId ? `/owner/paym
 
 /** What the owner needs to know first: how late, what is sent, or that all is well. */
 export function stateWords(row: RentRow) {
-  if (row.group === "owes") return row.movedOut ? "Moved out" : row.daysLate ? lateWords(row.daysLate) : row.partPaid ? "Part paid" : "Due now";
+  if (row.group === "owes") return row.movedOut ? "Moved out" : allSent(row) ? "Payment sent" : row.daysLate ? lateWords(row.daysLate) : "Due now";
   if (row.group === "confirm") return "Payment sent";
   return row.group === "soon" ? "Moving in soon" : "Paid";
 }
@@ -42,6 +42,7 @@ const months: Record<MonthStatus, { box: string; words: string }> = {
   paid: { box: "bg-paid", words: "paid" },
   owed: { box: "bg-late", words: "owed" },
   confirm: { box: "border-[1.5px] border-confirm-edge bg-confirm", words: "to confirm" },
+  due: { box: "border-2 border-accent", words: "due now" },
   later: { box: "border border-edge", words: "not due yet" },
 };
 export function MonthBox({ status }: { status: MonthStatus | null }) {
@@ -55,7 +56,7 @@ export function MonthBox({ status }: { status: MonthStatus | null }) {
 export function MonthKey() {
   return (
     <ul aria-hidden="true" className="flex flex-wrap gap-x-6 gap-y-1 text-base leading-[22px] text-soft">
-      {(["paid", "owed", "confirm", "later"] as const).map((status) => (
+      {(["paid", "owed", "due", "confirm", "later"] as const).map((status) => (
         <li key={status} className="flex items-center gap-2">
           <span className={`-mt-1 size-4 rounded-[5px] ${months[status].box}`} />
           {months[status].words.charAt(0).toUpperCase() + months[status].words.slice(1)}
@@ -68,6 +69,7 @@ export function MonthKey() {
 const boxes: Record<BoxState, { look: string; mark: string }> = {
   paid: { look: "bg-paid text-card", mark: "M4 8.2L6.8 11L12 5.4" },
   owes: { look: "bg-late text-card", mark: "M8 3.6V9M8 12.2V12.3" },
+  due: { look: "border-2 border-accent text-accent", mark: "M8 3.6V9M8 12.2V12.3" },
   confirm: { look: "border-[1.5px] border-confirm-edge bg-confirm text-[#12363c]", mark: "M5.6 6A2.4 2.4 0 1 1 8 8.4V9.2M8 12.2V12.3" },
   signing: { look: "border-[1.5px] border-field text-soft", mark: "M4.5 11.5L5.2 8.8L10 4L12 6L7.2 10.8L4.5 11.5" },
   empty: { look: "border-[1.5px] border-dashed border-field", mark: "" },

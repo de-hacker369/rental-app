@@ -1,6 +1,7 @@
 -- PUT THE SAMPLE DATA BACK. Belmont runs this in Supabase's SQL Editor after a tester.
 --
 -- It starts again: the 7 sample homes of Amina and Joseph, their tenants, payments, contracts, visits and costs.
+-- It also puts the day of the app back to 29 December 2026.
 -- It removes: homes that testers added to Amina's or Joseph's account after the moment below.
 -- It also removes accounts that were made by applying for a sample home, but only when nothing links them to another home.
 -- It never touches: the 15 first accounts, every other log in, email and password, and every other home. It compares those before and after,
@@ -39,6 +40,7 @@ declare
       (select string_agg(x::text, ',' order by x.id) from public.invites x join public.units u on u.id = x.unit_id where u.property_id = any($1)),
       (select string_agg(x::text, ',' order by x.id) from public.tenancies x join public.units u on u.id = x.unit_id where u.property_id = any($1)),
       (select string_agg(x::text, ',' order by x.id) from public.move_outs x join public.tenancies t on t.id = x.tenancy_id join public.units u on u.id = t.unit_id where u.property_id = any($1)),
+      (select string_agg(x::text, ',' order by x.id) from public.stay_answers x join public.tenancies t on t.id = x.tenancy_id join public.units u on u.id = t.unit_id where u.property_id = any($1)),
       (select string_agg(x::text, ',' order by x.id) from public.payments x join public.tenancies t on t.id = x.tenancy_id join public.units u on u.id = t.unit_id where u.property_id = any($1)),
       (select string_agg(x::text, ',' order by x.id) from public.contracts x join public.tenancies t on t.id = x.tenancy_id join public.units u on u.id = t.unit_id where u.property_id = any($1)),
       (select string_agg(x::text, ',' order by x::text) from public.signatures x join public.contracts c on c.id = x.contract_id join public.tenancies t on t.id = c.tenancy_id join public.units u on u.id = t.unit_id where u.property_id = any($1)),
@@ -48,7 +50,7 @@ begin
   -- Testers wait a moment, so nobody can save something in the middle.
   set local lock_timeout = '10s';
   perform private.one_line();
-  lock table public.properties, public.units, public.photos, public.property_locations, public.tenancies, public.move_outs, public.payments, public.contracts,
+  lock table public.properties, public.units, public.photos, public.property_locations, public.tenancies, public.move_outs, public.stay_answers, public.payments, public.contracts,
     public.signatures, public.costs, public.viewings, public.applications, public.invites, private.account_places in access exclusive mode;
 
   -- A home with tenants cannot be deleted in the app, so the first sample home always shows who the owner is.
@@ -84,8 +86,12 @@ begin
   end if;
   execute look into before using kept, leaving;
 
+  -- The day of the demo, also after someone tried a later one. Real days stay real days.
+  update private.settings set app_day = '2026-12-29' where app_day is not null;
+
   ---------------------------------------------------------------- take the old sample data away
   -- The app may never delete these, so the rule is off only inside this command.
+  alter table public.stay_answers disable trigger never_delete;
   alter table public.move_outs disable trigger never_delete;
   alter table public.signatures disable trigger never_delete;
   alter table public.contracts disable trigger never_delete;
@@ -95,6 +101,7 @@ begin
   delete from public.signatures where contract_id in (select c.id from public.contracts c join public.tenancies t on t.id = c.tenancy_id join public.units u on u.id = t.unit_id where u.property_id = any(homes));
   delete from public.contracts where tenancy_id in (select t.id from public.tenancies t join public.units u on u.id = t.unit_id where u.property_id = any(homes));
   delete from public.payments where tenancy_id in (select t.id from public.tenancies t join public.units u on u.id = t.unit_id where u.property_id = any(homes));
+  delete from public.stay_answers where tenancy_id in (select t.id from public.tenancies t join public.units u on u.id = t.unit_id where u.property_id = any(homes));
   delete from public.move_outs where tenancy_id in (select t.id from public.tenancies t join public.units u on u.id = t.unit_id where u.property_id = any(homes));
   delete from public.tenancies where unit_id in (select id from public.units where property_id = any(homes));
   delete from public.costs where property_id = any(homes);
@@ -105,6 +112,7 @@ begin
   delete from auth.users where id = any(leaving);
   delete from private.account_places made where property_id = any(homes) and not exists (select from auth.users a where a.id = made.account_id);
 
+  alter table public.stay_answers enable trigger never_delete;
   alter table public.move_outs enable trigger never_delete;
   alter table public.signatures enable trigger never_delete;
   alter table public.contracts enable trigger never_delete;
@@ -212,7 +220,7 @@ begin
       jsonb_build_array('Kodi hulipwa mapema, kwa miezi ' || t.months_per_payment || ' kila mara.', 'Rent is paid in advance, ' || t.months_per_payment || ' months each time.'),
       jsonb_build_array('Muda uliolipiwa unalindwa. Mwenye nyumba hawezi kumtoa mpangaji kabla muda huo haujaisha.', 'Paid time is protected. The owner cannot make the tenant leave before it ends.'),
       jsonb_build_array('Mpangaji anaweza kuondoka mapema. Kodi iliyolipwa hairudishwi.', 'The tenant can leave early. Paid rent is not refunded.'),
-      jsonb_build_array('Muda uliolipiwa ukiisha bila malipo mapya, kodi inahesabiwa kuwa imechelewa kuanzia siku ya kwanza.', 'When the paid time ends without a new payment, rent is late from the first day.'),
+      jsonb_build_array('Muda uliolipiwa ukiisha, mpangaji ana siku 3 za kulipa. Kuanzia siku ya nne kodi inahesabiwa kuwa imechelewa, na siku za kuchelewa zinahesabiwa kuanzia siku ya kwanza.', 'When the paid time ends, the tenant has 3 days to pay. From the fourth day the rent is late, and the days late are counted from the first day.'),
       jsonb_build_array('Kodi ikichelewa, mwenye nyumba hawezi kumtaka mpangaji aondoke bila kumpa notisi ya maandishi ya siku 30.', 'If rent is late, the owner cannot ask the tenant to leave without 30 days'' written notice.'),
       jsonb_build_array('Mwenye nyumba hawezi kumfungia mpangaji nje wala kuondoa vitu vyake.', 'The owner cannot lock the tenant out or remove their things.'),
       jsonb_build_array('Mkataba ukiisha na mpangaji akiendelea kuishi hapo, masharti haya yanaendelea.', 'If the contract ends and the tenant still lives there, these rules continue.'),
@@ -265,4 +273,5 @@ select 'Done. The sample data is back.' as result,
   (select count(*) from public.viewings v join public.units u on u.id = v.unit_id where u.property_id::text not like 'a0000000-0000-4000-8000-%') as visits_asked_on_other_homes,
   (select count(*) from public.applications a join public.units u on u.id = a.unit_id where u.property_id::text not like 'a0000000-0000-4000-8000-%') as applications_on_other_homes,
   (select count(*) from public.tenancies t join public.units u on u.id = t.unit_id where t.moved_out_on is null and u.property_id::text not like 'a0000000-0000-4000-8000-%') as tenants_on_other_homes,
-  (select count(*) from public.contracts c join public.tenancies t on t.id = c.tenancy_id join public.units u on u.id = t.unit_id where u.property_id::text not like 'a0000000-0000-4000-8000-%') as contracts_on_other_homes;
+  (select count(*) from public.contracts c join public.tenancies t on t.id = c.tenancy_id join public.units u on u.id = t.unit_id where u.property_id::text not like 'a0000000-0000-4000-8000-%') as contracts_on_other_homes,
+  (select app_day from private.settings) as day_of_the_app;

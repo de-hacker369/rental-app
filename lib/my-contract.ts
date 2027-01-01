@@ -29,7 +29,7 @@ export async function getMySigning(tenancy: TenancyView, applications: MyApplica
   const contract = contracts.find(({ newest }) => newest) ?? null;
   const older = contracts.filter(({ newest }) => !newest);
   return {
-    state: tenancy.signedOn ? "signed" : tenancy.start < today() ? "late" : contract ? "sign" : tenancy.version > 1 ? "changing" : "waits",
+    state: tenancy.signedOn ? "signed" : tenancy.start < await today() ? "late" : contract ? "sign" : tenancy.version > 1 ? "changing" : "waits",
     contract,
     older,
     ...compare(contract, older[0], applications),

@@ -57,15 +57,25 @@ export function owedAgain({ start, rent, monthsPerPayment }: Terms, paid: number
   return { owed, from: next!.dueOn };
 }
 
-/** December 2026. October to December 2026. */
-export function owedMonths({ start, rent }: Terms, paid: number, owed: number) {
-  const { covers } = coverage({ start, rent }, paid, owed);
-  if (!covers) return "";
-  const { from, to } = covers;
+export function owedMonths(terms: Terms, paid: number, owed: number) {
+  const { covers } = coverage(terms, paid, owed);
+  return covers ? monthsWords(covers) : "";
+}
+
+/** December 2026. October to December 2026. Whole dates when the rent months do not start on the 1st. */
+export function monthsWords({ from, to }: { from: string; to: string }) {
   if (!from.endsWith("-01") || !addDays(to, 1).endsWith("-01")) return `${fullDate(from)} to ${fullDate(to)}`;
   const last = `${monthName(to)} ${to.slice(0, 4)}`;
   if (from.slice(0, 7) === to.slice(0, 7)) return last;
   return `${monthName(from)}${from.slice(0, 4) === to.slice(0, 4) ? "" : ` ${from.slice(0, 4)}`} to ${last}`;
+}
+
+/** February, March and April. With more than 3 months: December 2026 to May 2027. */
+export function monthNames(span: { from: string; to: string }) {
+  const names: string[] = [];
+  for (let month = span.from; month <= span.to && names.length < 4; month = addDays(`${month.slice(0, 8)}01`, 32).slice(0, 8) + "01") names.push(monthName(month));
+  if (!span.from.endsWith("-01") || !addDays(span.to, 1).endsWith("-01") || names.length > 3) return monthsWords(span);
+  return names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }
 
 /** Only a part of the newest payment period came in: how much, of how much, and for which days. */
@@ -77,13 +87,14 @@ export function partPaid(terms: Terms, { owed, partPaid, paid }: Pick<RentDetail
 }
 
 /** What the database answers when someone else was faster, or the page was old. */
-const lost = ["out-already", "out-waiting", "out-gone", "undo-late", "undo-taken", "undo-has home", "undo-gone", "still-early", "still-gone"] as const;
+const lost = ["out-already", "out-waiting", "out-gone", "out-staying", "undo-late", "undo-taken", "undo-has home", "undo-gone", "still-early", "still-gone"] as const;
 type Lost = (typeof lost)[number];
 export const isLostOut = (value: unknown): value is Lost => lost.includes(value as Lost);
 export function lostOutWords(what: Lost, name: string, room: string): string {
   const words: Record<Lost, string> = {
     "out-already": `Not saved. "Moved out" was already marked, maybe on another phone. This is what is saved.`,
     "out-waiting": `Not saved. ${name} just sent a payment. Answer it first.`,
+    "out-staying": `Not saved. ${name} just chose to stay.`,
     "out-gone": "Not saved. This contract was already closed.",
     "undo-late": "Not undone. The 7 days are over.",
     "undo-taken": `Not undone. ${room} just went to someone else.`,
@@ -94,6 +105,9 @@ export function lostOutWords(what: Lost, name: string, room: string): string {
   };
   return words[what];
 }
+
+/** The number of the newest "Moved out", also one that was undone. An answer about staying from before it does not count any more. */
+export const newestNumber = (rows: { number: number }[]) => (rows.length ? Math.max(...rows.map(({ number }) => number)) : null);
 
 /** One "Moved out", as the database keeps it. */
 export type MoveOutRow = { number: number; marked_at: string; undone_at: string | null };

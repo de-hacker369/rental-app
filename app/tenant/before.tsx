@@ -41,7 +41,7 @@ export function Before({ name, tenancy, home, signing, now, not, children }: Bef
   const owner = home?.owner ? firstName(home.owner.name) : "The owner";
   const { start, rent, monthsPerPayment: months } = tenancy;
   const first = onePayment({ rent, monthsPerPayment: months });
-  const paidTo = coverage({ start, rent }, 0, first).paidUntil;
+  const paidTo = coverage({ start, rent, monthsPerPayment: months }, 0, first).paidUntil;
   const place = homePlace(tenancy);
   const pay = `Pay TZS ${money(first)}`;
   const move: Step = { look: "next", title: `Move in on ${fullDate(start)}`, words: place };

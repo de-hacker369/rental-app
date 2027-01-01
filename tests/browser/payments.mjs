@@ -243,7 +243,7 @@ async function story(browser) {
   ok("correction: refused without a new amount and a reason", payments().every(({ corrects }) => !corrects));
   await right.fill("300000");
   await owner.getByLabel("What was wrong?").fill("Only 300,000 came");
-  has("correction: says what it means", await text(owner), ["Rehema will be paid until 28 February 2027"]);
+  has("correction: says what it means", await text(owner), ["Rehema will be paid until 31 December 2026"]);
   await picture(owner, "correct");
   // The same page on a second phone.
   const phone = await open(browser, "owner");
@@ -262,11 +262,11 @@ async function story(browser) {
   await phone.context.close();
   has("correction: the owner sees both", await text(owner), ["TZS 300,000", "450,000", "Replaced", "Counts now", "Only 300,000 came"]);
   await picture(owner, "corrected");
-  has("correction: the tenant sees both", await go(tenant, `/tenant/payments/${second}`), ["Payment corrected", "TZS 300,000", "450,000", 'Owner: "Only 300,000 came"', "Paid until 28 February 2027"]);
+  has("correction: the tenant sees both", await go(tenant, `/tenant/payments/${second}`), ["Payment corrected", "TZS 300,000", "450,000", 'Owner: "Only 300,000 came"', "January to February"]);
   await picture(tenant, "receipt-corrected");
-  has("correction: tenant's rent", await go(tenant, "/tenant"), ["28 February 2027"]);
+  has("correction: tenant's rent", await go(tenant, "/tenant"), ["31 December 2026"]);
   has("correction: dashboard", await go(owner, "/owner"), ["TZS 3,900,000"]);
-  has("correction: Rent list", await go(owner, "/owner/rent"), ["Paid until 28 February 2027"]);
+  has("correction: Rent list", await go(owner, "/owner/rent"), ["Paid until 31 December 2026"]);
 
   // Again, down to 0.
   await owner.goto(`${U}/owner/payments/${second}/correct`, { waitUntil: "networkidle" });
@@ -430,7 +430,7 @@ async function lostAnswers(browser) {
   await picture(page, "correct-empty");
   await amount.fill("600000");
   await reason.fill("I received 600,000, not 450,000");
-  has("correction, higher: how much extra", await text(page), ["Rehema will have TZS 150,000 extra. It counts towards the next rent.", "Rehema will be paid until 30 April 2027"]);
+  has("correction, higher: how much extra", await text(page), ["Rehema will have TZS 150,000 extra. It counts towards the next rent.", "Rehema will be paid until 31 March 2027"]);
   ok("correction, higher: nothing saved yet", payments().every(({ corrects }) => !corrects));
   await picture(page, "correct-higher");
   await context.close();
@@ -495,7 +495,7 @@ async function others(browser) {
     sql(`${clear}; update units set on_public_list = true where id = 'b0000000-0000-4000-8000-000000000050'`);
   }
   const baraka = await open(browser, "baraka");
-  has("late", await go(baraka.page, "/tenant"), ["28 days late", "30 November 2026", "You owe", "TZS 450,000", "1 December 2026"]);
+  has("late", await go(baraka.page, "/tenant"), ["28 days late", "30 November 2026", "You owe TZS 450,000", "Please talk to Amina"]);
   await picture(baraka.page, "late");
   await baraka.context.close();
 }

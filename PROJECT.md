@@ -90,6 +90,9 @@ Paid plans (decided by Belmont on 1 January 2027, not built now):
 - During the beta the words are: "Free while we test. Paid plans come later."
 
 Electronic doors must never lock a tenant out automatically over late rent. Sources read during planning say the Land Act needs a written notice of at least 30 days, and that a landlord who locks a tenant out himself can be sued or prosecuted. https://fbattorneys.co.tz/?p=12320 and https://globallawexperts.com/news/what-are-the-rights-of-tenants-in-tanzania
+- A payment plan with dates that both sides agree on, when rent is late (added 1 January 2027).
+- A written notice of 30 days that the owner can print (added 1 January 2027).
+- A full audit log (added 1 January 2027): who accessed what, from where and when. It cannot be changed, can be searched, and is kept apart from the app's data.
 - A rent record that a tenant can share, showing rent paid on time and confirmed by the owner.
 - A one-page year report for each home.
 - A map of areas for visitors.
@@ -186,13 +189,13 @@ Moved out:
 - When a contract's end date has passed, the dashboard asks "Has [name] moved out?" with "Moved out" and "Still living here". Nothing closes by itself. Rent keeps counting after the end date until the owner marks "Moved out".
 - "Still living here" means rent continues on the same terms. The app asks again after 30 days.
 
-The rent rules (final, decided by Belmont on 30 December 2026; rules 2 to 4 are built in step 9):
+The rent rules (decided by Belmont on 30 December 2026; rules 2 to 4 are built in step 9). Belmont's rules of 1 January 2027, below under "Part 4", change rules 3 and 5. They are built on the branch of part 4. Until part 4 is on main, the app online still counts late from day 1.
 
 1. Rent is paid for 3, 6 or 12 months.
 2. Paid time is protected. The owner cannot mark "Moved out" before the paid time ends, unless the tenant chose to leave. The database refuses it too.
-3. The tenant can leave early. She taps "I want to leave", chooses the date, sees which paid months are not refundable, and confirms. The owner sees it at once, and the home can be listed from that date.
+3. The tenant can leave early. They tap "I want to leave", choose a date within the limits of part 4, see which paid months are not refundable, and confirm. The owner sees it at once, and the home can be listed from that date.
 4. One month before the paid time ends, the app asks the tenant once: "Are you staying or leaving?" The owner sees the answer, or "No answer yet". The app does not ask a tenant who already sent or paid the next rent.
-5. After the paid time ends, a tenant who is still there and has not paid is late from day 1.
+5. After the paid time ends there are 3 days to pay. From day 4 a tenant who is still there and has not paid is late, and the days count from the first day.
 
 The contract says the same rules in simple Swahili. The lawyer checks the words before real users, also for a home that cannot be lived in.
 
@@ -253,14 +256,14 @@ The contract:
 | 1 | Kodi hulipwa mapema, kwa miezi 3 kila mara. | Rent is paid in advance, 3 months each time. |
 | 2 | Muda uliolipiwa unalindwa. Mwenye nyumba hawezi kumtoa mpangaji kabla muda huo haujaisha. | Paid time is protected. The owner cannot make the tenant leave before it ends. |
 | 3 | Mpangaji anaweza kuondoka mapema. Kodi iliyolipwa hairudishwi. | The tenant can leave early. Paid rent is not refunded. |
-| 4 | Muda uliolipiwa ukiisha bila malipo mapya, kodi inahesabiwa kuwa imechelewa kuanzia siku ya kwanza. | When the paid time ends without a new payment, rent is late from the first day. |
+| 4 | Muda uliolipiwa ukiisha, mpangaji ana siku 3 za kulipa. Kuanzia siku ya nne kodi inahesabiwa kuwa imechelewa, na siku za kuchelewa zinahesabiwa kuanzia siku ya kwanza. | When the paid time ends, the tenant has 3 days to pay. From the fourth day the rent is late, and the days late are counted from the first day. |
 | 5 | Kodi ikichelewa, mwenye nyumba hawezi kumtaka mpangaji aondoke bila kumpa notisi ya maandishi ya siku 30. | If rent is late, the owner cannot ask the tenant to leave without 30 days' written notice. |
 | 6 | Mwenye nyumba hawezi kumfungia mpangaji nje wala kuondoa vitu vyake. | The owner cannot lock the tenant out or remove their things. |
 | 7 | Mkataba ukiisha na mpangaji akiendelea kuishi hapo, masharti haya yanaendelea. | If the contract ends and the tenant still lives there, these rules continue. |
 | 8 | Mabadiliko yoyote yanahitaji mkataba mpya uliosainiwa na pande zote mbili. | Any change needs a new contract, signed by both. |
 | 9 | Hadi siku ya kuanza, kama hakuna kodi iliyolipwa, kila upande unaweza kufuta mkataba huu kwa kutoa sababu. | Until the start day, if no rent was paid, each side can cancel this contract by giving a reason. |
 
-In rule 1 the number is the months per payment of that contract.
+In rule 1 the number is the months per payment of that contract. Rule 4 has these words in contracts made from part 4 on. Contracts from before keep their own text.
 
 Part 1, read contracts:
 
@@ -289,7 +292,7 @@ Part 3, moved out (approved by Belmont on 31 December 2026, with the 8 pictures 
 - The day of "Moved out" is empty at first. The owner chooses it, from the end of the paid time (or the start day, when nothing was paid) until today.
 - Undo works for 7 days, counted from the day it was marked, on the day of the app. The last day is day 7. It is refused when the home has a new tenant, or when the person already has another home.
 - After an undo the home leaves the public list. Everyone who asked to visit or applied, and whose visit was accepted for a later day, reads "The tenant is staying", when no other room in that building is left for them.
-- After an undo the rent counts for whole payment periods again. When a part of a period is paid, both sides see until when it is paid and how much of that period is still owed. For Baraka: paid until 31 December 2026, and 300,000 of the 3 months still owed.
+- After an undo the rent counts for whole payment periods again. When a part of a period is paid, both sides see until when it is paid and how much of that period is still owed. "Paid until" moves only when the whole period is paid (decided by Belmont on 1 January 2027, for part 4). For Baraka: paid until 30 November 2026, 28 days late, and 150,000 of the 450,000 is paid.
 - "Amina undid it" stays on My rent for 30 days, and always on the contract page. The owner reads the same news.
 - A tenant who left still sees the owner's phone number while undo is possible, and as long as rent is owed. Never the map.
 - A tenant who left sees My rent with a plain dark header, without the house photo. Belmont saw it and wants to keep it (1 January 2027).
@@ -300,7 +303,7 @@ Part 3, moved out (approved by Belmont on 31 December 2026, with the 8 pictures 
 
 Parts 3 and 4, moved out, and staying or leaving:
 
-- A tenant chooses any last day from today, and can change it until the owner marks "Moved out".
+- A tenant chooses a last day within the limits of Belmont's rent rules (see "Part 4, staying or leaving" below), and can change it within those limits until the owner marks "Moved out".
 - After "I want to leave", the owner can mark "Moved out" only from the tenant's chosen last day. If the tenant leaves sooner, the tenant changes the day.
 - The move-out day is never before the end of the paid time, or, when the tenant chose to leave, never before the chosen last day. The database checks this too.
 - A waiting payment must be answered before "Moved out".
@@ -308,7 +311,44 @@ Parts 3 and 4, moved out, and staying or leaving:
 - While someone still lives there, the home can be on the public list and guests can visit and apply, but the owner can accept someone only after "Moved out".
 - From part 4 on (moved there by Belmont), the app reads its day only from the database, so Belmont can try a later day with one command. "Put sample data back" also puts the day back to 29 December 2026.
 - On 1 February 2027, lib/rent.ts gives 4 tenants who owe 2,400,000 together, because Rehema's payment is not confirmed. Picture 26 said 3 tenants and 1,950,000. The page and the picture must agree with lib/rent.ts.
-- Before building part 4, show Belmont: "Are you sure?" for leaving, and pictures 30 and 31 again.
+- Before building part 4, show Belmont: "Are you sure?" for leaving, and pictures 30 and 31 again. Done on 1 January 2027.
+
+Part 4, staying or leaving (approved by Belmont on 1 January 2027, with the 16 pictures 43 to 58 in docs/step-9). Belmont's own rent rules:
+
+1. A tenant chooses a last day only from today until the end of the paid time. To stay longer, the tenant first pays the next full period (3 months or more, as in the contract). Paying month by month is never allowed.
+2. 3 days to pay. On the first 3 days after the paid time the rent is due, but not late: "Pay by 3 April", in a calm colour. From day 4 it is late, and the days count from the due day, as now: on 4 April the rent is 3 days late. The amount owed does not change. Rule 4 of the contract changes for new contracts, in Swahili and English. Contracts that exist keep their own text, except that the sample contracts get the new one with "Put sample data back".
+3. When the rent is late, a tenant who wants to leave chooses a last day only until the end of the rent month they are in now, and pays for every month that they started after the paid time. Paid until 31 January and 20 days late: 28 February at the latest, and one month of rent.
+4. That day can move earlier, never later. If the tenant changes to staying, or still lives there after that day, the full period is owed again, less what was paid.
+5. Paying a part is allowed, but the full period stays owed, and the tenant stays late until all of it is paid. Paying one month never stops the days late.
+6. From 20 days late the owner sees "Time to meet Juma" on the first page and on the tenant's page, with a ready and polite WhatsApp message: leave by the end of this rent month, or stay and agree on dates to pay. The tenant sees a kind message too.
+7. Someone who tries a later day reads: "Rent is paid 3 months each time. To stay longer, pay the next 3 months first." The number comes from that contract.
+8. The app never makes anyone leave. The 30 days' written notice stays as it is in the contract.
+
+Also decided for part 4:
+
+- The first page asks "Has Asha moved out?" when the chosen last day has passed.
+- Changing from leaving to staying asks "Are you sure?". A first "I am staying" does not.
+- When the last day moves, applications stay open, and the owner gets a ready message.
+- A separate short query "Change the day" sets the day of the app, so Belmont can try a later day.
+- The owner gets no exception to "never before the chosen last day": rule 3 keeps that day close.
+
+Belmont's answers to the questions about these rules (1 January 2027):
+
+- The smaller amount works only once for each unpaid period. Someone who chose a last day, stayed, and says "I want to leave" again before paying that period can still choose a day, but the whole period stays owed while they live there. "Are you sure?" says it. After "Moved out" only the months that they started count.
+- On the 3 days to pay, the same rule counts for leaving as when the rent is late.
+- Paid time is protected, as rule 2 of the contract says. A tenant who paid a part chooses a last day until the end of this rent month, or until the end of the last full month that is really paid, whichever is later. Paid February and March of the 3 months: 31 March at the latest. That day moves only earlier, and a new part does not move it. A part never stops the days late. Before sending a part, the form says what is still owed.
+- While a payment for the whole amount waits for an answer, the app says "To confirm", not late, and "Time to meet" goes away. After "Not received" the days count from the due day again.
+- "Paid until" moves only when the whole period is paid. The owner still cannot mark "Moved out" inside a month that is really paid, unless the tenant chose to leave.
+- "Time to meet" near the end of a rent month: with less than 7 days until the last day that the tenant can choose, the message only asks for a meeting and names no day to leave.
+- The 10 pictures of these pages are approved (59 to 68 in docs/step-9).
+
+Paying after "I am leaving" (decided by Belmont on 1 January 2027):
+
+- A payment that is sent after the answer "I am leaving", and pays a full period past the chosen last day, means "I am staying". The order in which things were saved counts, never the "date paid", because the tenant types that date.
+- Before such a payment is sent, the form asks: "You told Amina that you leave on 31 May 2027. This pays for the time after that day. Are you staying?" with "Yes, I am staying" and "Cancel". Cancel sends nothing. The server asks the same when the page is old.
+- It counts as staying when the owner confirms it. While it waits, the owner cannot mark "Moved out". After "Not received" the old last day still counts.
+- A tenant who is late and pays only what is owed until the last day is still leaving.
+- A payment that was already waiting when they chose to leave does not stop the leaving. The page and "Are you sure?" say how much is not refunded if the owner confirms it.
 
 The Money page has one bar of profit for each month, on the phone and the computer, amber below zero. Tapping a month shows each home. The page of one home has its own bars. Numbers do not count up, and there is no animation package.
 
@@ -364,6 +404,7 @@ Edit property (after step 10, screens approved by Belmont on 30 December 2026):
 | invites | unit, token hash, expiry, used at, stopped at (a newer link replaced it) |
 | viewings | unit, visitor's name and phone, day, time, status, answered at, why it closed, private link hash |
 | applications | unit, applicant, viewing or invite, move-in date, people, the rent and months the person saw, status, answered at, why it closed (the home was taken, or the person got another home) |
+| stay_answers | tenancy, the last day that the tenant chose (empty means staying), until when the rent was paid at that moment, whether the whole period stays owed, the newest "Moved out" at that moment, the payments that were already sent at that moment, when. Never changed or deleted. Only stay_or_leave writes it |
 | tenancies | unit, tenant, home and room name (copied, for old receipts), start, end, rent, months per payment, moved out on, move-out reason, date the owner last said "Still living here", the application it came from, cancelled at |
 | payments | tenancy, amount, method, reference, date paid, receipt photo (optional), status (waiting, confirmed, not received), reason, corrects, who recorded it (the tenant, or the owner after move-out) |
 | contracts | tenancy, the terms as agreed, status |
@@ -376,9 +417,10 @@ Email and password belong to Supabase's own login system, not to these tables. T
 
 Rent is copied into the tenancy so that changing a unit's rent does not change old records.
 
-Paid until = tenancy start plus the number of full months covered by confirmed payments, minus one day.
-Days late = the demo date minus the first unpaid day. The first unpaid day is the day after "paid until", so Baraka's is 1 December and the rent is 28 days late.
+Paid until = tenancy start plus the number of whole payment periods covered by confirmed payments, minus one day.
+Days late = the day of the app minus the first unpaid day, and 0 on the first 3 days. The first unpaid day is the day after "paid until", so Baraka's is 1 December and the rent is 28 days late. It is also 0 while a payment for all that is owed waits.
 Owed = rent for every payment period that has already started, minus confirmed payments. It is never below 0. A corrected payment counts with its newest amount only.
+If the tenant chose a last day after the paid time: owed = rent for the months started until now, minus confirmed payments, but the whole period the second time in the same unpaid period, and again after that day.
 If the tenant has moved out: owed = rent for the months started on or before the move-out date, minus confirmed payments, and days late is 0.
 The contract's end date does not stop the count. Only "Moved out" does.
 Dates are plain calendar dates (2026-12-29) with no clock time, so a time zone cannot move them.
@@ -387,7 +429,7 @@ Dark theme, dashboard and form rules are in CLAUDE.md.
 
 ## Fake data
 
-The demo date is fixed at 29 December 2026 so the app matches the design.
+The demo date is fixed at 29 December 2026 so the app matches the design. It stands in private.settings in the database, and the app reads it there. "Change the day" (supabase/change-the-day.sql) sets a later one.
 
 | Tenant | Unit | Rent a month | Pays every | Tenancy | Confirmed payments | Expected result |
 |---|---|---|---|---|---|---|
@@ -497,13 +539,14 @@ The free Supabase plan pauses a project after a week without use and has no auto
   - A tenant must have moved out. A landlord cannot have tenants living in the homes.
   - Payments, contracts, receipts and the name on the contract stay. The password and the settings are removed. The email and phone number are removed after the 30 days, or, if rent is still owed, when it is settled.
   - The privacy notice says this in simple Swahili and English. A lawyer decides how many years the records stay.
+- A small history of important changes: the rent price, the home details and the phone number (added 1 January 2027).
 - A nightly backup, two browser protections (Content-Security-Policy and Permissions-Policy), the old password or an email code before a password change, a yes from both the old and the new email address, a warning email when a password or email changes, and a second code at log in for owners. Belmont decided on 31 December 2026 to build these later. HANDOFF.md has the plan for each.
 - Take the lock off the testers' log ins, and remove the sample people.
-- Turn off the demo day in both places: DEMO_TODAY in Vercel's settings and app_day in private.settings. The app also needs one small change first, see HANDOFF.md: an empty DEMO_TODAY still means 29 December 2026.
+- Turn off the demo day in one place: app_day in private.settings. Empty means the real day in Dar es Salaam, for the app and the database.
 - Choose an email service for password emails, add an "are you human" check, and send each visitor's real connection address to Supabase. HANDOFF.md has the details and costs.
 - Register with the Personal Data Protection Commission. A 2024 guide lists TZS 100,000 for small organisations.
 - Check the rules on storing tenants' data outside Tanzania.
-- Have a Tanzanian lawyer check the contract text and signing inside the app, and that the contract matches the rent rules (paid time is protected, paid rent is not refundable, late from day 1), also for a home that cannot be lived in.
+- Have a Tanzanian lawyer check the contract text and signing inside the app, and that the contract matches the rent rules (paid time is protected, paid rent is not refundable, 3 days to pay and then late, and what someone pays who leaves while the rent is late), also for a home that cannot be lived in.
 - Compare our contract with the form in Government Notice 427 of 2024. https://media.tanzlii.org/media/legislation/320015/source_file/fcc8fd49f31c73d0/tz-act-gn-2024-427-publication-document.pdf
 - Ask TRA who sends the 10% rent tax for homes. The sources conflict.
 - Replace the AI-made house photos with the owners' own photos.

@@ -43,7 +43,7 @@ const tenants: Case[] = [
 
 describe("the tenants in PROJECT.md", () => {
   test.each(tenants)("%s", (_name, tenancy, payments, paidUntil, daysLate, owed) => {
-    expect(rentStatus(tenancy, payments, today)).toEqual({ paidUntil, daysLate, owed });
+    expect(rentStatus(tenancy, payments, today)).toMatchObject({ paidUntil, daysLate, owed, payBy: null });
   });
 
   test("still owed on the dashboard is 450,000", () => {
@@ -62,23 +62,21 @@ describe("payments", () => {
     expect(rentStatus(midMonth, payments, today)).toEqual(rentStatus(midMonth, midMonthPaid, today));
   });
 
-  test("a part payment lowers what is owed, and only full months move paid until", () => {
-    expect(rentStatus(midMonth, [...midMonthPaid, ...confirmed(100_000)], today)).toEqual({
-      paidUntil: "2026-12-18", daysLate: 10, owed: 950_000,
-    });
-    expect(rentStatus(midMonth, [...midMonthPaid, ...confirmed(400_000)], today)).toEqual({
-      paidUntil: "2027-01-18", daysLate: 0, owed: 650_000,
-    });
+  test("a part payment lowers what is owed, but it never moves paid until or stops the days late", () => {
+    expect(rentStatus(midMonth, [...midMonthPaid, ...confirmed(100_000)], today)).toMatchObject({ paidUntil: "2026-12-18", realUntil: "2026-12-18", daysLate: 10, owed: 950_000 });
+    expect(rentStatus(midMonth, [...midMonthPaid, ...confirmed(350_000)], today)).toMatchObject({ paidUntil: "2026-12-18", realUntil: "2027-01-18", daysLate: 10, owed: 700_000 });
+    expect(rentStatus(midMonth, [...midMonthPaid, ...confirmed(700_000)], today)).toMatchObject({ paidUntil: "2026-12-18", realUntil: "2027-02-18", daysLate: 10, owed: 350_000 });
+    expect(rentStatus(midMonth, [...midMonthPaid, ...confirmed(700_000, 350_000)], today)).toMatchObject({ paidUntil: "2027-03-18", realUntil: "2027-03-18", daysLate: 0, owed: 0 });
   });
 
   test("paying ahead owes 0, never a minus number", () => {
-    expect(rentStatus(neema, confirmed(450_000, 1_800_000), today)).toEqual({
+    expect(rentStatus(neema, confirmed(450_000, 1_800_000), today)).toMatchObject({
       paidUntil: "2028-01-31", daysLate: 0, owed: 0,
     });
   });
 
   test("a tenant who has paid nothing", () => {
-    expect(rentStatus(neema, [], today)).toEqual({ paidUntil: null, daysLate: 58, owed: 450_000 });
+    expect(rentStatus(neema, [], today)).toMatchObject({ paidUntil: null, daysLate: 58, owed: 450_000 });
   });
 });
 
@@ -88,8 +86,8 @@ describe("corrections", () => {
   const corrected = payment(400_000, "confirmed", wrong);
 
   test("a correction replaces the payment, it does not add to it", () => {
-    expect(rentStatus(neema, [wrong], today)).toEqual({ paidUntil: "2027-01-31", daysLate: 0, owed: 0 });
-    expect(rentStatus(neema, [wrong, corrected], today)).toEqual({ paidUntil: "2026-12-31", daysLate: 0, owed: 50_000 });
+    expect(rentStatus(neema, [wrong], today)).toMatchObject({ paidUntil: "2027-01-31", daysLate: 0, owed: 0 });
+    expect(rentStatus(neema, [wrong, corrected], today)).toMatchObject({ paidUntil: null, realUntil: "2026-12-31", daysLate: 58, owed: 50_000 });
   });
 
   test("a payment can be corrected again, and only the newest amount counts", () => {
@@ -104,7 +102,7 @@ describe("corrections", () => {
   });
 
   test("a correction can raise the amount", () => {
-    expect(rentStatus(neema, [wrong, payment(600_000, "confirmed", wrong)], today).paidUntil).toBe("2027-02-28");
+    expect(rentStatus(neema, [wrong, payment(600_000, "confirmed", wrong)], today).realUntil).toBe("2027-02-28");
   });
 
   test("other payments still count", () => {
@@ -126,13 +124,31 @@ describe("corrections", () => {
 
 describe("when rent becomes due", () => {
   test("nothing is owed before the tenancy starts", () => {
-    expect(rentStatus(neema, [], "2026-10-31")).toEqual({ paidUntil: null, daysLate: 0, owed: 0 });
+    expect(rentStatus(neema, [], "2026-10-31")).toMatchObject({ paidUntil: null, daysLate: 0, owed: 0, payBy: null });
   });
 
-  test("the whole payment period is owed from its first day, and is late the day after", () => {
-    expect(rentStatus(midMonth, midMonthPaid, "2026-12-18")).toMatchObject({ daysLate: 0, owed: 0 });
-    expect(rentStatus(midMonth, midMonthPaid, "2026-12-19")).toMatchObject({ daysLate: 0, owed: 1_050_000 });
-    expect(rentStatus(midMonth, midMonthPaid, "2026-12-20")).toMatchObject({ daysLate: 1, owed: 1_050_000 });
+  test.each([
+    ["the last paid day", "2026-12-18", { daysLate: 0, owed: 0, payBy: null }],
+    ["day 1", "2026-12-19", { daysLate: 0, owed: 1_050_000, payBy: "2026-12-21" }],
+    ["day 2", "2026-12-20", { daysLate: 0, owed: 1_050_000, payBy: "2026-12-21" }],
+    ["day 3", "2026-12-21", { daysLate: 0, owed: 1_050_000, payBy: "2026-12-21" }],
+    ["day 4, counted from the due day", "2026-12-22", { daysLate: 3, owed: 1_050_000, payBy: null }],
+    ["day 20", "2027-01-07", { daysLate: 19, owed: 1_050_000, payBy: null }],
+    ["day 21", "2027-01-08", { daysLate: 20, owed: 1_050_000, payBy: null }],
+  ])("the whole period is owed from its first day, with 3 days to pay: %s", (_, day, wanted) => {
+    expect(rentStatus(midMonth, midMonthPaid, day)).toMatchObject(wanted);
+  });
+
+  test("a payment for the whole amount that waits for the owner is not late, and a smaller one is", () => {
+    const see = (amount: number, status: Payment["status"] = "waiting") => rentStatus(midMonth, [...midMonthPaid, payment(amount, status)], "2026-12-29");
+    expect(see(1_050_000)).toMatchObject({ daysLate: 0, payBy: null, owed: 1_050_000 });
+    expect(see(1_049_999)).toMatchObject({ daysLate: 10 });
+    // "Not received" after day 4: the days count from the due day again.
+    expect(see(1_050_000, "not received")).toMatchObject({ daysLate: 10, owed: 1_050_000 });
+  });
+
+  test("a part, and then a waiting payment for the rest", () => {
+    expect(rentStatus(midMonth, [...midMonthPaid, ...confirmed(350_000), payment(700_000, "waiting")], "2026-12-29")).toMatchObject({ daysLate: 0, owed: 700_000 });
   });
 
   test("rent keeps counting after the contract's end date", () => {
@@ -146,12 +162,16 @@ describe("when rent becomes due", () => {
 describe("moving out", () => {
   test("a tenant who leaves early owes only the months he started", () => {
     const left = { ...midMonth, movedOutOn: "2026-12-29" };
-    expect(rentStatus(left, midMonthPaid, today)).toEqual({ paidUntil: "2026-12-18", daysLate: 0, owed: 350_000 });
+    expect(rentStatus(left, midMonthPaid, today)).toMatchObject({ paidUntil: "2026-12-18", daysLate: 0, owed: 350_000 });
   });
 
   test("a second month counts from the day it starts", () => {
     expect(rentStatus({ ...midMonth, movedOutOn: "2027-01-18" }, midMonthPaid, "2027-02-01").owed).toBe(350_000);
     expect(rentStatus({ ...midMonth, movedOutOn: "2027-01-19" }, midMonthPaid, "2027-02-01").owed).toBe(700_000);
+  });
+
+  test("someone who left sees each full month that was paid, also a part of a period", () => {
+    expect(rentStatus({ ...midMonth, movedOutOn: "2027-01-18" }, [...midMonthPaid, ...confirmed(350_000)], "2027-02-01")).toMatchObject({ paidUntil: "2027-01-18", owed: 0 });
   });
 
   test("a year later, days late is still 0 and the unpaid amount has not changed", () => {
@@ -208,7 +228,7 @@ describe("the calendar", () => {
       process.env.TZ = zone;
       expect(new Date(2026, 11, 29).getTimezoneOffset()).toBe(-60 * hoursAhead); // the zone really changed
       for (const [, tenancy, payments, paidUntil, daysLate, owed] of tenants) {
-        expect(rentStatus(tenancy, payments, today)).toEqual({ paidUntil, daysLate, owed });
+        expect(rentStatus(tenancy, payments, today)).toMatchObject({ paidUntil, daysLate, owed });
       }
     });
   });
@@ -240,9 +260,9 @@ describe("the figures on the owner's screens", () => {
     expect(strip(baraka, barakaPaid, "2027-02-10").slice(0, 4)).toEqual(["2026-12 owed", "2027-01 owed", "2027-02 owed", "2027-03 later"]);
   });
 
-  test("a part payment is still owed, also with 0 days late", () => {
+  test("a part payment is still owed and still late", () => {
     const part = rentDetails(midMonth, [...midMonthPaid, payment(400_000)], today);
-    expect(part).toMatchObject({ owed: 650_000, daysLate: 0, partPaid: true });
+    expect(part).toMatchObject({ owed: 650_000, daysLate: 10, partPaid: true });
     expect(rentGroup(part)).toBe("owes");
     expect(rentDetails(midMonth, midMonthPaid, today).partPaid).toBe(false);
   });

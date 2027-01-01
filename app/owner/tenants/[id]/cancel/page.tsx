@@ -21,7 +21,7 @@ export default async function CancelMoveIn({ params }: { params: Promise<{ id: s
   if (!tenancy) notFound();
   const signed = tenancy.signedOn !== null;
   const back = tenancy.applicationId ? `/owner/requests/applications/${tenancy.applicationId}` : `/owner/tenants/${id}`;
-  const can = canCancel({ signed, start: tenancy.start, statuses: tenancy.payments.map(({ status }) => status) }, today());
+  const can = canCancel({ signed, start: tenancy.start, statuses: tenancy.payments.map(({ status }) => status) }, await today());
   if (tenancy.movedOutOn || can !== "yes") redirect(can === "yes" ? back : `${back}?not=cancel-${can}`);
 
   const name = firstName(tenancy.name);

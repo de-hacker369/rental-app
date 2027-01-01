@@ -13,33 +13,34 @@ import { PaymentToAnswer } from "@/components/payment-answer";
 import { PaymentList } from "@/components/payment-pieces";
 import { SavedNote } from "@/components/saved-note";
 import { UndoneNews } from "@/components/undone-news";
-import { heading } from "@/components/visit-pieces";
-import { lateWords, paidUntilWords } from "@/lib/home-words";
+import { heading, Hint } from "@/components/visit-pieces";
+import { allSent, isLate, lateWords, paidUntilWords } from "@/lib/home-words";
 import { getHomes } from "@/lib/homes";
 import { isLostOut, isNews, lostOutWords, owedAgain, owedMonths, partPaid, undoUntil } from "@/lib/moved-out";
 import { isId } from "@/lib/payment";
-import { homePlace, methodWords, rentPlace, roomWords } from "@/lib/payment-words";
+import { homePlace, methodWords, roomWords } from "@/lib/payment-words";
 import { getPhone, only } from "@/lib/person";
 import { getSentAway } from "@/lib/requests";
 import { canCancel, isEmpty } from "@/lib/signing";
+import { staysAfter, timeToMeet } from "@/lib/staying";
 import { getAfterMovingOut, getTenancy, isCancelled, type TenancyView } from "@/lib/tenancies";
 import { today } from "@/lib/today";
-import { messages } from "@/lib/visits";
 import { firstName, fullDate, money, shortMonth } from "@/lib/words";
-import { CancelBox, Tell } from "../../requests/pieces";
+import { CancelBox } from "../../requests/pieces";
+import { FindNew, Talk, WhenLeft } from "./stay";
 
 export const metadata: Metadata = { title: "Payments" };
 
 const small = "text-pretty text-[15px] leading-5 text-soft";
 
-const Payments = ({ payments }: Pick<TenancyView, "payments">) => (
+const Payments = async ({ payments }: Pick<TenancyView, "payments">) => (
   <Card className="pb-1">
     <h2 className="pb-1 text-[19px] leading-[26px] font-semibold">{payments.length ? "All payments" : "No payments yet"}</h2>
-    <PaymentList entries={payments} href="/owner/payments" today={today()} receipts={false} />
+    <PaymentList entries={payments} href="/owner/payments" today={await today()} receipts={false} />
   </Card>
 );
 
-/** After an undo: people who asked for this home read that the tenant stays. The owner can also send them a message. */
+/** After an undo, or when a tenant who was leaving stays: people who asked for this home read that the tenant stays. The owner can also send them a message. */
 async function SentAway({ homeId, room }: { homeId: string; room: string }) {
   const people = await getSentAway(homeId);
   if (!people.length) return null;
@@ -70,7 +71,7 @@ async function Left({ tenancy, name, room, ownerId }: PageProps & { ownerId: str
   const { id, homeId, unitId, markedOn, details, payments } = tenancy;
   const [after, homes] = await Promise.all([getAfterMovingOut(id), markedOn && homeId ? getHomes(ownerId, homeId) : []]);
   const unit = homes[0]?.units.find((one) => one.id === unitId);
-  const again = owedAgain(tenancy, details.paid, today());
+  const again = owedAgain(tenancy, details.paid, await today());
   const why = { late: "The 7 days to undo this are over.", taken: `${room} went to someone else, so this cannot be undone.`, "has home": `${name} has another home now, so this cannot be undone.` };
   const state = after?.undo;
   return (
@@ -116,27 +117,33 @@ async function Left({ tenancy, name, room, ownerId }: PageProps & { ownerId: str
   );
 }
 
-async function LivesThere({ tenancy, name, room }: PageProps) {
-  const { id, details, payments, undone, homeId } = tenancy;
-  const now = today();
+async function LivesThere({ tenancy, name, room, ownerId }: PageProps & { ownerId: string }) {
+  const { id, details, payments, undone, homeId, unitId, stay } = tenancy;
+  const now = await today();
   const waiting = payments.find(({ status }) => status === "waiting");
-  const phone = details.owed && !waiting ? await getPhone(tenancy.tenantId) : "";
+  const [phone, homes] = await Promise.all([getPhone(tenancy.tenantId), stay.on && homeId ? getHomes(ownerId, homeId) : []]);
+  const unit = homes[0]?.units.find((one) => one.id === unitId);
   const part = partPaid(tenancy, details);
-  const message = details.next && (part ? messages.rentPart : messages.rentDue)(tenancy.name, rentPlace(tenancy), details.next.dueOn, details.owed);
+  const pink = isLate(details);
+  const title = !details.owed ? "Nothing owed" : allSent(details) ? `TZS ${money(details.toConfirm)} to confirm` : details.payBy ? `TZS ${money(details.owed)} is due` : `Owes TZS ${money(details.owed)}`;
+  const state = details.payBy ? `${name} can pay until ${fullDate(details.payBy)}` : details.daysLate > 0 && lateWords(details.daysLate);
   return (
     <>
       <div className="flex flex-col gap-4">
-        {waiting && <PaymentToAnswer id={waiting.id} tenant={tenancy.name} amount={waiting.amount} words={methodWords(waiting)} hasPhoto={waiting.hasPhoto} />}
+        {waiting && <PaymentToAnswer stays={staysAfter(tenancy.stay)} id={waiting.id} tenant={tenancy.name} amount={waiting.amount} words={methodWords(waiting)} hasPhoto={waiting.hasPhoto} />}
         <Card className="flex flex-col gap-3">
           <div>
-            <h2 className={`text-[21px] leading-7 font-semibold ${details.owed ? "text-late" : ""}`}>{details.owed ? `Owes TZS ${money(details.owed)}` : "Nothing owed"}</h2>
-            <p className="text-base leading-[22px] text-soft">{[paidUntilWords(details), details.daysLate > 0 && lateWords(details.daysLate)].filter(Boolean).join(", ")}</p>
+            <h2 className={`text-[21px] leading-7 font-semibold ${pink ? "text-late" : ""}`}>{title}</h2>
+            <p className="text-pretty text-base leading-[22px] text-soft">{[paidUntilWords(details), state].filter(Boolean).join(details.payBy ? ". " : ", ")}</p>
             {part && <p className="pt-1.5 text-pretty text-[17px] leading-[23px]" data-part>{`${name} paid TZS\u00a0${money(part.got)} of the TZS\u00a0${money(part.period)} for ${fullDate(part.from)} to ${fullDate(part.to)}.`}</p>}
           </div>
           <MonthStrip months={details.months.map(({ start, status }) => ({ name: shortMonth(start), status }))} />
-          <MonthLegend />
+          <MonthLegend due={details.months.some(({ status }) => status === "due")} />
         </Card>
-        {phone && message && <Tell name={name} title={`Remind ${name}`} button="Remind on WhatsApp" message={message} phone={phone} />}
+        {unit && <FindNew tenancy={tenancy} unit={unit} room={room} />}
+        {stay.answer === "staying" && <Hint icon="home">{`${name} told you: "I am staying".`}</Hint>}
+        {/* First the answer to the payment. Only "Time to meet" also stays while a part waits. */}
+        {phone && (!waiting || timeToMeet(tenancy.details, tenancy.stay)) && <Talk tenancy={tenancy} phone={phone} today={now} />}
         {tenancy.start >= now && (
           <Card className="pb-5">
             <CancelBox tenancyId={id} name={name} start={tenancy.start} can={canCancel({ signed: true, start: tenancy.start, statuses: payments.map(({ status }) => status) }, now)} />
@@ -144,9 +151,10 @@ async function LivesThere({ tenancy, name, room }: PageProps) {
         )}
       </div>
       <div className="flex flex-col gap-4">
-        {undone && homeId && isNews(undone.undoneOn, now) && <SentAway homeId={homeId} room={room} />}
+        {homeId && ((undone && isNews(undone.undoneOn, now)) || (stay.stays && isNews(stay.stays, now))) && <SentAway homeId={homeId} room={room} />}
         <Payments payments={payments} />
-        {tenancy.start < now && (
+        {stay.on && <WhenLeft tenancy={tenancy} today={now} />}
+        {!stay.on && tenancy.start < now && (
           <Card className="flex flex-col gap-3 pb-5">
             <h2 className={heading}>{`Has ${name} left?`}</h2>
             <p className={`-mt-1 ${small}`}>{`Only tap this after ${name} has really moved out.`}</p>
@@ -167,7 +175,7 @@ export default async function TenantPayments({ params, searchParams }: Props) {
   if (!tenancy) notFound(); // the same answer for a tenant that does not exist and one of another owner
   // Nothing to pay before both have signed.
   if (!tenancy.signedOn && !tenancy.movedOutOn) redirect(tenancy.applicationId ? `/owner/requests/applications/${tenancy.applicationId}` : "/owner/contracts");
-  const { payments, movedOutOn, undone } = tenancy;
+  const { payments, movedOutOn, undone, stay } = tenancy;
   const name = firstName(tenancy.name);
   const room = roomWords(tenancy);
   const place = homePlace(tenancy);
@@ -187,10 +195,10 @@ export default async function TenantPayments({ params, searchParams }: Props) {
   return (
     <>
       <BackLink href={tenancy.homeId ? `/owner/homes/${tenancy.homeId}` : "/owner/rent"} />
-      {left ? <PageTitle title={`${name} has moved out`}>{`${place}, until ${fullDate(movedOutOn)}`}</PageTitle> : <PageTitle title={`${name}'s payments`}>{place}</PageTitle>}
+      {left ? <PageTitle title={`${name} has moved out`}>{`${place}, until ${fullDate(movedOutOn)}`}</PageTitle> : <PageTitle title={cancelled || !stay.on ? `${name}'s payments` : `${name}${stay.over ? "'s last day was" : " leaves on"} ${fullDate(stay.on)}`}>{place}</PageTitle>}
       {saved && <SavedNote>{saved}</SavedNote>}
       {lost && <ErrorMessage>{lost}</ErrorMessage>}
-      {undone && !left && isNews(undone.undoneOn, today()) && <UndoneNews undone={undone} tenant={name} />}
+      {undone && !left && isNews(undone.undoneOn, await today()) && <UndoneNews undone={undone} tenant={name} />}
       <div className="grid items-start gap-4 *:min-w-0 sm:grid-cols-2">
         {cancelled ? (
           <>
@@ -203,7 +211,7 @@ export default async function TenantPayments({ params, searchParams }: Props) {
         ) : left ? (
           <Left tenancy={tenancy} name={name} room={room} ownerId={person.id} />
         ) : (
-          <LivesThere tenancy={tenancy} name={name} room={room} />
+          <LivesThere tenancy={tenancy} name={name} room={room} ownerId={person.id} />
         )}
       </div>
     </>

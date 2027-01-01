@@ -38,13 +38,13 @@ describe("each payment with its corrections", () => {
   test("the newest record counts, and the old ones stay in order", () => {
     const [a, b, n, w] = paymentStories(rehema, list);
     expect(a.covers).toEqual({ from: "2026-10-01", to: "2026-12-31" });
-    expect(b).toMatchObject({ amount: 150_000, paidUntil: "2027-01-31" });
+    expect(b).toMatchObject({ amount: 150_000, covers: { from: "2027-01-01", to: "2027-01-31" }, paidUntil: null });
     expect(b.corrections.map(({ id }) => id)).toEqual(["c", "d"]);
     expect(n.covers?.from).toBe("2027-02-01");
     expect(w.covers).toEqual({ from: "2027-02-01", to: "2027-04-30" });
   });
-  test("the last confirmed one ends where the rent does", () => {
-    const stories = paymentStories(rehema, list).filter(({ first }) => first.status === "confirmed");
+  test("the last one that fills a payment period ends where the rent does", () => {
+    const stories = paymentStories(rehema, list).filter(({ paidUntil }) => paidUntil).filter(({ first }) => first.status === "confirmed");
     expect(stories.at(-1)?.paidUntil).toBe(rentDetails(rehema, list, "2026-12-29").paidUntil);
   });
 });

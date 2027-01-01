@@ -5,12 +5,13 @@ const looks: Record<MonthStatus, { box: string; words: string }> = {
   paid: { box: "bg-paid text-white dark:text-[#08242c]", words: "Paid" },
   owed: { box: "bg-late", words: "Owed" },
   confirm: { box: "border-[1.5px] border-confirm-edge bg-confirm", words: "Waiting for the owner" },
+  due: { box: "border-2 border-accent", words: "Due now" },
   later: { box: "border border-field", words: "Not due yet" },
 };
 
 /** The 12 rent months of the contract year: two lines of 6 on a phone and a small computer screen, else one line. */
 export function YearStrip({ months }: { months: { name: string; status: MonthStatus; now: boolean }[] }) {
-  const used = (["paid", "owed", "confirm", "later"] as const).filter((status) => months.some((month) => month.status === status));
+  const used = (["paid", "owed", "due", "confirm", "later"] as const).filter((status) => months.some((month) => month.status === status));
   return (
     <div className="flex flex-col gap-3">
       <ol aria-label="Rent by month" className="grid grid-cols-6 gap-x-2 gap-y-2.5 sm:grid-cols-12 lg:grid-cols-6 xl:grid-cols-12">

@@ -22,7 +22,7 @@ const problems = {
   form: "Not saved. Look at the amount and the reason, then try again.",
 };
 
-type CorrectFormProps = { newestId: string; name: string; amount: number; words: string; terms: { start: string; rent: number }; paid: number; owed: number; movedOutOn: string | null };
+type CorrectFormProps = { newestId: string; name: string; amount: number; words: string; terms: { start: string; rent: number; monthsPerPayment: number }; paid: number; owed: number; movedOutOn: string | null };
 
 export function CorrectForm({ newestId, name, amount: now, words, terms, paid, owed, movedOutOn }: CorrectFormProps) {
   const [newId] = useState(() => crypto.randomUUID());
@@ -99,7 +99,7 @@ export function CorrectForm({ newestId, name, amount: now, words, terms, paid, o
         {paidUntil !== undefined && (
           <div role="status" className="flex flex-col gap-1.5 text-base leading-[22px]">
             {extra > 0 && <p className="font-medium">{extraWords(name, extra, { owed, movedOutOn })}</p>}
-            <p className="font-semibold text-accent">{paidUntil ? `${name} will be paid until ${fullDate(paidUntil)}` : `${name} will have no full month paid`}</p>
+            <p className="font-semibold text-accent">{paidUntil ? `${name} will be paid until ${fullDate(paidUntil)}` : `${name} will have paid only a part`}</p>
           </div>
         )}
       </Card>

@@ -62,7 +62,7 @@ export default async function Join({ params }: { params: Promise<{ token: string
           <div className="flex flex-col gap-4 max-sm:order-first">
             <Card>
               <h2 className={`pb-1 ${heading}`}>{place}</h2>
-              <Rows rows={[...(size ? [["Size", size] as [string, string]] : []), ...costRows(home, today())]} />
+              <Rows rows={[...(size ? [["Size", size] as [string, string]] : []), ...costRows(home, await today())]} />
               {home.listed && (
                 <Link href={`/homes/${home.homeId}?room=${home.unitId}`} className="press flex min-h-11 w-fit items-center pt-1 text-[17px] font-semibold text-accent">
                   See photos and details

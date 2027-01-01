@@ -38,7 +38,7 @@ export default async function HomeCosts({ params, searchParams }: Props) {
   const data = homes.find(({ id }) => id === homeId);
   if (!data) notFound();
   const period = readPeriod(asked);
-  const { months, homes: figures } = moneyFigures(homes, period, today());
+  const { months, homes: figures } = moneyFigures(homes, period, await today());
   const home = figures.find(({ id }) => id === homeId)!;
   const saved = data.costs.find(({ id }) => id === savedId);
   const oneYear = months[0].slice(0, 4) === months[months.length - 1].slice(0, 4);

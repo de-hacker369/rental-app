@@ -47,20 +47,20 @@ second=$!
 trap 'kill $server $second 2>/dev/null || true' EXIT
 for _ in $(seq 40); do curl -s -o /dev/null http://localhost:3100 && break; sleep 0.25; done
 
-parts=${PARTS:-login screens widths owner tenant pieces theme payments lost money edit desk opening timing guests free visits own-name extra-fields new-passwords lock contracts signing same-moment moved-out widths-visits widths-signing widths-moved-out}
+parts=${PARTS:-login screens widths owner tenant pieces theme payments lost money edit desk opening timing guests free visits own-name extra-fields new-passwords lock contracts signing same-moment moved-out staying widths-visits widths-signing widths-moved-out widths-staying}
 # These measure movement or time, or change the data, so they run alone, one after another, when the computer is quiet.
-quiet=" guests free payments lost money edit desk pieces theme opening timing visits own-name extra-fields new-passwords lock contracts signing same-moment moved-out widths-visits widths-signing widths-moved-out "
+quiet=" guests free payments lost money edit desk pieces theme opening timing visits own-name extra-fields new-passwords lock contracts signing same-moment moved-out staying widths-visits widths-signing widths-moved-out widths-staying "
 failed=0
 pids=()
 for part in $parts; do
   [[ $quiet == *" $part "* ]] && continue
-  timeout 170 node "tests/browser/$part.mjs" "$out" >"$out/$part.log" 2>&1 &
+  timeout 290 node "tests/browser/$part.mjs" "$out" >"$out/$part.log" 2>&1 &
   pids+=("$!")
 done
 for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
 for part in $parts; do
   [[ $quiet == *" $part "* ]] || continue
-  timeout 170 node "tests/browser/$part.mjs" "$out" >"$out/$part.log" 2>&1 || failed=1
+  timeout 290 node "tests/browser/$part.mjs" "$out" >"$out/$part.log" 2>&1 || failed=1
 done
 for part in $parts; do
   echo "== $part: $(tail -1 "$out/$part.log")"

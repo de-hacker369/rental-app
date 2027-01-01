@@ -7,6 +7,7 @@ import { MovedOutQuestions } from "@/components/moved-out-question";
 import { ErrorMessage } from "@/components/error-message";
 import { SavedNote } from "@/components/saved-note";
 import { NewOwner } from "@/components/new-owner";
+import { StayNews } from "@/components/owner-stay";
 import { PageTitle } from "@/components/page-title";
 import { ProfitCard } from "@/components/profit-card";
 import { RentCard } from "@/components/rent-card";
@@ -20,7 +21,8 @@ import { getMoneyHomes } from "@/lib/money-data";
 import { isLostOut, lostOutWords } from "@/lib/moved-out";
 import { only } from "@/lib/person";
 import { isEmpty } from "@/lib/signing";
-import { greeting, today } from "@/lib/today";
+import { greeting } from "@/lib/clock";
+import { today } from "@/lib/today";
 import { firstName, longDate, money, monthName } from "@/lib/words";
 
 export const metadata: Metadata = { title: "Your homes" };
@@ -52,6 +54,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const person = await only("owner");
   const { now, not } = await searchParams;
   const [homes, moneyHomes] = await Promise.all([getHomes(person.id), getMoneyHomes(person.id)]);
+  const day = await today();
   const facts = <MenuNews facts={menuFacts(homes)} />;
   if (!homes.length) {
     return (
@@ -68,7 +71,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const photo = first.find(({ photos }) => photos.length)?.photos[0];
   const rows = rentRows(homes);
   // The next 3 rents or contract ends. A payment that is already sent is under "Waiting for you".
-  const next = comingNext([...rows.owes, ...rows.confirm, ...rows.paid, ...rows.soon], today(), { withoutSent: true }).slice(0, 3);
+  const next = comingNext([...rows.owes, ...rows.confirm, ...rows.paid, ...rows.soon], day, { withoutSent: true }).slice(0, 3);
   const news = <News owing={rows.owes} people={peopleWaiting(homes)} />;
 
   return (
@@ -103,16 +106,20 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       {/* A computer: the greeting, because the menu and the top bar have the buttons. */}
       <div className="hidden items-end justify-between gap-6 lg:flex">
         <PageTitle title={`${greeting()}, ${firstName(person.name)}`}>{news}</PageTitle>
-        <p className="hidden shrink-0 px-1 text-[17px] leading-[23px] text-soft xl:block">{longDate(today())}</p>
+        <p className="hidden shrink-0 px-1 text-[17px] leading-[23px] text-soft xl:block">{longDate(day)}</p>
       </div>
 
       {now === "still" && <SavedNote>Saved. The rent and the rules stay the same.</SavedNote>}
       {isLostOut(not) && <ErrorMessage>{lostOutWords(not, "", "")}</ErrorMessage>}
-      <MovedOutQuestions homes={homes} />
+      {/* Questions and news about a tenant, side by side on a computer. */}
+      <div className="grid items-start gap-4 empty:hidden lg:grid-cols-2" data-stay-news>
+        <MovedOutQuestions homes={homes} />
+        <StayNews homes={homes} today={day} />
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-[1fr_1.25fr_1.1fr]">
-        <RentCard month={monthName(today())} collected={collected} toConfirm={toConfirm} owed={owed} next={next} />
-        <ProfitCard money={moneyFigures(moneyHomes, 6, today())} className="sm:col-start-2 sm:row-span-2 sm:row-start-1 lg:row-span-1" />
+        <RentCard month={monthName(day)} collected={collected} toConfirm={toConfirm} owed={owed} next={next} />
+        <ProfitCard money={moneyFigures(moneyHomes, 6, day)} className="sm:col-start-2 sm:row-span-2 sm:row-start-1 lg:row-span-1" />
         <div className="lg:col-span-2 xl:col-span-1 xl:*:h-full">
           <WaitingCard homes={homes} />
         </div>

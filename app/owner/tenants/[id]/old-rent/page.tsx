@@ -33,7 +33,7 @@ export default async function OldRent({ params }: { params: Promise<{ id: string
       <BackLink href={`/owner/tenants/${id}`} />
       <PageTitle title={`${name} paid old rent`}>{`${name} still owes TZS ${money(owed)}`}</PageTitle>
       <div className={two}>
-        <OldRentForm key={nextId(tenancy)} id={nextId(tenancy)} tenancyId={id} owed={owed} today={today()} />
+        <OldRentForm key={nextId(tenancy)} id={nextId(tenancy)} tenancyId={id} owed={owed} today={await today()} />
         <Hint icon="rent">{`Record it after you have the money. It counts at once, and ${name} sees it with a receipt.`}</Hint>
       </div>
     </>

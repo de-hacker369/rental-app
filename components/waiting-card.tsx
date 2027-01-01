@@ -57,7 +57,7 @@ export function WaitingCard({ homes }: { homes: Home[] }) {
       <ul className="divide-y divide-line border-t border-line">
         {!people && <li className="py-3.5 text-[17px] leading-[23px] text-soft">Nobody is waiting for your answer.</li>}
         {payments.slice(0, MOST).map((payment, i) => {
-          const { id, tenant, amount, hasPhoto } = payment;
+          const { id, tenant, amount, hasPhoto, stays } = payment;
           const words = { name: tenant, title: `${firstName(tenant)} paid ${money(amount)}`, words: methodWords(payment) };
           return (
             <li key={id}>
@@ -70,7 +70,7 @@ export function WaitingCard({ homes }: { homes: Home[] }) {
                   <Row {...words} words={`${words.words}. Did you receive it?`}>
                     {hasPhoto && <ReceiptPhotoLink href={`/owner/payments/${id}/photo`} />}
                   </Row>
-                  <AnswerButtons id={id} tenant={tenant} amount={amount} />
+                  <AnswerButtons id={id} tenant={tenant} amount={amount} stays={stays} />
                 </div>
               )}
             </li>

@@ -20,7 +20,7 @@ export default async function NewCost({ searchParams }: { searchParams: Promise<
     <>
       <BackLink href={homes.some(({ id }) => id === asked) ? `/owner/money/${asked}` : "/owner/money"} />
       <PageTitle title="Record a cost">It counts in your profit at once</PageTitle>
-      <CostForm id={null} homes={homes} today={today()} start={{ homeId: home?.id ?? "", unitId: "", type: "repairs", amount: "", on: today(), note: "" }} />
+      <CostForm id={null} homes={homes} today={await today()} start={{ homeId: home?.id ?? "", unitId: "", type: "repairs", amount: "", on: await today(), note: "" }} />
     </>
   );
 }

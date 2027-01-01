@@ -10,11 +10,13 @@ import { ErrorMessage } from "@/components/error-message";
 import { PageTitle } from "@/components/page-title";
 import { SendButton, type SendState } from "@/components/send-button";
 import { CardPageShapes } from "@/components/skeleton";
+import { SureBox } from "@/components/sure-box";
 import { TextField } from "@/components/text-field";
 import { useChecks } from "@/components/use-checks";
 import { whyNoAnswer } from "@/lib/no-answer";
 import { checkAmount, checkPaidOn, checkReference, methods, readAmount, type PaymentDraft } from "@/lib/payment";
 import { coverage } from "@/lib/rent";
+import { lostIfConfirmed, meansStaying } from "@/lib/staying";
 import { fullDate, money } from "@/lib/words";
 import { ReceiptPhoto, useReceiptPhoto } from "./receipt-photo";
 
@@ -33,7 +35,13 @@ const problems = {
 
 type PayFormProps = {
   tenancyId: string;
-  terms: { start: string; rent: number };
+  terms: { start: string; rent: number; monthsPerPayment: number };
+  /** What is still to pay now, or for the next period. "leaves": only until the chosen last day. */
+  need: { amount: number; dueOn: string; owed: boolean; leaves: boolean };
+  /** The last day that the tenant chose. Paying a whole period past it means staying, so the form asks first. */
+  leaving: string | null;
+  /** The first name. */
+  owner: string;
   /** Confirmed money until now. */
   paid: number;
   today: string;
@@ -65,7 +73,7 @@ export function PayForm(props: PayFormProps) {
 }
 
 function Form(props: PayFormProps) {
-  const { tenancyId, terms, paid, today, waiting, again } = props;
+  const { tenancyId, terms, need, leaving, owner, paid, today, waiting, again } = props;
   const router = useRouter();
   const place = `payment-${tenancyId}-${again}`;
   const [draft, setDraft] = useState(() => readKept(place, props));
@@ -73,6 +81,11 @@ function Form(props: PayFormProps) {
   const [state, setState] = useState<SendState>("ready");
   const [problem, setProblem] = useState<keyof typeof problems | null>(null);
   const sending = useRef(false);
+  const box = useRef<HTMLDialogElement>(null);
+  /** The last day in the question. The server can know a newer one than this page. */
+  const [asked, setAsked] = useState(leaving);
+  /** The amount for which the tenant said "Yes, I am staying". "Try again" does not ask twice. */
+  const said = useRef<string | null>(null);
   const { field, checkAll } = useChecks({
     amount: checkAmount,
     reference: (value, form) => checkReference(value, String(form.get("method"))),
@@ -116,23 +129,36 @@ function Form(props: PayFormProps) {
     };
   }
 
-  async function send(event: FormEvent<HTMLFormElement>) {
+  function check(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (sending.current || state === "sent") return;
     setProblem(null);
     if (!checkAll(event.currentTarget)) return;
     if (photo.now === "sending") return setProblem("wait");
     if (photo.now === "failed") return setProblem("failed");
+    const amount = latest.current.amount;
+    if (leaving && said.current !== amount && meansStaying(terms, paid, readAmount(amount), leaving)) return box.current?.showModal();
+    void send();
+  }
 
+  async function send() {
+    if (sending.current) return;
     sending.current = true;
     setState("sending");
     try {
-      const result = await sendPayment(latest.current);
+      const result = await sendPayment(latest.current, said.current === latest.current.amount);
       if (!result.sent && result.problem === "different") {
         sessionStorage.removeItem(place);
         return router.replace(`/tenant?saved=${result.saved}`); // no tick, and the button stays busy until My rent opens
       }
       setState(result.sent ? "sent" : "ready");
+      if (!result.sent && result.problem === "leaving") {
+        // This page was open before they chose the day.
+        setAsked(result.on);
+        box.current?.showModal();
+        sending.current = false;
+        return;
+      }
       if (result.sent) {
         sessionStorage.removeItem(place);
         setTimeout(() => router.replace("/tenant"), 700); // long enough to see the tick
@@ -150,6 +176,8 @@ function Form(props: PayFormProps) {
   const shown = over ? null : problem;
   const amount = checkAmount(draft.amount) ? 0 : readAmount(draft.amount);
   const until = amount ? coverage(terms, paid, amount) : null;
+  const rest = need.amount - amount;
+  const lost = amount && leaving && !meansStaying(terms, paid, amount, leaving) ? lostIfConfirmed(terms, paid, amount, leaving) : 0;
   const amountField = bind("amount");
   const cash = draft.method === "Cash";
 
@@ -157,7 +185,7 @@ function Form(props: PayFormProps) {
     <>
       <BackLink href="/tenant" />
       <PageTitle title="Record your payment">Pay the owner first, then record it here</PageTitle>
-      <form method="post" onSubmit={send} noValidate className="grid items-start gap-4 sm:grid-cols-2">
+      <form method="post" onSubmit={check} noValidate className="grid items-start gap-4 sm:grid-cols-2">
         <Card className="flex flex-col gap-2">
           <TextField
             label="Amount paid (TZS)"
@@ -170,9 +198,11 @@ function Form(props: PayFormProps) {
             }}
           />
           {until && (
-            <p role="status" className="text-[17px] leading-[23px] font-semibold text-accent">
-              {until.covers && until.paidUntil ? `Covers you until ${fullDate(until.paidUntil)}` : "Part of a month. It counts when the month is full"}
-            </p>
+            <div role="status" className="flex flex-col gap-1 text-pretty text-[17px] leading-[23px]">
+              {until.paidUntil ? <p className="font-semibold text-accent">{`Covers you until ${fullDate(until.paidUntil)}`}</p> : need.leaves && rest <= 0 && need.owed ? <p className="font-semibold text-accent">This pays all you owe until your last day</p> : rest > 0 && <p className="font-semibold">This is a part of the rent</p>}
+              {rest > 0 && <p data-rest>{need.owed ? `After it you still owe TZS\u00a0${money(rest)}. The days late do not stop until all of it is paid.` : `The rest, TZS\u00a0${money(rest)}, is due on ${fullDate(need.dueOn)}.`}</p>}
+              {lost > 0 && <p data-lost>{`TZS\u00a0${money(lost)} of this is for the time after your last day, ${fullDate(leaving!)}. It is not refunded.`}</p>}
+            </div>
           )}
         </Card>
         <Card className="flex flex-col gap-4 pb-5 sm:col-start-2 sm:row-span-3 sm:row-start-1">
@@ -193,6 +223,16 @@ function Form(props: PayFormProps) {
           <SendButton state={state} label={shown ? "Try again" : "Send to the owner"} sendingLabel="Sending" sentLabel="Sent to the owner" />
         </div>
       </form>
+      <SureBox
+        ref={box}
+        title="Before you send it"
+        question={asked === null ? "" : `You told ${owner} that ${asked < today ? "your last day was" : "you leave on"} ${fullDate(asked)}. This pays for the time after that day. Are you staying?`}
+        yes="Yes, I am staying"
+        onYes={() => {
+          said.current = latest.current.amount;
+          void send();
+        }}
+      />
     </>
   );
 }

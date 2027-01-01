@@ -1,4 +1,5 @@
 import "server-only";
+import type { Home } from "./homes";
 import { getPhone } from "./person";
 import type { SignRow } from "./signing";
 import { supabaseForVisitor } from "./supabase";
@@ -98,16 +99,30 @@ export async function getSentAway(homeId: string) {
 
 const isEmpty = ({ tenancies }: UnitRow) => tenancies.every(({ moved_out_on }) => moved_out_on);
 
+/** The rooms whose tenant leaves, and who that is. A visit and an application can already come for them. */
+export const leavingFrom = (home: Home | undefined) =>
+  (home?.units ?? []).flatMap(({ id, tenant }) => (tenant?.stay.on && !tenant.movedOut ? [{ unitId: id, tenant, on: tenant.stay.on }] : []));
+
 /** What can still be said about this home: it is free on the public list, it is free but hidden, or all of its rooms went to someone. */
-export function homeNow(asked: Place): "listed" | "hidden" | "rented" {
-  const same = asked.property.units.filter(
+export function homeNow(asked: Place, leaving: string[] = []): "listed" | "hidden" | "rented" {
+  const same = alike(asked);
+  const empty = same.filter((one) => isEmpty(one) || leaving.includes(one.id));
+  return empty.some(({ on_public_list }) => on_public_list) ? "listed" : empty.length ? "hidden" : "rented";
+}
+
+/** The rooms in this home that are the same as the one that was asked for. */
+const alike = (asked: Place) =>
+  asked.property.units.filter(
     (one) =>
       one.id === asked.id ||
       (one.monthly_rent === asked.monthly_rent && one.months_per_payment === asked.months_per_payment && one.bedrooms === asked.bedrooms && one.bathrooms === asked.bathrooms && one.parking === asked.parking),
   );
-  const empty = same.filter(isEmpty);
-  return empty.some(({ on_public_list }) => on_public_list) ? "listed" : empty.length ? "hidden" : "rented";
-}
+/** Who still lives there, when no such room is empty yet. Null when one is empty, or nobody leaves. */
+export const askFirst = (asked: Place, leaving: ReturnType<typeof leavingFrom>) => {
+  const same = alike(asked);
+  if (same.some(isEmpty)) return null;
+  return leaving.find(({ unitId }) => unitId === asked.id) ?? leaving.find(({ unitId }) => same.some(({ id }) => id === unitId)) ?? null;
+};
 
 /** For the box with the home. */
 export const boxOf = ({ property, bedrooms, bathrooms, parking }: Place) => ({

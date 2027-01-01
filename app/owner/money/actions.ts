@@ -23,7 +23,7 @@ export async function addCost(draft: unknown): Promise<CostProblem> {
   let next: string;
   try {
     if (!(await isOwner())) return { problem: "loggedOut" };
-    const cost = readCost(draft, today());
+    const cost = readCost(draft, await today());
     if (!cost) return { problem: "form" };
     const supabase = await supabaseForVisitor();
     const { error } = await supabase.from("costs").insert(cost);
@@ -49,7 +49,7 @@ export async function correctCost(draft: unknown): Promise<CostProblem> {
   let next: string;
   try {
     if (!(await isOwner())) return { problem: "loggedOut" };
-    const cost = readCost(draft, today());
+    const cost = readCost(draft, await today());
     if (!cost) return { problem: "form" };
     const { id, ...news } = cost;
     const supabase = await supabaseForVisitor();

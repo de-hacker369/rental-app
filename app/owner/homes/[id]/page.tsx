@@ -9,7 +9,7 @@ import { InviteCard } from "@/components/invite-card";
 import { ListSwitch } from "@/components/list-switch";
 import { MonthLegend, MonthStrip } from "@/components/month-strip";
 import { keepLastTwoTogether } from "@/components/page-title";
-import { lateWords, owesWords, paidToWords, rentWords, roomsWords } from "@/lib/home-words";
+import { allSent, isLate, lateWords, owesWords, paidToWords, rentWords, roomsWords } from "@/lib/home-words";
 import { getHomes, type Coming, type Home, type Tenant, type Unit } from "@/lib/homes";
 import { isId } from "@/lib/payment";
 import { only } from "@/lib/person";
@@ -23,8 +23,8 @@ const lowerFirst = (words: string) => words[0].toLowerCase() + words.slice(1);
 
 function rentNews(tenant: Tenant) {
   if (tenant.group === "owes") {
-    const more = [tenant.movedOut ? "moved out" : lateWords(tenant.daysLate), tenant.toConfirm && `${money(tenant.toConfirm)} to confirm`];
-    return { colour: "text-late", words: owesWords(tenant), more: more.filter(Boolean).join(", ") };
+    const more = [tenant.movedOut ? "moved out" : tenant.payBy ? `pay by ${shortDate(tenant.payBy)}` : tenant.daysLate > 0 && lateWords(tenant.daysLate), !allSent(tenant) && tenant.toConfirm > 0 && `${money(tenant.toConfirm)} to confirm`];
+    return { colour: isLate(tenant) ? "text-late" : "", words: owesWords(tenant), more: more.filter(Boolean).join(", ") };
   }
   if (tenant.group === "confirm") return { colour: "", words: `${money(tenant.toConfirm)} to confirm`, more: lowerFirst(tenant.toConfirm && !tenant.paid && tenant.movesIn ? `Moves in ${shortDate(tenant.movesIn)}` : paidToWords(tenant)) };
   if (tenant.group === "soon") return { colour: "", words: paidToWords(tenant), more: "" };
@@ -43,8 +43,13 @@ function TenantCard({ tenant, unit }: { tenant: Tenant; unit: Unit }) {
         <p className={`text-base leading-[26px] font-semibold ${colour}`}>{words}</p>
       </div>
       {!tenant.movedOut && <MonthStrip months={tenant.months.map(({ start, status }) => ({ name: shortMonth(start), status }))} />}
+      {tenant.stay.on && !tenant.movedOut && (
+        <p className="text-pretty border-t border-line pt-3 text-base leading-[22px]" data-leaves>
+          <span className="font-semibold">{`${tenant.stay.over ? "Last day was" : "Leaves on"} ${fullDate(tenant.stay.on)}.`}</span> {unit.on_public_list ? "On the public list." : "Not on the public list yet."}
+        </p>
+      )}
       <Link href={`/owner/tenants/${tenant.id}`} className="press flex min-h-11 w-fit items-center pt-1 text-[17px] font-semibold text-accent">
-        See payments<span className="sr-only"> of {tenant.name}</span>
+        {tenant.stay.on && !tenant.movedOut ? "See tenant" : "See payments"}<span className="sr-only"> of {tenant.name}</span>
       </Link>
     </Card>
   );

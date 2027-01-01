@@ -31,7 +31,7 @@ export default async function Apply({ params }: { params: Promise<{ token: strin
           <ApplyForm kind="visit" token={token} rent={home.rent} months={home.months} freeFrom={home.freeFrom} me={who.me} />
           <div className="flex flex-col gap-4">
             <div className="max-sm:hidden">
-              <HomeBox home={home} rows={costRows(home, today())} />
+              <HomeBox home={home} rows={costRows(home, await today())} />
             </div>
             <Hint icon="rent">You pay nothing now. First the owner answers.</Hint>
           </div>

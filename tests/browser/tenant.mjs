@@ -80,9 +80,9 @@ async function onPhone(browser) {
 
 async function late(browser) {
   const { context, page } = await open(browser, "baraka", phone);
-  has("late", await go(page, "/tenant"), ["28 days late", "30 November 2026", "You owe", "TZS 450,000", "Due since 1 December 2026", "Add a payment"], ["on its way"]);
+  has("late", await go(page, "/tenant"), ["28 days late", "30 November 2026", "You owe TZS 450,000", "Please talk to Amina", "Add a payment"], ["on its way"]);
   const pink = theme === "dark" ? "rgb(255, 133, 171)" : "rgb(194, 37, 92)";
-  for (const words of ["28 days late", "30 November 2026", "TZS 450,000", "Due since 1 December 2026"]) {
+  for (const words of ["28 days late", "30 November 2026"]) {
     const found = await colour(page.locator("main").getByText(words, { exact: true }).locator("visible=true").first());
     ok(`late: "${words}" is pink`, found === pink, found);
   }

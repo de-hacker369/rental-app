@@ -1,14 +1,20 @@
-/** The demo date is fixed, so the figures match the design. Before real users, use the real date in Dar es Salaam. */
-export const today = () => process.env.DEMO_TODAY || "2026-12-29";
+import "server-only";
+import { createClient } from "@supabase/supabase-js";
+import { cache } from "react";
+import { settings } from "./supabase";
 
-/** The calendar day in Dar es Salaam. Never after the demo date. */
-export function dayAdded(moment: string) {
-  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Dar_es_Salaam" }).format(new Date(moment));
-  return day < today() ? day : today();
-}
+/**
+ * The day of the app. It comes only from the database, so the app and the database never disagree: a fixed day for the demo, and later the real day in Dar es Salaam.
+ * Each page asks once. If the database does not answer, the page shows an error. It never guesses a day.
+ */
+export const today = cache(async (): Promise<string> => {
+  const { url, key } = settings();
+  const { data, error } = await createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } }).rpc("app_day");
+  if (error || typeof data !== "string") throw new Error(`Could not read the day (${error?.code})`);
+  return data;
+});
 
-/** The clock in Dar es Salaam. The demo date is fixed, but the hour is real. */
-export function greeting(now = new Date()) {
-  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Dar_es_Salaam", hour: "2-digit", hourCycle: "h23" }).format(now));
-  return hour >= 4 && hour < 12 ? "Good morning" : hour >= 12 && hour < 17 ? "Good afternoon" : "Good evening";
+/** Starts asking early, next to the other questions, so no page has to wait for it later. */
+export function askTheDay() {
+  today().catch(() => {}); // the page itself asks again, and shows the error
 }

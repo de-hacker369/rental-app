@@ -3,7 +3,8 @@ import type { Cost, CostType, MoneyHome } from "./money";
 import { isId } from "./payment";
 import type { Payment } from "./rent";
 import { supabaseForVisitor } from "./supabase";
-import { dayAdded } from "./today";
+import { dayAdded } from "./clock";
+import { today } from "./today";
 
 type CostRow = { id: string; unit_id: string | null; type: CostType; amount: number; spent_on: string; note: string | null };
 type PropertyRow = {
@@ -36,7 +37,7 @@ const toCost = ({ id, unit_id, type, amount, spent_on, note }: CostRow): Cost =>
 /** Rent and costs of one owner's homes. The database gives costs only to their owner, and "owner_id" leaves out other owners' listed homes. */
 export async function getMoneyHomes(ownerId: string): Promise<MoneyHome[]> {
   const supabase = await supabaseForVisitor();
-  const { data, error } = await supabase.from("properties").select(columns).eq("owner_id", ownerId).order("name").returns<PropertyRow[]>();
+  const [{ data, error }, now] = await Promise.all([supabase.from("properties").select(columns).eq("owner_id", ownerId).order("name").returns<PropertyRow[]>(), today()]);
   if (error) throw new Error(`Could not read the costs (${error.code})`);
   return data.map(({ id, name, type, units, costs }) => ({
     id,
@@ -49,7 +50,7 @@ export async function getMoneyHomes(ownerId: string): Promise<MoneyHome[]> {
         id: unit.id,
         name: unit.name,
         rent: unit.monthly_rent,
-        addedOn: dayAdded(unit.created_at),
+        addedOn: dayAdded(unit.created_at, now),
         // It counts after both have signed. A move-in that was cancelled never counted: it "ended" the day before it started.
         tenancies: unit.tenancies.filter(({ signed_at, start_on, moved_out_on }) => signed_at && (!moved_out_on || moved_out_on >= start_on)).map(({ start_on, monthly_rent, months_per_payment, moved_out_on, payments }) => ({
           terms: { start: start_on, rent: monthly_rent, monthsPerPayment: months_per_payment, movedOutOn: moved_out_on ?? undefined },

@@ -2,6 +2,7 @@ const looks = {
   paid: { bar: "bg-paid", words: "paid" },
   owed: { bar: "bg-late", words: "owed" },
   confirm: { bar: "border-[1.5px] border-confirm-edge bg-confirm", words: "to confirm" },
+  due: { bar: "border-2 border-accent", words: "due now" },
   later: { bar: "bg-line", words: "not due yet" },
 };
 
@@ -24,10 +25,10 @@ export function MonthStrip({ months }: { months: { name: string; status: MonthSt
   );
 }
 
-export function MonthLegend() {
+export function MonthLegend({ due = false }: { due?: boolean }) {
   return (
     <p className="text-[15px] leading-5 text-soft">
-      Teal is paid. Pink is owed. Light teal with an outline is to confirm. Grey is not due yet.
+      {due ? "Teal is paid. An empty box with a teal line is due now. Light teal with an outline is to confirm. Grey is not due yet." : "Teal is paid. Pink is owed. Light teal with an outline is to confirm. Grey is not due yet."}
     </p>
   );
 }

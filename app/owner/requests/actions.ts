@@ -9,7 +9,7 @@ import { isToken } from "@/lib/visits";
 
 // Anyone can call these, with anything. The database checks the owner and every rule, and does each answer all at once or not at all.
 
-export type Problem = "answered" | "late" | "gone" | "taken" | "day" | "has home" | "loggedOut" | "unsure";
+export type Problem = "answered" | "late" | "gone" | "taken" | "day" | "has home" | "lives there" | "loggedOut" | "unsure";
 
 /** Asks the database as this owner. "done" is null, everything else is a problem that the page explains. */
 async function ask(question: string, values: Record<string, unknown>): Promise<Problem | null> {

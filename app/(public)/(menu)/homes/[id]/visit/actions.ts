@@ -25,7 +25,7 @@ export async function askVisit(sent: unknown): Promise<AskResult> {
     const { token, unitId = null, name, phone, day, time } = (sent ?? {}) as Record<string, unknown>;
     const values = { token: text(token), unitId: unitId === null ? null : text(unitId), name: text(name), phone: text(phone), day: text(day), time: text(time) };
     if (!isToken(values.token) || !visitTimes.some((one) => one === values.time)) return "form";
-    if (checkVisitDay(values.day, today())) return "day";
+    if (checkVisitDay(values.day, await today())) return "day";
     if (values.unitId !== null && !isId(values.unitId)) return "form";
     // When Supabase does not say who this is, it stops here. Then nobody can use another name.
     const person = await getPerson();
