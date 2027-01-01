@@ -8,7 +8,7 @@ import { StillLivingButton } from "./moved-out-forms";
 
 /** The contract and the paid time have both ended. Nothing closes by itself: the owner says what is true. */
 export function MovedOutQuestions({ homes }: { homes: Home[] }) {
-  const asked = homes.flatMap((home) => home.units.flatMap((unit) => (unit.tenant?.askIfMovedOut ? [{ home, unit, tenant: unit.tenant }] : [])));
+  const asked = homes.flatMap((home) => home.units.flatMap((unit) => (unit.tenant?.askIfMovedOut === "ended" ? [{ home, unit, tenant: unit.tenant }] : [])));
   if (!asked.length) return null;
   return (
     <div className="grid gap-4 lg:grid-cols-2">

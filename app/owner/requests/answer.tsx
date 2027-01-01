@@ -14,6 +14,7 @@ const problems: Record<Problem, string> = {
   taken: "Not accepted. Someone else already has this home or room.",
   day: "Not accepted. This room is not free yet on the move-in day. Choose another room.",
   "has home": "Not accepted. This person already has a home with another owner or in another place.",
+  "lives there": "Not accepted. The tenant still lives there. Mark \"Moved out\" first.",
   loggedOut: "You are logged out. Log in, then try again.",
   unsure: "We could not check if this was saved. Try again. It will not be saved twice.",
 };

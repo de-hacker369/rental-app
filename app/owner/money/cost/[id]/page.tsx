@@ -29,7 +29,7 @@ export default async function EditCost({ params, searchParams }: Props) {
           <p className="text-[17px] leading-[23px] text-soft">Its answer got lost, and then you changed something. Below is what is saved: TZS {money(cost.amount)}. Correct it here if it is wrong.</p>
         </Card>
       )}
-      <CostForm id={cost.id} homes={homes} today={today()} start={{ homeId: cost.homeId, unitId: cost.unitId ?? "", type: cost.type, amount: money(cost.amount), on: cost.on, note: cost.note ?? "" }} />
+      <CostForm id={cost.id} homes={homes} today={await today()} start={{ homeId: cost.homeId, unitId: cost.unitId ?? "", type: cost.type, amount: money(cost.amount), on: cost.on, note: cost.note ?? "" }} />
     </>
   );
 }

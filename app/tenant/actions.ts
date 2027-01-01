@@ -17,7 +17,7 @@ export type SendResult =
 export async function sendPayment(draft: unknown): Promise<SendResult> {
   try {
     if ((await getPerson())?.role !== "tenant") return { sent: false, problem: "loggedOut" };
-    const values = readPayment(draft, today());
+    const values = readPayment(draft, await today());
     if (!values) return { sent: false, problem: "form" };
 
     const supabase = await supabaseForVisitor();

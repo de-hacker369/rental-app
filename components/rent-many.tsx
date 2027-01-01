@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import type { Home, RentRow } from "@/lib/homes";
-import { boxState, boxWords, type BoxState } from "@/lib/home-words";
+import { boxState, boxWords, isLate, type BoxState } from "@/lib/home-words";
 import type { Findable } from "@/lib/menu-facts";
 import { count, firstName } from "@/lib/words";
 import { ChoiceSwitch } from "./choice-switch";
@@ -18,7 +18,7 @@ function Rows({ rows }: { rows: RentRow[] }) {
   return (
     <ul className="divide-y divide-line">
       {rows.map((row) => {
-        const late = row.group === "owes";
+        const late = isLate(row);
         return (
           <li key={row.id}>
             <Link href={rowHref(row)} className="press flex justify-between gap-3 py-3 lg:hidden">

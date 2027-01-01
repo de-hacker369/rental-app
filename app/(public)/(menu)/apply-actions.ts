@@ -26,7 +26,7 @@ export async function sendApplication(sent: unknown): Promise<ApplyResult> {
     const moveIn = text(values.moveIn);
     let phone = text(values.phone).trim();
     const { rent, months } = values;
-    if (!isToken(token) || checkPeople(text(values.people)) || checkDay(moveIn, today(), lastMoveIn("2100-01-01")) || !Number.isInteger(rent) || !Number.isInteger(months)) return "form";
+    if (!isToken(token) || checkPeople(text(values.people)) || checkDay(moveIn, await today(), lastMoveIn("2100-01-01")) || !Number.isInteger(rent) || !Number.isInteger(months)) return "form";
 
     let person = await getPerson();
     if (person?.role === "owner") return "owner";

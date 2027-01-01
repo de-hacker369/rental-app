@@ -91,7 +91,7 @@ function Where({ area, contacts: { map, owner, phone } }: { area: string; contac
   );
 }
 
-function Accepted({ token, visit }: PageProps) {
+async function Accepted({ token, visit }: PageProps) {
   const { home, contacts, applied } = visit;
   const [photo] = home.photos.map(photoUrl);
   const page = `/homes/${home.homeId}`;
@@ -115,7 +115,7 @@ function Accepted({ token, visit }: PageProps) {
           <p className="flex items-center gap-2 pt-1 text-base leading-[22px] font-semibold">
             <Icon name="tick" />
             <span className="pt-0.5">
-              {contacts || visit.day >= today() ? `Visit accepted: ${visitDate(visit.day)}, ${visit.time}` : `Your visit was on ${visitDate(visit.day)}`}
+              {contacts || visit.day >= await today() ? `Visit accepted: ${visitDate(visit.day)}, ${visit.time}` : `Your visit was on ${visitDate(visit.day)}`}
             </span>
           </p>
         </GlassCard>
@@ -126,7 +126,7 @@ function Accepted({ token, visit }: PageProps) {
         </div>
         <div className="flex flex-col gap-4">
           <Card>
-            <Rows rows={costRows(home, today())} />
+            <Rows rows={costRows(home, await today())} />
             <div className="flex flex-col gap-2.5 border-t border-line pt-4 pb-1">
               {applied ? (
                 <>
@@ -152,7 +152,7 @@ function Accepted({ token, visit }: PageProps) {
   );
 }
 
-function Declined({ token, visit }: PageProps) {
+async function Declined({ token, visit }: PageProps) {
   const { home, taken } = visit;
   const name = firstName(visit.name);
   return (
@@ -167,7 +167,7 @@ function Declined({ token, visit }: PageProps) {
           </ButtonLink>
         </Message>
         <div className="max-sm:hidden">
-          <HomeBox home={home} rows={costRows(home, today())} />
+          <HomeBox home={home} rows={costRows(home, await today())} />
         </div>
       </div>
     </>

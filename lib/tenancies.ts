@@ -1,7 +1,8 @@
 import "server-only";
-import { newestMoveOuts, type MoveOutRow } from "./moved-out";
+import { newestMoveOuts, newestNumber, type MoveOutRow } from "./moved-out";
 import { photoUrl } from "./photo-url";
 import { paymentStories, rentDetails, type Payment, type RentDetails } from "./rent";
+import { leavingOf, stayOf, type AnswerRow, type Stay } from "./staying";
 import { supabaseForVisitor } from "./supabase";
 import { today } from "./today";
 
@@ -37,12 +38,13 @@ type TenancyRow = {
   tenant_id: string;
   tenant: { name: string } | null;
   move_outs: MoveOutRow[];
+  stay_answers: AnswerRow[];
   units: { id: string; property_id: string; properties: { photos: { path: string; position: number }[] } | null } | null;
   payments: PaymentRow[];
 };
 
 const columns = `id, home_name, unit_name, start_on, end_on, monthly_rent, months_per_payment, moved_out_on, move_out_reason, signed_at, contract_version, cancelled_by, application_id, tenant_id,
-  tenant:profiles (name), move_outs (number, marked_at, undone_at), units (id, property_id, properties (photos (path, position))),
+  tenant:profiles (name), move_outs (number, marked_at, undone_at), stay_answers (number, last_on, paid_until, full_rent, after_move_out, answered_at), units (id, property_id, properties (photos (path, position))),
   payments (id, amount, method, reference, paid_on, receipt_path, status, reason, corrects, created_at, answered_at)`;
 
 export type PaymentEntry = {
@@ -92,6 +94,8 @@ export type TenancyView = {
   version: number;
   cancelledBy: "owner" | "tenant" | null;
   applicationId: string | null;
+  /** Staying or leaving. */
+  stay: Stay;
   details: RentDetails;
   /** Newest first. */
   payments: PaymentEntry[];
@@ -100,7 +104,7 @@ export type TenancyView = {
 /** The calendar day in Dar es Salaam. */
 export const dayOf = (time: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Dar_es_Salaam", dateStyle: "short" }).format(new Date(time));
 
-function toView(row: TenancyRow): TenancyView {
+function toView(row: TenancyRow, now: string): TenancyView {
   const terms = { start: row.start_on, rent: row.monthly_rent, monthsPerPayment: row.months_per_payment, movedOutOn: row.moved_out_on ?? undefined };
   const payments = row.payments
     .sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id))
@@ -122,6 +126,7 @@ function toView(row: TenancyRow): TenancyView {
     covers,
     paidUntil,
   }));
+  const stay = stayOf(terms, row.stay_answers, newestNumber(row.move_outs), payments, now);
   const { open, undone } = newestMoveOuts(row.move_outs);
   const [photo] = (row.units?.properties?.photos ?? []).sort((a, b) => a.position - b.position);
 
@@ -146,7 +151,8 @@ function toView(row: TenancyRow): TenancyView {
     version: row.contract_version,
     cancelledBy: row.cancelled_by,
     applicationId: row.application_id,
-    details: rentDetails(terms, payments, today()),
+    stay,
+    details: rentDetails({ ...terms, leaving: leavingOf(stay) }, payments, now),
     payments: entries.reverse(),
   };
 }
@@ -157,17 +163,17 @@ export const isCancelled = ({ start, movedOutOn }: Pick<TenancyView, "start" | "
 /** A tenant's own tenancies: where they live now, or wait to sign, first, then the newest. Not the ones that were cancelled. */
 export async function getMyTenancies(tenantId: string): Promise<TenancyView[]> {
   const supabase = await supabaseForVisitor();
-  const { data, error } = await supabase.from("tenancies").select(columns).eq("tenant_id", tenantId).order("start_on", { ascending: false }).returns<TenancyRow[]>();
+  const [{ data, error }, now] = await Promise.all([supabase.from("tenancies").select(columns).eq("tenant_id", tenantId).order("start_on", { ascending: false }).returns<TenancyRow[]>(), today()]);
   if (error) throw new Error(`Could not read the rent (${error.code})`);
-  return data.map(toView).filter((tenancy) => !isCancelled(tenancy)).sort((a, b) => Number(a.movedOutOn !== null) - Number(b.movedOutOn !== null));
+  return data.map((row) => toView(row, now)).filter((tenancy) => !isCancelled(tenancy)).sort((a, b) => Number(a.movedOutOn !== null) - Number(b.movedOutOn !== null));
 }
 
 /** One tenancy, for its owner. The database gives nothing when it belongs to another owner. */
 export async function getTenancy(id: string): Promise<TenancyView | null> {
   const supabase = await supabaseForVisitor();
-  const { data, error } = await supabase.from("tenancies").select(columns).eq("id", id).maybeSingle<TenancyRow>();
+  const [{ data, error }, now] = await Promise.all([supabase.from("tenancies").select(columns).eq("id", id).maybeSingle<TenancyRow>(), today()]);
   if (error) throw new Error(`Could not read the rent (${error.code})`);
-  return data && toView(data);
+  return data && toView(data, now);
 }
 
 /** One payment with its tenancy, for the owner. The id can also be the id of a correction. */

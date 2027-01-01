@@ -33,7 +33,9 @@ const problems = {
 
 type PayFormProps = {
   tenancyId: string;
-  terms: { start: string; rent: number };
+  terms: { start: string; rent: number; monthsPerPayment: number };
+  /** What is still to pay now, or for the next period. "leaves": only until the chosen last day. */
+  need: { amount: number; dueOn: string; owed: boolean; leaves: boolean };
   /** Confirmed money until now. */
   paid: number;
   today: string;
@@ -65,7 +67,7 @@ export function PayForm(props: PayFormProps) {
 }
 
 function Form(props: PayFormProps) {
-  const { tenancyId, terms, paid, today, waiting, again } = props;
+  const { tenancyId, terms, need, paid, today, waiting, again } = props;
   const router = useRouter();
   const place = `payment-${tenancyId}-${again}`;
   const [draft, setDraft] = useState(() => readKept(place, props));
@@ -150,6 +152,7 @@ function Form(props: PayFormProps) {
   const shown = over ? null : problem;
   const amount = checkAmount(draft.amount) ? 0 : readAmount(draft.amount);
   const until = amount ? coverage(terms, paid, amount) : null;
+  const rest = need.amount - amount;
   const amountField = bind("amount");
   const cash = draft.method === "Cash";
 
@@ -170,9 +173,10 @@ function Form(props: PayFormProps) {
             }}
           />
           {until && (
-            <p role="status" className="text-[17px] leading-[23px] font-semibold text-accent">
-              {until.covers && until.paidUntil ? `Covers you until ${fullDate(until.paidUntil)}` : "Part of a month. It counts when the month is full"}
-            </p>
+            <div role="status" className="flex flex-col gap-1 text-pretty text-[17px] leading-[23px]">
+              {until.paidUntil ? <p className="font-semibold text-accent">{`Covers you until ${fullDate(until.paidUntil)}`}</p> : need.leaves && rest <= 0 && need.owed ? <p className="font-semibold text-accent">This pays all you owe until your last day</p> : rest > 0 && <p className="font-semibold">This is a part of the rent</p>}
+              {rest > 0 && <p data-rest>{need.owed ? `After it you still owe TZS\u00a0${money(rest)}. The days late do not stop until all of it is paid.` : `The rest, TZS\u00a0${money(rest)}, is due on ${fullDate(need.dueOn)}.`}</p>}
+            </div>
           )}
         </Card>
         <Card className="flex flex-col gap-4 pb-5 sm:col-start-2 sm:row-span-3 sm:row-start-1">

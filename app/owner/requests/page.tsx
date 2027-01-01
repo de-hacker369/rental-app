@@ -53,10 +53,10 @@ function Section({ title, number, children }: { title: string; number?: number; 
 }
 const Nothing = ({ children }: { children: ReactNode }) => <p className="border-t border-line py-3.5 text-[17px] leading-[23px] text-soft">{children}</p>;
 
-function answeredWords(row: ApplicationRow) {
+function answeredWords(row: ApplicationRow, today: string) {
   const { tenancy } = row;
   if (tenancy?.cancelled_at) return tenancy.cancelled_by === "tenant" ? `${firstName(nameOf(row))} cancelled the move-in` : "You cancelled the move-in";
-  if (tenancy && !tenancy.moved_out_on && !tenancy.signed_at) return `Accepted. ${signWords(signState(tenancy, today()), nameOf(row))}`;
+  if (tenancy && !tenancy.moved_out_on && !tenancy.signed_at) return `Accepted. ${signWords(signState(tenancy, today), nameOf(row))}`;
   if (row.status === "accepted") return `Accepted, from ${shortDate(tenancy?.start_on ?? row.move_in_on)}`;
   if (row.closed === "other home") return "Got another home";
   if (row.closed === "staying") return "Closed, the tenant is staying";
@@ -69,7 +69,7 @@ const applicationAsk = (row: ApplicationRow, title: string, words: string): Ask 
 export default async function Requests() {
   await only("owner");
   const { visits, applications } = await getRequests();
-  const now = today();
+  const now = await today();
   const isNext = ({ status, visit_on }: VisitRow) => status === "accepted" && visit_on >= now;
 
   /** The owner signs, or makes a new contract, before anything else can happen. */
@@ -82,7 +82,7 @@ export default async function Requests() {
   ];
   const next = visits.filter(isNext).map((row) => visitAsk(row, `${visitDate(row.visit_on)}, ${clock(row.visit_at)}`, `${firstName(row.visitor_name)}, ${row.unit.property.name}`));
   const answered = [
-    ...applications.filter((row) => row.status !== "waiting" && !toSign(row)).map((row) => applicationAsk(row, `${firstName(nameOf(row))}, ${row.unit.property.name}`, answeredWords(row))),
+    ...applications.filter((row) => row.status !== "waiting" && !toSign(row)).map((row) => applicationAsk(row, `${firstName(nameOf(row))}, ${row.unit.property.name}`, answeredWords(row, now))),
     ...visits
       .filter((row) => row.status !== "waiting" && !isNext(row))
       .map((row) => visitAsk(row, `${firstName(row.visitor_name)}, ${row.unit.property.name}`, row.status === "accepted" ? `Visit on ${visitDate(row.visit_on)}` : row.closed === "staying" ? "Visit closed, the tenant is staying" : `Visit on ${visitDate(row.visit_on)}, declined`)),

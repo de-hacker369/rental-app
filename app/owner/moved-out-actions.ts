@@ -64,7 +64,7 @@ export async function recordOldRent(tenancyId: unknown, sent: unknown): Promise<
     const { amount, method, reference, paidOn } = sent as OldRent;
     id = (sent as OldRent).id;
     if (!isId(id) || !methods.includes(method) || [amount, reference, paidOn].some((word) => typeof word !== "string" || word.length > 200)) return "form";
-    if (checkOldRent(amount, Infinity) || checkReference(reference, method) || checkPaidOn(paidOn, today())) return "form";
+    if (checkOldRent(amount, Infinity) || checkReference(reference, method) || checkPaidOn(paidOn, await today())) return "form";
     const tenancy = await getTenancy(tenancyId);
     if (!tenancy) return "form";
     const values = { id, tenancy_id: tenancyId, amount: readAmount(amount), method, reference: reference.trim() || null, paid_on: paidOn };

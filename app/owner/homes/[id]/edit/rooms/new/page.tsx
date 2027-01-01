@@ -27,14 +27,14 @@ export default async function NewRoom({ params }: { params: Promise<{ id: string
       <PageTitle title="Add a room">{`${home.name} has ${count(taken.length, "room")} now`}</PageTitle>
       <UnitForm
         kind="new"
-        today={today()}
+        today={await today()}
         otherNames={taken}
         start={{
           propertyId: id,
           name: `Room ${number}`,
           rent: last ? money(last.monthly_rent) : "",
           months: last ? (String(last.months_per_payment) as "3") : "3",
-          freeFrom: today(),
+          freeFrom: await today(),
           bedrooms: "1",
           bathrooms: "1",
           parking: "no",

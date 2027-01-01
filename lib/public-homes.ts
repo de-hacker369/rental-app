@@ -43,7 +43,7 @@ export const getListings = cache(async (homeId?: string): Promise<Listing[]> => 
   const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   let query = supabase.from("units").select(columns).eq("on_public_list", true);
   if (homeId) query = query.eq("property_id", homeId);
-  const { data, error } = await query.returns<UnitRow[]>();
+  const [{ data, error }, now] = await Promise.all([query.returns<UnitRow[]>(), today()]);
   if (error) throw new Error(`Could not read the public list (${error.code})`);
 
   // Rooms of one property with the same price, size and months are one card.
@@ -52,7 +52,6 @@ export const getListings = cache(async (homeId?: string): Promise<Listing[]> => 
     const same = [unit.property.id, unit.monthly_rent, unit.months_per_payment, unit.bedrooms, unit.bathrooms, unit.parking].join();
     groups.set(same, [...(groups.get(same) ?? []), unit]);
   }
-  const now = today();
   return [...groups.values()].map((units) => {
     const [{ id, property, bedrooms, bathrooms, parking, monthly_rent: rent, months_per_payment: months }] = units;
     const photos = property.photos.filter(({ unit_id }) => !unit_id || units.some((unit) => unit.id === unit_id));

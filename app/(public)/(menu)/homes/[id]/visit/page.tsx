@@ -19,17 +19,17 @@ export default async function AskToVisit({ params, searchParams }: Props) {
   const home = here.find((one) => one.id === room) ?? here[0];
   if (!home || person?.role === "owner") redirect(`/homes/${id}`);
   const me = person && { name: person.name, phone: await getPhone(person.id) };
-  const facts = { ...home, unitId: home.id, listed: true, freeFrom: home.freeFrom.toSorted()[0] ?? today(), photos: [] };
+  const facts = { ...home, unitId: home.id, listed: true, freeFrom: home.freeFrom.toSorted()[0] ?? await today(), photos: [] };
 
   return (
     <>
       <BackLink href={`/homes/${id}?room=${home.id}`} />
       <PageTitle title={`Come and see ${home.area}`}>Choose a day and time that suit you</PageTitle>
       <div className={two}>
-        <VisitForm home={home.name} unitId={home.id} today={today()} me={me} />
+        <VisitForm home={home.name} unitId={home.id} today={await today()} me={me} />
         <div className="flex flex-col gap-4 max-sm:order-first">
           <div className="max-sm:hidden">
-            <HomeBox home={facts} photo={home.photos[0]?.url} rows={costRows(facts, today())} />
+            <HomeBox home={facts} photo={home.photos[0]?.url} rows={costRows(facts, await today())} />
           </div>
           <Hint icon="pin">You see the exact location after the owner accepts.</Hint>
         </div>

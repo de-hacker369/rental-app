@@ -23,7 +23,7 @@ export default async function Correct({ params }: { params: Promise<{ id: string
         name={name}
         amount={entry.amount}
         words={`${methodWords(entry)}, ${fullDate(entry.paidOn)}`}
-        terms={{ start: tenancy.start, rent: tenancy.rent }}
+        terms={{ start: tenancy.start, rent: tenancy.rent, monthsPerPayment: tenancy.monthsPerPayment }}
         paid={tenancy.details.paid}
         owed={tenancy.details.owed}
         movedOutOn={tenancy.movedOutOn}

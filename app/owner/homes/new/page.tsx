@@ -7,5 +7,5 @@ export const metadata: Metadata = { title: "Add a property" };
 
 export default async function NewProperty() {
   const person = await only("owner");
-  return <AddProperty personId={person.id} today={today()} />;
+  return <AddProperty personId={person.id} today={await today()} />;
 }

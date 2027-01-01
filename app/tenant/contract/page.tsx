@@ -24,8 +24,8 @@ export const metadata: Metadata = { title: "Contract" };
 const Note = ({ children }: { children: string }) => <p className="text-pretty text-[15px] leading-5 text-soft">{children}</p>;
 
 /** How long it still runs, first and biggest. */
-function TimeCard({ contract }: { contract: Contract }) {
-  const { words, passed, ended } = timeLeft(contract, today());
+function TimeCard({ contract, today }: { contract: Contract; today: string }) {
+  const { words, passed, ended } = timeLeft(contract, today);
   const { movedOutOn, signed, start, end } = contract;
   return (
     <Card className="flex flex-col gap-3 pb-5">
@@ -51,6 +51,7 @@ export default async function MyContract() {
   const person = await only("tenant");
   if ((await getHomeState(person.id)) === "never") redirect("/tenant"); // someone who only applied has no contract
   const [all, home, tenancies] = await Promise.all([getContracts(), getMyHome(person.id), getMyTenancies(person.id)]);
+  const day = await today();
   const now = tenancies.find(({ movedOutOn }) => !movedOutOn);
   const waits = now && !now.signedOn;
   // Ready to sign: the contract itself is the page.
@@ -59,7 +60,7 @@ export default async function MyContract() {
   const owner = home?.owner ? firstName(home.owner.name) : "The owner";
   // Where they live now first, then the newest.
   const contracts = all.filter(({ newest, tenancyId }) => newest && !(waits && tenancyId === now.id)).sort((a, b) => Number(a.movedOutOn !== null) - Number(b.movedOutOn !== null) || b.start.localeCompare(a.start));
-  const canStop = now?.signedOn && canCancel({ signed: true, start: now.start, statuses: now.payments.map(({ status }) => status) }, today()) === "yes";
+  const canStop = now?.signedOn && canCancel({ signed: true, start: now.start, statuses: now.payments.map(({ status }) => status) }, day) === "yes";
   // Someone who just got a home, and has no contract for it yet, still finds the old ones below.
   const none = !contracts.length || (home && !home.movedOutOn && contracts[0].movedOutOn !== null);
   const contract = none ? null : contracts[0];
@@ -75,7 +76,7 @@ export default async function MyContract() {
       <div className={two}>
         {contract ? (
           <>
-            <TimeCard contract={contract} />
+            <TimeCard contract={contract} today={day} />
             <Card className="flex flex-col gap-3 pb-5">
               <div className="-my-3">
                 <Rows
@@ -92,13 +93,18 @@ export default async function MyContract() {
                   Cancel the contract
                 </ButtonLink>
               )}
+              {now?.signedOn && now.start <= day && contract.tenancyId === now.id && (
+                <ButtonLink look="second" href="/tenant/leave">
+                  {now.stay.on ? "Change my last day" : "I want to leave"}
+                </ButtonLink>
+              )}
             </Card>
           </>
         ) : (
-          <Message icon="doc" title={!waits ? "No contract here yet" : now.start < today() ? "The start day has passed" : now.version > 1 ? `${owner} is changing the contract` : `${owner} signs first`}>
+          <Message icon="doc" title={!waits ? "No contract here yet" : now.start < day ? "The start day has passed" : now.version > 1 ? `${owner} is changing the contract` : `${owner} signs first`}>
             {waits && (
               <>
-                <p className="max-w-[320px] pb-1 text-balance text-[17px] leading-[23px] text-soft">{now.start < today() ? `This contract cannot be signed any more. ${owner} can make a new one.` : "After that you read and sign it here."}</p>
+                <p className="max-w-[320px] pb-1 text-balance text-[17px] leading-[23px] text-soft">{now.start < day ? `This contract cannot be signed any more. ${owner} can make a new one.` : "After that you read and sign it here."}</p>
                 <ButtonLink look="second" href="/tenant">
                   See what happens next
                 </ButtonLink>

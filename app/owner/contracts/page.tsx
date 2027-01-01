@@ -73,7 +73,7 @@ export default async function Contracts({ searchParams }: { searchParams: Promis
   const { not } = await searchParams;
   // Older versions are on the page of the newest one.
   const contracts = (await getContracts()).filter(({ newest }) => newest);
-  const now = today();
+  const now = await today();
   const { waiting, soon, signed, old } = sortContracts(contracts, now);
 
   const oldOnes = old.length > 0 && (

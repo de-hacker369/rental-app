@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import type { RentRow } from "@/lib/homes";
-import { lateWords, paidUntilWords } from "@/lib/home-words";
+import { allSent, isLate, lateWords, paidUntilWords } from "@/lib/home-words";
 import { count, fullDate, money, shortMonth } from "@/lib/words";
 import { ChoiceSwitch } from "./choice-switch";
 import { keepLastTwoTogether } from "./page-title";
@@ -63,7 +63,7 @@ export function RentTable({ rows, title }: { rows: RentRow[]; title: ReactNode }
                     <>
                       <span className="block text-base leading-[22px] font-medium whitespace-nowrap xl:text-[17px]">{fullDate(row.paidUntil)}</span>
                       <span className={`block text-base leading-[22px] ${row.daysLate ? "font-medium text-late" : "text-soft"}`}>
-                        {row.movedOut ? "Moved out" : row.daysLate ? lateWords(row.daysLate) : `${count(row.daysLeft, "day")} left`}
+                        {row.movedOut ? "Moved out" : row.daysLate ? lateWords(row.daysLate) : row.payBy ? "Due now" : allSent(row) ? "Payment sent" : `${count(row.daysLeft, "day")} left`}
                       </span>
                     </>
                   ) : (
@@ -76,7 +76,7 @@ export function RentTable({ rows, title }: { rows: RentRow[]; title: ReactNode }
                   </td>
                 ))}
                 <td className="pl-3 xl:pl-4">
-                  {row.owed > 0 && <span className="block font-semibold text-late">{row.partPaid ? `Part paid, ${money(row.owed)} owed` : `${money(row.owed)} owed`}</span>}
+                  {row.owed > 0 && !allSent(row) && <span className={`block font-semibold ${isLate(row) ? "text-late" : ""}`}>{row.payBy ? `${money(row.owed)} due` : row.partPaid ? `Part paid, ${money(row.owed)} owed` : `${money(row.owed)} owed`}</span>}
                   {row.toConfirm > 0 && <span className="block font-semibold">{money(row.toConfirm)} sent</span>}
                   {row.group === "paid" && <span className="text-soft">Paid</span>}
                   {row.group === "soon" && <span className="text-soft">Moving in soon</span>}

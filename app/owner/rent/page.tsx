@@ -9,12 +9,12 @@ import { RentMany } from "@/components/rent-many";
 import { rowHref } from "@/components/rent-pieces";
 import { RentTable } from "@/components/rent-table";
 import { comingNext } from "@/lib/coming-next";
-import { lateWords, owesWords, paidUntilWords } from "@/lib/home-words";
+import { allSent, isLate, lateWords, owesWords, paidUntilWords } from "@/lib/home-words";
 import { getHomes, rentRows, totals, type RentRow } from "@/lib/homes";
 import { menuFacts } from "@/lib/menu-news";
 import { only } from "@/lib/person";
 import { today } from "@/lib/today";
-import { count, money } from "@/lib/words";
+import { count, money, shortDate } from "@/lib/words";
 
 export const metadata: Metadata = { title: "Rent" };
 
@@ -38,15 +38,15 @@ function Row({ row }: { row: RentRow }) {
             <span className="block text-[17px] leading-[23px] font-semibold">{row.name}</span>
             <span className="block text-[15px] leading-5 text-soft">{row.place}</span>
           </span>
-          {row.group === "owes" && <span className="text-[17px] leading-[23px] font-semibold text-late sm:order-last sm:text-right">{owesWords(row)}</span>}
+          {row.group === "owes" && <span className={`text-[17px] leading-[23px] font-semibold sm:order-last sm:text-right ${isLate(row) ? "text-late" : ""}`}>{owesWords(row)}</span>}
           {row.toConfirm > 0 && row.group === "confirm" && (
             <span className="text-[17px] leading-[23px] font-semibold sm:order-last sm:text-right">{money(row.toConfirm)} to confirm</span>
           )}
           <span className="w-full text-[15px] leading-5 text-soft sm:w-auto">
             {paidUntilWords(row)}
-            {row.group === "owes" && (
+            {row.group === "owes" && !allSent(row) && (
               <>
-                , <span className="whitespace-nowrap">{row.movedOut ? "moved out" : lateWords(row.daysLate)}</span>
+                , <span className="whitespace-nowrap">{row.movedOut ? "moved out" : row.payBy ? `pay by ${shortDate(row.payBy)}` : lateWords(row.daysLate)}</span>
                 {row.toConfirm > 0 && `, ${money(row.toConfirm)} to confirm`}
               </>
             )}
@@ -69,7 +69,7 @@ export default async function Rent() {
   const everyone = [...rows.owes, ...rows.confirm, ...rows.paid, ...rows.soon];
   const all = everyone.length;
   const amount = <strong className="font-semibold text-ink">TZS {money(owed)}</strong>;
-  const next = <ComingNext items={comingNext(everyone, today(), { withoutSent: all > MANY })} />;
+  const next = <ComingNext items={comingNext(everyone, await today(), { withoutSent: all > MANY })} />;
 
   if (all > MANY) {
     const need = rows.owes.length + rows.confirm.length;

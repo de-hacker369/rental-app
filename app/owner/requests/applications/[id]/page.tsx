@@ -5,12 +5,14 @@ import { BackLink, ButtonLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { ErrorMessage } from "@/components/error-message";
 import { PageTitle } from "@/components/page-title";
+import { dayAfter } from "@/components/owner-stay";
 import { SavedNote } from "@/components/saved-note";
 import { Steps } from "@/components/steps";
 import { CallAndChat, heading, Hint, HomeBox, Rows, two, type RowList } from "@/components/visit-pieces";
+import { getHomes } from "@/lib/homes";
 import { isId } from "@/lib/payment";
 import { only } from "@/lib/person";
-import { boxOf, getApplication, homeNow, type ApplicationRow } from "@/lib/requests";
+import { askFirst, boxOf, getApplication, homeNow, leavingFrom, type ApplicationRow } from "@/lib/requests";
 import { canCancel, isLost, lostWords, signState } from "@/lib/signing";
 import { today } from "@/lib/today";
 import { messages, placeWords } from "@/lib/visits";
@@ -23,7 +25,7 @@ export const metadata: Metadata = { title: "An application" };
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ now?: string; not?: string }> };
 
 /** The title, the green line after saving, and the message to send. Only words that are true today. */
-function answerOf(application: ApplicationRow, name: string, place: string) {
+function answerOf(application: ApplicationRow, name: string, place: string, leaving: string[]) {
   const { closed, tenancy, unit, applicant } = application;
   const who = applicant?.name ?? "";
   if (tenancy?.cancelled_at) {
@@ -32,18 +34,21 @@ function answerOf(application: ApplicationRow, name: string, place: string) {
   }
   if (tenancy?.moved_out_on) return { title: `${name} moved out`, saved: "", message: null };
   if (closed === "other home") return { title: `${name} got another home`, saved: "", message: null };
-  if (closed === "staying") return { title: `Not this time for ${name}`, saved: "", message: messages.staying(who, unit.property.name) };
-  const taken = closed === "taken" && homeNow(unit) === "rented";
+  if (closed === "staying") return { title: `Not this time for ${name}`, saved: "", message: messages.tenantStays(who, unit.property.name) };
+  const taken = closed === "taken" && homeNow(unit, leaving) === "rented";
   return { title: `Not this time for ${name}`, saved: `Application declined. Now tell ${name}.`, message: taken ? messages.taken(who, unit.property.name) : messages.declined(who, unit.property.name) };
 }
 
 export default async function Application({ params, searchParams }: Props) {
-  await only("owner");
+  const person = await only("owner");
   const [{ id }, { now, not }] = await Promise.all([params, searchParams]);
   const found = isId(id) ? await getApplication(id) : null;
   if (!found) notFound(); // the same answer for an application that does not exist and one of another owner
 
   const { application, rooms, phone } = found;
+  const homes = await getHomes(person.id, application.unit.property.id);
+  const leaving = leavingFrom(homes[0]);
+  const lives = rooms.length ? null : askFirst(application.unit, leaving);
   const { status, unit, visit, tenancy, move_in_on: moveIn, people, monthly_rent: rent, months_per_payment: months } = application;
   // After a yes the newest contract counts, not what the person applied for.
   const last = tenancy ? { start: tenancy.start_on, rent: tenancy.monthly_rent, months: tenancy.months_per_payment } : { start: moveIn, rent, months };
@@ -75,7 +80,7 @@ export default async function Application({ params, searchParams }: Props) {
   );
 
   if (status === "waiting") {
-    const late = moveIn < today();
+    const late = moveIn < await today();
     const changed = unit.monthly_rent !== rent || unit.months_per_payment !== months;
     const isRoom = unit.property.type === "rooms";
     const sure = Object.fromEntries(
@@ -99,6 +104,15 @@ export default async function Application({ params, searchParams }: Props) {
             {changed && <Hint icon="rent">{`You changed the price after this. ${name} saw TZS ${money(rent)} a month, and that price counts if you accept.`}</Hint>}
             {late ? (
               <Hint icon="calendar">{`The move-in day has passed. Decline this, and send ${name} an invite link to choose a new day.`}</Hint>
+            ) : lives ? (
+              <>
+                <Hint icon="home">{`${firstName(lives.tenant.name)} lives there until ${fullDate(lives.on)}. You can accept ${name} after you mark "Moved out".`}</Hint>
+                {moveIn <= lives.on ? (
+                  phone && <Tell name={name} title={`Tell ${name} the new day`} message={messages.freeLater(application.applicant?.name ?? "", home, dayAfter(lives.on))} phone={phone} />
+                ) : (
+                  phone && <Tell name={name} title={`Tell ${name} to wait`} message={messages.waitFor(application.applicant?.name ?? "", home, lives.on)} phone={phone} />
+                )}
+              </>
             ) : !rooms.length ? (
               <Hint icon="home">{`${home} is not empty any more, so you can only decline.`}</Hint>
             ) : rooms.length === 1 ? (
@@ -122,7 +136,7 @@ export default async function Application({ params, searchParams }: Props) {
     );
   }
 
-  const { title, saved, message } = answerOf(application, name, place);
+  const { title, saved, message } = answerOf(application, name, place, leaving.map(({ unitId }) => unitId));
   return (
     <>
       <BackLink href="/owner/requests" label="Back to all requests" />
@@ -160,12 +174,13 @@ const newestOf = ({ contracts, contract_version }: Tenancy) => contracts.find(({
 type AcceptedProps = { application: ApplicationRow; tenancy: Tenancy; name: string; place: string; phone: string | null; now?: string; problem: ReactNode };
 
 /** After a yes: the owner signs, then the tenant signs, and then the tenant pays. */
-function Accepted({ application, tenancy, name, place, phone, now, problem }: AcceptedProps) {
+async function Accepted({ application, tenancy, name, place, phone, now, problem }: AcceptedProps) {
   const { unit, applicant } = application;
   const { id, start_on: start, monthly_rent: rent, months_per_payment: months, contract_version: version } = tenancy;
   const who = applicant?.name ?? "";
-  const state = signState(tenancy, today());
-  const can = canCancel({ signed: state === "signed", start, statuses: tenancy.payments.map((payment) => payment.status) }, today());
+  const day = await today();
+  const state = signState(tenancy, day);
+  const can = canCancel({ signed: state === "signed", start, statuses: tenancy.payments.map((payment) => payment.status) }, day);
   const first = `TZS ${money(rent * months)}`;
   const paper = newestOf(tenancy);
   const read = `/owner/contracts/${paper?.id}`;
@@ -278,13 +293,13 @@ function Accepted({ application, tenancy, name, place, phone, now, problem }: Ac
       {problem}
       <div className={two}>
         <div className="flex flex-col gap-4">
-          {phone && !tenancy.payments.length && start >= today() && <Tell name={name} message={messages.bothSigned(who, place, rent * months)} phone={phone} />}
+          {phone && !tenancy.payments.length && start >= day && <Tell name={name} message={messages.bothSigned(who, place, rent * months)} phone={phone} />}
           <Card className="flex flex-col gap-3 pb-5">
             <h2 className={heading}>Signed by both</h2>
             <ButtonLink look="second" href={`/owner/tenants/${id}`}>
               See payments
             </ButtonLink>
-            {can !== "late" && start >= today() && (
+            {can !== "late" && start >= day && (
               <div className="border-t border-line pt-4">
                 <CancelBox tenancyId={id} name={name} start={start} can={can} />
               </div>

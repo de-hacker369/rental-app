@@ -23,7 +23,7 @@ export default async function ChangeContract({ params }: { params: Promise<{ id:
 
   const name = firstName(contract.tenant);
   const late = contract.state === "late";
-  const first = [today(), contract.freeFrom ?? ""].sort().at(-1)!;
+  const first = [await today(), contract.freeFrom ?? ""].sort().at(-1)!;
   return (
     <>
       <BackLink href={contract.applicationId ? `/owner/requests/applications/${contract.applicationId}` : `/owner/contracts/${id}`} />

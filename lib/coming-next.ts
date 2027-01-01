@@ -19,6 +19,8 @@ export function comingNext(rows: RentRow[], today: string, { withoutSent = false
     .flatMap((row) => {
       const { id, name, homeName, contractEnds, next, owed, toConfirm } = row;
       const href = `/owner/tenants/${id}`;
+      // Someone who leaves does not pay the next period.
+      if (row.stay.on) return row.stay.over ? [] : [{ id: `${id} leaves`, on: row.stay.on, title: `${firstName(name)} leaves`, words: `${firstName(name)}, ${homeName}`, who: homeName, href }];
       const items: NextItem[] = [];
       const ends = toDayNumber(contractEnds) - toDayNumber(today) <= SOON;
       // Rent that is owed already is at the top of the page, so only the rent after it is "next".

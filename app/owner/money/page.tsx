@@ -144,7 +144,7 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
   const person = await only("owner");
   const [homes, { months: asked }] = await Promise.all([getMoneyHomes(person.id), searchParams]);
   const period = readPeriod(asked);
-  const money = moneyFigures(homes, period, today());
+  const money = moneyFigures(homes, period, await today());
 
   if (!money.anything) {
     return (

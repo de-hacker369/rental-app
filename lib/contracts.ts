@@ -63,7 +63,7 @@ export type Contract = Terms & {
   photo?: string;
 };
 
-function toContract({ id, version, created_at, terms, signatures, tenancies: tenancy }: Row): Contract {
+function toContract({ id, version, created_at, terms, signatures, tenancies: tenancy }: Row, now: string): Contract {
   const byTenant = signatures.find(({ signer_id }) => signer_id === tenancy.tenant_id);
   const byOwner = signatures.find(({ signer_id }) => signer_id !== tenancy.tenant_id);
   const property = tenancy.units?.properties ?? null;
@@ -87,7 +87,7 @@ function toContract({ id, version, created_at, terms, signatures, tenancies: ten
     version,
     newest: version === tenancy.contract_version,
     madeOn: dayOf(created_at),
-    state: signState({ ...tenancy, contracts: [{ version, signatures }] }, today()),
+    state: signState({ ...tenancy, contracts: [{ version, signatures }] }, now),
     freeFrom: tenancy.units?.free_from ?? null,
     cancelledOn: tenancy.cancelled_at && dayOf(tenancy.cancelled_at),
     cancelledBy: tenancy.cancelled_by,
@@ -106,15 +106,15 @@ export async function getContracts(tenancyId?: string): Promise<Contract[]> {
   const supabase = await supabaseForVisitor();
   let query = supabase.from("contracts").select(columns).order("version", { ascending: false });
   if (tenancyId) query = query.eq("tenancy_id", tenancyId);
-  const { data, error } = await query.returns<Row[]>();
+  const [{ data, error }, now] = await Promise.all([query.returns<Row[]>(), today()]);
   if (error) throw new Error(`Could not read the contracts (${error.code})`);
-  return data.map(toContract);
+  return data.map((row) => toContract(row, now));
 }
 
 /** One contract. Null when it does not exist, and also when it belongs to someone else. */
 export const getContract = cache(async (id: string): Promise<Contract | null> => {
   const supabase = await supabaseForVisitor();
-  const { data, error } = await supabase.from("contracts").select(columns).eq("id", id).maybeSingle<Row>();
+  const [{ data, error }, now] = await Promise.all([supabase.from("contracts").select(columns).eq("id", id).maybeSingle<Row>(), today()]);
   if (error) throw new Error(`Could not read the contract (${error.code})`);
-  return data && toContract(data);
+  return data && toContract(data, now);
 });

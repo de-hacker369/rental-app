@@ -1,12 +1,14 @@
 import "server-only";
 import { cache } from "react";
-import { askIfMovedOut } from "./moved-out";
+import { askIfMovedOut, newestNumber } from "./moved-out";
 import { photoUrl } from "./photo-url";
 import type { NearThing } from "./property";
 import { calendarMonths, collectedIn, rentDetails, rentGroup, type Payment, type RentDetails, type RentGroup } from "./rent";
 import { signState, type SignRow, type SignState } from "./signing";
 import { supabaseForVisitor } from "./supabase";
-import { dayAdded, today } from "./today";
+import { dayAdded } from "./clock";
+import { leavingOf, stayOf, type AnswerRow, type Stay } from "./staying";
+import { today } from "./today";
 
 type PaymentRow = {
   id: string;
@@ -26,8 +28,11 @@ type TenancyRow = SignRow & {
   months_per_payment: number;
   moved_out_on: string | null;
   still_living_on: string | null;
+  tenant_id: string;
   tenant: { name: string } | null;
   payments: PaymentRow[];
+  stay_answers: AnswerRow[];
+  move_outs: { number: number }[];
 };
 type UnitRow = {
   id: string;
@@ -62,13 +67,15 @@ type PropertyRow = {
 const columns = `id, name, type, created_at, area, water, electricity_meter, security, near,
   property_locations (google_maps_link), photos (path, position),
   units (id, name, bedrooms, bathrooms, parking, monthly_rent, months_per_payment, free_from, on_public_list, created_at,
-    tenancies (id, application_id, signed_at, contract_version, contracts (version, signatures (signer_id)), start_on, end_on, monthly_rent, months_per_payment, moved_out_on, still_living_on, tenant:profiles (name),
-      payments (id, amount, method, reference, paid_on, receipt_path, status, corrects)),
+    tenancies (id, application_id, signed_at, contract_version, contracts (version, signatures (signer_id)), start_on, end_on, monthly_rent, months_per_payment, moved_out_on, still_living_on, tenant_id, tenant:profiles (name),
+      payments (id, amount, method, reference, paid_on, receipt_path, status, corrects), stay_answers (number, last_on, paid_until, full_rent, after_move_out, answered_at), move_outs (number)),
     viewings (id, visitor_name, visit_on, status),
     applications (id, move_in_on, status, applicant:profiles (name)))`;
 
 export type Tenant = {
   id: string;
+  /** The account, for the phone number. */
+  personId: string;
   name: string;
   rent: number;
   movedOut: boolean;
@@ -77,8 +84,11 @@ export type Tenant = {
   contractEnds: string;
   /** The payment to check first. */
   waitingId: string | null;
-  /** The contract and the paid time have both ended, so the dashboard asks if this person moved out. */
-  askIfMovedOut: boolean;
+  monthsPerPayment: number;
+  /** Staying or leaving. */
+  stay: Stay;
+  /** Why the dashboard asks if this person moved out: the contract and the paid time have both ended, or the last day that they chose has passed. */
+  askIfMovedOut: "ended" | "last day" | null;
   /** This calendar month and the five after it. */
   calendar: ReturnType<typeof calendarMonths>;
 } & RentDetails;
@@ -112,18 +122,26 @@ function toPayments(rows: PaymentRow[]): Payment[] {
 function toTenant(row: TenancyRow, now: string): Tenant {
   const terms = { start: row.start_on, rent: row.monthly_rent, monthsPerPayment: row.months_per_payment, movedOutOn: row.moved_out_on ?? undefined };
   const payments = toPayments(row.payments);
-  const details = rentDetails(terms, payments, now);
+  const stay = stayOf(terms, row.stay_answers, newestNumber(row.move_outs), payments, now);
+  const counts = { ...terms, leaving: leavingOf(stay) };
+  const details = rentDetails(counts, payments, now);
   const waiting = row.payments.filter(({ status }) => status === "waiting").sort((a, b) => a.paid_on.localeCompare(b.paid_on));
   return {
     id: row.id,
+    personId: row.tenant_id,
     name: row.tenant?.name ?? "Tenant",
     rent: row.monthly_rent,
     movedOut: row.moved_out_on !== null,
     group: rentGroup(details),
     contractEnds: row.end_on,
     waitingId: waiting[0]?.id ?? null,
-    askIfMovedOut: !row.moved_out_on && askIfMovedOut({ signed: row.signed_at !== null, end: row.end_on, paidUntil: details.paidUntil, waiting: waiting.length > 0, stillLivingOn: row.still_living_on }, now),
-    calendar: calendarMonths(terms, payments, now, 6),
+    monthsPerPayment: row.months_per_payment,
+    stay,
+    askIfMovedOut:
+      row.moved_out_on || waiting.length ? null
+      : stay.on ? (stay.over ? "last day" : null)
+      : askIfMovedOut({ signed: row.signed_at !== null, end: row.end_on, paidUntil: details.realUntil, waiting: false, stillLivingOn: row.still_living_on }, now) ? "ended" : null,
+    calendar: calendarMonths(counts, payments, now, 6),
     ...details,
   };
 }
@@ -136,7 +154,7 @@ function toUnit({ tenancies, viewings, applications, monthly_rent, created_at, .
   const tenant = people.find((person) => !person.movedOut) ?? null;
   return {
     ...unit,
-    addedOn: created_at === homeCreatedAt ? null : dayAdded(created_at),
+    addedOn: created_at === homeCreatedAt ? null : dayAdded(created_at, now),
     rent: tenant?.rent ?? monthly_rent,
     tenant,
     coming: coming
@@ -180,9 +198,9 @@ export const getHomes = cache(async (ownerId: string, propertyId?: string): Prom
   const supabase = await supabaseForVisitor();
   let query = supabase.from("properties").select(columns).eq("owner_id", ownerId).order("name");
   if (propertyId) query = query.eq("id", propertyId);
-  const { data, error } = await query.returns<PropertyRow[]>();
+  const [{ data, error }, now] = await Promise.all([query.returns<PropertyRow[]>(), today()]);
   if (error) throw new Error(`Could not read the homes (${error.code})`);
-  return data.map((row) => toHome(row, today()));
+  return data.map((row) => toHome(row, now));
 });
 
 /** The figures on the dashboard. */

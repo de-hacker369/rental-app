@@ -19,9 +19,10 @@ export default async function Pay({ searchParams }: { searchParams: Promise<{ ag
   return (
     <PayForm
       tenancyId={tenancy.id}
-      terms={{ start: tenancy.start, rent: tenancy.rent }}
+      terms={{ start: tenancy.start, rent: tenancy.rent, monthsPerPayment: tenancy.monthsPerPayment }}
+      need={{ amount: tenancy.details.next.amount, dueOn: tenancy.details.next.dueOn, owed: tenancy.details.owed > 0, leaves: tenancy.stay.on !== null && !tenancy.stay.over }}
       paid={tenancy.details.paid}
-      today={today()}
+      today={await today()}
       waiting={tenancy.payments.some(({ status }) => status === "waiting")}
       used={tenancy.payments.map(({ id }) => id)}
       again={old?.id ?? ""}
@@ -29,7 +30,7 @@ export default async function Pay({ searchParams }: { searchParams: Promise<{ ag
         amount: money(old?.amount ?? tenancy.details.next.amount),
         method: methods.find((method) => method === old?.method) ?? ("M-Pesa" satisfies Method),
         reference: old?.reference ?? "",
-        paidOn: old?.paidOn ?? today(),
+        paidOn: old?.paidOn ?? await today(),
       }}
     />
   );

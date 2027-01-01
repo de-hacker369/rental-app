@@ -36,7 +36,7 @@ export default async function EditRoom({ params, searchParams }: Props) {
       )}
       <UnitForm
         kind={isRoom ? "room" : "whole"}
-        today={today()}
+        today={await today()}
         id={unit.id}
         tenant={unit.tenant}
         coming={unit.coming}
@@ -48,7 +48,7 @@ export default async function EditRoom({ params, searchParams }: Props) {
           name: unit.name,
           rent: money(unit.monthly_rent),
           months: String(unit.months_per_payment) as "3",
-          freeFrom: unit.free_from ?? today(),
+          freeFrom: unit.free_from ?? await today(),
           bedrooms: String(unit.bedrooms),
           bathrooms: String(unit.bathrooms),
           parking: unit.parking ? "yes" : "no",

@@ -19,10 +19,10 @@ export default async function AnotherTime({ params }: { params: Promise<{ token:
       <BackLink href={`/visit/${token}`} />
       <PageTitle title={`Come and see ${home.area}`}>Choose another day or time</PageTitle>
       <div className={two}>
-        <VisitForm home={home.name} token={token} today={today()} />
+        <VisitForm home={home.name} token={token} today={await today()} />
         <div className="flex flex-col gap-4 max-sm:order-first">
           <div className="max-sm:hidden">
-            <HomeBox home={home} rows={costRows(home, today())} />
+            <HomeBox home={home} rows={costRows(home, await today())} />
           </div>
           <Hint icon="link">Your private link stays the same.</Hint>
         </div>

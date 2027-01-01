@@ -3,12 +3,14 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { checkPhone } from "./checks";
 import { supabaseForVisitor } from "./supabase";
+import { askTheDay } from "./today";
 
 export type Role = "owner" | "tenant";
 export type Person = { id: string; name: string; role: Role };
 
 /** Who is logged in, or null. It asks Supabase each time, so a log out works at once on every device. */
 export const getPerson = cache(async (): Promise<Person | null> => {
+  askTheDay();
   const supabase = await supabaseForVisitor();
   const { data, error } = await supabase.auth.getUser();
   if (!data.user) {
