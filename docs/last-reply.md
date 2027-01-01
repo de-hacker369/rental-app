@@ -26,12 +26,18 @@ Use the sample people. The passwords are the ones you already have.
 | 5 | Amina | Contracts, Rehema, "Print or save as PDF" | Your phone's print page, white, without a menu |
 | 6 | Amina | Homes, Goba House, "Make an invite link". Copy it | "Copied" |
 | 7 | Guest, in a private tab | Open that link and fill in the form. Tap "Terms of use" in the tick line and come back. Tap "Send application" without that tick | Everything you typed is still there. "Tick this first". **Do not send it** |
-| 8 | Baraka | "Add a payment" with a receipt photo, reference TEST, and send it | "Sent" |
-| 9 | Amina | Rent, Baraka's payment, "See receipt photo" | The photo opens |
+| 8 | Baraka | "Add a payment" with a receipt photo, reference TEST, and send it | You come back to My rent, and it says "To confirm" |
+| 9 | Amina | Rent, tap Baraka, then "See receipt photo" | The photo opens |
 | 10 | Guest | Add the preview to your home screen and open it there. Log in page, "Privacy policy", then back | You can come back, with the phone's button or with the logo |
 | | You | Run your saved "Put sample data back" in Supabase | The date is 2026-12-29 |
 
 "Put sample data back" did not change, so the one you saved is right.
+
+I did these steps on the practice copy, and they worked. I did not do the home screen in step 10.
+
+## Pictures
+
+In [docs/pictures](https://github.com/de-hacker369/rental-app/tree/claude/account-and-swahili/docs/pictures), each in light and dark: account, guest, your details, help, privacy, terms, log in and sign up, on a phone and on a computer.
 
 ## What I could not test on the preview
 
@@ -89,6 +95,10 @@ Six things are not in your picture or your answers. I added them because they ar
 
 ## Tests
 
-The last browser checks are still running. I write the results here when they finish.
+Every automatic test is green, but not all on the first try:
+
+- Two parts of the log in checks and one page check failed while five parts ran together. Alone, they passed.
+- One check of the reset link looked for the form too early. The form came 30 times out of 30, at most 57 ms later, so the test now waits for it.
+- One old check said that nothing may stand below "Continue as guest". Your two links stand there now, so I changed that check.
 
 Tell me what you see in each step. I merge only after your yes, and I start part 2 only after that.

@@ -151,6 +151,8 @@ Updated 1 January 2027. Steps 1 to 8, 10, "Edit property" and "Computer design" 
 - proxy.ts now runs for every page and makes the code (nonce) for its scripts. So every page is drawn on the server for each visit, also /forgot-password and /new-password, which were ready-made files before.
 - lib/page-rules.ts is the Content-Security-Policy. When something new must load from another address, add it there, and to the Privacy policy.
 - The server refuses an application of a new account without terms: true. Nothing is saved about the tick yet.
+- Every browser part is green on the final code (1 January 2027). On the practice copy the phone test in docs/last-reply.md works, without the home screen step.
+- Not tested on the preview, because Vercel's log in comes first: log in, receipt photos, printing and the theme under the security list. Belmont's phone test covers them.
 - Tests: tests/page-rules.test.ts, tests/browser/rules.mjs and the new checks in every-width.mjs and theme.mjs.
 
 ## Step 9, part 1 (reading contracts, on main)

@@ -48,7 +48,7 @@ async function journey(browser) {
   await page.getByRole("link", { name: "Log in" }).click();
   await page.waitForURL("**/log-in");
   const order = (await page.locator("main").innerText()).split("\n").map((line) => line.trim()).filter(Boolean);
-  ok("log in: or, then Continue as guest, and nothing after it", order.slice(-3).join("|") === "Log in|or|Continue as guest", order);
+  ok("log in: or, then Continue as guest, then only the two texts", order.slice(-4).join("|") === "Log in|or|Continue as guest|Privacy policy and Terms of use", order);
   await page.getByRole("link", { name: "Continue as guest" }).click();
   await page.waitForURL("**/where");
   await page.getByRole("heading", { name: "Where do you want to live?" }).waitFor();

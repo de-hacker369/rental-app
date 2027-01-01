@@ -39,6 +39,8 @@ async function ask(path, cookie = "", headers = {}) {
 }
 const cookieText = async (context) => (await context.cookies()).map(({ name, value }) => `${name}=${value}`).join("; ");
 
+/** The page of a reset link is drawn in the browser, just after it has loaded. So wait for it, but not longer than 5 seconds. */
+const comes = (place) => place.waitFor({ timeout: 5000 }).then(() => true, () => false);
 /** Waits a moment, because grey shapes can come before the words. */
 const appears = (page, words) => page.getByText(words).locator("visible=true").first().waitFor({ timeout: 5000 }).then(() => true, () => false);
 
@@ -324,7 +326,7 @@ async function resetProblems(browser) {
   await page.waitForURL(`${U}/new-password`);
   ok(
     "a link that lands on the wrong page still works, without tokens in the address",
-    await page.getByLabel("New password", { exact: true }).isVisible(),
+    await comes(page.getByLabel("New password", { exact: true })),
     page.url(),
   );
 
@@ -347,7 +349,7 @@ async function resetProblems(browser) {
   await page.evaluate(() => sessionStorage.clear());
   await page.goto("about:blank");
   await page.goto(`${U}/new-password`);
-  ok("the page without a link offers a new one", await page.getByRole("heading", { name: "Get a new link" }).isVisible());
+  ok("the page without a link offers a new one", await comes(page.getByRole("heading", { name: "Get a new link" })));
 
   // A browser that blocks storage.
   await context.addInitScript(() =>
@@ -361,7 +363,7 @@ async function resetProblems(browser) {
   await page.goto(`${U}/new-password#access_token=${login.access_token}&refresh_token=x&type=recovery`);
   ok(
     "it also works when the browser blocks storage",
-    (await page.getByLabel("New password", { exact: true }).isVisible()) && !page.url().includes("#"),
+    (await comes(page.getByLabel("New password", { exact: true }))) && !page.url().includes("#"),
     page.url(),
   );
   await context.close();
