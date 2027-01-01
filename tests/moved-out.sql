@@ -26,7 +26,7 @@ begin
     (109, 'owner', 'select mark_moved_out({t04}, ''2026-12-28'', repeat(''x'', 301))', 'form'),
     (110, 'owner', 'select mark_moved_out({t05}, ''2026-12-29'', ''x'')', 'waiting'),
     (111, 'owner', 'select mark_moved_out({t01}, ''2026-12-29'', ''x'')', 'day'),
-    (112, 'server', 'update tenancies set moved_out_on = ''2026-12-29'', move_out_reason = ''x'' where id = {t01}', 'paid for longer'),
+    (112, 'server', 'update tenancies set moved_out_on = ''2026-12-29'', move_out_reason = ''x'' where id = {t01}', 'can stay longer'),
     (113, 'owner', 'select mark_moved_out({t06}, ''2026-12-29'', ''x'')', 'already'),
     (114, 'baraka', 'select after_moving_out({t04})', 'nothing'),
     (115, 'owner', 'insert into payments (tenancy_id, amount, method, paid_on) values ({t04}, 5000, ''Cash'', ''2026-12-29'')', 'Old rent is only for'),

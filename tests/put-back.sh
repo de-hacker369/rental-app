@@ -24,6 +24,8 @@ select 'photo', to_jsonb(p) - 'id' from public.photos p join home h on h.id = p.
 select 'stay', to_jsonb(s) - 'created_at' from stay s order by id;
 select 'payment', to_jsonb(p) - 'id' - 'created_at' - 'answered_at', case when p.status = 'waiting' then p.id::text else p.created_at || ' ' || p.answered_at end from public.payments p join stay s on s.id = p.tenancy_id order by p.reference;
 select 'moved out', to_jsonb(m) from public.move_outs m join stay s on s.id = m.tenancy_id;
+select 'stay answer', to_jsonb(a) - 'id' - 'answered_at' from public.stay_answers a join stay s on s.id = a.tenancy_id order by a.number;
+select 'day', app_day from private.settings;
 select 'contract', c.terms, g.signer_id, g.signed_at from public.contracts c join stay s on s.id = c.tenancy_id join public.signatures g on g.contract_id = c.id order by s.id, c.version, g.signer_id;
 select 'visit', to_jsonb(v) - 'created_at' - 'link_hash' - 'answered_at' from public.viewings v join room r on r.id = v.unit_id order by v.id;
 select 'application', to_jsonb(a) - 'id' - 'created_at' from public.applications a join room r on r.id = a.unit_id;
@@ -44,6 +46,7 @@ select v.* from public.viewings v join public.units u on u.id = v.unit_id where 
 select a.* from public.applications a join public.units u on u.id = a.unit_id where property_id = '$own' order by id;
 select t.* from public.tenancies t join public.units u on u.id = t.unit_id where property_id = '$own' order by id;
 select m.* from public.move_outs m join public.tenancies t on t.id = m.tenancy_id join public.units u on u.id = t.unit_id where property_id = '$own' order by id;
+select a.* from public.stay_answers a join public.tenancies t on t.id = a.tenancy_id join public.units u on u.id = t.unit_id where property_id = '$own' order by a.number;
 select i.* from public.invites i join public.units u on u.id = i.unit_id where property_id = '$own' order by id;
 select c.*, s.* from public.contracts c join public.tenancies t on t.id = c.tenancy_id join public.units u on u.id = t.unit_id left join public.signatures s on s.contract_id = c.id where property_id = '$own' order by c.id;
 SQL
@@ -78,6 +81,9 @@ update units set monthly_rent = 5, on_public_list = false where id = 'b0000000-0
 insert into payments (tenancy_id, amount, method, reference, paid_on, recorded_by) select 'c0000000-0000-4000-8000-000000000012', 300000, 'M-Pesa', 'TESTER-2', '2026-12-29', id from auth.users where email = 'salma@example.com';
 -- Baraka was marked as moved out twice, once undone. One on the own home comes later, and must stay.
 insert into move_outs (tenancy_id, moved_out_on, reason, undone_at) values ('c0000000-0000-4000-8000-000000000004', '2026-12-28', 'Tester', private.app_time() + interval '1 minute'), ('c0000000-0000-4000-8000-000000000004', '2026-12-29', 'Tester', null);
+-- Asha said twice that they leave, and the day of the app is later. An answer on the own home comes later, and must stay.
+insert into stay_answers (tenancy_id, last_on, paid_until) values ('c0000000-0000-4000-8000-000000000001', '2027-03-31', '2027-05-31'), ('c0000000-0000-4000-8000-000000000001', '2027-02-28', '2027-05-31');
+update private.settings set app_day = '2027-02-02';
 update profiles set name = 'Other name' where id = (select id from auth.users where email = 'joseph@example.com');
 update viewings set status = 'declined' where visitor_name = 'Grace (sample)';
 update applications set status = 'declined';
@@ -94,6 +100,7 @@ insert into payments (tenancy_id, amount, method, paid_on, recorded_by) select i
 -- 2 has two versions of the contract, the last one signed by both. 5 has one on the own home, signed by the owner.
 select private.write_contract(id) from tenancies where tenant_id in ($(person 2), $(person 5));
 insert into move_outs (tenancy_id, moved_out_on, reason, undone_at) select id, '2027-01-10', 'Own home', private.app_time() + interval '1 minute' from tenancies where tenant_id = $(person 5);
+insert into stay_answers (tenancy_id, last_on, after_move_out) select tenancy_id, '2027-01-31', number from move_outs where reason = 'Own home';
 insert into signatures (contract_id, signer_id) select c.id, p.owner_id from contracts c join tenancies t on t.id = c.tenancy_id join units u on u.id = t.unit_id join properties p on p.id = u.property_id where t.tenant_id in ($(person 2), $(person 5));
 update tenancies set monthly_rent = 440000, contract_version = 2 where tenant_id = $(person 2);
 select private.write_contract(id) from tenancies where tenant_id = $(person 2);
@@ -102,13 +109,13 @@ update profiles set name = 'New name' where id = (select id from auth.users wher
 update phone_numbers set phone = '0700 000 098' where person_id = (select id from auth.users where email = 'juma@example.com');
 SQL
 }
-clean() { run -c "alter table move_outs disable trigger never_delete; delete from move_outs; alter table move_outs enable trigger never_delete"; run -c "alter table contracts disable trigger never_delete; alter table signatures disable trigger never_delete;
+clean() { run -c "alter table stay_answers disable trigger never_delete; delete from stay_answers; alter table stay_answers enable trigger never_delete"; run -c "alter table move_outs disable trigger never_delete; delete from move_outs; alter table move_outs enable trigger never_delete"; run -c "alter table contracts disable trigger never_delete; alter table signatures disable trigger never_delete;
   delete from signatures where contract_id in (select c.id from contracts c join tenancies t on t.id = c.tenancy_id where tenant_id in ($going, $staying)); delete from contracts where tenancy_id in (select id from tenancies where tenant_id in ($going, $staying));
   alter table contracts enable trigger never_delete; alter table signatures enable trigger never_delete"; run -c "alter table payments disable trigger never_delete; alter table tenancies disable trigger never_delete;
   delete from payments where recorded_by in ($going, $staying); delete from tenancies where tenant_id in ($going, $staying);
   alter table payments enable trigger never_delete; alter table tenancies enable trigger never_delete;
   delete from applications where applicant_id in ($going, $staying); delete from invites where id::text like '94000000%'; delete from auth.users where id in ($going, $staying); delete from private.account_places";
-  run -c "delete from properties where name = 'Tester home of Joseph'"; run -c "alter table payments disable trigger never_delete; alter table tenancies disable trigger never_delete;
+  run -c "update private.settings set app_day = '2026-12-29'" -c "delete from properties where name = 'Tester home of Joseph'"; run -c "alter table payments disable trigger never_delete; alter table tenancies disable trigger never_delete;
   delete from payments where tenancy_id in (select t.id from tenancies t join units u on u.id = t.unit_id where u.property_id = '$added'); delete from tenancies where unit_id in (select id from units where property_id = '$added');
   alter table payments enable trigger never_delete; alter table tenancies enable trigger never_delete;
   delete from costs where property_id in ('$own', '$added'); delete from properties where id in ('$own', '$added')"; run -f supabase/seed.sql; }
@@ -133,6 +140,8 @@ check "the testers' homes are gone, and nothing else" "$(run -At -c "select coun
 check "the 7 shared log ins are still locked" "$(run -At -c "select count(*) from private.shared_log_ins join auth.users on id = person_id where email in ($seven)")" "7"
 check "both versions of the contract of the tester are gone, the one on the own home stays" "$(run -At -c "select count(*) filter (where tenant_id = $(person 5)) || ' ' || count(*) filter (where tenant_id = $(person 2)) from contracts c join tenancies t on t.id = c.tenancy_id")" "1 0"
 check "the moved out of the tester is gone, the one on the own home stays" "$(run -At -c "select string_agg(reason, ' ') from move_outs")" "Own home"
+check "the answers of the testers are gone, the one on the own home stays" "$(run -At -c "select string_agg(last_on::text, ' ') from stay_answers")" "2027-01-31"
+check "the day is 29 December 2026 again" "$(run -At -c "select app_day from private.settings")" "2026-12-29"
 check "a confirmed payment still cannot be deleted" "$(run -At -c "delete from payments where status = 'confirmed'" 2>&1 | grep -c ERROR)" "1"
 back >/dev/null; check "a second time gives the same" "$fresh$logins" "$(sample)$(others)"
 
@@ -151,6 +160,13 @@ run -c "begin; delete from costs where property_id = 'a0000000-0000-4000-8000-00
 logins=$(others); back >/dev/null
 check "without a second owner: the sample data" "$fresh" "$(sample)"
 check "without a second owner: nobody comes back" "$logins 2" "$(others) $(run -At -c "select count(*) from profiles where role = 'owner'")"
+# The other command: a later day, never an earlier one than the sample data, and never when the app uses the real day.
+to() { sed "s/date '2027-02-02' as day/date '$1' as day/" supabase/change-the-day.sql | run -At; }
+check "change the day, as the file is" "The app now thinks that it is 2 February 2027 2027-02-02" "$(run -At -f supabase/change-the-day.sql) $(run -At -c "select app_day()")"
+check "another day" "The app now thinks that it is 1 March 2027" "$(to 2027-03-01)"
+check "a day before the sample data changes nothing" "Nothing changed. Choose a day from 29 December 2026 to 31 December 2028. 2027-03-01" "$(to 2026-12-28) $(run -At -c "select app_day()")"
+run -c "update private.settings set app_day = null"
+check "with the real day it changes nothing" "Nothing changed. The app uses the real day. 0" "$(to 2027-03-01) $(run -At -c "select count(app_day) from private.settings")"
 run -c "truncate private.shared_log_ins"
 clean
 [ $failed = 0 ] && echo "All good" || echo "Something failed"

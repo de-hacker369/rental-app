@@ -75,9 +75,9 @@ test("every answer of the database that somebody can lose has clear words for bo
 test("the 9 rules are the same in the database, the sample data and PROJECT.md", () => {
   const read = (file: string) => readFileSync(file, "utf8").replaceAll("''", "'");
   const rules = [
-    "Muda uliolipiwa ukiisha bila malipo mapya, kodi inahesabiwa kuwa imechelewa kuanzia siku ya kwanza.",
+    "Muda uliolipiwa ukiisha, mpangaji ana siku 3 za kulipa. Kuanzia siku ya nne kodi inahesabiwa kuwa imechelewa, na siku za kuchelewa zinahesabiwa kuanzia siku ya kwanza.",
     "Kodi ikichelewa, mwenye nyumba hawezi kumtaka mpangaji aondoke bila kumpa notisi ya maandishi ya siku 30.",
     "Hadi siku ya kuanza, kama hakuna kodi iliyolipwa, kila upande unaweza kufuta mkataba huu kwa kutoa sababu.",
   ];
-  for (const file of ["supabase/migrations/20261231210123_sign_first.sql", "supabase/seed.sql", "supabase/put-sample-data-back.sql", "PROJECT.md"]) for (const rule of rules) expect(read(file), file).toContain(rule);
+  for (const file of ["supabase/migrations/20270101210000_staying_or_leaving.sql", "supabase/seed.sql", "supabase/put-sample-data-back.sql", "PROJECT.md"]) for (const rule of rules) expect(read(file), file).toContain(rule);
 });

@@ -101,7 +101,8 @@ export function checkLastDay(value: string, { today, latest, paidUntil, on, mont
 }
 
 /** What leaving on this day costs: paid months that are lost, or rent that is still owed. */
-export function costOfLeaving(terms: Terms, paid: number, day: CalendarDate, fullRent: boolean, today: CalendarDate) {
+export function costOfLeaving({ start, rent, monthsPerPayment }: Terms, paid: number, day: CalendarDate, fullRent: boolean, today: CalendarDate) {
+  const terms = { start, rent, monthsPerPayment }; // not "moved out on" and the rest of a whole tenancy
   const payments: Payment[] = paid ? [{ id: "paid", amount: paid, status: "confirmed" }] : [];
   const { owed } = rentDetails({ ...terms, leaving: { on: day, fullRent } }, payments, today);
   const months = monthsStarted(terms.start, toDayNumber(day));

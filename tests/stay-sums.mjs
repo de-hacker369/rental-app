@@ -34,11 +34,11 @@ const cases = Array.from({ length: 600 }, (_, n) => {
       const problem = checkLastDay(last, { today: day, latest: before.latest, paidUntil: before.paidUntil, on: before.on, monthsPerPayment });
       step.said = last === before.on && last >= day ? "done" : last < day ? "day" : problem ? "later" : "done";
       if (step.said === "done" && !(last === before.on && last >= day))
-        answers.push({ number: i, last_on: last, paid_until: before.paidUntil, full_rent: last > (before.paidUntil ?? add(start, -1)) && before.again, after_move_out: moveOut, answered_at: "" });
+        answers.push({ number: i, last_on: last, paid_until: before.paidUntil, full_rent: last > (before.paidUntil ?? add(start, -1)) && before.again, after_move_out: moveOut, answered_at: "2027-01-01T09:00:00Z" });
     } else if (what <= 6) {
       step.stay = true;
       step.said = "done";
-      if (before.answer !== "staying") answers.push({ number: i, last_on: null, paid_until: before.paidUntil, full_rent: false, after_move_out: moveOut, answered_at: "" });
+      if (before.answer !== "staying") answers.push({ number: i, last_on: null, paid_until: before.paidUntil, full_rent: false, after_move_out: moveOut, answered_at: "2027-01-01T09:00:00Z" });
     } else if (what <= 9) {
       step.pay = [1, 2, monthsPerPayment, monthsPerPayment, 0.5][pick(0, 4)] * rent;
       step.status = ["confirmed", "confirmed", "confirmed", "not received"][pick(0, 3)];

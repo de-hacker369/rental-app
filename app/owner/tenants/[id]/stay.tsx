@@ -8,11 +8,11 @@ import { nextMonths } from "@/app/tenant/words";
 import type { Unit } from "@/lib/homes";
 import { rentPlace } from "@/lib/payment-words";
 import { monthNames } from "@/lib/moved-out";
-import { costOfLeaving, timeToMeet } from "@/lib/staying";
+import { costOfLeaving, meetBy, timeToMeet } from "@/lib/staying";
 import type { TenancyView } from "@/lib/tenancies";
 import { messages } from "@/lib/visits";
 import { allSent } from "@/lib/home-words";
-import { firstName, fullDate, money } from "@/lib/words";
+import { firstName, fullDate, money, shortDate } from "@/lib/words";
 import { Tell } from "../../requests/pieces";
 
 const small = "text-pretty text-[15px] leading-5 text-soft";
@@ -40,7 +40,7 @@ export function Talk({ tenancy, phone, today }: Props) {
         <Card className="flex flex-col gap-3 pb-5">
           <h2 className={heading}>What you can agree on</h2>
           <div className="-my-3">
-            <Rows rows={[[`Leaves by ${day(stay.latest)}`, leave.owed ? `TZS ${money(leave.owed)}` : "Nothing owed"], ["Stays, with dates to pay", `TZS ${money(owed)}`]]} />
+            <Rows rows={[[meetBy(stay.latest, today) ? `Leaves by ${shortDate(stay.latest)}` : "Leaves this rent month", leave.owed ? `TZS ${money(leave.owed)}` : "Nothing owed"], ["Stays, with dates to pay", `TZS ${money(owed)}`]]} />
           </div>
           <p className={small}>The app never makes anyone leave. The contract asks for 30 days&apos; written notice.</p>
         </Card>

@@ -92,7 +92,7 @@ begin
     (510.11, 'admin', 'update private.settings set app_day = ''2027-04-01''', '1'),
     (510.12, 'server', 'update tenancies set moved_out_on = ''2027-04-01'', move_out_reason = ''Test'' where id = {t05}', 'waits for an answer'),
     (510.2, 'owner', 'update payments set status = ''not received'', reason = ''x'' where tenancy_id = {t05} and status = ''waiting''', '1'),
-    (510.4, 'server', 'update tenancies set moved_out_on = ''2027-02-27'', move_out_reason = ''Test'' where id = {t05}', 'paid for longer'),
+    (510.4, 'server', 'update tenancies set moved_out_on = ''2027-02-27'', move_out_reason = ''Test'' where id = {t05}', 'can stay longer'),
     (511, 'server', 'update tenancies set moved_out_on = ''2027-04-01'', move_out_reason = ''Test'' where id = {t05}', '1'),
     (512, 'rehema', 'select from phone_numbers where person_id = {owner}', '0'),
     (513, 'rehema', 'select from property_locations', '0'),

@@ -99,7 +99,7 @@ export function LeavingCard({ tenancy, owner, today }: Props) {
       </div>
       <NotReceived tenancy={tenancy} />
       {details.owed > 0 && !details.toConfirm && <PayLink tenancy={tenancy} />}
-      <div className="grid items-start gap-3 lg:grid-cols-2">
+      <div className="flex flex-col gap-3">
         <LeaveLink words="Change the day" />
         <StayButton look="second" tenancyId={tenancy.id} question={question} />
       </div>
@@ -144,7 +144,7 @@ export function MeetCard({ tenancy, owner, phone, today }: Props & { phone: stri
           <Icon name="chat" /> {`Write to ${owner}`}
         </ButtonLink>
       )}
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="flex flex-col gap-3">
         <PayLink look="second" tenancy={tenancy} />
         <LeaveLink />
       </div>

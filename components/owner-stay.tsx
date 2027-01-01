@@ -108,7 +108,7 @@ async function MeetOne({ home, unit, tenant, today }: One & { today: string }) {
   const place = placeOf({ home, unit });
   return (
     <NewsCard home={home} title={`Time to meet ${name}`} words={`The rent for ${place} is ${lateWords(tenant.daysLate)}.`}>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
         {phone && (
           <Chat phone={phone} message={meetMessage(tenant.name, place, tenant, today)}>
             {`Ask ${name} to meet`}
@@ -156,12 +156,12 @@ export function StayNews({ homes, today }: { homes: Home[]; today: string }) {
   const stays = people.filter(({ tenant }) => tenant.stay.stays && isNews(tenant.stay.stays, today));
   if (![passed, meet, leaves, stays].some((list) => list.length)) return null;
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-2" data-stay-news>
+    <>
       {passed.map((one) => <LastDayPassed key={one.tenant.id} {...one} />)}
       {meet.length === 1 && <MeetOne {...meet[0]} today={today} />}
       {meet.length > 1 && <MeetMany people={meet} />}
       {leaves.map((one) => <Leaves key={one.tenant.id} {...one} />)}
       {stays.map((one) => <Stays key={one.tenant.id} {...one} />)}
-    </div>
+    </>
   );
 }

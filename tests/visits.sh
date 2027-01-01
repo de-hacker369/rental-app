@@ -8,7 +8,7 @@ run() { psql $db -Xq -v ON_ERROR_STOP=1 "$@"; }
 failed=0
 check() { if [ "$2" = "$3" ]; then echo "PASS $1"; else echo "FAIL $1: wanted \"$2\", got \"$3\""; failed=1; fi; }
 
-for file in rules visits moved-out; do
+for file in rules visits moved-out staying; do
   report=$(run -f tests/$file.sql 2>&1 | grep -v CONTEXT)
   echo "$report" | sed 's/.*REPORT/'"$file"'/' | cut -c1-300
   grep -q ' 0 failed' <<<"$report" || failed=1
@@ -115,6 +115,24 @@ asked; check "an undo, and a new tenant a moment later: Baraka stays" "accept: a
 check "the application reads that the tenant stays" "declined staying" "$(run -At -c "select status || ' ' || closed from applications where unit_id = '${E}32'")"
 asked; at_once owner "$accept" owner "$undo" >/dev/null; check "at exactly the same moment: one person lives there" "1" "$(count "tenancies where unit_id = '${E}32' and moved_out_on is null")"
 
+# Staying or leaving. Asha is paid until 31 May 2027 and chose a last day. Each pair in both orders.
+A="'c0000000-0000-4000-8000-000000000001'" M='b0000000-0000-4000-8000-000000000010'
+stays="select 'stay: ' || stay_or_leave($A, null)" later="select 'later: ' || stay_or_leave($A, '2027-04-30')" left="select 'out: ' || mark_moved_out($A, '2026-12-29', 'x')"
+leaving() { fresh; as asha "select stay_or_leave($A, '$1')" >/dev/null; as owner "update units set on_public_list = true where id = '$M'" >/dev/null; }
+guest() { leaving 2027-02-28; run -c "truncate private.visit_tries"
+  run -At -c "set role service_role" -c "select ask_visit('$(code V)', '$M', 'Lulu', '0711 000 009', '2027-01-08', '10:00', 'race')" >/dev/null
+  as owner "select answer_visit((select id from viewings where visitor_name = 'Lulu'), true)" >/dev/null
+  apply="select 'apply: ' || send_application('visit', '$(code V)', '$1', 1, 600000, 6, null, null)"; }
+asha() { run -At -c "select concat_ws(' ', case when moved_out_on is null then 'lives there' else 'left' end, coalesce(private.leaving_on(t.id)::text, 'no last day'), case when on_public_list then 'listed' else 'not listed' end, (select status || coalesce(' ' || closed, '') from applications where unit_id = u.id)) from tenancies t join units u on u.id = t.unit_id where t.id = $A"; }
+leaving 2026-12-29; check "Asha stays, and Amina marks a moment later: Asha stays" "out: staying stay: done, lives there no last day not listed" "$(both asha "$stays" owner "$left"), $(asha)"
+leaving 2026-12-29; check "Amina marks, and Asha stays a moment later: Asha has left" "out: done stay: out, left no last day listed" "$(both owner "$left" asha "$stays"), $(asha)"
+leaving 2026-12-29; at_once asha "$stays" owner "$left" >/dev/null; check "at exactly the same moment: one of the two counts" "1" "$(run -At -c "select (moved_out_on is not null)::int + (select count(*) from stay_answers where tenancy_id = t.id and last_on is null) from tenancies t where id = $A")"
+leaving 2027-02-28; check "two taps on I am staying save one answer" "stay: done stay: done, 2" "$(both asha "$stays" asha "$stays"), $(count stay_answers)"
+guest 2027-03-01; check "a guest applies, and the day moves later a moment later: the application stays open" "apply: sent later: done, lives there 2027-04-30 listed waiting" "$(both phone1 "$apply" asha "$later"), $(asha)"
+guest 2027-03-01; check "the day moves later, and a guest applies a moment later: the guest chooses a later day" "apply: day later: done, lives there 2027-04-30 listed" "$(both asha "$later" phone1 "$apply"), $(asha)"
+guest 2027-03-01; check "a guest applies, and Asha stays a moment later: a kind answer" "apply: sent stay: done, lives there no last day not listed declined staying" "$(both phone1 "$apply" asha "$stays"), $(asha)"
+guest 2027-03-01; check "Asha stays, and a guest applies a moment later: nothing is sent" "apply: gone stay: done, lives there no last day not listed" "$(both asha "$stays" phone1 "$apply"), $(asha)"
+
 # All or nothing: when the last part of accepting fails, no part stays.
 fresh; invite owner 60 A; as phone1 "$(apply A 450000 6)" >/dev/null; invite owner 60 B; as phone2 "$(apply B 450000 6)" >/dev/null
 run -c "create function public.harm() returns trigger language plpgsql as \$\$ begin if new.closed = 'taken' then raise exception 'broken'; end if; return new; end \$\$" -c "create trigger harm before update on public.applications for each row execute function public.harm()"
@@ -123,5 +141,6 @@ check "a failure at the end keeps nothing" "0 true waiting waiting" "$(run -At -
 run -c "drop trigger harm on public.applications" -c "drop function public.harm()"
 fresh; run -c "delete from auth.users where email like 'phone%@example.com'"
 node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/sums.mjs || failed=1
+node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/stay-sums.mjs || failed=1
 [ $failed = 0 ] && echo "All good" || echo "Something failed"
 exit $failed

@@ -111,8 +111,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
       {now === "still" && <SavedNote>Saved. The rent and the rules stay the same.</SavedNote>}
       {isLostOut(not) && <ErrorMessage>{lostOutWords(not, "", "")}</ErrorMessage>}
-      <MovedOutQuestions homes={homes} />
-      <StayNews homes={homes} today={day} />
+      {/* Questions and news about a tenant, side by side on a computer. */}
+      <div className="grid items-start gap-4 empty:hidden lg:grid-cols-2" data-stay-news>
+        <MovedOutQuestions homes={homes} />
+        <StayNews homes={homes} today={day} />
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-[1fr_1.25fr_1.1fr]">
         <RentCard month={monthName(day)} collected={collected} toConfirm={toConfirm} owed={owed} next={next} />

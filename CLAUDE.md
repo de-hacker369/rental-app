@@ -22,6 +22,7 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (login, Postgres, file 
 - supabase/new-tester-passwords.sql: 7 new passwords for the testers and a log out on every phone. Only Belmont runs it
 - supabase/daudi-password.sql: a password for Daudi, who has none in the sample data, to test signing. Only Belmont runs it
 - supabase/change-amina-email.sql and supabase/remove-lock.sql: another email for Amina, and taking the lock off the testers' log ins. Only Belmont runs them
+- supabase/change-the-day.sql: sets the day of the app, to try a later day. Only Belmont runs it
 - tests: rent calculation and permission tests
 - public/photos: sample house photos
 - docs/computer-design: Belmont's pictures of the computer pages and the new phone pages. Their figures are examples
@@ -51,7 +52,7 @@ Match the Figma file "Rental app - final glass": https://www.figma.com/design/AU
 
 - Cinzel for big titles and house names only. Josefin Sans for everything else, including prices and dates.
 - Main buttons #0F766E, dark menu bar #0B3B46, page #EEF5F6 with white cards, text #12363C, softer text #43626A.
-- Pink #C2255C only for rent that is owed and for errors. From step 9, part 4 on, the first 3 days after the paid time are calm, not pink: "Pay by 3 April". Light teal #7FE0D4 for "to confirm". Always show words with the colour.
+- Pink #C2255C only for rent that is owed and for errors. The first 3 days after the paid time are calm, not pink: "Pay by 3 April". Light teal #7FE0D4 for "to confirm". Always show words with the colour.
 - Amber only for losses and drops. Light: shape #C98300, text #8A5200, background #FDF1D8. Dark: shape and text #FFC04D, background #4A3D22. Always with a minus sign, an arrow or a word, never colour alone.
 - Dark see-through glass, #082E3A at 65%, with blur and a thin white border. Use it only over photos: house cards, title cards and the welcome card. Light glass is for the visitor menu.
 - Colour balance, about 60-30-10: 60% page and cards, 30% dark teal (menu and glass), 10% bright teal for main buttons, links and what is selected. At most one filled teal button in each card, except "Check it" in the list on the Rent page. Never use bright teal as a big background (the log in circle, under half a second, is the only exception). Pink is only for rent owed and errors.
@@ -176,9 +177,9 @@ Rules:
 - Limit how often a visitor can send a viewing request, an application or a log in attempt.
 - Check permissions on the server and in the database, not only by hiding buttons.
 - Keep keys in .env.local, or in Vercel's settings for the online preview, and never commit them or ask Belmont to paste a secret key in chat. Never use the Supabase secret key in browser code. It has three jobs, all on the server: counting log in tries (lib/login-limits.ts), saving a visit request with its limits, and making the account of someone who applies with an accepted visit or a working invite (both in lib/secret-jobs.ts). Give it no other job without Belmont's yes. Normal sign-up stays off.
-- Store money as whole shillings. Use DEMO_TODAY=2026-12-29 for the demo date.
+- Store money as whole shillings. The demo date is 29 December 2026.
 - Never delete a confirmed payment or edit a signed contract.
-- Dates follow the day of the app, also in the database: private.today() reads private.settings, which holds the same day as DEMO_TODAY. Never use now() for a day that the app shows. The end of an invite and the limits use real time.
+- Dates follow the day of the app, also in the database: private.settings holds it, private.today() reads it, and lib/today.ts asks the database for it. There is no second place. Never use now() for a day that the app shows. The end of an invite and the limits use real time.
 - An application is accepted only through accept_application in the database: tenancy, contract, public list and the other applications together, all or nothing. Nobody can set "accepted" directly. Declining, answering a visit and cancelling a move-in also have their own function.
 - One person gets one home. One accepted visit or one invite makes at most one account and one application, and trying again after a stop halfway must work.
 - Contracts and signatures are written only by accept_application, change_contract, sign_contract and cancel_tenancy in the database. Nobody writes them directly. A tenancy that is not signed by both counts nowhere as rented or as empty: it is "waiting for a signature".
@@ -190,6 +191,7 @@ Rules:
 - "Moved out" always asks "Are you sure?". The owner can undo it for 7 days, only if the home has no new tenant, and both sides can see that it was undone.
 - The rent, dates and names in a contract always match the tenancy.
 - "Moved out", undo and "Still living here" are written only by mark_moved_out, undo_moved_out and still_living_here in the database. Nobody writes them directly. A tenant who left gets the owner's phone number only from after_moving_out, and never the map. The database counts "paid until" and "still owed" too: when lib/rent.ts changes, change those as well. npm run test:visits compares them.
+- "I am staying", "I want to leave" and the last day are written only by stay_or_leave in the database. Belmont's rent rules are in PROJECT.md ("Part 4, staying or leaving"). They stand in lib/rent.ts and lib/staying.ts, and again in the database: change both, and run npm run test:visits, which compares them.
 - Never end a tenancy automatically. Only the owner does it, with a date and a reason that the tenant can see.
 - Costs and profit are for the owner only. Block tenants and visitors in the database, not only on the screen.
 - The owner never sees or sets a tenant's password.
