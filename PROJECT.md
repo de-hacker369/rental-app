@@ -189,7 +189,7 @@ Moved out:
 - When a contract's end date has passed, the dashboard asks "Has [name] moved out?" with "Moved out" and "Still living here". Nothing closes by itself. Rent keeps counting after the end date until the owner marks "Moved out".
 - "Still living here" means rent continues on the same terms. The app asks again after 30 days.
 
-The rent rules (decided by Belmont on 30 December 2026; rules 2 to 4 are built in step 9). Belmont's rules of 1 January 2027, below under "Part 4", change rules 3 and 5. They are built on the branch of part 4. Until part 4 is on main, the app online still counts late from day 1.
+The rent rules (decided by Belmont on 30 December 2026; rules 2 to 4 are built in step 9). Belmont's rules of 1 January 2027, below under "Part 4", change rules 3 and 5. They are on main since 1 January 2027.
 
 1. Rent is paid for 3, 6 or 12 months.
 2. Paid time is protected. The owner cannot mark "Moved out" before the paid time ends, unless the tenant chose to leave. The database refuses it too.

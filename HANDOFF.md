@@ -1,6 +1,6 @@
 # Handoff
 
-Updated 1 January 2027. Steps 1 to 8, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved and on main.** The small security step and the lock on the testers' log ins are on main too, see "Security step". The plan of step 9 (contracts and moving out) is approved. **Part 1, reading contracts, is approved and on main.** **Part 2, sign first, then pay, is approved and on main.** Belmont tested it on an Android phone on 31 December 2026, also with an invite link. **Part 3, moved out, is approved and on main** (1 January 2027). **Part 4, staying or leaving, is approved and in the real database, but not merged.** It is on the branch claude/adoring-hopper-3ab1bi, which continues claude/gifted-johnson-g7rlin.
+Updated 1 January 2027. Steps 1 to 8, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved and on main.** The small security step and the lock on the testers' log ins are on main too, see "Security step". The plan of step 9 (contracts and moving out) is approved. **Part 1, reading contracts, is approved and on main.** **Part 2, sign first, then pay, is approved and on main.** Belmont tested it on an Android phone on 31 December 2026, also with an invite link. **Part 3, moved out, is approved and on main** (1 January 2027). **Part 4, staying or leaving, is approved and on main** (1 January 2027). **Step 9 is done.**
 
 ## Done
 
@@ -99,14 +99,16 @@ Updated 1 January 2027. Steps 1 to 8, 10, "Edit property" and "Computer design" 
 - npm run test:visits: visits and applications in the database, with two taps, two phones and two owners at the same moment. npm run test:put-back: the "Put sample data back" command.
 - tests/rules.sql and tests/privacy.test.ts: the database rules, as described in step 3.
 
-## Step 9, part 4: staying or leaving (on the branch, not merged)
+## Step 9, part 4: staying or leaving (on main)
 
 - The migration is supabase/migrations/20270101170557_staying_or_leaving.sql. Every change is listed in docs/last-reply.md. The list of the 21 changes is in docs/last-reply.md of commit 48060b7.
 - **The real database is changed** (1 January 2027, with Belmont's yes). Before and after: 57 tables compared, and all records are the same: 15 accounts and log ins (also the 7 locked ones), 8 properties with Belmont's own, 21 units, 12 tenancies, 12 contracts, 48 payments. The only new table, stay_answers, is empty. All 7 groups of rules (functions, tables, columns, constraints, indexes, triggers, access rules) are the same as on the practice copy.
 - The app that is online kept working: 7 kinds of guest pages, "Ask to visit" (opened, not sent), the private pages ask for a log in, and a made-up log in gets the normal message. The code of part 4, built on our own computer against the real database, opens the same guest pages. Nobody logged in, because we have no passwords.
 - **Reading the day:** 2 to 3 milliseconds inside Supabase. From Vercel in Frankfurt such a small question takes about 20 to 35 milliseconds in all. The app asks it next to its other questions. No page that is made during the build shows a day.
-- **Waits for:** Belmont's phone test on the preview, then a yes to the merge. After the merge: nothing reads DEMO_TODAY any more, so tell Belmont to remove it in Vercel's settings.
-- During the phone test nobody should use the main address: "Change the day" moves the day in the database, but the app on main still believes that it is 29 December 2026.
+- **Merged into main** (1 January 2027). Belmont tested part 4 on a phone and it works. After the merge GitHub's tests were green, and the main address was opened without a log in: the first page, areas, list, 3 home pages, "Ask to visit" (not sent) and log in. /owner and /tenant ask for a log in. The database was not changed by the merge, and its day was 2026-12-29.
+- **Not part of the phone test:** the guest's "Ask to visit" on Mbezi House while Asha is leaving. The automatic tests cover it on the practice copy: a guest asks, Asha stays, and the guest reads "The tenant is staying" (tests/browser/staying.mjs, tests/staying.sql and tests/visits.sh).
+- The live app reads the day from the database, in about 22 milliseconds (the middle of 130 requests in Supabase's log).
+- No page uses DEMO_TODAY any more. Belmont got the steps to remove it in Vercel. Leaving it there does no harm.
 - Belmont must replace the saved "Put sample data back" query: the new one also removes the answers and puts the day back. "Change the day" (supabase/change-the-day.sql) is a new query.
 - Belmont's rent rules are in PROJECT.md ("Part 4, staying or leaving"). They stand in lib/rent.ts and lib/staying.ts, and again in the database: private.full_until, leaving_on, latest_last_day and stay_or_leave. tests/stay-sums.mjs compares them in 800 made-up stays, also with payments that wait and a "date paid" that does not fit the order.
 - stay_answers keeps every answer as a new line, and the highest number is the newest. full_rent is decided when the answer is saved. After an undo of "Moved out" the old answers do not count (after_move_out).
@@ -130,12 +132,12 @@ Updated 1 January 2027. Steps 1 to 8, 10, "Edit property" and "Computer design" 
 
 ## Next
 
-1. Step 9, in four parts. Belmont's answers are in PROJECT.md, "Contracts and moving out", with what to show before each part. The pictures are in docs/step-9, and the plan itself is docs/last-reply.md in commit "Plan step 9". Parts 1, 2 and 3 are merged. **Part 4, staying or leaving, is approved, also the fix of Belmont's review (paying after "I am leaving"), and the real database is changed. It waits for Belmont's phone test, then a yes for the merge.** See "Step 9, part 4". See "Step 9, part 3". See "Step 9, part 2". Ask again before each change in the real database.
+1. Step 9, in four parts. Belmont's answers are in PROJECT.md, "Contracts and moving out", with what to show before each part. The pictures are in docs/step-9, and the plan itself is docs/last-reply.md in commit "Plan step 9". All four parts are merged. **Part 4, staying or leaving, is done and on main. Step 9 is finished.** See "Step 9, part 4". See "Step 9, part 3". See "Step 9, part 2". Ask again before each change in the real database.
    - **The real database is changed** (31 December 2026, migration 20261231210123, with Belmont's yes). Before and after: 23 fingerprints of all records are the same, 15 accounts, 12 tenancies and 12 contracts, all signed by both. All rules are the same as on the practice copy. The app that was online kept working.
    - **The plan of part 3 is docs/last-reply.md** (commit "Plan step 9, part 3"), with 8 pictures, 17 database changes and 7 questions. When building the sample data for question 1: give Salma's payments their own insert, because the SAMPLE numbers of the others are counted in order.
    - Belmont tests on a phone only, and wants as few Supabase commands as possible in each test.
    - On the real project all 6 active and all 6 moved out tenancies have one contract, signed by both (checked on 31 December 2026, after "Put sample data back"). Checked again just before the merge of part 2.
-2. After step 9: Swahili and English, "Movement on the guest pages", 11, 12.
+2. **Next: Swahili and English. Do not start it before Belmont's message with the full list.** After it:  "Movement on the guest pages", 11, 12.
 3. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 4. The first testers are Belmont's family. Before anyone outside the family gets the link, remind Belmont of the list "Before sharing outside the family" in PLAN.md.
 
@@ -258,7 +260,7 @@ Belmont decided on 31 December 2026 that these come later, not before the first 
 **A small history of important changes** (added 1 January 2027, nothing is built): who changed the rent price, the home details or the phone number, from what to what, and when.
 
 **The rest.**
-- Turn off the demo day, in one place: empty app_day in the table private.settings (`update private.settings set app_day = null`, in a new migration). Empty means the real day in Dar es Salaam, for the app and the database together. Until the app of part 4 is on main, the online app still reads DEMO_TODAY in Vercel's settings. After the merge nothing reads it any more, so remove DEMO_TODAY there.
+- Turn off the demo day, in one place: empty app_day in the table private.settings (`update private.settings set app_day = null`, in a new migration). Empty means the real day in Dar es Salaam, for the app and the database together. No page reads DEMO_TODAY any more.
 - Choose an email service, because Supabase's free one only reaches Belmont. Figures checked on 29 December 2026, check them again before choosing:
   - Resend: free for 3,000 emails a month and 100 a day. It needs our own domain (a web address we own) before it can write to other people.
   - Brevo: free for 300 emails a day, with a "Sent with Brevo" mark. Our own domain is recommended.
