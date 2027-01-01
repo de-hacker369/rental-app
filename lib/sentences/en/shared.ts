@@ -73,5 +73,11 @@ export const shared = {
     nameLong: "Make it shorter, 100 letters at most",
     phone: "Type your phone number",
     phoneForm: "Write it like 0700 000 000",
+    day: "Choose a day",
+    dayFrom: (day: string) => `Choose ${day} or later`,
+    dayUntil: (day: string) => `Choose ${day} or earlier`,
+    people: "How many people?",
+    peopleNumber: "Type a number from 1 to 50",
+    tick: "Tick this first",
   },
 };

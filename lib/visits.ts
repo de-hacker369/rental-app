@@ -1,6 +1,7 @@
 // Visits, invites and applications: the checks and the words. Works in the browser and on the server.
 import { toDayNumber } from "./rent";
-import { firstName, fullDate, money, shortDate, visitDate } from "./words";
+import { english, type Words } from "./speak";
+import { firstName, fullDate, money, visitDate } from "./words";
 
 /** What a private link and an application may show of a home. Never the map, the phone number or who lives there. */
 export type HomeFacts = {
@@ -71,18 +72,18 @@ export const lastMoveIn = (first: string) => addDays(first, 90);
 
 const isDay = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().startsWith(value);
 
-export function checkDay(value: string, first: string, last: string) {
-  if (!isDay(value)) return "Choose a day";
-  if (value < first) return `Choose ${shortDate(first)} or later`;
-  if (value > last) return `Choose ${shortDate(last)} or earlier`;
+export function checkDay(value: string, first: string, last: string, { t, shortDate }: Words = english) {
+  if (!isDay(value)) return t.checks.day;
+  if (value < first) return t.checks.dayFrom(shortDate(first));
+  if (value > last) return t.checks.dayUntil(shortDate(last));
 }
-export const checkVisitDay = (value: string, today: string) => checkDay(value, addDays(today, 1), lastVisitDay(today));
+export const checkVisitDay = (value: string, today: string, words: Words = english) => checkDay(value, addDays(today, 1), lastVisitDay(today), words);
 
-export function checkPeople(value: string) {
-  if (!value.trim()) return "How many people?";
-  if (!/^\d{1,2}$/.test(value.trim()) || Number(value) < 1 || Number(value) > 50) return "Type a number from 1 to 50";
+export function checkPeople(value: string, { t }: Words = english) {
+  if (!value.trim()) return t.checks.people;
+  if (!/^\d{1,2}$/.test(value.trim()) || Number(value) < 1 || Number(value) > 50) return t.checks.peopleNumber;
 }
-export const checkTick = (value: string) => (value ? undefined : "Tick this first");
+export const checkTick = (value: string, { t }: Words = english) => (value ? undefined : t.checks.tick);
 
 /** "Tegeta House", or "Room 2, Temeke Rooms". */
 export const placeWords = (home: string, room: string) => (/^Whole /.test(room) ? home : `${room}, ${home}`);

@@ -73,5 +73,11 @@ export const shared: typeof english = {
     nameLong: "Fupisha, lisizidi herufi 100",
     phone: "Andika namba yako ya simu",
     phoneForm: "Andika kama 0700 000 000",
+    day: "Chagua siku",
+    dayFrom: (day) => `Chagua ${day} au baada ya hapo`,
+    dayUntil: (day) => `Chagua ${day} au kabla ya hapo`,
+    people: "Watu wangapi?",
+    peopleNumber: "Andika namba kuanzia 1 hadi 50",
+    tick: "Weka tiki hapa kwanza",
   },
 };

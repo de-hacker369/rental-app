@@ -10,37 +10,40 @@ import { Card } from "@/components/cards";
 import { Choices } from "@/components/choices";
 import { HomeResult } from "@/components/home-result";
 import { Icon } from "@/components/icons";
+import { useWords } from "@/components/language";
 import { PageTitle } from "@/components/page-title";
 import { SelectField } from "@/components/select-field";
 import { TickChips } from "@/components/tick-chips";
 import { TopLine, TopRow } from "@/components/top-row";
 import { areas as allAreas, meantArea } from "@/lib/areas";
-import { areasNear, areasNow, countHomes, type Filters, filterHomes, homesWords, type Listing, lowestRent, noFilters, readFilters, writeFilters } from "@/lib/find-homes";
+import { areasNear, areasNow, countHomes, type Filters, filterHomes, type Listing, lowestRent, noFilters, onlyRooms, readFilters, writeFilters } from "@/lib/find-homes";
 import { rememberList } from "@/lib/last-list";
+import type { Words } from "@/lib/speak";
 import { money } from "@/lib/words";
 import { RememberedVisits } from "./remembered-visits";
 
-const kinds: { value: Filters["type"]; label: string }[] = [
-  { value: "", label: "All" },
-  { value: "house", label: "House" },
-  { value: "apartment", label: "Apartment" },
-  { value: "rooms", label: "Room" },
+const kinds = ({ kinds }: Words["t"]): { value: Filters["type"]; label: string }[] => [
+  { value: "", label: kinds.all },
+  { value: "house", label: kinds.house },
+  { value: "apartment", label: kinds.apartment },
+  { value: "rooms", label: kinds.rooms },
 ];
 const step = 50_000;
 
 type FilterProps = { homes: Listing[]; filters: Filters; set: (news: Partial<Filters>) => void };
 
 function FilterFields({ homes, filters, set }: FilterProps) {
+  const { t } = useWords();
   const now = areasNow(homes);
   const withHomes = now.map(({ name }) => name);
-  const list = [...withHomes, ...allAreas.filter((area) => !withHomes.includes(area))];
+  const areaList = [...withHomes, ...allAreas.filter((area) => !withHomes.includes(area))];
   const [typed, setTyped] = useState(filters.area);
   const [before, setBefore] = useState(filters.area);
   if (before !== filters.area) {
     setBefore(filters.area);
     setTyped(filters.area);
   }
-  const apply = (area: string) => set({ area: area.trim() && meantArea(area, list) });
+  const apply = (area: string) => set({ area: area.trim() && meantArea(area, areaList) });
 
   const rents = homes.map(({ rent }) => rent);
   const least = Math.ceil(Math.min(...rents) / step) * step;
@@ -55,14 +58,14 @@ function FilterFields({ homes, filters, set }: FilterProps) {
         }}
       >
         <AreaField
-          label="Search by area"
+          label={t.list.search}
           hideLabel
           start="search"
           enterKeyHint="search"
-          placeholder="Search by area"
+          placeholder={t.list.search}
           maxLength={60}
           value={typed}
-          list={typed.trim() ? list : withHomes}
+          list={typed.trim() ? areaList : withHomes}
           openAtOnce
           onChange={(event) => {
             setTyped(event.target.value);
@@ -72,12 +75,12 @@ function FilterFields({ homes, filters, set }: FilterProps) {
           onChoose={apply}
         />
       </form>
-      <Choices label="Type" name="type" wrap value={filters.type} options={kinds} onChange={(type) => set({ type })} />
+      <Choices label={t.list.type} name="type" wrap value={filters.type} options={kinds(t)} onChange={(type) => set({ type })} />
       {most > least && (
         <label className="flex flex-col gap-1">
           <span className="flex justify-between text-base leading-[22px]">
-            <span className="font-semibold">Rent a month</span>
-            <span>{filters.max ? `up to ${money(filters.max)}` : "any"}</span>
+            <span className="font-semibold">{t.list.rent}</span>
+            <span>{filters.max ? t.list.upTo(money(filters.max)) : t.list.any}</span>
           </span>
           <input
             type="range"
@@ -85,34 +88,34 @@ function FilterFields({ homes, filters, set }: FilterProps) {
             max={most}
             step={step}
             value={filters.max || most}
-            aria-valuetext={filters.max ? `up to ${money(filters.max)}` : "any"}
+            aria-valuetext={filters.max ? t.list.upTo(money(filters.max)) : t.list.any}
             onChange={(event) => set({ max: Number(event.target.value) >= most ? 0 : Number(event.target.value) })}
             className="h-11 w-full cursor-pointer accent-teal dark:accent-accent"
           />
         </label>
       )}
       <Choices
-        label="Bedrooms"
+        label={t.list.bedrooms}
         name="beds"
         wrap
         value={String(filters.beds)}
-        options={["0", "1", "2", "3", "4"].map((value) => ({ value, label: { 0: "Any", 4: "4+" }[value] ?? value }))}
+        options={["0", "1", "2", "3", "4"].map((value) => ({ value, label: { 0: t.list.anyNumber, 4: "4+" }[value] ?? value }))}
         onChange={(beds) => set({ beds: Number(beds) })}
       />
       <Choices
-        label="Paid every"
+        label={t.list.paidEvery}
         name="every"
         wrap
         value={String(filters.every)}
-        options={["0", "3", "6", "12"].map((value) => ({ value, label: { 0: "Any", 3: "3 months" }[value] ?? value }))}
+        options={["0", "3", "6", "12"].map((value) => ({ value, label: { 0: t.list.anyNumber, 3: t.list.threeMonths }[value] ?? value }))}
         onChange={(every) => set({ every: Number(every) })}
       />
       <TickChips
-        label="Must have"
+        label={t.list.must}
         options={[
-          { value: "parking", label: "Parking" },
-          { value: "meter", label: "Own meter" },
-          { value: "tank", label: "Water tank" },
+          { value: "parking", label: t.list.parking },
+          { value: "meter", label: t.list.meter },
+          { value: "tank", label: t.list.tank },
         ]}
         chosen={filters.must}
         onChange={(must) => set({ must })}
@@ -121,19 +124,22 @@ function FilterFields({ homes, filters, set }: FilterProps) {
   );
 }
 
-const SortField = ({ hideLabel, sort, set }: { hideLabel?: boolean; sort: Filters["sort"]; set: FilterProps["set"] }) => (
-  <SelectField
-    label="Sort"
-    hideLabel={hideLabel}
-    value={sort}
-    options={[
-      { value: "low", label: "Lowest rent first" },
-      { value: "high", label: "Highest rent first" },
-      { value: "soon", label: "Free first" },
-    ]}
-    onChange={(event) => set({ sort: event.target.value as Filters["sort"] })}
-  />
-);
+function SortField({ hideLabel, sort, set }: { hideLabel?: boolean; sort: Filters["sort"]; set: FilterProps["set"] }) {
+  const { list } = useWords().t;
+  return (
+    <SelectField
+      label={list.sort}
+      hideLabel={hideLabel}
+      value={sort}
+      options={[
+        { value: "low", label: list.low },
+        { value: "high", label: list.high },
+        { value: "soon", label: list.soon },
+      ]}
+      onChange={(event) => set({ sort: event.target.value as Filters["sort"] })}
+    />
+  );
+}
 
 function NearRows({ title, rows }: { title: string; rows: ReturnType<typeof areasNow> }) {
   if (!rows.length) return null;
@@ -161,6 +167,8 @@ function NearRows({ title, rows }: { title: string; rows: ReturnType<typeof area
 }
 
 export function HomesList({ homes }: { homes: Listing[] }) {
+  const words = useWords();
+  const { t } = words;
   const arrived = useSearchParams().toString();
   // The address answers a moment after a tap. Until then we use what we wrote, so two quick taps both count.
   const [written, setWritten] = useState<string | null>(null);
@@ -173,7 +181,7 @@ export function HomesList({ homes }: { homes: Listing[] }) {
   const found = filterHomes(homes, filters);
   const { area } = filters;
   const inArea = filterHomes(homes, { ...noFilters, area });
-  const near = area && !inArea.length ? areasNear(area, homes) : [];
+  const near = area && !inArea.length ? areasNear(area, homes, words) : [];
   const chosen = [filters.max, filters.beds, filters.every].filter(Boolean).length + filters.must.length;
 
   const address = (next: Filters, stay: boolean) => {
@@ -197,15 +205,26 @@ export function HomesList({ homes }: { homes: Listing[] }) {
     if (matchMedia("(max-width: 56.24rem)").matches) top.current?.querySelector<HTMLElement>(open ? "[data-filters] h1" : "[data-list] h1")?.focus({ preventScroll: true });
   }, [open]);
 
-  const words = !homes.length || (area && !inArea.length) ? "Nothing free here today" : found.length ? (area ? `${homesWords(found)}, from ${money(lowestRent(found))} a month` : chosen || filters.type ? `${homesWords(found)} ${countHomes(found) === 1 ? "matches" : "match"}` : `${homesWords(found)} free`) : "Nothing matches";
+  const rooms = onlyRooms(found);
+  const number = countHomes(found);
+  const about =
+    !homes.length || (area && !inArea.length)
+      ? t.list.nothingHere
+      : !number
+        ? t.list.nothing
+        : area
+          ? t.list.from(number, rooms, money(lowestRent(found)))
+          : chosen || filters.type
+            ? t.list.match(number, rooms)
+            : t.list.free(number, rooms);
 
   return (
     <div ref={top} className="grid gap-4 lg:grid-cols-[300px_1fr] lg:gap-5">
       {!!homes.length && (
         <div data-filters className={`flex-col gap-4 lg:sticky lg:top-[108px] lg:flex lg:max-h-[calc(100dvh-124px)] lg:self-start lg:overflow-y-auto lg:rounded-[22px] ${open ? "flex" : "hidden"}`}>
           <div className="flex flex-col gap-4 lg:hidden">
-            <TopLine back={<IconButton icon="back" label="Back" onClick={() => write(address(filters, false))} />} />
-            <PageTitle title="Filters" />
+            <TopLine back={<IconButton icon="back" label={t.common.back} onClick={() => write(address(filters, false))} />} />
+            <PageTitle title={t.list.filters} />
           </div>
           <Card className="flex flex-col gap-5 pb-5!">
             <FilterFields homes={homes} filters={filters} set={set} />
@@ -214,9 +233,9 @@ export function HomesList({ homes }: { homes: Listing[] }) {
             </div>
           </Card>
           <div className="flex flex-col gap-3 lg:hidden">
-            <Button onClick={() => write(address(filters, false))}>{found.length ? `Show ${homesWords(found)}` : "Nothing matches"}</Button>
+            <Button onClick={() => write(address(filters, false))}>{found.length ? t.list.show(number, rooms) : t.list.nothing}</Button>
             <Button look="second" onClick={clear}>
-              Clear all
+              {t.list.clear}
             </Button>
           </div>
         </div>
@@ -226,13 +245,13 @@ export function HomesList({ homes }: { homes: Listing[] }) {
           <TopRow href={area ? "/where" : "/"} />
         </div>
         <div className="flex items-start justify-between gap-3">
-          <PageTitle title={area ? `Homes in ${area}` : "Modern living in Dar"}>
-            <span role="status">{words}</span>
+          <PageTitle title={area ? t.list.titleIn(area) : t.list.title}>
+            <span role="status">{about}</span>
           </PageTitle>
           {!!homes.length && (
             <button type="button" onClick={() => write(address(filters, true), "pushState")} className="press flex h-12 shrink-0 cursor-pointer items-center gap-2 rounded-[13px] border border-field bg-card px-3.5 text-base font-medium lg:hidden">
               <Icon name="filter" />
-              <span className="pt-1">{chosen ? `Filters (${chosen})` : "Filters"}</span>
+              <span className="pt-1">{chosen ? t.list.filtersOn(chosen) : t.list.filters}</span>
             </button>
           )}
           {found.length > 1 && (
@@ -244,7 +263,7 @@ export function HomesList({ homes }: { homes: Listing[] }) {
         <RememberedVisits />
         {!!homes.length && (
           <div className="lg:hidden">
-            <Choices label="Type" hideLabel name="kind" wrap value={filters.type} options={kinds} onChange={(type) => set({ type })} />
+            <Choices label={t.list.type} hideLabel name="kind" wrap value={filters.type} options={kinds(t)} onChange={(type) => set({ type })} />
           </div>
         )}
         {found.length > 0 && (
@@ -259,18 +278,18 @@ export function HomesList({ homes }: { homes: Listing[] }) {
         {!found.length && (
           <>
             <Card>
-              <h2 className="text-[19px] leading-[26px] font-semibold">{!homes.length ? "No homes are free today" : area && !inArea.length ? `No homes in ${area} now` : "No home matches"}</h2>
-              {near.length > 0 && <p className="pt-1 text-[17px] leading-[23px] text-soft">These areas are close to it.</p>}
+              <h2 className="text-[19px] leading-[26px] font-semibold">{!homes.length ? t.list.noneToday : area && !inArea.length ? t.list.noneIn(area) : t.list.noMatch}</h2>
+              {near.length > 0 && <p className="pt-1 text-[17px] leading-[23px] text-soft">{t.list.close}</p>}
             </Card>
-            {area && !inArea.length && <NearRows title={near.length ? `Near ${area}` : "Areas with homes now"} rows={near.length ? near : areasNow(homes).slice(0, 4)} />}
+            {area && !inArea.length && <NearRows title={near.length ? t.list.near(area) : t.where.now} rows={near.length ? near : areasNow(homes, words).slice(0, 4)} />}
             {!!homes.length &&
               (area && !inArea.length ? (
                 <ButtonLink look="second" href="/homes" className="sm:max-w-[320px]">
-                  See all of Dar es Salaam
+                  {t.list.seeAll}
                 </ButtonLink>
               ) : (
                 <Button look="second" onClick={clear} className="sm:max-w-[320px]">
-                  Clear all
+                  {t.list.clear}
                 </Button>
               ))}
           </>

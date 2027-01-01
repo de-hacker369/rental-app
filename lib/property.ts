@@ -1,4 +1,5 @@
 // The form for a new property. The same checks run in the browser, for quick help, and on the server, which has the last word.
+import { english, type Words } from "./speak";
 import { MAX_PHOTOS } from "./photo";
 
 export const types = ["house", "apartment", "rooms"] as const;
@@ -7,7 +8,7 @@ export type PropertyType = (typeof types)[number];
 /** What the owner can tick under "Near this home". The database knows the same five. */
 export const nearThings = ["bus stop", "shops", "school", "hospital", "tarmac road"] as const;
 export type NearThing = (typeof nearThings)[number];
-export const nearLabel = (thing: NearThing) => thing[0].toUpperCase() + thing.slice(1);
+export const nearLabel = (thing: NearThing, { t }: Words = english) => t.home.near[thing];
 
 export type PropertyDraft = {
   /** Made when the form opens, so sending the same form twice never makes two properties. */
