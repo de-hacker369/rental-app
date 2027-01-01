@@ -21,6 +21,7 @@ export const visit: typeof english = {
     ask: "Omba kuona nyumba",
     photos: (photos) => `Ona picha ${photos}`,
     photo: (number) => `Picha ya ${number}`,
+    captions: { "Living room": "Sebule", Kitchen: "Jiko", Bedroom: "Chumba cha kulala", "Inside a room": "Ndani ya chumba", Outside: "Nje" },
     title: (area) => `Karibu nyumbani ${area}`,
     get: "Unachopata",
     near: "Karibu na nyumba hii",

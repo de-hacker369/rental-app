@@ -39,12 +39,12 @@ export default async function Welcome() {
         <LanguageButton look="photo" />
         <ThemeButton look="photo" />
       </div>
-      <WelcomeWords {...welcome} className="relative px-2 pt-10 text-white sm:hidden" />
+      <WelcomeWords {...welcome} className="relative px-2 pt-14 text-white sm:hidden" />
       <div className="relative mx-auto flex w-full max-w-[1200px] flex-col gap-5 lg:gap-8">
         <GlassCard className="flex w-full flex-col gap-4 rounded-[22px] p-5 sm:max-w-[540px] sm:rounded-[28px] sm:p-8">
           <WelcomeWords {...welcome} className="hidden sm:block" />
           <WelcomeSearch now={areasNow(homes, words)} />
-          <Link href="/log-in" className="press -my-2 flex min-h-11 w-fit items-center pt-1 text-[17px] font-medium underline underline-offset-4 lg:hidden">
+          <Link href="/log-in" className="press -my-2 flex min-h-11 w-fit min-w-11 items-center pt-1 text-[17px] font-medium underline underline-offset-4 lg:hidden">
             {welcome.logIn}
           </Link>
         </GlassCard>

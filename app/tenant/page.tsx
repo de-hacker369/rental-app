@@ -93,7 +93,7 @@ async function PaidUntilCard({ tenancy, today }: { tenancy: TenancyView; today: 
   return (
     <Card className="flex flex-col gap-4 sm:col-span-2 lg:col-span-3 lg:gap-6">
       <div>
-        <div className="flex items-center justify-between gap-3 pb-1">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pb-1">
           <h2 className="text-base leading-[22px] text-soft">{paidUntil ? say.rentPaidUntil : movesIn ? say.moveInOn : say.startedOn}</h2>
           {news && <p className={`-mt-1 shrink-0 rounded-[13px] bg-page px-3 pt-2 pb-1 text-[17px] leading-[22px] font-semibold ${pink ? "text-late" : "text-accent"}`}>{news}</p>}
         </div>

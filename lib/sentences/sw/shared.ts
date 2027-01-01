@@ -21,7 +21,7 @@ export const shared: typeof english = {
     account: "Akaunti",
     yourHome: "Nyumba yako",
     lookAround: "Tazama nyingine",
-    tenantAccount: "Akaunti ya mpangaji",
+    tenantAccount: "Mpangaji",
     logIn: "Ingia",
     yourOwner: "Mwenye nyumba wako",
   },

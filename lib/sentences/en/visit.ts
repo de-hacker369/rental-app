@@ -21,6 +21,8 @@ export const visit = {
     ask: "Ask to visit",
     photos: (photos: number) => (photos === 1 ? "See 1 photo" : `See ${photos} photos`),
     photo: (number: number) => `Photo ${number}`,
+    /** The words that the database keeps with a photo. */
+    captions: { "Living room": "Living room", Kitchen: "Kitchen", Bedroom: "Bedroom", "Inside a room": "Inside a room", Outside: "Outside" },
     title: (area: string) => `Come home to ${area}`,
     get: "What you get",
     near: "Near this home",

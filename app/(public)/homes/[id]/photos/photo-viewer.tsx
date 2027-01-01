@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
 import { useWords } from "@/components/language";
+import { photoWords } from "@/lib/find-homes";
 
 type PhotoViewerProps = { name: string; photos: { url: string; caption: string | null }[]; first: number; back: string };
 
@@ -12,7 +13,8 @@ const square = "press flex size-12 shrink-0 cursor-pointer items-center justify-
 
 /** Swipe on a phone. The buttons and the arrow keys work too, and Escape goes back. */
 export function PhotoViewer({ name, photos, first, back }: PhotoViewerProps) {
-  const { t } = useWords();
+  const words = useWords();
+  const { t } = words;
   const row = useRef<HTMLUListElement>(null);
   const close = useRef<HTMLAnchorElement>(null);
   const [at, setAt] = useState(first);
@@ -57,7 +59,7 @@ export function PhotoViewer({ name, photos, first, back }: PhotoViewerProps) {
       >
         {photos.map(({ url, caption }, i) => (
           <li key={url} className="relative h-full w-full shrink-0 snap-center snap-always">
-            <Image src={url} alt={caption ?? t.guestHome.photo(i + 1)} fill quality={90} loading={Math.abs(i - first) < 2 ? "eager" : "lazy"} sizes="100vw" className="object-contain" />
+            <Image src={url} alt={photoWords(caption, i + 1, words)} fill quality={90} loading={Math.abs(i - first) < 2 ? "eager" : "lazy"} sizes="100vw" className="object-contain" />
           </li>
         ))}
       </ul>
@@ -67,7 +69,7 @@ export function PhotoViewer({ name, photos, first, back }: PhotoViewerProps) {
         </button>
         <p role="status" className="min-w-[150px] pt-1 text-center text-[17px] leading-[23px]">
           {t.photos.at(at + 1, photos.length)}
-          {caption && <span className="block text-[15px] leading-5 text-white/85">{caption}</span>}
+          {caption && <span className="block text-[15px] leading-5 text-white/85">{photoWords(caption, at + 1, words)}</span>}
         </p>
         <button type="button" aria-label={t.photos.next} aria-disabled={at === photos.length - 1} onClick={() => go(at + 1)} className={square}>
           <Icon name="next" />

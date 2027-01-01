@@ -1,11 +1,15 @@
 // The widths Belmont asked for, and what every page must do at each of them.
+import { cutOff, englishOn, language, locale } from "./swahili.mjs";
 import { OUT, U, fromOutside, look, ok, sampleDraft } from "./tools.mjs";
 
 const widths = [390, 600, 768, 900, 980, 1024, 1280, 1440];
 
 /** Opens these pages as one person, at every width, in one theme. */
 export async function every(browser, who, paths, theme, address, names = {}, prepare) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: theme, reducedMotion: "reduce", extraHTTPHeaders: { "x-real-ip": address } });
+  // The owner's pages come later in Swahili, in round 2.
+  if (language === "sw") paths = paths.filter((path) => !path.startsWith("/pieces") && (!/^(owner2?|joseph)$/.test(who) || /^\/owner\/account/.test(path)));
+  if (!paths.length) return;
+  const context = await browser.newContext({ locale, viewport: { width: 390, height: 844 }, colorScheme: theme, reducedMotion: "reduce", extraHTTPHeaders: { "x-real-ip": address } });
   if (who === "owner") await sampleDraft(context);
   await prepare?.(context);
   const page = await context.newPage();
@@ -16,9 +20,9 @@ export async function every(browser, who, paths, theme, address, names = {}, pre
   const outside = fromOutside(context);
   if (who !== "visitor") {
     await page.goto(`${U}/log-in`);
-    await page.getByLabel("Email").fill(`${who}@example.com`);
-    await page.getByLabel("Password", { exact: true }).fill(process.env.TEST_PASSWORD);
-    await page.getByRole("button", { name: "Log in" }).click();
+    await page.locator("input[name=email]").fill(`${who}@example.com`);
+    await page.locator("input[name=password]").fill(process.env.TEST_PASSWORD);
+    await page.locator("form button[type=submit]").click();
     await page.waitForURL(/\/(owner|tenant)$/);
   }
   for (const path of paths) {
@@ -28,28 +32,35 @@ export async function every(browser, who, paths, theme, address, names = {}, pre
     // In the app on the home screen there is no address bar: a page is in the menu, or it has its own way on.
     const way = await page.evaluate(() => {
       const shown = (e) => e.getClientRects().length > 0;
-      const menu = [...document.querySelectorAll("nav[aria-label='Main menu'] a")].filter(shown).some((a) => a.pathname === location.pathname);
+      const menu = [...document.querySelectorAll("nav:is([aria-label='Main menu'],[aria-label='Menyu kuu']) a")].filter(shown).some((a) => a.pathname === location.pathname);
       // A private link comes from a message. "Homes" in the menu goes on to the list, where this phone remembers the visit.
-      const homes = /^\/(visit|join)\/[^/]+$/.test(location.pathname) && [...document.querySelectorAll("nav[aria-label='Main menu'] a")].filter(shown).some((a) => a.pathname === "/homes");
+      const homes = /^\/(visit|join)\/[^/]+$/.test(location.pathname) && [...document.querySelectorAll("nav:is([aria-label='Main menu'],[aria-label='Menyu kuu']) a")].filter(shown).some((a) => a.pathname === "/homes");
       // The Privacy policy and the Terms of use open in a new tab, where the phone's own back button closes them. For a phone without one, the logo opens the first page.
       const logo = /^\/(privacy|terms)$/.test(location.pathname) && [...document.querySelectorAll("main a")].filter(shown).some((a) => a.pathname === "/" && a.textContent.trim() === "Prime Rentals");
-      return menu || homes || logo || [...document.querySelectorAll("a, button")].filter(shown).some((e) => /^(Back|Close|Go to the start|Log in$)/.test((e.getAttribute("aria-label") ?? e.textContent).trim()));
+      return menu || homes || logo || [...document.querySelectorAll("a, button")].filter(shown).some((e) => /^(Back|Close|Go to the start|Log in$|Rudi|Funga$|Nenda mwanzo|Ingia$)/.test((e.getAttribute("aria-label") ?? e.textContent).trim()));
     });
     if (!path.startsWith("/pieces")) ok(`${path}, ${theme}: a way back without the address bar`, way);
     const steps = await page.evaluate(() => document.body.innerText.match(/\bstep ([3-9]|1\d)\b/gi));
     ok(`${path}, ${theme}: no numbers of our plan`, !steps, steps);
+    if (language === "sw") {
+      const left = await englishOn(page);
+      ok(`${path}, ${theme}: no English words on the Swahili page`, !left.length, left);
+      ok(`${path}, ${theme}: the page says that it is in Swahili`, (await page.locator("html").getAttribute("lang")) === "sw");
+    }
     for (const width of widths) {
       await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
       await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
       const name = `${path} at ${width}, ${theme}`;
       await look(page, name);
+      const cut = await page.evaluate(cutOff);
+      ok(`${name}: no words are cut off`, !cut.length, cut);
       const menu = await page.evaluate(() => {
-        const box = document.querySelector("nav[aria-label='Main menu']")?.getBoundingClientRect();
+        const box = document.querySelector("nav:is([aria-label='Main menu'],[aria-label='Menyu kuu'])")?.getBoundingClientRect();
         return box?.height && (box.height > 300 ? "side" : box.top < 100 ? "top" : "bottom");
       });
       const light = await page.evaluate(() => {
         const shown = (e) => e.getClientRects().length > 0;
-        const all = [...document.querySelectorAll("button")].filter((e) => shown(e) && /^Change to (dark|light)/.test(e.innerText.trim()));
+        const all = [...document.querySelectorAll("button")].filter((e) => shown(e) && /^(Change to (dark|light)|Badilisha kuwa (giza|mwanga))/.test(e.innerText.trim()));
         if (all.length !== 1) return `${all.length} buttons`;
         const [a] = all.map((e) => e.getBoundingClientRect());
         const under = [...document.querySelectorAll("h1, a, button, input")].filter((e) => shown(e) && !all.includes(e) && !e.closest("nav")).filter((e) => {
@@ -64,7 +75,7 @@ export async function every(browser, who, paths, theme, address, names = {}, pre
       if (!/\/photos\?at=/.test(path)) ok(`${name}: one button for light or dark, over nothing else`, !light, light);
       if (menu) ok(`${name}: the menu suits the width`, width < 900 ? menu === "bottom" : menu !== "bottom", menu);
       const file = names[path] ?? (path.replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "") || "front");
-      if ([600, 768, 980, 1280].includes(width)) await page.screenshot({ path: `${OUT}/width-${file}-${width}-${theme}.png` });
+      if ([600, 768, 980, 1280].includes(width)) await page.screenshot({ path: `${OUT}/width-${language === "sw" ? "sw-" : ""}${file}-${width}-${theme}.png` });
     }
   }
   ok(`${who}, ${theme}: nothing comes from another website`, !outside.length, outside);

@@ -2,6 +2,8 @@ import type { mypages as english } from "../en/mypages";
 
 const months = (number: number) => (number === 1 ? "mwezi 1" : `miezi ${number}`);
 const next = (number: number) => (number === 1 ? "mwezi 1 ujao" : `miezi ${number} ijayo`);
+const bedrooms = (number: number) => (number === 0 ? "Hakuna chumba tofauti cha kulala" : number === 1 ? "Chumba 1 cha kulala" : `Vyumba ${number} vya kulala`);
+const bathrooms = (number: number) => (number === 0 ? "haina bafu lake yenyewe" : number === 1 ? "bafu 1" : `mabafu ${number}`);
 
 export const mypages: typeof english = {
   myHome: {
@@ -19,7 +21,7 @@ export const mypages: typeof english = {
     sharedMeter: "Mita ya pamoja",
     security: "Ulinzi",
     size: "Ukubwa",
-    sizeIs: (beds, baths) => `${beds ? `Vyumba vya kulala ${beds}` : "Hakuna chumba tofauti cha kulala"}, ${baths ? `bafu ${baths}` : "haina bafu lake yenyewe"}`,
+    sizeIs: (beds, baths) => `${bedrooms(beds)}, ${bathrooms(baths)}`,
     parking: "Maegesho",
     withParking: "Ina maegesho",
     noParking: "Haina maegesho",

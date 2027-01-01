@@ -9,7 +9,7 @@ import { Icon } from "@/components/icons";
 import { OtherHomes } from "@/components/other-homes";
 import { keepLastTwoTogether, PageTitle } from "@/components/page-title";
 import { PageTheme, TopLine } from "@/components/top-row";
-import { each, roomsFree, sizeWords, whenFree } from "@/lib/find-homes";
+import { each, photoWords, roomsFree, sizeWords, whenFree } from "@/lib/find-homes";
 import { getWords } from "@/lib/get-words";
 import { isId } from "@/lib/payment";
 import { nearLabel } from "@/lib/property";
@@ -107,7 +107,7 @@ export default async function GuestHome({ params, searchParams }: Props) {
               {photos.slice(1, 4).map(({ url, caption }, i) => (
                 <li key={url}>
                   <Link href={photosLink(i + 2)} className="press relative block h-[118px] overflow-hidden rounded-[18px] bg-bar sm:h-[150px]">
-                    <Image src={url} alt={caption ?? say.photo(i + 2)} fill sizes={photos.length > 3 ? "(min-width: 600px) 240px, 33vw" : "(min-width: 900px) 720px, 100vw"} className="object-cover" />
+                    <Image src={url} alt={photoWords(caption, i + 2, words)} fill sizes={photos.length > 3 ? "(min-width: 600px) 240px, 33vw" : "(min-width: 900px) 720px, 100vw"} className="object-cover" />
                   </Link>
                 </li>
               ))}

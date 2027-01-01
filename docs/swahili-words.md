@@ -8,7 +8,7 @@ Each number has the Swahili sentence first, and the English one below it. Write 
 - A sentence that stands on more pages is here once. Your correction counts for all of them.
 - The owner's pages come in round 2. The contract keeps its own text.
 
-There are 873 sentences. Start with the first 30.
+There are 878 sentences. Start with the first 30.
 
 ## We are not sure about these
 
@@ -106,7 +106,7 @@ There are 873 sentences. Start with the first 30.
 
 **45.** Nyumba yako<br>Your home
 
-**46.** Akaunti ya mpangaji<br>Tenant account
+**46.** Mpangaji<br>Tenant account
 
 **47.** Ingia<br>Log in
 
@@ -394,1408 +394,1418 @@ There are 873 sentences. Start with the first 30.
 
 **185.** Picha ya ‹number›<br>Photo ‹number›
 
-**186.** Karibu nyumbani ‹area›<br>Come home to ‹area›
+**186.** Sebule<br>Living room
 
-**187.** Unachopata<br>What you get
+**187.** Jiko<br>Kitchen
 
-**188.** Karibu na nyumba hii<br>Near this home
+**188.** Chumba cha kulala<br>Bedroom
 
-**189.** Mwenye nyumba ndiye anayesema kilicho karibu.<br>The owner says what is near.
+**189.** Ndani ya chumba<br>Inside a room
 
-**190.** Kodi kwa mwezi, kila chumba<br>Rent a month, each
+**190.** Nje<br>Outside
 
-**191.** Ili kuhamia, miezi ‹months›<br>To move in, ‹months› months
+**191.** Karibu nyumbani ‹area›<br>Come home to ‹area›
 
-**192.** Ili kuhamia, mwezi 1<br>To move in, 1 month
+**192.** Unachopata<br>What you get
 
-**193.** Vyumba vingine hapa<br>Other rooms here
+**193.** Karibu na nyumba hii<br>Near this home
 
-**194.** Ukubwa<br>Size
+**194.** Mwenye nyumba ndiye anayesema kilicho karibu.<br>The owner says what is near.
 
-**195.** Chumba katika ‹home›<br>A room in ‹home›
+**195.** Kodi kwa mwezi, kila chumba<br>Rent a month, each
 
-**196.** Picha<br>Photos
+**196.** Ili kuhamia, miezi ‹months›<br>To move in, ‹months› months
 
-**197.** Funga<br>Close
+**197.** Ili kuhamia, mwezi 1<br>To move in, 1 month
 
-**198.** Picha iliyopita<br>Photo before
+**198.** Vyumba vingine hapa<br>Other rooms here
 
-**199.** Picha inayofuata<br>Next photo
+**199.** Ukubwa<br>Size
 
-**200.** ‹number› kati ya ‹all›<br>‹number› of ‹all›
+**200.** Chumba katika ‹home›<br>A room in ‹home›
+
+**201.** Picha<br>Photos
+
+**202.** Funga<br>Close
+
+**203.** Picha iliyopita<br>Photo before
+
+**204.** Picha inayofuata<br>Next photo
+
+**205.** ‹number› kati ya ‹all›<br>‹number› of ‹all›
 
 ## Ask to visit
 
-**201.** Njoo uone ‹area›<br>Come and see ‹area›
+**206.** Njoo uone ‹area›<br>Come and see ‹area›
 
-**202.** Chagua siku na saa inayokufaa<br>Choose a day and time that suit you
+**207.** Chagua siku na saa inayokufaa<br>Choose a day and time that suit you
 
-**203.** Utaona mahali nyumba ilipo hasa baada ya mwenye nyumba kukubali.<br>You see the exact location after the owner accepts.
+**208.** Utaona mahali nyumba ilipo hasa baada ya mwenye nyumba kukubali.<br>You see the exact location after the owner accepts.
 
-**204.** Siku<br>Day
+**209.** Siku<br>Day
 
-**205.** Siku nyingine<br>Another day
+**210.** Siku nyingine<br>Another day
 
-**206.** Chagua siku<br>Choose the day
+**211.** Chagua siku<br>Choose the day
 
-**207.** Saa<br>Time
+**212.** Saa<br>Time
 
-**208.** Jina kamili<br>Full name
+**213.** Jina kamili<br>Full name
 
-**209.** Namba ya simu<br>Phone number
+**214.** Namba ya simu<br>Phone number
 
-**210.** Mwenye nyumba anaweza kuona jina langu na namba yangu ya simu.<br>The owner can see my name and phone number.
+**215.** Mwenye nyumba anaweza kuona jina langu na namba yangu ya simu.<br>The owner can see my name and phone number.
 
-**211.** Tunaihifadhi kwenye akaunti yako.<br>We keep it in your account.
+**216.** Tunaihifadhi kwenye akaunti yako.<br>We keep it in your account.
 
-**212.** Mwenye nyumba ataona jina lako na namba yako ya simu.<br>The owner sees your name and phone number.
+**217.** Mwenye nyumba ataona jina lako na namba yako ya simu.<br>The owner sees your name and phone number.
 
-**213.** Tuma ombi<br>Send request
+**218.** Tuma ombi<br>Send request
 
-**214.** Inatuma<br>Sending
+**219.** Inatuma<br>Sending
 
-**215.** Imetumwa<br>Sent
+**220.** Imetumwa<br>Sent
 
-**216.** Jaribu tena<br>Try again
+**221.** Jaribu tena<br>Try again
 
-**217.** Ona nyumba nyingine<br>See other homes
+**222.** Ona nyumba nyingine<br>See other homes
 
-**218.** Hii ni programu ya majaribio. Tumia jina na namba ya simu ya kubuni.<br>This is a demo. Use a made-up name and phone number.
+**223.** Hii ni programu ya majaribio. Tumia jina na namba ya simu ya kubuni.<br>This is a demo. Use a made-up name and phone number.
 
-**219.** Haijatumwa. Angalia ulichoandika, kisha ujaribu tena.<br>Not sent. Look at what you typed, then try again.
+**224.** Haijatumwa. Angalia ulichoandika, kisha ujaribu tena.<br>Not sent. Look at what you typed, then try again.
 
-**220.** Haijatumwa. Chagua siku nyingine, kisha ujaribu tena.<br>Not sent. Choose another day, then try again.
+**225.** Haijatumwa. Chagua siku nyingine, kisha ujaribu tena.<br>Not sent. Choose another day, then try again.
 
-**221.** Haijatumwa. Nyumba hii haipatikani tena.<br>Not sent. This home is no longer available.
+**226.** Haijatumwa. Nyumba hii haipatikani tena.<br>Not sent. This home is no longer available.
 
-**222.** Haijatumwa. Kiungo hiki hakifanyi kazi tena.<br>Not sent. This link does not work any more.
+**227.** Haijatumwa. Kiungo hiki hakifanyi kazi tena.<br>Not sent. This link does not work any more.
 
-**223.** Tayari umeomba kuona nyumba hii kwa namba hii ya simu. Subiri jibu la mwenye nyumba.<br>You already asked to visit this home with this phone number. Wait for the owner's answer.
+**228.** Tayari umeomba kuona nyumba hii kwa namba hii ya simu. Subiri jibu la mwenye nyumba.<br>You already asked to visit this home with this phone number. Wait for the owner's answer.
 
-**224.** Maombi ni mengi mno leo. Jaribu tena kesho.<br>Too many requests today. Try again tomorrow.
+**229.** Maombi ni mengi mno leo. Jaribu tena kesho.<br>Too many requests today. Try again tomorrow.
 
-**225.** Umeingia kama mwenye nyumba. Toka kwanza ili uombe kama mgeni.<br>You are logged in as an owner. Log out first to ask as a guest.
+**230.** Umeingia kama mwenye nyumba. Toka kwanza ili uombe kama mgeni.<br>You are logged in as an owner. Log out first to ask as a guest.
 
-**226.** Haijatumwa, kwa sababu umetoka kwenye akaunti. Jaza fomu, kisha ujaribu tena.<br>Not sent, because you are logged out. Fill in the form, then try again.
+**231.** Haijatumwa, kwa sababu umetoka kwenye akaunti. Jaza fomu, kisha ujaribu tena.<br>Not sent, because you are logged out. Fill in the form, then try again.
 
-**227.** Hii haifanyi kazi kwa sasa. Kosa ni letu, si lako. Jaribu tena baada ya dakika chache.<br>This is not working right now. This is our fault, not yours. Try again in a few minutes.
+**232.** Hii haifanyi kazi kwa sasa. Kosa ni letu, si lako. Jaribu tena baada ya dakika chache.<br>This is not working right now. This is our fault, not yours. Try again in a few minutes.
 
-**228.** Hatukuweza kujua kama imetumwa. Angalia intaneti yako, kisha ujaribu tena. Haitatumwa mara mbili.<br>We could not check if this was sent. Check your internet, then try again. It will not be sent twice.
+**233.** Hatukuweza kujua kama imetumwa. Angalia intaneti yako, kisha ujaribu tena. Haitatumwa mara mbili.<br>We could not check if this was sent. Check your internet, then try again. It will not be sent twice.
 
-**229.** Ombi lako la kuona ‹home›<br>Your visit to ‹home›
+**234.** Ombi lako la kuona ‹home›<br>Your visit to ‹home›
 
-**230.** ‹day›. Ona jibu<br>‹day›. See the answer
+**235.** ‹day›. Ona jibu<br>‹day›. See the answer
 
-**231.** Ondoa kwenye simu hii<br>Remove from this phone
+**236.** Ondoa kwenye simu hii<br>Remove from this phone
 
-**232.** ombi lako la kuona ‹home›<br>your visit to ‹home›
+**237.** ombi lako la kuona ‹home›<br>your visit to ‹home›
 
 ## The private link of a visit
 
-**233.** Ombi lako la kuona nyumba<br>Your visit
+**238.** Ombi lako la kuona nyumba<br>Your visit
 
-**234.** Kihifadhi. Kifungue wakati wowote uone jibu. Huhitaji akaunti.<br>Keep it. Open it any time to see the answer. You need no account.
+**239.** Kihifadhi. Kifungue wakati wowote uone jibu. Huhitaji akaunti.<br>Keep it. Open it any time to see the answer. You need no account.
 
-**235.** Ombi limetumwa, ‹name›<br>Request sent, ‹name›
+**240.** Ombi limetumwa, ‹name›<br>Request sent, ‹name›
 
-**236.** Mwenye nyumba bado hajajibu<br>The owner has not answered yet
+**241.** Mwenye nyumba bado hajajibu<br>The owner has not answered yet
 
-**237.** Hali<br>Status
+**242.** Hali<br>Status
 
-**238.** Linamsubiri mwenye nyumba<br>Waiting for the owner
+**243.** Linamsubiri mwenye nyumba<br>Waiting for the owner
 
-**239.** Ona nyumba zaidi<br>See more homes
+**244.** Ona nyumba zaidi<br>See more homes
 
-**240.** Mahali nyumba ilipo<br>The exact location
+**245.** Mahali nyumba ilipo<br>The exact location
 
-**241.** Fungua ramani<br>Open the map
+**246.** Fungua ramani<br>Open the map
 
-**242.** ‹name›, mwenye nyumba<br>‹name›, the owner
+**247.** ‹name›, mwenye nyumba<br>‹name›, the owner
 
-**243.** Ombi limekubaliwa: ‹day›, ‹time›<br>Visit accepted: ‹day›, ‹time›
+**248.** Ombi limekubaliwa: ‹day›, ‹time›<br>Visit accepted: ‹day›, ‹time›
 
-**244.** Siku yako ya kuona nyumba ilikuwa ‹day›<br>Your visit was on ‹day›
+**249.** Siku yako ya kuona nyumba ilikuwa ‹day›<br>Your visit was on ‹day›
 
-**245.** Ramani na namba ya simu hazionekani tena hapa.<br>The map and the phone number no longer show here.
+**250.** Ramani na namba ya simu hazionekani tena hapa.<br>The map and the phone number no longer show here.
 
-**246.** Umeomba kupanga nyumba hii. Ingia uone jibu.<br>You applied for this home. Log in to see the answer.
+**251.** Umeomba kupanga nyumba hii. Ingia uone jibu.<br>You applied for this home. Log in to see the answer.
 
-**247.** Omba kupanga nyumba hii<br>Apply for this home
+**252.** Omba kupanga nyumba hii<br>Apply for this home
 
-**248.** Ione nyumba kwanza. Usilipe kamwe kabla ya kuiona.<br>See the home first. Never pay before you have seen it.
+**253.** Ione nyumba kwanza. Usilipe kamwe kabla ya kuiona.<br>See the home first. Never pay before you have seen it.
 
-**249.** Ona yote kuhusu nyumba hii<br>See everything about this home
+**254.** Ona yote kuhusu nyumba hii<br>See everything about this home
 
-**250.** Habari njema, ‹name›<br>Good news, ‹name›
+**255.** Habari njema, ‹name›<br>Good news, ‹name›
 
-**251.** ‹home› iko wazi tena<br>‹home› is free again
+**256.** ‹home› iko wazi tena<br>‹home› is free again
 
-**252.** Unaweza kuomba saa nyingine<br>You can ask for a new time
+**257.** Unaweza kuomba saa nyingine<br>You can ask for a new time
 
-**253.** Kiungo chako hakibadiliki.<br>Your link stays the same.
+**258.** Kiungo chako hakibadiliki.<br>Your link stays the same.
 
-**254.** Siku nyingine, ‹name›?<br>Another day, ‹name›?
+**259.** Siku nyingine, ‹name›?<br>Another day, ‹name›?
 
-**255.** Mwenye nyumba hana nafasi saa hiyo<br>The owner cannot do this time
+**260.** Mwenye nyumba hana nafasi saa hiyo<br>The owner cannot do this time
 
-**256.** ‹day›, ‹time› imekataliwa<br>‹day›, ‹time› was declined
+**261.** ‹day›, ‹time› imekataliwa<br>‹day›, ‹time› was declined
 
-**257.** ‹home› bado iko wazi. Kiungo chako hakibadiliki.<br>‹home› is still free. Your link stays the same.
+**262.** ‹home› bado iko wazi. Kiungo chako hakibadiliki.<br>‹home› is still free. Your link stays the same.
 
-**258.** Chagua saa nyingine<br>Choose another time
+**263.** Chagua saa nyingine<br>Choose another time
 
-**259.** Nyumba hii haipatikani tena<br>This home is no longer available
+**264.** Nyumba hii haipatikani tena<br>This home is no longer available
 
-**260.** Angalia nyumba nyingine zilizo wazi<br>Look at the other homes that are free
+**265.** Angalia nyumba nyingine zilizo wazi<br>Look at the other homes that are free
 
-**261.** Mpangaji anaendelea kukaa, ‹name›<br>The tenant is staying, ‹name›
+**266.** Mpangaji anaendelea kukaa, ‹name›<br>The tenant is staying, ‹name›
 
-**262.** ‹home› haiko wazi tena. Angalia nyumba nyingine zilizo wazi<br>‹home› is not free after all. Look at the other homes that are free
+**267.** ‹home› haiko wazi tena. Angalia nyumba nyingine zilizo wazi<br>‹home› is not free after all. Look at the other homes that are free
 
-**263.** Kiungo hiki hakifanyi kazi<br>This link does not work
+**268.** Kiungo hiki hakifanyi kazi<br>This link does not work
 
-**264.** Hakikisha umenakili kiungo chote<br>Check that you copied the whole link
+**269.** Hakikisha umenakili kiungo chote<br>Check that you copied the whole link
 
-**265.** Ombi lako la kwanza lilikuwa limeshatumwa, la ‹day›, ‹time›. Mabadiliko yako ya baadaye hayakutumwa.<br>Your first request was already sent, for ‹day› at ‹time›. Your later change was not sent.
+**270.** Ombi lako la kwanza lilikuwa limeshatumwa, la ‹day›, ‹time›. Mabadiliko yako ya baadaye hayakutumwa.<br>Your first request was already sent, for ‹day› at ‹time›. Your later change was not sent.
 
-**266.** Saa nyingine<br>Another time
+**271.** Saa nyingine<br>Another time
 
-**267.** Chagua siku au saa nyingine<br>Choose another day or time
+**272.** Chagua siku au saa nyingine<br>Choose another day or time
 
-**268.** Kiungo chako cha siri hakibadiliki.<br>Your private link stays the same.
+**273.** Kiungo chako cha siri hakibadiliki.<br>Your private link stays the same.
 
 ## Invite and application
 
-**269.** Mwaliko wako<br>Your invite
+**274.** Mwaliko wako<br>Your invite
 
-**270.** ‹owner› anakualika<br>‹owner› invites you
+**275.** ‹owner› anakualika<br>‹owner› invites you
 
-**271.** ‹home›, TZS ‹rent› kwa mwezi<br>‹home›, TZS ‹rent› a month
+**276.** ‹home›, TZS ‹rent› kwa mwezi<br>‹home›, TZS ‹rent› a month
 
-**272.** Ona picha na maelezo<br>See photos and details
+**277.** Ona picha na maelezo<br>See photos and details
 
-**273.** Kiungo hiki kinafanya kazi mara moja tu, hadi ‹day›.<br>This link works once, until ‹day›.
+**278.** Kiungo hiki kinafanya kazi mara moja tu, hadi ‹day›.<br>This link works once, until ‹day›.
 
-**274.** Mwaliko huu umeshatumika<br>This invite was already used
+**279.** Mwaliko huu umeshatumika<br>This invite was already used
 
-**275.** Kama ulitumia wewe, ingia uone jibu. Kama si wewe, muombe mwenye nyumba mwaliko mpya<br>If you used it, log in to see the answer. If not, ask the owner for a new one
+**280.** Kama ulitumia wewe, ingia uone jibu. Kama si wewe, muombe mwenye nyumba mwaliko mpya<br>If you used it, log in to see the answer. If not, ask the owner for a new one
 
-**276.** Mwaliko huu umeisha<br>This invite has ended
+**281.** Mwaliko huu umeisha<br>This invite has ended
 
-**277.** Ulifanya kazi kwa siku 7. Muombe mwenye nyumba mwaliko mpya<br>It worked for 7 days. Ask the owner for a new one
+**282.** Ulifanya kazi kwa siku 7. Muombe mwenye nyumba mwaliko mpya<br>It worked for 7 days. Ask the owner for a new one
 
-**278.** Mwaliko huu umebadilishwa<br>This invite was replaced
+**283.** Mwaliko huu umebadilishwa<br>This invite was replaced
 
-**279.** Mwenye nyumba ametengeneza kiungo kipya. Muombe akutumie<br>The owner made a newer link. Ask them to send it to you
+**284.** Mwenye nyumba ametengeneza kiungo kipya. Muombe akutumie<br>The owner made a newer link. Ask them to send it to you
 
-**280.** Ombi la kupanga<br>Apply
+**285.** Ombi la kupanga<br>Apply
 
-**281.** Fanya ‹area› kuwa nyumbani<br>Make ‹area› your home
+**286.** Fanya ‹area› kuwa nyumbani<br>Make ‹area› your home
 
-**282.** Hulipi chochote sasa. Kwanza mwenye nyumba atajibu.<br>You pay nothing now. First the owner answers.
+**287.** Hulipi chochote sasa. Kwanza mwenye nyumba atajibu.<br>You pay nothing now. First the owner answers.
 
-**283.** Nina akaunti<br>I have an account
+**288.** Nina akaunti<br>I have an account
 
-**284.** Chagua nenosiri<br>Choose a password
+**289.** Chagua nenosiri<br>Choose a password
 
-**285.** Kuhamia<br>Moving in
+**290.** Kuhamia<br>Moving in
 
-**286.** Siku ya kuhamia<br>Move-in day
+**291.** Siku ya kuhamia<br>Move-in day
 
-**287.** Watu<br>People
+**292.** Watu<br>People
 
-**288.** Mwenye nyumba anaweza kuona jina langu na namba yangu ya simu, lakini kamwe si nenosiri langu.<br>The owner can see my name and phone number, but never my password.
+**293.** Mwenye nyumba anaweza kuona jina langu na namba yangu ya simu, lakini kamwe si nenosiri langu.<br>The owner can see my name and phone number, but never my password.
 
-**289.** Tuma ombi la kupanga<br>Send application
+**294.** Tuma ombi la kupanga<br>Send application
 
-**290.** Hii ni programu ya majaribio. Tumia jina, barua pepe na namba ya simu ya kubuni.<br>This is a demo. Use a made-up name, email and phone number.
+**295.** Hii ni programu ya majaribio. Tumia jina, barua pepe na namba ya simu ya kubuni.<br>This is a demo. Use a made-up name, email and phone number.
 
-**291.** Umeingia kama mwenye nyumba<br>You are logged in as an owner
+**296.** Umeingia kama mwenye nyumba<br>You are logged in as an owner
 
-**292.** Ili kuomba kupanga, toka kwanza. Kisha fungua kiungo hiki tena.<br>To apply for a home, log out first. Then open this link again.
+**297.** Ili kuomba kupanga, toka kwanza. Kisha fungua kiungo hiki tena.<br>To apply for a home, log out first. Then open this link again.
 
-**293.** Tayari una nyumba hapa<br>You already have a home here
+**298.** Tayari una nyumba hapa<br>You already have a home here
 
-**294.** Unaweza kuomba nyingine baada ya mwenye nyumba wako kuweka kuwa umehama.<br>You can apply for another one after your owner marks that you moved out.
+**299.** Unaweza kuomba nyingine baada ya mwenye nyumba wako kuweka kuwa umehama.<br>You can apply for another one after your owner marks that you moved out.
 
-**295.** Fungua Kodi yangu<br>Open My rent
+**300.** Fungua Kodi yangu<br>Open My rent
 
-**296.** Halijatumwa. Angalia ulichoandika, kisha ujaribu tena.<br>Not sent. Look at what you typed, then try again.
+**301.** Halijatumwa. Angalia ulichoandika, kisha ujaribu tena.<br>Not sent. Look at what you typed, then try again.
 
-**297.** Halijatumwa. Nyumba hii haipatikani tena.<br>Not sent. This home is no longer available.
+**302.** Halijatumwa. Nyumba hii haipatikani tena.<br>Not sent. This home is no longer available.
 
-**298.** Ombi la kupanga limeshatumwa kwa kiungo hiki. Kama ni lako, ingia uone jibu.<br>An application was already sent with this link. If it was yours, log in to see the answer.
+**303.** Ombi la kupanga limeshatumwa kwa kiungo hiki. Kama ni lako, ingia uone jibu.<br>An application was already sent with this link. If it was yours, log in to see the answer.
 
-**299.** Halijatumwa. Mwenye nyumba amebadilisha bei. Angalia bei mpya, kisha ujaribu tena.<br>Not sent. The owner changed the price. Look at the new price, then try again.
+**304.** Halijatumwa. Mwenye nyumba amebadilisha bei. Angalia bei mpya, kisha ujaribu tena.<br>Not sent. The owner changed the price. Look at the new price, then try again.
 
-**300.** Halijatumwa. Nyumba haiko wazi siku hiyo. Chagua siku nyingine ya kuhamia.<br>Not sent. The home is not free on that day. Choose another move-in day.
+**305.** Halijatumwa. Nyumba haiko wazi siku hiyo. Chagua siku nyingine ya kuhamia.<br>Not sent. The home is not free on that day. Choose another move-in day.
 
-**301.** Umeingia kama mwenye nyumba. Toka kwanza, kisha fungua kiungo hiki tena.<br>You are logged in as an owner. Log out first, then open this link again.
+**306.** Umeingia kama mwenye nyumba. Toka kwanza, kisha fungua kiungo hiki tena.<br>You are logged in as an owner. Log out first, then open this link again.
 
-**302.** Halijatumwa. Tayari una nyumba hapa. Kwanza mwenye nyumba wako aweke kuwa umehama.<br>Not sent. You already have a home here. First your owner marks that you moved out.
+**307.** Halijatumwa. Tayari una nyumba hapa. Kwanza mwenye nyumba wako aweke kuwa umehama.<br>Not sent. You already have a home here. First your owner marks that you moved out.
 
-**303.** Tayari umeomba kupanga nyumba hii. Fungua Kodi yangu uone jibu.<br>You already applied for this home. Open My rent to see the answer.
+**308.** Tayari umeomba kupanga nyumba hii. Fungua Kodi yangu uone jibu.<br>You already applied for this home. Open My rent to see the answer.
 
-**304.** Barua pepe hii tayari ina akaunti. Bonyeza "Nina akaunti" uingie.<br>This email already has an account. Tap "I have an account" to log in.
+**309.** Barua pepe hii tayari ina akaunti. Bonyeza "Nina akaunti" uingie.<br>This email already has an account. Tap "I have an account" to log in.
 
-**305.** Umejaribu mara nyingi mno leo. Jaribu tena kesho.<br>Too many tries today. Try again tomorrow.
+**310.** Umejaribu mara nyingi mno leo. Jaribu tena kesho.<br>Too many tries today. Try again tomorrow.
 
-**306.** Halijatumwa, kwa sababu umetoka kwenye akaunti. Jaza fomu, kisha ujaribu tena.<br>Not sent, because you are logged out. Fill in the form, then try again.
+**311.** Halijatumwa, kwa sababu umetoka kwenye akaunti. Jaza fomu, kisha ujaribu tena.<br>Not sent, because you are logged out. Fill in the form, then try again.
 
-**307.** Hatukuweza kujua kama limetumwa. Angalia intaneti yako, kisha ujaribu tena. Halitatumwa mara mbili.<br>We could not check if this was sent. Check your internet, then try again. It will not be sent twice.
+**312.** Hatukuweza kujua kama limetumwa. Angalia intaneti yako, kisha ujaribu tena. Halitatumwa mara mbili.<br>We could not check if this was sent. Check your internet, then try again. It will not be sent twice.
 
-**308.** Ninakubali [Masharti ya matumizi](terms) na [Sera ya faragha](privacy).<br>I agree to the [Terms of use](terms) and the [Privacy policy](privacy).
+**313.** Ninakubali [Masharti ya matumizi](terms) na [Sera ya faragha](privacy).<br>I agree to the [Terms of use](terms) and the [Privacy policy](privacy).
 
 ## Log in, forgot password and new password
 
-**309.** Karibu tena<br>Welcome back
+**314.** Karibu tena<br>Welcome back
 
-**310.** Ingia uone nyumba zako au kodi yako ya nyumba<br>Log in to see your homes or your rent
+**315.** Ingia uone nyumba zako au kodi yako ya nyumba<br>Log in to see your homes or your rent
 
-**311.** au<br>or
+**316.** au<br>or
 
-**312.** Endelea kama mgeni<br>Continue as guest
+**317.** Endelea kama mgeni<br>Continue as guest
 
-**313.** Barua pepe<br>Email
+**318.** Barua pepe<br>Email
 
-**314.** Nenosiri<br>Password
+**319.** Nenosiri<br>Password
 
-**315.** Umesahau nenosiri?<br>Forgot password?
+**320.** Umesahau nenosiri?<br>Forgot password?
 
-**316.** Hujaingia. Angalia intaneti yako, kisha ujaribu tena.<br>Not logged in. Check your internet, then try again.
+**321.** Hujaingia. Angalia intaneti yako, kisha ujaribu tena.<br>Not logged in. Check your internet, then try again.
 
-**317.** Barua pepe au nenosiri si sahihi. Angalia vyote viwili, kisha ujaribu tena.<br>The email or the password is not right. Check both, then try again.
+**322.** Barua pepe au nenosiri si sahihi. Angalia vyote viwili, kisha ujaribu tena.<br>The email or the password is not right. Check both, then try again.
 
-**318.** Umejaribu mara nyingi mno. Subiri dakika ‹minutes›, au bonyeza "Umesahau nenosiri?" uweke jipya.<br>Too many tries. Wait ‹minutes› minutes, or tap "Forgot password?" to set a new one.
+**323.** Umejaribu mara nyingi mno. Subiri dakika ‹minutes›, au bonyeza "Umesahau nenosiri?" uweke jipya.<br>Too many tries. Wait ‹minutes› minutes, or tap "Forgot password?" to set a new one.
 
-**319.** Kuingia hakufanyi kazi kwa sasa. Kosa ni letu, si lako. Jaribu tena baada ya dakika chache.<br>Log in is not working right now. This is our fault, not yours. Try again in a few minutes.
+**324.** Kuingia hakufanyi kazi kwa sasa. Kosa ni letu, si lako. Jaribu tena baada ya dakika chache.<br>Log in is not working right now. This is our fault, not yours. Try again in a few minutes.
 
-**320.** Umesahau nenosiri<br>Forgot password
+**325.** Umesahau nenosiri<br>Forgot password
 
-**321.** Umesahau nenosiri lako?<br>Forgot your password?
+**326.** Umesahau nenosiri lako?<br>Forgot your password?
 
-**322.** Tutakutumia kiungo kwa barua pepe ili uweke jipya<br>We will email you a link to set a new one
+**327.** Tutakutumia kiungo kwa barua pepe ili uweke jipya<br>We will email you a link to set a new one
 
-**323.** Tuma kiungo<br>Send the link
+**328.** Tuma kiungo<br>Send the link
 
-**324.** Haijatumwa. Angalia intaneti yako, kisha ujaribu tena.<br>Not sent. Check your internet, then try again.
+**329.** Haijatumwa. Angalia intaneti yako, kisha ujaribu tena.<br>Not sent. Check your internet, then try again.
 
-**325.** Je, kuna mtu aliyekupa akaunti ya majaribio? Nenosiri lake haliwezi kubadilishwa hapa. Muombe mtu huyo akusaidie.<br>Did someone give you a log in for testing? Its password cannot be changed here. Ask that person for help.
+**330.** Je, kuna mtu aliyekupa akaunti ya majaribio? Nenosiri lake haliwezi kubadilishwa hapa. Muombe mtu huyo akusaidie.<br>Did someone give you a log in for testing? Its password cannot be changed here. Ask that person for help.
 
-**326.** Angalia barua pepe yako<br>Check your email
+**331.** Angalia barua pepe yako<br>Check your email
 
-**327.** Kiungo kiko njiani<br>A link is on its way
+**332.** Kiungo kiko njiani<br>A link is on its way
 
-**328.** Tumetuma kiungo kama akaunti ipo<br>We sent a link if the account exists
+**333.** Tumetuma kiungo kama akaunti ipo<br>We sent a link if the account exists
 
-**329.** Kifungue ndani ya saa 1 uweke nenosiri jipya. Kinafanya kazi mara moja tu. Ukikikosa, angalia kwenye spam.<br>Open it within 1 hour to set a new password. It works once. Look in spam if you cannot find it.
+**334.** Kifungue ndani ya saa 1 uweke nenosiri jipya. Kinafanya kazi mara moja tu. Ukikikosa, angalia kwenye spam.<br>Open it within 1 hour to set a new password. It works once. Look in spam if you cannot find it.
 
-**330.** Tumekituma tena. Tumia barua pepe mpya zaidi.<br>We sent it again. Use the newest email.
+**335.** Tumekituma tena. Tumia barua pepe mpya zaidi.<br>We sent it again. Use the newest email.
 
-**331.** Rudi kuingia<br>Back to log in
+**336.** Rudi kuingia<br>Back to log in
 
-**332.** Tuma tena<br>Send it again
+**337.** Tuma tena<br>Send it again
 
-**333.** Tuma tena baada ya sekunde ‹seconds›<br>Send it again in ‹seconds› s
+**338.** Tuma tena baada ya sekunde ‹seconds›<br>Send it again in ‹seconds› s
 
-**334.** Nenosiri jipya<br>New password
+**339.** Nenosiri jipya<br>New password
 
-**335.** Weka nenosiri jipya<br>Set a new password
+**340.** Weka nenosiri jipya<br>Set a new password
 
-**336.** Kwa {}. Tumia angalau herufi 10.<br>For {}. Use at least 10 characters.
+**341.** Kwa {}. Tumia angalau herufi 10.<br>For {}. Use at least 10 characters.
 
-**337.** Liandike tena<br>Type it again
+**342.** Liandike tena<br>Type it again
 
-**338.** Hifadhi na uingie<br>Save and log in
+**343.** Hifadhi na uingie<br>Save and log in
 
-**339.** Inahifadhi<br>Saving
+**344.** Inahifadhi<br>Saving
 
-**340.** Imehifadhiwa<br>Saved
+**345.** Imehifadhiwa<br>Saved
 
-**341.** Simu na kompyuta zako nyingine zitatolewa kwenye akaunti.<br>Your other phones and computers will be logged out.
+**346.** Simu na kompyuta zako nyingine zitatolewa kwenye akaunti.<br>Your other phones and computers will be logged out.
 
-**342.** Halijahifadhiwa. Chagua nenosiri tofauti na la zamani.<br>Not saved. Choose a password that is different from the old one.
+**347.** Halijahifadhiwa. Chagua nenosiri tofauti na la zamani.<br>Not saved. Choose a password that is different from the old one.
 
-**343.** Halijahifadhiwa. Tumia angalau herufi 10, na uandike nenosiri lilelile mara mbili.<br>Not saved. Use at least 10 characters, and type the same password twice.
+**348.** Halijahifadhiwa. Tumia angalau herufi 10, na uandike nenosiri lilelile mara mbili.<br>Not saved. Use at least 10 characters, and type the same password twice.
 
-**344.** Halijahifadhiwa. Kosa ni letu, si lako. Jaribu tena baada ya dakika chache.<br>Not saved. This is our fault, not yours. Try again in a few minutes.
+**349.** Halijahifadhiwa. Kosa ni letu, si lako. Jaribu tena baada ya dakika chache.<br>Not saved. This is our fault, not yours. Try again in a few minutes.
 
-**345.** Halijahifadhiwa. Angalia intaneti yako, kisha ujaribu tena.<br>Not saved. Check your internet, then try again.
+**350.** Halijahifadhiwa. Angalia intaneti yako, kisha ujaribu tena.<br>Not saved. Check your internet, then try again.
 
-**346.** Washa JavaScript kwenye kivinjari chako, kisha fungua kiungo tena.<br>Turn on JavaScript in your browser, then open the link again.
+**351.** Washa JavaScript kwenye kivinjari chako, kisha fungua kiungo tena.<br>Turn on JavaScript in your browser, then open the link again.
 
-**347.** Nenosiri hili linabaki lilelile<br>This password stays the same
+**352.** Nenosiri hili linabaki lilelile<br>This password stays the same
 
-**348.** Hakuna kilichobadilishwa<br>Nothing was changed
+**353.** Hakuna kilichobadilishwa<br>Nothing was changed
 
-**349.** Watu kadhaa wa majaribio wanatumia akaunti hii, kwa hiyo hakuna anayeweza kubadilisha nenosiri lake hapa. Muulize aliyekupa.<br>Several testers use this log in, so nobody can change its password here. Ask the person who gave it to you.
+**354.** Watu kadhaa wa majaribio wanatumia akaunti hii, kwa hiyo hakuna anayeweza kubadilisha nenosiri lake hapa. Muulize aliyekupa.<br>Several testers use this log in, so nobody can change its password here. Ask the person who gave it to you.
 
-**350.** Pata kiungo kipya<br>Get a new link
+**355.** Pata kiungo kipya<br>Get a new link
 
-**351.** Hiki hakifanyi kazi tena<br>This one does not work any more
+**356.** Hiki hakifanyi kazi tena<br>This one does not work any more
 
-**352.** Kiungo kinafanya kazi mara moja tu, kwa saa 1. Ukiomba zaidi ya kimoja, kipya zaidi ndicho kinachofanya kazi.<br>A link works once, for 1 hour. If you asked for more than one, only the newest works.
+**357.** Kiungo kinafanya kazi mara moja tu, kwa saa 1. Ukiomba zaidi ya kimoja, kipya zaidi ndicho kinachofanya kazi.<br>A link works once, for 1 hour. If you asked for more than one, only the newest works.
 
-**353.** Tuma kiungo kipya<br>Send a new link
+**358.** Tuma kiungo kipya<br>Send a new link
 
 ## Account and details
 
-**354.** Akaunti yako<br>Your account
+**359.** Akaunti yako<br>Your account
 
-**355.** Hujaingia kwenye akaunti<br>You are not logged in
+**360.** Hujaingia kwenye akaunti<br>You are not logged in
 
-**356.** Unaweza kuangalia nyumba bila akaunti.<br>You can look at homes without an account.
+**361.** Unaweza kuangalia nyumba bila akaunti.<br>You can look at homes without an account.
 
-**357.** Toka<br>Log out
+**362.** Toka<br>Log out
 
-**358.** Mwenye nyumba<br>Property owner
+**363.** Mwenye nyumba<br>Property owner
 
-**359.** Mpangaji<br>Tenant
+**364.** Mpangaji<br>Tenant
 
-**360.** Mpangaji, ‹place›<br>Tenant, ‹place›
+**365.** Mpangaji, ‹place›<br>Tenant, ‹place›
 
-**361.** Badilisha<br>Edit
+**366.** Badilisha<br>Edit
 
-**362.** Taarifa zako<br>Your details
+**367.** Taarifa zako<br>Your details
 
-**363.** Wapangaji wako wanaweza kuona taarifa hizi<br>Your tenants can see these
+**368.** Wapangaji wako wanaweza kuona taarifa hizi<br>Your tenants can see these
 
-**364.** Mwenye nyumba wako anaweza kuona taarifa hizi<br>The owner of your home can see these
+**369.** Mwenye nyumba wako anaweza kuona taarifa hizi<br>The owner of your home can see these
 
-**365.** Lugha<br>Language
+**370.** Lugha<br>Language
 
-**366.** Msaada<br>Help
+**371.** Msaada<br>Help
 
-**367.** Faragha na masharti<br>Privacy and terms
+**372.** Faragha na masharti<br>Privacy and terms
 
-**368.** Sera ya faragha<br>Privacy policy
+**373.** Sera ya faragha<br>Privacy policy
 
-**369.** Masharti ya matumizi<br>Terms of use
+**374.** Masharti ya matumizi<br>Terms of use
 
-**370.** Inafunguka kwenye ukurasa mpya<br>Opens in a new tab
+**375.** Inafunguka kwenye ukurasa mpya<br>Opens in a new tab
 
-**371.** Futa akaunti<br>Delete account
+**376.** Futa akaunti<br>Delete account
 
-**372.** Inakuja kwenye toleo la 2<br>Coming in version 2
+**377.** Inakuja kwenye toleo la 2<br>Coming in version 2
 
-**373.** Rudi kwenye Akaunti<br>Back to Account
+**378.** Rudi kwenye Akaunti<br>Back to Account
 
-**374.** Si wewe? Toka<br>Not you? Log out
+**379.** Si wewe? Toka<br>Not you? Log out
 
-**375.** Unatoka<br>Logging out
+**380.** Unatoka<br>Logging out
 
-**376.** Bado umeingia kwenye akaunti. Angalia intaneti yako, kisha ujaribu tena.<br>You are still logged in. Check your internet, then try again.
+**381.** Bado umeingia kwenye akaunti. Angalia intaneti yako, kisha ujaribu tena.<br>You are still logged in. Check your internet, then try again.
 
-**377.** Jina<br>Name
+**382.** Jina<br>Name
 
-**378.** Hifadhi mabadiliko<br>Save changes
+**383.** Hifadhi mabadiliko<br>Save changes
 
-**379.** Haijahifadhiwa. Angalia intaneti yako, kisha ujaribu tena.<br>Not saved. Check your internet, then try again.
+**384.** Haijahifadhiwa. Angalia intaneti yako, kisha ujaribu tena.<br>Not saved. Check your internet, then try again.
 
-**380.** Haijahifadhiwa. Kosa ni letu, si lako. Jaribu tena baada ya dakika chache.<br>Not saved. This is our fault, not yours. Try again in a few minutes.
+**385.** Haijahifadhiwa. Kosa ni letu, si lako. Jaribu tena baada ya dakika chache.<br>Not saved. This is our fault, not yours. Try again in a few minutes.
 
-**381.** Haijahifadhiwa, kwa sababu umetoka kwenye akaunti. Fungua ukurasa huu tena ili uingie.<br>Not saved, because you are logged out. Open this page again to log in.
+**386.** Haijahifadhiwa, kwa sababu umetoka kwenye akaunti. Fungua ukurasa huu tena ili uingie.<br>Not saved, because you are logged out. Open this page again to log in.
 
 ## Tenant: My rent
 
-**382.** Kodi yangu ya nyumba<br>My rent
+**387.** Kodi yangu ya nyumba<br>My rent
 
-**383.** Mwenye nyumba<br>Owner
+**388.** Mwenye nyumba<br>Owner
 
-**384.** Mwenye nyumba<br>The owner
+**389.** Mwenye nyumba<br>The owner
 
-**385.** Habari tena, ‹name›<br>Hello again, ‹name›
+**390.** Habari tena, ‹name›<br>Hello again, ‹name›
 
-**386.** Karibu nyumbani, ‹name›<br>Welcome home, ‹name›
+**391.** Karibu nyumbani, ‹name›<br>Welcome home, ‹name›
 
-**387.** Ona nyumba yangu<br>See my home
+**392.** Ona nyumba yangu<br>See my home
 
-**388.** Ona nyumba yangu ya zamani<br>See my old home
+**393.** Ona nyumba yangu ya zamani<br>See my old home
 
-**389.** Ulihama<br>You moved out on
+**394.** Ulihama<br>You moved out on
 
-**390.** ‹name›: "‹words›"<br>‹name›: "‹words›"
+**395.** ‹name›: "‹words›"<br>‹name›: "‹words›"
 
-**391.** Kodi ya nyumba isiyolipwa<br>Unpaid rent
+**396.** Kodi ya nyumba isiyolipwa<br>Unpaid rent
 
-**392.** Kodi ya nyumba isiyolipwa, ‹months›<br>Unpaid rent, ‹months›
+**397.** Kodi ya nyumba isiyolipwa, ‹months›<br>Unpaid rent, ‹months›
 
-**393.** Hakuna<br>Nothing
+**398.** Hakuna<br>Nothing
 
-**394.** Imelipwa hadi<br>Paid until
+**399.** Imelipwa hadi<br>Paid until
 
-**395.** Je, hii si sahihi?<br>Is this wrong?
+**400.** Je, hii si sahihi?<br>Is this wrong?
 
-**396.** Bado unadaiwa kodi<br>You still owe rent
+**401.** Bado unadaiwa kodi<br>You still owe rent
 
-**397.** Ongea na ‹owner› jinsi ya kuilipa. ‹owner› ataandika malipo, na utayaona hapa.<br>Talk to ‹owner› about how to pay it. ‹owner› records the payment, and you see it here.
+**402.** Ongea na ‹owner› jinsi ya kuilipa. ‹owner› ataandika malipo, na utayaona hapa.<br>Talk to ‹owner› about how to pay it. ‹owner› records the payment, and you see it here.
 
-**398.** Muulize ‹owner› kwa WhatsApp<br>Ask ‹owner› on WhatsApp
+**403.** Muulize ‹owner› kwa WhatsApp<br>Ask ‹owner› on WhatsApp
 
-**399.** Inasubiri kuthibitishwa<br>To confirm
+**404.** Inasubiri kuthibitishwa<br>To confirm
 
-**400.** Unadaiwa sasa<br>Owed now
+**405.** Unadaiwa sasa<br>Owed now
 
-**401.** Zimebaki siku ‹number›<br>‹number› days left
+**406.** Zimebaki siku ‹number›<br>‹number› days left
 
-**402.** Imebaki siku 1<br>1 day left
+**407.** Imebaki siku 1<br>1 day left
 
-**403.** Leo ni siku ya mwisho<br>Last day today
+**408.** Leo ni siku ya mwisho<br>Last day today
 
-**404.** Kodi yako ya nyumba imelipwa hadi<br>Your rent is paid until
+**409.** Kodi yako ya nyumba imelipwa hadi<br>Your rent is paid until
 
-**405.** Unahamia<br>You move in on
+**410.** Unahamia<br>You move in on
 
-**406.** Kodi yako ya nyumba ilianza<br>Your rent started on
+**411.** Kodi yako ya nyumba ilianza<br>Your rent started on
 
-**407.** Unadaiwa ‹amount›<br>You owe ‹amount›
+**412.** Unadaiwa ‹amount›<br>You owe ‹amount›
 
-**408.** Hadi sasa umelipa ‹amount›<br>‹amount› paid so far
+**413.** Hadi sasa umelipa ‹amount›<br>‹amount› paid so far
 
-**409.** Nataka kuhama<br>I want to leave
+**414.** Nataka kuhama<br>I want to leave
 
-**410.** Tuma malipo tena<br>Send the payment again
+**415.** Tuma malipo tena<br>Send the payment again
 
-**411.** Ongeza malipo<br>Add a payment
+**416.** Ongeza malipo<br>Add a payment
 
-**412.** Bado hakuna malipo<br>No payments yet
+**417.** Bado hakuna malipo<br>No payments yet
 
-**413.** Malipo yako ya kwanza ni ‹amount›. Lipa kabla ya kuhamia ‹day›.<br>Your first payment is ‹amount›. Pay it before you move in on ‹day›.
+**418.** Malipo yako ya kwanza ni ‹amount›. Lipa kabla ya kuhamia ‹day›.<br>Your first payment is ‹amount›. Pay it before you move in on ‹day›.
 
-**414.** Malipo yako ya kwanza ni ‹amount›. Yalitakiwa kulipwa ‹day›.<br>Your first payment is ‹amount›. It was due on ‹day›.
+**419.** Malipo yako ya kwanza ni ‹amount›. Yalitakiwa kulipwa ‹day›.<br>Your first payment is ‹amount›. It was due on ‹day›.
 
-**415.** Lipa kabla ya kuhamia ‹day›.<br>Pay it before you move in on ‹day›.
+**420.** Lipa kabla ya kuhamia ‹day›.<br>Pay it before you move in on ‹day›.
 
-**416.** Yalitakiwa kulipwa ‹day›.<br>It was due on ‹day›.
+**421.** Yalitakiwa kulipwa ‹day›.<br>It was due on ‹day›.
 
-**417.** Kwanza mlipe mwenye nyumba. Kisha ongeza malipo hapa, na utapata risiti mwenye nyumba akithibitisha.<br>Pay the owner first. Then add the payment here, and you get a receipt when the owner confirms it.
+**422.** Kwanza mlipe mwenye nyumba. Kisha ongeza malipo hapa, na utapata risiti mwenye nyumba akithibitisha.<br>Pay the owner first. Then add the payment here, and you get a receipt when the owner confirms it.
 
-**418.** Unadaiwa<br>You owe
+**423.** Unadaiwa<br>You owe
 
-**419.** Malipo yanayofuata<br>Next payment
+**424.** Malipo yanayofuata<br>Next payment
 
-**420.** Ilitakiwa kulipwa tangu ‹day›<br>Due since ‹day›
+**425.** Ilitakiwa kulipwa tangu ‹day›<br>Due since ‹day›
 
-**421.** Inatakiwa kulipwa ‹day›<br>Due on ‹day›
+**426.** Inatakiwa kulipwa ‹day›<br>Due on ‹day›
 
-**422.** Malipo yako<br>Your payments
+**427.** Malipo yako<br>Your payments
 
-**423.** Malipo ‹number› ya zamani<br>‹number› older payments
+**428.** Malipo ‹number› ya zamani<br>‹number› older payments
 
-**424.** Malipo 1 ya zamani<br>1 older payment
+**429.** Malipo 1 ya zamani<br>1 older payment
 
-**425.** Umelipa kwa mwaka huu wa mkataba<br>Paid for this contract year
+**430.** Umelipa kwa mwaka huu wa mkataba<br>Paid for this contract year
 
-**426.** ‹paid› kati ya ‹total›<br>‹paid› of ‹total›
+**431.** ‹paid› kati ya ‹total›<br>‹paid› of ‹total›
 
-**427.** Tarehe za mkataba wako<br>The dates in your contract
+**432.** Tarehe za mkataba wako<br>The dates in your contract
 
-**428.** Inalipwa kila miezi ‹number›<br>Paid every ‹number› months
+**433.** Inalipwa kila miezi ‹number›<br>Paid every ‹number› months
 
-**429.** Inalipwa kila mwezi 1<br>Paid every 1 month
+**434.** Inalipwa kila mwezi 1<br>Paid every 1 month
 
-**430.** Mkataba wako<br>Your contract
+**435.** Mkataba wako<br>Your contract
 
-**431.** Ona mkataba wangu<br>See my contract
+**436.** Ona mkataba wangu<br>See my contract
 
-**432.** Soma mkataba wako<br>Read your contract
+**437.** Soma mkataba wako<br>Read your contract
 
-**433.** Ulihama ‹day›<br>You moved out on ‹day›
+**438.** Ulihama ‹day›<br>You moved out on ‹day›
 
-**434.** TZS ‹amount› haijalipwa<br>TZS ‹amount› unpaid
+**439.** TZS ‹amount› haijalipwa<br>TZS ‹amount› unpaid
 
-**435.** Malipo yako ya kwanza yalikuwa yameshatumwa: ‹amount›, ‹way›, yalilipwa ‹day›. Mabadiliko yako ya baadaye hayakutumwa.<br>Your first payment was already sent: ‹amount›, ‹way›, paid on ‹day›. Your later changes were not sent.
+**440.** Malipo yako ya kwanza yalikuwa yameshatumwa: ‹amount›, ‹way›, yalilipwa ‹day›. Mabadiliko yako ya baadaye hayakutumwa.<br>Your first payment was already sent: ‹amount›, ‹way›, paid on ‹day›. Your later changes were not sent.
 
-**436.** Kama kuna kosa, mwambie mwenye nyumba abonyeze "Haijapokelewa". Kisha unaweza kutuma tena.<br>If something is wrong, ask the owner to tap "Not received". Then you can send it again.
+**441.** Kama kuna kosa, mwambie mwenye nyumba abonyeze "Haijapokelewa". Kisha unaweza kutuma tena.<br>If something is wrong, ask the owner to tap "Not received". Then you can send it again.
 
-**437.** Imehifadhiwa. ‹owner› anaweza kuona kuwa unaendelea kukaa.<br>Saved. ‹owner› can see that you are staying.
+**442.** Imehifadhiwa. ‹owner› anaweza kuona kuwa unaendelea kukaa.<br>Saved. ‹owner› can see that you are staying.
 
-**438.** Imehifadhiwa. ‹owner› anaweza kuona siku yako ya mwisho.<br>Saved. ‹owner› can see your last day.
+**443.** Imehifadhiwa. ‹owner› anaweza kuona siku yako ya mwisho.<br>Saved. ‹owner› can see your last day.
 
-**439.** Maombi yako ya kupanga<br>Your applications
+**444.** Maombi yako ya kupanga<br>Your applications
 
-**440.** Kodi kwa kila mwezi<br>Rent by month
+**445.** Kodi kwa kila mwezi<br>Rent by month
 
-**441.** Imelipwa<br>Paid
+**446.** Imelipwa<br>Paid
 
-**442.** Inadaiwa<br>Owed
+**447.** Inadaiwa<br>Owed
 
-**443.** Inamsubiri mwenye nyumba<br>Waiting for the owner
+**448.** Inamsubiri mwenye nyumba<br>Waiting for the owner
 
-**444.** Bado haijafika<br>Not due yet
+**449.** Bado haijafika<br>Not due yet
 
-**445.** mwezi huu<br>this month
+**450.** mwezi huu<br>this month
 
-**446.** imelipwa<br>paid
+**451.** imelipwa<br>paid
 
-**447.** inadaiwa<br>owed
+**452.** inadaiwa<br>owed
 
-**448.** inasubiri kuthibitishwa<br>to confirm
+**453.** inasubiri kuthibitishwa<br>to confirm
 
-**449.** ilipwe sasa<br>due now
+**454.** ilipwe sasa<br>due now
 
-**450.** bado haijafika<br>not due yet
+**455.** bado haijafika<br>not due yet
 
-**451.** Imechelewa siku ‹number›<br>‹number› days late
+**456.** Imechelewa siku ‹number›<br>‹number› days late
 
-**452.** Imechelewa siku 1<br>1 day late
+**457.** Imechelewa siku 1<br>1 day late
 
-**453.** Sehemu ya malipo<br>Part of a payment
+**458.** Sehemu ya malipo<br>Part of a payment
 
-**454.** ‹from› hadi ‹to›<br>‹from› to ‹to›
+**459.** ‹from› hadi ‹to›<br>‹from› to ‹to›
 
-**455.** ‹first› na ‹last›<br>‹first› and ‹last›
+**460.** ‹first› na ‹last›<br>‹first› and ‹last›
 
-**456.** ‹marked› ‹owner› aliweka kuwa umehama. ‹owner› alitengua siku hiyohiyo.<br>On ‹marked› ‹owner› marked that you moved out. ‹owner› undid it on the same day.
+**461.** ‹marked› ‹owner› aliweka kuwa umehama. ‹owner› alitengua siku hiyohiyo.<br>On ‹marked› ‹owner› marked that you moved out. ‹owner› undid it on the same day.
 
-**457.** ‹marked› ‹owner› aliweka kuwa umehama. ‹owner› alitengua ‹undone›.<br>On ‹marked› ‹owner› marked that you moved out. ‹owner› undid it on ‹undone›.
+**462.** ‹marked› ‹owner› aliweka kuwa umehama. ‹owner› alitengua ‹undone›.<br>On ‹marked› ‹owner› marked that you moved out. ‹owner› undid it on ‹undone›.
 
-**458.** Unaishi hapa kama kawaida.<br>You live here as before.
+**463.** Unaishi hapa kama kawaida.<br>You live here as before.
 
-**459.** Malipo yako yako njiani<br>Your payment is on its way
+**464.** Malipo yako yako njiani<br>Your payment is on its way
 
-**460.** Umetuma ‹amount›<br>You sent ‹amount›
+**465.** Umetuma ‹amount›<br>You sent ‹amount›
 
-**461.** Ililipwa ‹day›<br>Paid on ‹day›
+**466.** Ililipwa ‹day›<br>Paid on ‹day›
 
-**462.** Ililipwa ‹day›, kodi ya ‹months›<br>Paid on ‹day›, for ‹months›
+**467.** Ililipwa ‹day›, kodi ya ‹months›<br>Paid on ‹day›, for ‹months›
 
-**463.** ‹owner› anaangalia<br>‹owner› checks it
+**468.** ‹owner› anaangalia<br>‹owner› checks it
 
-**464.** Mwenye nyumba anaangalia<br>The owner checks it
+**469.** Mwenye nyumba anaangalia<br>The owner checks it
 
-**465.** Inasubiri jibu<br>Waiting for the answer
+**470.** Inasubiri jibu<br>Waiting for the answer
 
-**466.** Unapata risiti yako<br>You get your receipt
+**471.** Unapata risiti yako<br>You get your receipt
 
-**467.** Hapo kodi yako itakuwa imelipwa hadi ‹day›<br>Then you are paid until ‹day›
+**472.** Hapo kodi yako itakuwa imelipwa hadi ‹day›<br>Then you are paid until ‹day›
 
-**468.** Itaonekana kwenye malipo yako<br>It shows under your payments
+**473.** Itaonekana kwenye malipo yako<br>It shows under your payments
 
 ## Tenant: before the first payment
 
-**469.** Siitaki nyumba hii<br>I do not want this home
+**474.** Siitaki nyumba hii<br>I do not want this home
 
-**470.** Karibu, ‹name›<br>Welcome, ‹name›
+**475.** Karibu, ‹name›<br>Welcome, ‹name›
 
-**471.** Lipa TZS ‹amount›<br>Pay TZS ‹amount›
+**476.** Lipa TZS ‹amount›<br>Pay TZS ‹amount›
 
-**472.** ‹owner› anasaini mkataba<br>‹owner› signs the contract
+**477.** ‹owner› anasaini mkataba<br>‹owner› signs the contract
 
-**473.** Baada ya hapo unaweza kuusoma hapa<br>After that you can read it here
+**478.** Baada ya hapo unaweza kuusoma hapa<br>After that you can read it here
 
-**474.** Wewe unausoma na kuusaini<br>You read and sign it
+**479.** Wewe unausoma na kuusaini<br>You read and sign it
 
-**475.** Umeandikwa kwa Kiswahili. Unaweza kuusoma kwa Kiingereza pia.<br>It is in Swahili. You can read it in English too.
+**480.** Umeandikwa kwa Kiswahili. Unaweza kuusoma kwa Kiingereza pia.<br>It is in Swahili. You can read it in English too.
 
-**476.** Hii inafunguka baada ya nyote wawili kusaini<br>This opens after both of you signed
+**481.** Hii inafunguka baada ya nyote wawili kusaini<br>This opens after both of you signed
 
-**477.** ‹owner› amesaini mkataba mpya<br>‹owner› signed a new contract
+**482.** ‹owner› amesaini mkataba mpya<br>‹owner› signed a new contract
 
-**478.** ‹owner› amesaini mkataba<br>‹owner› signed the contract
+**483.** ‹owner› amesaini mkataba<br>‹owner› signed the contract
 
-**479.** Usome na uusaini<br>Read and sign it
+**484.** Usome na uusaini<br>Read and sign it
 
-**480.** Kwanza utaona kilichobadilika.<br>First you see what is different.
+**485.** Kwanza utaona kilichobadilika.<br>First you see what is different.
 
-**481.** Hii inafunguka baada ya wewe kusaini<br>This opens after you sign
+**486.** Hii inafunguka baada ya wewe kusaini<br>This opens after you sign
 
-**482.** Nyote wawili mmesaini mkataba<br>Both of you signed the contract
+**487.** Nyote wawili mmesaini mkataba<br>Both of you signed the contract
 
-**483.** Kwa kodi ya nyumba hadi ‹day›<br>For the rent until ‹day›
+**488.** Kwa kodi ya nyumba hadi ‹day›<br>For the rent until ‹day›
 
-**484.** Kodi yako ya kwanza<br>Your first rent
+**489.** Kodi yako ya kwanza<br>Your first rent
 
-**485.** Siku ya kuanza<br>Start day
+**490.** Siku ya kuanza<br>Start day
 
-**486.** Kodi kwa mwezi<br>Rent a month
+**491.** Kodi kwa mwezi<br>Rent a month
 
-**487.** Unalipa<br>You pay
+**492.** Unalipa<br>You pay
 
-**488.** Kila miezi ‹number›<br>Every ‹number› months
+**493.** Kila miezi ‹number›<br>Every ‹number› months
 
-**489.** Kila mwezi 1<br>Every 1 month
+**494.** Kila mwezi 1<br>Every 1 month
 
-**490.** Umesaini. Sasa unaweza kulipa kodi ya kwanza.<br>You signed. Now you can pay the first rent.
+**495.** Umesaini. Sasa unaweza kulipa kodi ya kwanza.<br>You signed. Now you can pay the first rent.
 
-**491.** Siku ya kuanza imepita<br>The start day has passed
+**496.** Siku ya kuanza imepita<br>The start day has passed
 
-**492.** Mkataba huu hauwezi kusainiwa tena. ‹owner› anaweza kutengeneza mpya wenye siku ya kuanza ya baadaye.<br>This contract cannot be signed any more. ‹owner› can make a new one with a later start day.
+**497.** Mkataba huu hauwezi kusainiwa tena. ‹owner› anaweza kutengeneza mpya wenye siku ya kuanza ya baadaye.<br>This contract cannot be signed any more. ‹owner› can make a new one with a later start day.
 
-**493.** ‹owner› anabadilisha mkataba<br>‹owner› is changing the contract
+**498.** ‹owner› anabadilisha mkataba<br>‹owner› is changing the contract
 
-**494.** Utaweza kusoma na kusaini mpya hapa, mara ‹owner› atakapousaini. Wa zamani hauwezi kusainiwa tena.<br>You can read and sign the new one here, as soon as ‹owner› has signed it. The old one cannot be signed any more.
+**499.** Utaweza kusoma na kusaini mpya hapa, mara ‹owner› atakapousaini. Wa zamani hauwezi kusainiwa tena.<br>You can read and sign the new one here, as soon as ‹owner› has signed it. The old one cannot be signed any more.
 
-**495.** Hudaiwi chochote hadi nyote wawili mmesaini.<br>You owe nothing until both of you signed.
+**500.** Hudaiwi chochote hadi nyote wawili mmesaini.<br>You owe nothing until both of you signed.
 
-**496.** Soma wa zamani<br>Read the old one
+**501.** Soma wa zamani<br>Read the old one
 
-**497.** Kabla ya kuhamia<br>Before you move in
+**502.** Kabla ya kuhamia<br>Before you move in
 
-**498.** Soma na usaini<br>Read and sign
+**503.** Soma na usaini<br>Read and sign
 
-**499.** Nyumba yako mpya<br>Your new home
+**504.** Nyumba yako mpya<br>Your new home
 
-**500.** Ulighairi kuhamia ‹home›. Hudaiwi chochote.<br>You cancelled your move-in to ‹home›. You owe nothing.
+**505.** Ulighairi kuhamia ‹home›. Hudaiwi chochote.<br>You cancelled your move-in to ‹home›. You owe nothing.
 
-**501.** Mwenye nyumba ameghairi wewe kuhamia ‹home›. Hudaiwi chochote.<br>The owner cancelled your move-in to ‹home›. You owe nothing.
+**506.** Mwenye nyumba ameghairi wewe kuhamia ‹home›. Hudaiwi chochote.<br>The owner cancelled your move-in to ‹home›. You owe nothing.
 
-**502.** Mwenye nyumba bado hajajibu. Siku ya kuhamia: ‹day›.<br>The owner has not answered yet. Move-in day: ‹day›.
+**507.** Mwenye nyumba bado hajajibu. Siku ya kuhamia: ‹day›.<br>The owner has not answered yet. Move-in day: ‹day›.
 
-**503.** Limekubaliwa.<br>Accepted.
+**508.** Limekubaliwa.<br>Accepted.
 
-**504.** ‹home› imepata mtu mwingine.<br>‹home› went to someone else.
+**509.** ‹home› imepata mtu mwingine.<br>‹home› went to someone else.
 
-**505.** Mpangaji wa ‹home› anaendelea kukaa, kwa hiyo haiko wazi.<br>The tenant of ‹home› is staying after all, so it is not free.
+**510.** Mpangaji wa ‹home› anaendelea kukaa, kwa hiyo haiko wazi.<br>The tenant of ‹home› is staying after all, so it is not free.
 
-**506.** Limefungwa, kwa sababu umepata nyumba nyingine.<br>Closed, because you got another home.
+**511.** Limefungwa, kwa sababu umepata nyumba nyingine.<br>Closed, because you got another home.
 
-**507.** Mwenye nyumba hakukubali ombi lako la ‹home›. Nyumba nyingine bado ziko wazi.<br>The owner did not say yes for ‹home›. Other homes are still free.
+**512.** Mwenye nyumba hakukubali ombi lako la ‹home›. Nyumba nyingine bado ziko wazi.<br>The owner did not say yes for ‹home›. Other homes are still free.
 
-**508.** Sababu<br>Why
+**513.** Sababu<br>Why
 
-**509.** Wewe<br>You
+**514.** Wewe<br>You
 
-**510.** Ulighairiwa ‹day›. Bado unaweza kusoma na kuchapisha mkataba huu.<br>Cancelled on ‹day›. You can still read and print this contract.
+**515.** Ulighairiwa ‹day›. Bado unaweza kusoma na kuchapisha mkataba huu.<br>Cancelled on ‹day›. You can still read and print this contract.
 
-**511.** Ombi la kupanga limetumwa, ‹name›<br>Application sent, ‹name›
+**516.** Ombi la kupanga limetumwa, ‹name›<br>Application sent, ‹name›
 
-**512.** Malipo ya kwanza, miezi ‹number›<br>First payment, ‹number› months
+**517.** Malipo ya kwanza, miezi ‹number›<br>First payment, ‹number› months
 
-**513.** Malipo ya kwanza, mwezi 1<br>First payment, 1 month
+**518.** Malipo ya kwanza, mwezi 1<br>First payment, 1 month
 
-**514.** Ingia wakati wowote uone jibu hapa. Kodi hii haitabadilika kwako.<br>Log in any time to see the answer here. This rent stays the same for you.
+**519.** Ingia wakati wowote uone jibu hapa. Kodi hii haitabadilika kwako.<br>Log in any time to see the answer here. This rent stays the same for you.
 
-**515.** Bado huna nyumba hapa<br>You have no home here yet
+**520.** Bado huna nyumba hapa<br>You have no home here yet
 
-**516.** Maombi yako mengine ya kupanga<br>Your other applications
+**521.** Maombi yako mengine ya kupanga<br>Your other applications
 
-**517.** Umeghairi, ‹name›<br>You cancelled, ‹name›
+**522.** Umeghairi, ‹name›<br>You cancelled, ‹name›
 
-**518.** Mikataba ya awali<br>Older versions
+**523.** Mikataba ya awali<br>Older versions
 
 ## Tenant: staying or leaving
 
-**519.** Badilisha siku<br>Change the day
+**524.** Badilisha siku<br>Change the day
 
-**520.** Malipo hayajapokelewa<br>Payment not received
+**525.** Malipo hayajapokelewa<br>Payment not received
 
-**521.** Mwenye nyumba: "‹reason›"<br>Owner: "‹reason›"
+**526.** Mwenye nyumba: "‹reason›"<br>Owner: "‹reason›"
 
-**522.** Umelipa ‹got› kati ya ‹all› ya ‹from› hadi ‹to›.<br>You paid ‹got› of the ‹all› for ‹from› to ‹to›.
+**527.** Umelipa ‹got› kati ya ‹all› ya ‹from› hadi ‹to›.<br>You paid ‹got› of the ‹all› for ‹from› to ‹to›.
 
-**523.** Unaendelea kukaa au unahama?<br>Are you staying or leaving?
+**528.** Unaendelea kukaa au unahama?<br>Are you staying or leaving?
 
-**524.** Kodi yako ya nyumba imelipwa hadi ‹day›. Mwambie ‹owner› unataka kufanya nini baada ya hapo.<br>Your rent is paid until ‹day›. Tell ‹owner› what you want to do after that.
+**529.** Kodi yako ya nyumba imelipwa hadi ‹day›. Mwambie ‹owner› unataka kufanya nini baada ya hapo.<br>Your rent is paid until ‹day›. Tell ‹owner› what you want to do after that.
 
-**525.** ‹owner› anaweza kuona jibu lako. Unaweza kulibadilisha baadaye.<br>‹owner› can see your answer. You can change it later.
+**530.** ‹owner› anaweza kuona jibu lako. Unaweza kulibadilisha baadaye.<br>‹owner› can see your answer. You can change it later.
 
-**526.** Unaendelea kukaa<br>You are staying
+**531.** Unaendelea kukaa<br>You are staying
 
-**527.** Kodi yako ya nyumba inayofuata ni ‹amount› ya ‹months›. Inatakiwa kulipwa ‹day›.<br>Your next rent is ‹amount› for ‹months›. It is due on ‹day›.
+**532.** Kodi yako ya nyumba inayofuata ni ‹amount› ya ‹months›. Inatakiwa kulipwa ‹day›.<br>Your next rent is ‹amount› for ‹months›. It is due on ‹day›.
 
-**528.** ‹amount› haitarudishwa.<br>‹amount› is not refunded.
+**533.** ‹amount› haitarudishwa.<br>‹amount› is not refunded.
 
-**529.** ‹amount› ya ‹months› haitarudishwa.<br>‹amount› for ‹months› is not refunded.
+**534.** ‹amount› ya ‹months› haitarudishwa.<br>‹amount› for ‹months› is not refunded.
 
-**530.** Umetuma ‹amount› kwa muda wa baada ya siku hiyo. ‹owner› akithibitisha, unaendelea kukaa.<br>You sent ‹amount› for the time after that day. When ‹owner› confirms it, you are staying.
+**535.** Umetuma ‹amount› kwa muda wa baada ya siku hiyo. ‹owner› akithibitisha, unaendelea kukaa.<br>You sent ‹amount› for the time after that day. When ‹owner› confirms it, you are staying.
 
-**531.** ‹owner› bado hajajibu malipo yako ya ‹amount›. ‹owner› akithibitisha, ‹lost› haitarudishwa.<br>‹owner› has not answered your payment of ‹amount› yet. If ‹owner› confirms it, ‹lost› is not refunded.
+**536.** ‹owner› bado hajajibu malipo yako ya ‹amount›. ‹owner› akithibitisha, ‹lost› haitarudishwa.<br>‹owner› has not answered your payment of ‹amount› yet. If ‹owner› confirms it, ‹lost› is not refunded.
 
-**532.** Unadaiwa tena kodi ya miezi ‹number›: ‹amount›.<br>The ‹number› months are owed again: ‹amount›.
+**537.** Unadaiwa tena kodi ya miezi ‹number›: ‹amount›.<br>The ‹number› months are owed again: ‹amount›.
 
-**533.** Unadaiwa tena kodi ya mwezi 1: ‹amount›.<br>The 1 month are owed again: ‹amount›.
+**538.** Unadaiwa tena kodi ya mwezi 1: ‹amount›.<br>The 1 month are owed again: ‹amount›.
 
-**534.** Bado unatakiwa kulipa ‹amount›.<br>You still pay ‹amount›.
+**539.** Bado unatakiwa kulipa ‹amount›.<br>You still pay ‹amount›.
 
-**535.** Bado unatakiwa kulipa ‹amount› ya ‹months›.<br>You still pay ‹amount› for ‹months›.
+**540.** Bado unatakiwa kulipa ‹amount› ya ‹months›.<br>You still pay ‹amount› for ‹months›.
 
-**536.** Utadaiwa tena kodi yote ya miezi ‹number›. Ukichagua kuhama tena kabla ya kuilipa, utaendelea kudaiwa yote ukiwa bado unaishi hapa.<br>All ‹number› months are owed again. If you choose to leave again before you paid them, they stay owed while you live here.
+**541.** Utadaiwa tena kodi yote ya miezi ‹number›. Ukichagua kuhama tena kabla ya kuilipa, utaendelea kudaiwa yote ukiwa bado unaishi hapa.<br>All ‹number› months are owed again. If you choose to leave again before you paid them, they stay owed while you live here.
 
-**537.** Siku yako ya mwisho ilikuwa<br>Your last day was
+**542.** Siku yako ya mwisho ilikuwa<br>Your last day was
 
-**538.** Unahama<br>You leave on
+**543.** Unahama<br>You leave on
 
-**539.** ‹owner› anajua.<br>‹owner› knows.
+**544.** ‹owner› anajua.<br>‹owner› knows.
 
-**540.** Kama bado unaishi hapa, chagua siku mpya au bonyeza "Ninaendelea kukaa". Kama umeshahama, ‹owner› ataweka "Amehama".<br>If you still live here, choose a new day or tap "I am staying". If you have left, ‹owner› marks "Moved out".
+**545.** Kama bado unaishi hapa, chagua siku mpya au bonyeza "Ninaendelea kukaa". Kama umeshahama, ‹owner› ataweka "Amehama".<br>If you still live here, choose a new day or tap "I am staying". If you have left, ‹owner› marks "Moved out".
 
-**541.** ‹owner› anaweza kuomba kuwaonyesha wageni nyumba kabla hujahama.<br>‹owner› may ask to show the home to visitors before you leave.
+**546.** ‹owner› anaweza kuomba kuwaonyesha wageni nyumba kabla hujahama.<br>‹owner› may ask to show the home to visitors before you leave.
 
-**542.** Kodi yako ya nyumba inatakiwa kulipwa<br>Your rent is due
+**547.** Kodi yako ya nyumba inatakiwa kulipwa<br>Your rent is due
 
-**543.** Mwisho wa kulipa: ‹day›<br>Pay by ‹day›
+**548.** Mwisho wa kulipa: ‹day›<br>Pay by ‹day›
 
-**544.** Ya ‹months›. Kwanza mlipe mwenye nyumba. Kisha ongeza malipo hapa.<br>For ‹months›. Pay the owner first. Then add the payment here.
+**549.** Ya ‹months›. Kwanza mlipe mwenye nyumba. Kisha ongeza malipo hapa.<br>For ‹months›. Pay the owner first. Then add the payment here.
 
-**545.** Tafadhali ongea na ‹owner›<br>Please talk to ‹owner›
+**550.** Tafadhali ongea na ‹owner›<br>Please talk to ‹owner›
 
-**546.** Kodi yako ya nyumba imechelewa siku ‹number›. Ni vizuri mkutane na mkubaliane. Unaweza kuhama kabla au ifikapo ‹day›, au ubaki na mkubaliane siku za kulipa.<br>Your rent is ‹number› days late. It is good to meet and agree together. You can leave by ‹day›, or stay and agree on dates to pay.
+**551.** Kodi yako ya nyumba imechelewa siku ‹number›. Ni vizuri mkutane na mkubaliane. Unaweza kuhama kabla au ifikapo ‹day›, au ubaki na mkubaliane siku za kulipa.<br>Your rent is ‹number› days late. It is good to meet and agree together. You can leave by ‹day›, or stay and agree on dates to pay.
 
-**547.** Kodi yako ya nyumba imechelewa siku ‹number›. Ni vizuri mkutane na mkubaliane. Unaweza kubaki na mkubaliane siku za kulipa, au mkubaliane siku ya kuhama.<br>Your rent is ‹number› days late. It is good to meet and agree together. You can stay and agree on dates to pay, or agree on a day to leave.
+**552.** Kodi yako ya nyumba imechelewa siku ‹number›. Ni vizuri mkutane na mkubaliane. Unaweza kubaki na mkubaliane siku za kulipa, au mkubaliane siku ya kuhama.<br>Your rent is ‹number› days late. It is good to meet and agree together. You can stay and agree on dates to pay, or agree on a day to leave.
 
-**548.** Mwandikie ‹owner›<br>Write to ‹owner›
+**553.** Mwandikie ‹owner›<br>Write to ‹owner›
 
-**549.** ‹owner› hawezi kukutaka uhame bila notisi ya maandishi ya siku 30. Iko kwenye mkataba wako.<br>‹owner› cannot ask you to leave without 30 days' written notice. It is in your contract.
+**554.** ‹owner› hawezi kukutaka uhame bila notisi ya maandishi ya siku 30. Iko kwenye mkataba wako.<br>‹owner› cannot ask you to leave without 30 days' written notice. It is in your contract.
 
-**550.** Siku yako ya mwisho<br>Your last day
+**555.** Siku yako ya mwisho<br>Your last day
 
-**551.** Unataka kuhama lini?<br>When do you want to leave?
+**556.** Unataka kuhama lini?<br>When do you want to leave?
 
-**552.** ‹home›, imelipwa hadi ‹day›<br>‹home›, paid until ‹day›
+**557.** ‹home›, imelipwa hadi ‹day›<br>‹home›, paid until ‹day›
 
-**553.** ‹home›, hadi sasa umelipa ‹amount›<br>‹home›, ‹amount› paid so far
+**558.** ‹home›, hadi sasa umelipa ‹amount›<br>‹home›, ‹amount› paid so far
 
-**554.** Ninaendelea kukaa<br>I am staying
+**559.** Ninaendelea kukaa<br>I am staying
 
-**555.** Haijahifadhiwa. Chagua tena siku yako ya mwisho.<br>Not saved. Choose your last day again.
+**560.** Haijahifadhiwa. Chagua tena siku yako ya mwisho.<br>Not saved. Choose your last day again.
 
-**556.** Haijahifadhiwa. Siku hii ni ya mbali mno sasa. Angalia siku ya mwisho unayoweza kuchagua, kisha ujaribu tena.<br>Not saved. This day is too late now. Look at the last day you can choose, then try again.
+**561.** Haijahifadhiwa. Siku hii ni ya mbali mno sasa. Angalia siku ya mwisho unayoweza kuchagua, kisha ujaribu tena.<br>Not saved. This day is too late now. Look at the last day you can choose, then try again.
 
-**557.** Umetoka kwenye akaunti. Ingia, kisha ujaribu tena.<br>You are logged out. Log in, then try again.
+**562.** Umetoka kwenye akaunti. Ingia, kisha ujaribu tena.<br>You are logged out. Log in, then try again.
 
-**558.** Hatukuweza kujua kama imehifadhiwa. Jaribu tena. Haitahifadhiwa mara mbili.<br>We could not check if this was saved. Try again. It will not be saved twice.
+**563.** Hatukuweza kujua kama imehifadhiwa. Jaribu tena. Haitahifadhiwa mara mbili.<br>We could not check if this was saved. Try again. It will not be saved twice.
 
-**559.** Malipo yako ya ‹sent› bado yanasubiri jibu. ‹owner› akithibitisha, ‹lost› haitarudishwa.<br>Your payment of ‹sent› still waits for an answer. If ‹owner› confirms it, ‹lost› is not refunded.
+**564.** Malipo yako ya ‹sent› bado yanasubiri jibu. ‹owner› akithibitisha, ‹lost› haitarudishwa.<br>Your payment of ‹sent› still waits for an answer. If ‹owner› confirms it, ‹lost› is not refunded.
 
-**560.** Malipo yako ya ‹sent› hayajahesabiwa hapa, kwa sababu ‹owner› bado hajayajibu.<br>Your payment of ‹sent› is not counted here, because ‹owner› has not answered it yet.
+**565.** Malipo yako ya ‹sent› hayajahesabiwa hapa, kwa sababu ‹owner› bado hajayajibu.<br>Your payment of ‹sent› is not counted here, because ‹owner› has not answered it yet.
 
-**561.** Siku yako ya mwisho ni ‹day›. Utaendelea kudaiwa kodi ya miezi ‹number› hadi uwe umehama: ‹amount›. Unaweza kurudisha siku hii mapema zaidi, lakini si kuisogeza mbele.<br>Your last day is ‹day›. The ‹number› months stay owed until you have left: ‹amount›. You can move this day earlier, but not later.
+**566.** Siku yako ya mwisho ni ‹day›. Utaendelea kudaiwa kodi ya miezi ‹number› hadi uwe umehama: ‹amount›. Unaweza kurudisha siku hii mapema zaidi, lakini si kuisogeza mbele.<br>Your last day is ‹day›. The ‹number› months stay owed until you have left: ‹amount›. You can move this day earlier, but not later.
 
-**562.** Siku yako ya mwisho ni ‹day›, na unalipa ‹amount›. Unaweza kurudisha siku hii mapema zaidi, lakini si kuisogeza mbele. Ukikaa baada ya siku hiyo, utadaiwa tena kodi ya miezi ‹number›.<br>Your last day is ‹day›, and you pay ‹amount›. You can move this day earlier, but not later. If you stay after it, the ‹number› months are owed again.
+**567.** Siku yako ya mwisho ni ‹day›, na unalipa ‹amount›. Unaweza kurudisha siku hii mapema zaidi, lakini si kuisogeza mbele. Ukikaa baada ya siku hiyo, utadaiwa tena kodi ya miezi ‹number›.<br>Your last day is ‹day›, and you pay ‹amount›. You can move this day earlier, but not later. If you stay after it, the ‹number› months are owed again.
 
-**563.** Siku yako ya mwisho ni ‹day›, na unalipa ‹amount› ya ‹span›. Unaweza kurudisha siku hii mapema zaidi, lakini si kuisogeza mbele. Ukikaa baada ya siku hiyo, utadaiwa tena kodi ya miezi ‹number›.<br>Your last day is ‹day›, and you pay ‹amount› for ‹span›. You can move this day earlier, but not later. If you stay after it, the ‹number› months are owed again.
+**568.** Siku yako ya mwisho ni ‹day›, na unalipa ‹amount› ya ‹span›. Unaweza kurudisha siku hii mapema zaidi, lakini si kuisogeza mbele. Ukikaa baada ya siku hiyo, utadaiwa tena kodi ya miezi ‹number›.<br>Your last day is ‹day›, and you pay ‹amount› for ‹span›. You can move this day earlier, but not later. If you stay after it, the ‹number› months are owed again.
 
-**564.** Siku yako ya mwisho ni ‹day›.<br>Your last day is ‹day›.
+**569.** Siku yako ya mwisho ni ‹day›.<br>Your last day is ‹day›.
 
-**565.** ‹amount› ya ‹span› haitarudishwa.<br>‹amount› for ‹span› is not refunded.
+**570.** ‹amount› ya ‹span› haitarudishwa.<br>‹amount› for ‹span› is not refunded.
 
-**566.** Hudaiwi kitu kingine.<br>You owe nothing more.
+**571.** Hudaiwi kitu kingine.<br>You owe nothing more.
 
-**567.** ‹owner› ataona hii mara moja. Unaweza kubadilisha mawazo hadi ‹owner› atakapoweka "Amehama".<br>‹owner› sees this at once. You can change your mind until ‹owner› marks "Moved out".
+**572.** ‹owner› ataona hii mara moja. Unaweza kubadilisha mawazo hadi ‹owner› atakapoweka "Amehama".<br>‹owner› sees this at once. You can change your mind until ‹owner› marks "Moved out".
 
-**568.** ‹owner› ataona siku yako ya mwisho mara moja, na anaweza kutafuta mpangaji mpya. Unaweza kukaa kwenye nyumba hadi siku yako ya mwisho.<br>‹owner› sees your last day at once and can look for a new tenant. You can stay in the home until your last day.
+**573.** ‹owner› ataona siku yako ya mwisho mara moja, na anaweza kutafuta mpangaji mpya. Unaweza kukaa kwenye nyumba hadi siku yako ya mwisho.<br>‹owner› sees your last day at once and can look for a new tenant. You can stay in the home until your last day.
 
-**569.** Unataka kukaa zaidi?<br>Do you want to stay longer?
+**574.** Unataka kukaa zaidi?<br>Do you want to stay longer?
 
-**570.** Miezi ‹number› ijayo<br>Next ‹number› months
+**575.** Miezi ‹number› ijayo<br>Next ‹number› months
 
-**571.** Mwezi 1 ujao<br>Next 1 month
+**576.** Mwezi 1 ujao<br>Next 1 month
 
-**572.** Ya kulipa<br>To pay
+**577.** Ya kulipa<br>To pay
 
-**573.** Kodi<br>Rent
+**578.** Kodi<br>Rent
 
-**574.** Kama unataka kuhama sasa, chagua siku hadi ‹day›.<br>If you want to leave now, choose a day until ‹day›.
+**579.** Kama unataka kuhama sasa, chagua siku hadi ‹day›.<br>If you want to leave now, choose a day until ‹day›.
 
-**575.** Lipa miezi ‹number› ijayo<br>Pay the next ‹number› months
+**580.** Lipa miezi ‹number› ijayo<br>Pay the next ‹number› months
 
-**576.** Lipa mwezi 1 ujao<br>Pay the next 1 month
+**581.** Lipa mwezi 1 ujao<br>Pay the next 1 month
 
-**577.** Gharama ya kuhama<br>What it costs
+**582.** Gharama ya kuhama<br>What it costs
 
-**578.** Chagua siku, na utaona hapa kiasi unachotakiwa kulipa au utakachopoteza.<br>Choose the day, and you see here what you still pay or lose.
+**583.** Chagua siku, na utaona hapa kiasi unachotakiwa kulipa au utakachopoteza.<br>Choose the day, and you see here what you still pay or lose.
 
-**579.** Unachotakiwa kulipa bado<br>What you still pay
+**584.** Unachotakiwa kulipa bado<br>What you still pay
 
-**580.** Kwa<br>For
+**585.** Kwa<br>For
 
-**581.** Ulishachagua siku ya mwisho kwa muda huu ambao haujalipwa, kisha ukaendelea kukaa. Kwa hiyo utaendelea kudaiwa kodi yote ya miezi ‹number› ukiwa unaishi hapa. Ukishahama, miezi uliyoianza tu ndiyo inayohesabika.<br>You already chose a last day for this unpaid time, and then you stayed. So all ‹number› months stay owed while you live here. After you have moved out, only the months that you started count.
+**586.** Ulishachagua siku ya mwisho kwa muda huu ambao haujalipwa, kisha ukaendelea kukaa. Kwa hiyo utaendelea kudaiwa kodi yote ya miezi ‹number› ukiwa unaishi hapa. Ukishahama, miezi uliyoianza tu ndiyo inayohesabika.<br>You already chose a last day for this unpaid time, and then you stayed. So all ‹number› months stay owed while you live here. After you have moved out, only the months that you started count.
 
-**582.** Unalipa miezi uliyoianza tu. Ukikaa baada ya siku yako ya mwisho, utadaiwa tena kodi ya miezi ‹number›: ‹amount›, ukitoa ulicholipa.<br>You pay only the months that you started. If you stay after your last day, the ‹number› months are owed again: ‹amount›, less what you paid.
+**587.** Unalipa miezi uliyoianza tu. Ukikaa baada ya siku yako ya mwisho, utadaiwa tena kodi ya miezi ‹number›: ‹amount›, ukitoa ulicholipa.<br>You pay only the months that you started. If you stay after your last day, the ‹number› months are owed again: ‹amount›, less what you paid.
 
-**583.** Utakachopoteza<br>What you lose
+**588.** Utakachopoteza<br>What you lose
 
-**584.** Unachoweza kupoteza<br>What you can lose
+**589.** Unachoweza kupoteza<br>What you can lose
 
-**585.** Hakuna cha kulipa tena<br>Nothing more to pay
+**590.** Hakuna cha kulipa tena<br>Nothing more to pay
 
-**586.** Imelipwa, lakini haitatumika<br>Paid, but not used
+**591.** Imelipwa, lakini haitatumika<br>Paid, but not used
 
-**587.** Haitarudishwa<br>Not refunded
+**592.** Haitarudishwa<br>Not refunded
 
-**588.** Hifadhi siku mpya<br>Save the new day
+**593.** Hifadhi siku mpya<br>Save the new day
 
-**589.** Mwambie ‹owner› ninahama<br>Tell ‹owner› I am leaving
+**594.** Mwambie ‹owner› ninahama<br>Tell ‹owner› I am leaving
 
-**590.** Ninahama<br>I am leaving
+**595.** Ninahama<br>I am leaving
 
-**591.** Kodi inalipwa ya miezi ‹number› kila mara. Ili ukae zaidi, kwanza lipa ya miezi ‹number› ijayo.<br>Rent is paid ‹number› months each time. To stay longer, pay the next ‹number› months first.
+**596.** Kodi inalipwa ya miezi ‹number› kila mara. Ili ukae zaidi, kwanza lipa ya miezi ‹number› ijayo.<br>Rent is paid ‹number› months each time. To stay longer, pay the next ‹number› months first.
 
-**592.** Hadi ‹day›, mwisho wa muda uliolipia<br>Until ‹day›, the end of your paid time
+**597.** Hadi ‹day›, mwisho wa muda uliolipia<br>Until ‹day›, the end of your paid time
 
-**593.** Hadi ‹day›, siku uliyochagua. Unaweza tu kuirudisha mapema zaidi.<br>Until ‹day›, the day you chose. You can only move it earlier.
+**598.** Hadi ‹day›, siku uliyochagua. Unaweza tu kuirudisha mapema zaidi.<br>Until ‹day›, the day you chose. You can only move it earlier.
 
-**594.** Hadi ‹day›, mwisho wa mwezi wa mwisho uliolipia<br>Until ‹day›, the end of the last month that you paid
+**599.** Hadi ‹day›, mwisho wa mwezi wa mwisho uliolipia<br>Until ‹day›, the end of the last month that you paid
 
-**595.** Hadi ‹day›, mwisho wa mwezi huu wa kodi<br>Until ‹day›, the end of this rent month
+**600.** Hadi ‹day›, mwisho wa mwezi huu wa kodi<br>Until ‹day›, the end of this rent month
 
-**596.** Chagua siku yako ya mwisho<br>Choose your last day
+**601.** Chagua siku yako ya mwisho<br>Choose your last day
 
-**597.** Siku hii imepita<br>This day has passed
+**602.** Siku hii imepita<br>This day has passed
 
-**598.** Ulichagua ‹day›. Unaweza tu kuirudisha mapema zaidi.<br>You chose ‹day›. You can only move it earlier.
+**603.** Ulichagua ‹day›. Unaweza tu kuirudisha mapema zaidi.<br>You chose ‹day›. You can only move it earlier.
 
-**599.** Haijahifadhiwa. Mkataba huu ulikuwa umeshafungwa.<br>Not saved. This contract was already closed.
+**604.** Haijahifadhiwa. Mkataba huu ulikuwa umeshafungwa.<br>Not saved. This contract was already closed.
 
-**600.** Haijahifadhiwa. ‹owner› ameweka "Amehama" sasa hivi.<br>Not saved. ‹owner› just marked "Moved out".
+**605.** Haijahifadhiwa. ‹owner› ameweka "Amehama" sasa hivi.<br>Not saved. ‹owner› just marked "Moved out".
 
-**601.** Haijahifadhiwa. Mkataba wako bado haujaanza.<br>Not saved. Your contract has not started yet.
+**606.** Haijahifadhiwa. Mkataba wako bado haujaanza.<br>Not saved. Your contract has not started yet.
 
 ## Tenant: record a payment
 
-**602.** Andika malipo yako<br>Record your payment
+**607.** Andika malipo yako<br>Record your payment
 
-**603.** Kwanza mlipe mwenye nyumba, kisha andika hapa<br>Pay the owner first, then record it here
+**608.** Kwanza mlipe mwenye nyumba, kisha andika hapa<br>Pay the owner first, then record it here
 
-**604.** mwenye nyumba<br>the owner
+**609.** mwenye nyumba<br>the owner
 
-**605.** Malipo yametumwa<br>Payment sent
+**610.** Malipo yametumwa<br>Payment sent
 
-**606.** Yanamsubiri mwenye nyumba. Unaweza kuongeza mengine baada ya mwenye nyumba kujibu.<br>It waits for the owner. You can add another one after the owner answers.
+**611.** Yanamsubiri mwenye nyumba. Unaweza kuongeza mengine baada ya mwenye nyumba kujibu.<br>It waits for the owner. You can add another one after the owner answers.
 
-**607.** Rudi kwenye kodi yangu<br>Back to my rent
+**612.** Rudi kwenye kodi yangu<br>Back to my rent
 
-**608.** Kiasi ulicholipa (TZS)<br>Amount paid (TZS)
+**613.** Kiasi ulicholipa (TZS)<br>Amount paid (TZS)
 
-**609.** Inalipia hadi ‹day›<br>Covers you until ‹day›
+**614.** Inalipia hadi ‹day›<br>Covers you until ‹day›
 
-**610.** Hii inalipa yote unayodaiwa hadi siku yako ya mwisho<br>This pays all you owe until your last day
+**615.** Hii inalipa yote unayodaiwa hadi siku yako ya mwisho<br>This pays all you owe until your last day
 
-**611.** Hii ni sehemu ya kodi<br>This is a part of the rent
+**616.** Hii ni sehemu ya kodi<br>This is a part of the rent
 
-**612.** Baada ya hapo bado utadaiwa ‹amount›. Siku za kuchelewa zinaendelea hadi yote ilipwe.<br>After it you still owe ‹amount›. The days late do not stop until all of it is paid.
+**617.** Baada ya hapo bado utadaiwa ‹amount›. Siku za kuchelewa zinaendelea hadi yote ilipwe.<br>After it you still owe ‹amount›. The days late do not stop until all of it is paid.
 
-**613.** Kiasi kinachobaki, ‹amount›, kinatakiwa kulipwa ‹day›.<br>The rest, ‹amount›, is due on ‹day›.
+**618.** Kiasi kinachobaki, ‹amount›, kinatakiwa kulipwa ‹day›.<br>The rest, ‹amount›, is due on ‹day›.
 
-**614.** ‹amount› ya malipo haya ni ya muda wa baada ya siku yako ya mwisho, ‹day›. Haitarudishwa.<br>‹amount› of this is for the time after your last day, ‹day›. It is not refunded.
+**619.** ‹amount› ya malipo haya ni ya muda wa baada ya siku yako ya mwisho, ‹day›. Haitarudishwa.<br>‹amount› of this is for the time after your last day, ‹day›. It is not refunded.
 
-**615.** Ulilipaje?<br>How did you pay?
+**620.** Ulilipaje?<br>How did you pay?
 
-**616.** Namba ya muamala<br>Payment reference
+**621.** Namba ya muamala<br>Payment reference
 
-**617.** Namba ya muamala (si lazima)<br>Payment reference (optional)
+**622.** Namba ya muamala (si lazima)<br>Payment reference (optional)
 
-**618.** Kwa mfano SAMPLE-1107<br>For example SAMPLE-1107
+**623.** Kwa mfano SAMPLE-1107<br>For example SAMPLE-1107
 
-**619.** Tarehe ya kulipa<br>Date paid
+**624.** Tarehe ya kulipa<br>Date paid
 
-**620.** Tuma kwa mwenye nyumba<br>Send to the owner
+**625.** Tuma kwa mwenye nyumba<br>Send to the owner
 
-**621.** Imetumwa kwa mwenye nyumba<br>Sent to the owner
+**626.** Imetumwa kwa mwenye nyumba<br>Sent to the owner
 
-**622.** Kabla hujatuma<br>Before you send it
+**627.** Kabla hujatuma<br>Before you send it
 
-**623.** Ulimwambia ‹owner› kuwa unahama ‹day›. Malipo haya ni ya muda wa baada ya siku hiyo. Unaendelea kukaa?<br>You told ‹owner› that you leave on ‹day›. This pays for the time after that day. Are you staying?
+**628.** Ulimwambia ‹owner› kuwa unahama ‹day›. Malipo haya ni ya muda wa baada ya siku hiyo. Unaendelea kukaa?<br>You told ‹owner› that you leave on ‹day›. This pays for the time after that day. Are you staying?
 
-**624.** Ulimwambia ‹owner› kuwa siku yako ya mwisho ilikuwa ‹day›. Malipo haya ni ya muda wa baada ya siku hiyo. Unaendelea kukaa?<br>You told ‹owner› that your last day was ‹day›. This pays for the time after that day. Are you staying?
+**629.** Ulimwambia ‹owner› kuwa siku yako ya mwisho ilikuwa ‹day›. Malipo haya ni ya muda wa baada ya siku hiyo. Unaendelea kukaa?<br>You told ‹owner› that your last day was ‹day›. This pays for the time after that day. Are you staying?
 
-**625.** Ndiyo, ninaendelea kukaa<br>Yes, I am staying
+**630.** Ndiyo, ninaendelea kukaa<br>Yes, I am staying
 
-**626.** Hatukuweza kujua kama imetumwa. Jaribu tena. Haitatumwa mara mbili.<br>We could not check if this was sent. Try again. It will not be sent twice.
+**631.** Hatukuweza kujua kama imetumwa. Jaribu tena. Haitatumwa mara mbili.<br>We could not check if this was sent. Try again. It will not be sent twice.
 
-**627.** Haijatumwa. Kuna malipo mengine yanayomsubiri mwenye nyumba.<br>Not sent. A payment is already waiting for the owner.
+**632.** Haijatumwa. Kuna malipo mengine yanayomsubiri mwenye nyumba.<br>Not sent. A payment is already waiting for the owner.
 
-**628.** Haijatumwa. Malipo haya yameshaandikwa. Angalia namba ya muamala na tarehe.<br>Not sent. This payment is already recorded. Look at the reference and the date.
+**633.** Haijatumwa. Malipo haya yameshaandikwa. Angalia namba ya muamala na tarehe.<br>Not sent. This payment is already recorded. Look at the reference and the date.
 
-**629.** Haijatumwa. Picha haipo tena. Iondoe kisha uiongeze tena.<br>Not sent. The photo is gone. Remove it and add it again.
+**634.** Haijatumwa. Picha haipo tena. Iondoe kisha uiongeze tena.<br>Not sent. The photo is gone. Remove it and add it again.
 
-**630.** Haijatumwa. Huwezi tena kuongeza malipo ya nyumba hii.<br>Not sent. You can no longer add payments for this home.
+**635.** Haijatumwa. Huwezi tena kuongeza malipo ya nyumba hii.<br>Not sent. You can no longer add payments for this home.
 
-**631.** Haijatumwa. Nyumba hii imeghairiwa muda mfupi uliopita, na hudaiwi chochote. Kama umeshalipa, mwombe mwenye nyumba akurudishie.<br>Not sent. This home was cancelled a moment ago, and you owe nothing. If you already paid, ask the owner to give it back.
+**636.** Haijatumwa. Nyumba hii imeghairiwa muda mfupi uliopita, na hudaiwi chochote. Kama umeshalipa, mwombe mwenye nyumba akurudishie.<br>Not sent. This home was cancelled a moment ago, and you owe nothing. If you already paid, ask the owner to give it back.
 
-**632.** Picha bado inatumwa. Subiri imalize, kisha tuma.<br>The photo is still on its way. Wait until it finishes, then send.
+**637.** Picha bado inatumwa. Subiri imalize, kisha tuma.<br>The photo is still on its way. Wait until it finishes, then send.
 
-**633.** Picha haikutumwa. Ijaribu tena au iondoe, kisha tuma.<br>The photo was not sent. Try it again or remove it, then send.
+**638.** Picha haikutumwa. Ijaribu tena au iondoe, kisha tuma.<br>The photo was not sent. Try it again or remove it, then send.
 
-**634.** Andika kiasi<br>Type the amount
+**639.** Andika kiasi<br>Type the amount
 
-**635.** Tumia namba tu<br>Use numbers only
+**640.** Tumia namba tu<br>Use numbers only
 
-**636.** Angalau 1,000<br>At least 1,000
+**641.** Angalau 1,000<br>At least 1,000
 
-**637.** Kiasi ni kikubwa mno<br>This is too much
+**642.** Kiasi ni kikubwa mno<br>This is too much
 
-**638.** Fupisha, isizidi herufi 100<br>Make it shorter, 100 letters at most
+**643.** Fupisha, isizidi herufi 100<br>Make it shorter, 100 letters at most
 
-**639.** Nakili kutoka kwenye risiti au ujumbe wa benki<br>Copy it from your bank slip or message
+**644.** Nakili kutoka kwenye risiti au ujumbe wa benki<br>Copy it from your bank slip or message
 
-**640.** Nakili kutoka kwenye ujumbe wa ‹method›<br>Copy it from your ‹method› message
+**645.** Nakili kutoka kwenye ujumbe wa ‹method›<br>Copy it from your ‹method› message
 
-**641.** Chagua siku uliyolipa<br>Choose the day you paid
+**646.** Chagua siku uliyolipa<br>Choose the day you paid
 
-**642.** Siku hii bado haijafika<br>This day has not come yet
+**647.** Siku hii bado haijafika<br>This day has not come yet
 
-**643.** Hii ni zamani mno<br>This is too long ago
+**648.** Hii ni zamani mno<br>This is too long ago
 
-**644.** M-Pesa<br>M-Pesa
+**649.** M-Pesa<br>M-Pesa
 
-**645.** Airtel<br>Airtel
+**650.** Airtel<br>Airtel
 
-**646.** Benki<br>Bank
+**651.** Benki<br>Bank
 
-**647.** Ongeza picha ya risiti yako (si lazima)<br>Add a photo of your receipt (optional)
+**652.** Ongeza picha ya risiti yako (si lazima)<br>Add a photo of your receipt (optional)
 
-**648.** Inaandaa picha<br>Preparing the photo
+**653.** Inaandaa picha<br>Preparing the photo
 
-**649.** Inatuma picha, ‹percent›%<br>Sending the photo, ‹percent›%
+**654.** Inatuma picha, ‹percent›%<br>Sending the photo, ‹percent›%
 
-**650.** Inahifadhi picha<br>Saving the photo
+**655.** Inahifadhi picha<br>Saving the photo
 
-**651.** Picha imeongezwa<br>Photo added
+**656.** Picha imeongezwa<br>Photo added
 
-**652.** Risiti yako<br>Your receipt
+**657.** Risiti yako<br>Your receipt
 
-**653.** Ondoa<br>Remove
+**658.** Ondoa<br>Remove
 
-**654.** Ondoa picha<br>Remove the photo
+**659.** Ondoa picha<br>Remove the photo
 
-**655.** Picha haikutumwa. Angalia intaneti yako<br>The photo was not sent. Check your internet
+**660.** Picha haikutumwa. Angalia intaneti yako<br>The photo was not sent. Check your internet
 
-**656.** Picha haikutumwa, kwa sababu umetoka kwenye akaunti<br>The photo was not sent, because you are logged out
+**661.** Picha haikutumwa, kwa sababu umetoka kwenye akaunti<br>The photo was not sent, because you are logged out
 
-**657.** Picha hii haiwezi kutumika. Chagua nyingine<br>This photo cannot be used. Choose another one
+**662.** Picha hii haiwezi kutumika. Chagua nyingine<br>This photo cannot be used. Choose another one
 
-**658.** Picha hii ni kubwa mno. Chagua nyingine<br>This photo is too big. Choose another one
+**663.** Picha hii ni kubwa mno. Chagua nyingine<br>This photo is too big. Choose another one
 
-**659.** Picha haikutumwa. Kosa ni letu<br>The photo was not sent. This is our fault
+**664.** Picha haikutumwa. Kosa ni letu<br>The photo was not sent. This is our fault
 
-**660.** Faili hili halifunguki. Tumia picha ya JPG au PNG<br>Cannot open this file. Use a JPG or PNG photo
+**665.** Faili hili halifunguki. Tumia picha ya JPG au PNG<br>Cannot open this file. Use a JPG or PNG photo
 
-**661.** Picha ya risiti<br>Receipt photo
+**666.** Picha ya risiti<br>Receipt photo
 
-**662.** ‹amount›, ililipwa ‹day›<br>‹amount›, paid on ‹day›
+**667.** ‹amount›, ililipwa ‹day›<br>‹amount›, paid on ‹day›
 
-**663.** Picha haikufunguka. Angalia intaneti yako, rudi nyuma kisha uifungue tena.<br>The photo did not open. Check your internet, go back and open it again.
+**668.** Picha haikufunguka. Angalia intaneti yako, rudi nyuma kisha uifungue tena.<br>The photo did not open. Check your internet, go back and open it again.
 
-**664.** Picha ya risiti ambayo mpangaji alituma<br>The receipt photo that the tenant sent
+**669.** Picha ya risiti ambayo mpangaji alituma<br>The receipt photo that the tenant sent
 
-**665.** Picha hii haiwezi kufunguliwa.<br>This photo cannot be opened.
+**670.** Picha hii haiwezi kufunguliwa.<br>This photo cannot be opened.
 
 ## Tenant: a payment and its receipt
 
-**666.** Malipo<br>Payment
+**671.** Malipo<br>Payment
 
-**667.** Unaweza kuyatuma tena kutoka Kodi yangu<br>You can send it again from My rent
+**672.** Unaweza kuyatuma tena kutoka Kodi yangu<br>You can send it again from My rent
 
-**668.** Malipo yamerekebishwa<br>Payment corrected
+**673.** Malipo yamerekebishwa<br>Payment corrected
 
-**669.** Mwenye nyumba alirekebisha malipo haya<br>The owner corrected this payment
+**674.** Mwenye nyumba alirekebisha malipo haya<br>The owner corrected this payment
 
-**670.** Asante, ‹name›<br>Thank you, ‹name›
+**675.** Asante, ‹name›<br>Thank you, ‹name›
 
-**671.** Mwenye nyumba amethibitisha malipo haya<br>The owner confirmed this payment
+**676.** Mwenye nyumba amethibitisha malipo haya<br>The owner confirmed this payment
 
-**672.** Shiriki risiti hii<br>Share this receipt
+**677.** Shiriki risiti hii<br>Share this receipt
 
-**673.** Kiasi kilichopokelewa<br>Amount received
+**678.** Kiasi kilichopokelewa<br>Amount received
 
-**674.** Kiasi<br>Amount
+**679.** Kiasi<br>Amount
 
-**675.** Kutoka kwa<br>From
+**680.** Kutoka kwa<br>From
 
-**676.** Nyumba<br>Home
+**681.** Nyumba<br>Home
 
-**677.** Imelipwa hadi ‹day›<br>Paid until ‹day›
+**682.** Imelipwa hadi ‹day›<br>Paid until ‹day›
 
-**678.** Shiriki kwa WhatsApp<br>Share on WhatsApp
+**683.** Shiriki kwa WhatsApp<br>Share on WhatsApp
 
-**679.** Ona picha ya risiti<br>See receipt photo
+**684.** Ona picha ya risiti<br>See receipt photo
 
-**680.** Ililipwa<br>Paid on
+**685.** Ililipwa<br>Paid on
 
-**681.** Njia ya malipo<br>Paid by
+**686.** Njia ya malipo<br>Paid by
 
-**682.** Namba ya muamala<br>Reference
+**687.** Namba ya muamala<br>Reference
 
-**683.** Malipo ya<br>Covers
+**688.** Malipo ya<br>Covers
 
-**684.** Yalithibitishwa ‹day›<br>Confirmed on ‹day›
+**689.** Yalithibitishwa ‹day›<br>Confirmed on ‹day›
 
-**685.** Yamethibitishwa<br>Confirmed
+**690.** Yamethibitishwa<br>Confirmed
 
-**686.** Mwenye nyumba alirekebisha ‹day›<br>Corrected by the owner on ‹day›
+**691.** Mwenye nyumba alirekebisha ‹day›<br>Corrected by the owner on ‹day›
 
-**687.** Kilichobadilika<br>What changed
+**692.** Kilichobadilika<br>What changed
 
-**688.** Nyote wawili mnaona kila kumbukumbu. Ya mwisho tu ndiyo inayohesabika.<br>Both of you see every record. Only the newest one counts.
+**693.** Nyote wawili mnaona kila kumbukumbu. Ya mwisho tu ndiyo inayohesabika.<br>Both of you see every record. Only the newest one counts.
 
-**689.** Inahesabika sasa<br>Counts now
+**694.** Inahesabika sasa<br>Counts now
 
-**690.** Imebadilishwa<br>Replaced
+**695.** Imebadilishwa<br>Replaced
 
-**691.** Inakusubiri wewe<br>Waiting for you
+**696.** Inakusubiri wewe<br>Waiting for you
 
-**692.** Haijapokelewa<br>Not received
+**697.** Haijapokelewa<br>Not received
 
-**693.** Imerekebishwa<br>Corrected
+**698.** Imerekebishwa<br>Corrected
 
-**694.** Imethibitishwa<br>Confirmed
+**699.** Imethibitishwa<br>Confirmed
 
-**695.** Imerekebishwa. Ona risiti<br>Corrected. See receipt
+**700.** Imerekebishwa. Ona risiti<br>Corrected. See receipt
 
-**696.** Imethibitishwa. Ona risiti<br>Confirmed. See receipt
+**701.** Imethibitishwa. Ona risiti<br>Confirmed. See receipt
 
-**697.** Risiti ya Prime Rentals<br>Prime Rentals receipt
+**702.** Risiti ya Prime Rentals<br>Prime Rentals receipt
 
-**698.** Kiasi kilichopokelewa: TZS ‹amount›<br>Amount received: TZS ‹amount›
+**703.** Kiasi kilichopokelewa: TZS ‹amount›<br>Amount received: TZS ‹amount›
 
-**699.** Kutoka kwa: ‹name›<br>From: ‹name›
+**704.** Kutoka kwa: ‹name›<br>From: ‹name›
 
-**700.** Nyumba: ‹home›<br>Home: ‹home›
+**705.** Nyumba: ‹home›<br>Home: ‹home›
 
-**701.** Ililipwa: ‹day›<br>Paid on: ‹day›
+**706.** Ililipwa: ‹day›<br>Paid on: ‹day›
 
-**702.** Njia ya malipo: ‹way›<br>Paid by: ‹way›
+**707.** Njia ya malipo: ‹way›<br>Paid by: ‹way›
 
-**703.** Malipo ya: ‹months›<br>Covers: ‹months›
+**708.** Malipo ya: ‹months›<br>Covers: ‹months›
 
-**704.** Imelipwa hadi: ‹day›<br>Paid until: ‹day›
+**709.** Imelipwa hadi: ‹day›<br>Paid until: ‹day›
 
-**705.** Pesa haijaingia kwenye akaunti yangu<br>The money is not in my account
+**710.** Pesa haijaingia kwenye akaunti yangu<br>The money is not in my account
 
-**706.** Kiasi si sahihi<br>The amount is wrong
+**711.** Kiasi si sahihi<br>The amount is wrong
 
-**707.** Namba ya muamala si sahihi<br>The reference is wrong
+**712.** Namba ya muamala si sahihi<br>The reference is wrong
 
 ## Tenant: my home
 
-**708.** Rudi kwenye Kodi yangu<br>Back to My rent
+**713.** Rudi kwenye Kodi yangu<br>Back to My rent
 
-**709.** Ulihamia ‹day›<br>You moved in on ‹day›
+**714.** Ulihamia ‹day›<br>You moved in on ‹day›
 
-**710.** Ona risiti zangu<br>See my receipts
+**715.** Ona risiti zangu<br>See my receipts
 
-**711.** Ramani ni kwa wapangaji wanaoishi hapo sasa tu.<br>The map is only for tenants who live there now.
+**716.** Ramani ni kwa wapangaji wanaoishi hapo sasa tu.<br>The map is only for tenants who live there now.
 
-**712.** Namba ya simu na ramani ni kwa wapangaji wanaoishi hapo sasa tu.<br>The phone number and the map are only for tenants who live there now.
+**717.** Namba ya simu na ramani ni kwa wapangaji wanaoishi hapo sasa tu.<br>The phone number and the map are only for tenants who live there now.
 
-**713.** Vyumba vya kulala ‹beds›, bafu ‹baths›<br>‹beds› bedrooms, ‹baths› bathrooms
+**718.** Vyumba ‹beds› vya kulala, mabafu ‹baths›<br>‹beds› bedrooms, ‹baths› bathrooms
 
-**714.** Vyumba vya kulala 1, bafu ‹baths›<br>1 bedroom, ‹baths› bathrooms
+**719.** Chumba 1 cha kulala, mabafu ‹baths›<br>1 bedroom, ‹baths› bathrooms
 
-**715.** Vyumba vya kulala ‹beds›, bafu 1<br>‹beds› bedrooms, 1 bathroom
+**720.** Vyumba ‹beds› vya kulala, bafu 1<br>‹beds› bedrooms, 1 bathroom
 
-**716.** Ina maegesho<br>With parking
+**721.** Ina maegesho<br>With parking
 
-**717.** Haina maegesho<br>No parking
+**722.** Haina maegesho<br>No parking
 
-**718.** ‹home› kwa nje<br>‹home› from outside
+**723.** ‹home› kwa nje<br>‹home› from outside
 
-**719.** Ilipo<br>Where it is
+**724.** Ilipo<br>Where it is
 
-**720.** Mkataba uliisha<br>The contract ended
+**725.** Mkataba uliisha<br>The contract ended
 
-**721.** Mpangaji aliamua kuhama<br>The tenant chose to leave
+**726.** Mpangaji aliamua kuhama<br>The tenant chose to leave
 
-**722.** Kodi haikulipwa<br>Rent was not paid
+**727.** Kodi haikulipwa<br>Rent was not paid
 
-**723.** Sababu nyingine<br>Another reason
+**728.** Sababu nyingine<br>Another reason
 
 ## Tenant: the contract
 
-**724.** Mkataba, ‹home›<br>Contract, ‹home›
+**729.** Mkataba, ‹home›<br>Contract, ‹home›
 
-**725.** Makazi yako ya zamani ‹area›<br>Your old place at ‹area›
+**730.** Makazi yako ya zamani ‹area›<br>Your old place at ‹area›
 
-**726.** Nyote wawili mmesaini<br>Signed by both
+**731.** Nyote wawili mmesaini<br>Signed by both
 
-**727.** Bado hamjasaini nyote<br>Not signed by both yet
+**732.** Bado hamjasaini nyote<br>Not signed by both yet
 
-**728.** Ulihama ‹day›.<br>You moved out on ‹day›.
+**733.** Ulihama ‹day›.<br>You moved out on ‹day›.
 
-**729.** Bado unaishi hapa, kwa hiyo kodi na masharti ni yaleyale.<br>You still live here, so the same rent and rules continue.
+**734.** Bado unaishi hapa, kwa hiyo kodi na masharti ni yaleyale.<br>You still live here, so the same rent and rules continue.
 
-**730.** Kodi ya nyumba<br>Rent
+**735.** Kodi ya nyumba<br>Rent
 
-**731.** ‹amount› kwa mwezi<br>‹amount› a month
+**736.** ‹amount› kwa mwezi<br>‹amount› a month
 
-**732.** Kodi ikichelewa<br>If rent is late
+**737.** Kodi ikichelewa<br>If rent is late
 
-**733.** Notisi ya maandishi ya siku 30<br>30 days written notice
+**738.** Notisi ya maandishi ya siku 30<br>30 days written notice
 
-**734.** Soma mkataba wote<br>Read the whole contract
+**739.** Soma mkataba wote<br>Read the whole contract
 
-**735.** Badilisha siku yangu ya mwisho<br>Change my last day
+**740.** Badilisha siku yangu ya mwisho<br>Change my last day
 
-**736.** Bado hakuna mkataba hapa<br>No contract here yet
+**741.** Bado hakuna mkataba hapa<br>No contract here yet
 
-**737.** ‹owner› anasaini kwanza<br>‹owner› signs first
+**742.** ‹owner› anasaini kwanza<br>‹owner› signs first
 
-**738.** Mkataba huu hauwezi kusainiwa tena. ‹owner› anaweza kutengeneza mpya.<br>This contract cannot be signed any more. ‹owner› can make a new one.
+**743.** Mkataba huu hauwezi kusainiwa tena. ‹owner› anaweza kutengeneza mpya.<br>This contract cannot be signed any more. ‹owner› can make a new one.
 
-**739.** Baada ya hapo utausoma na kuusaini hapa.<br>After that you read and sign it here.
+**744.** Baada ya hapo utausoma na kuusaini hapa.<br>After that you read and sign it here.
 
-**740.** Ona kitakachofuata<br>See what happens next
+**745.** Ona kitakachofuata<br>See what happens next
 
-**741.** Mikataba ya zamani<br>Old contracts
+**746.** Mikataba ya zamani<br>Old contracts
 
-**742.** Ulighairiwa ‹day›<br>Cancelled on ‹day›
+**747.** Ulighairiwa ‹day›<br>Cancelled on ‹day›
 
-**743.** Weka saini<br>Sign
+**748.** Weka saini<br>Sign
 
-**744.** Saini mkataba mpya<br>Sign the new contract
+**749.** Saini mkataba mpya<br>Sign the new contract
 
-**745.** Huu ni mkataba wa awali<br>This is an old version
+**750.** Huu ni mkataba wa awali<br>This is an old version
 
-**746.** ‹owner› alitengeneza mkataba mpya baada ya huu. Huu hautumiki tena.<br>‹owner› made a new contract after this one. This one no longer counts.
+**751.** ‹owner› alitengeneza mkataba mpya baada ya huu. Huu hautumiki tena.<br>‹owner› made a new contract after this one. This one no longer counts.
 
-**747.** Kilichobadilika<br>What is different
+**752.** Kilichobadilika<br>What is different
 
-**748.** Mengine ni yaleyale. Mkataba wa zamani hautumiki tena, na bado unaweza kuusoma.<br>The rest is the same. The old contract no longer counts, and you can still read it.
+**753.** Mengine ni yaleyale. Mkataba wa zamani hautumiki tena, na bado unaweza kuusoma.<br>The rest is the same. The old contract no longer counts, and you can still read it.
 
-**749.** Hii ni tofauti na ilivyo kwenye ombi lako la kupanga. Mengine ni yaleyale.<br>This is not the same as in your application. The rest is the same.
+**754.** Hii ni tofauti na ilivyo kwenye ombi lako la kupanga. Mengine ni yaleyale.<br>This is not the same as in your application. The rest is the same.
 
-**750.** Saini yako<br>Your signature
+**755.** Saini yako<br>Your signature
 
-**751.** Unasaini kwa jina lako: ‹name›. Baada ya hapo, hakuna anayeweza kubadilisha mkataba huu.<br>You sign with your name: ‹name›. After this, nobody can edit this contract.
+**756.** Unasaini kwa jina lako: ‹name›. Baada ya hapo, hakuna anayeweza kubadilisha mkataba huu.<br>You sign with your name: ‹name›. After this, nobody can edit this contract.
 
-**752.** Rudi kwenye Mkataba<br>Back to Contract
+**757.** Rudi kwenye Mkataba<br>Back to Contract
 
-**753.** Mkataba umebadilika<br>The contract changed
+**758.** Mkataba umebadilika<br>The contract changed
 
-**754.** Mkataba wako, ‹name›<br>Your contract, ‹name›
+**759.** Mkataba wako, ‹name›<br>Your contract, ‹name›
 
-**755.** ‹owner› alitengeneza mpya ‹day›<br>‹owner› made a new one on ‹day›
+**760.** ‹owner› alitengeneza mpya ‹day›<br>‹owner› made a new one on ‹day›
 
-**756.** Usome, kisha usaini<br>Read it, then sign
+**761.** Usome, kisha usaini<br>Read it, then sign
 
-**757.** Mkataba ‹number›, kuanzia ‹day›<br>Contract ‹number›, from ‹day›
+**762.** Mkataba ‹number›, kuanzia ‹day›<br>Contract ‹number›, from ‹day›
 
-**758.** Ulitengenezwa ‹day›<br>Made on ‹day›
+**763.** Ulitengenezwa ‹day›<br>Made on ‹day›
 
-**759.** Maandishi ya Kiswahili tu ndiyo yanayotumika.<br>Only the Swahili text counts.
+**764.** Maandishi ya Kiswahili tu ndiyo yanayotumika.<br>Only the Swahili text counts.
 
-**760.** Kwa Kiingereza<br>In English
+**765.** Kwa Kiingereza<br>In English
 
-**761.** Usome kwa Kiingereza<br>Read it in English
+**766.** Usome kwa Kiingereza<br>Read it in English
 
-**762.** Pande zote mbili zinaona nakala hii hii.<br>Both sides see this same copy.
+**767.** Pande zote mbili zinaona nakala hii hii.<br>Both sides see this same copy.
 
-**763.** Masharti hayakuhifadhiwa na mkataba huu wa zamani, ila taarifa kuu tu.<br>The rules were not saved with this older contract, only the main facts.
+**768.** Masharti hayakuhifadhiwa na mkataba huu wa zamani, ila taarifa kuu tu.<br>The rules were not saved with this older contract, only the main facts.
 
-**764.** Unasaini<br>Signing
+**769.** Unasaini<br>Signing
 
-**765.** Hii ni saini yako. Huwezi kuiondoa baadaye.<br>This is your signature. You cannot take it back.
+**770.** Hii ni saini yako. Huwezi kuiondoa baadaye.<br>This is your signature. You cannot take it back.
 
-**766.** Mkataba unaanza ‹day›<br>Contract starts on ‹day›
+**771.** Mkataba unaanza ‹day›<br>Contract starts on ‹day›
 
-**767.** Mkataba umeisha<br>Contract has ended
+**772.** Mkataba umeisha<br>Contract has ended
 
-**768.** Mkataba unaisha leo<br>Contract ends today
+**773.** Mkataba unaisha leo<br>Contract ends today
 
-**769.** Mkataba unaisha baada ya siku ‹number›<br>Contract ends in ‹number› days
+**774.** Mkataba unaisha baada ya siku ‹number›<br>Contract ends in ‹number› days
 
-**770.** Mkataba unaisha baada ya siku 1<br>Contract ends in 1 day
+**775.** Mkataba unaisha baada ya siku 1<br>Contract ends in 1 day
 
-**771.** Mkataba unaisha baada ya miezi ‹number›<br>Contract ends in ‹number› months
+**776.** Mkataba unaisha baada ya miezi ‹number›<br>Contract ends in ‹number› months
 
-**772.** Mkataba unaisha baada ya mwezi 1<br>Contract ends in 1 month
+**777.** Mkataba unaisha baada ya mwezi 1<br>Contract ends in 1 month
 
-**773.** Haijahifadhiwa. Angalia ulichojaza, kisha ujaribu tena.<br>Not saved. Look at the fields, then try again.
+**778.** Haijahifadhiwa. Angalia ulichojaza, kisha ujaribu tena.<br>Not saved. Look at the fields, then try again.
 
-**774.** Bado hakuna kilichobadilika. Kwanza badilisha siku ya kuanza, kodi au miezi.<br>Nothing is different yet. Change the start day, the rent or the months first.
+**779.** Bado hakuna kilichobadilika. Kwanza badilisha siku ya kuanza, kodi au miezi.<br>Nothing is different yet. Change the start day, the rent or the months first.
 
-**775.** Haijabadilishwa. Nyumba haiko wazi siku hii. Chagua siku ya baadaye.<br>Not changed. The home is not free on this day. Choose a later one.
+**780.** Haijabadilishwa. Nyumba haiko wazi siku hii. Chagua siku ya baadaye.<br>Not changed. The home is not free on this day. Choose a later one.
 
-**776.** Siku ya mwisho<br>Last day
+**781.** Siku ya mwisho<br>Last day
 
-**777.** Hujasaini. ‹owner› amebadilisha mkataba sasa hivi.<br>Not signed. ‹owner› just changed the contract.
+**782.** Hujasaini. ‹owner› amebadilisha mkataba sasa hivi.<br>Not signed. ‹owner› just changed the contract.
 
-**778.** Hujasaini. Siku ya kuanza imepita.<br>Not signed. The start day has passed.
+**783.** Hujasaini. Siku ya kuanza imepita.<br>Not signed. The start day has passed.
 
-**779.** Hujasaini. Hii imeghairiwa sasa hivi, na hudaiwi chochote.<br>Not signed. This was just cancelled, and you owe nothing.
+**784.** Hujasaini. Hii imeghairiwa sasa hivi, na hudaiwi chochote.<br>Not signed. This was just cancelled, and you owe nothing.
 
-**780.** Hujasaini. Mkataba huu hauwezi kusainiwa tena.<br>Not signed. This contract cannot be signed any more.
+**785.** Hujasaini. Mkataba huu hauwezi kusainiwa tena.<br>Not signed. This contract cannot be signed any more.
 
-**781.** Haijaghairiwa. Nyote wawili mmeshasaini. Bado unaweza kughairi mkataba.<br>Not cancelled. Both of you have signed now. You can still cancel the contract.
+**786.** Haijaghairiwa. Nyote wawili mmeshasaini. Bado unaweza kughairi mkataba.<br>Not cancelled. Both of you have signed now. You can still cancel the contract.
 
-**782.** Haijaghairiwa. Malipo yako yanasubiri jibu la ‹owner›.<br>Not cancelled. Your payment waits for ‹owner›'s answer.
+**787.** Haijaghairiwa. Malipo yako yanasubiri jibu la ‹owner›.<br>Not cancelled. Your payment waits for ‹owner›'s answer.
 
-**783.** Haijaghairiwa. Malipo yameshathibitishwa.<br>Not cancelled. A payment is already confirmed.
+**788.** Haijaghairiwa. Malipo yameshathibitishwa.<br>Not cancelled. A payment is already confirmed.
 
-**784.** Haijaghairiwa. Siku ya kuanza imepita.<br>Not cancelled. The start day has passed.
+**789.** Haijaghairiwa. Siku ya kuanza imepita.<br>Not cancelled. The start day has passed.
 
-**785.** ‹owner› ameshaghairi hii.<br>‹owner› already cancelled this.
+**790.** ‹owner› ameshaghairi hii.<br>‹owner› already cancelled this.
 
-**786.** Haijaghairiwa. Hii ilikuwa imeshafungwa.<br>Not cancelled. This was already closed.
+**791.** Haijaghairiwa. Hii ilikuwa imeshafungwa.<br>Not cancelled. This was already closed.
 
-**787.** Ghairi mkataba wako<br>Cancel your contract
+**792.** Ghairi mkataba wako<br>Cancel your contract
 
-**788.** Hutaki nyumba hii?<br>You do not want this home?
+**793.** Hutaki nyumba hii?<br>You do not want this home?
 
-**789.** ‹home›, kuanzia ‹day›<br>‹home›, from ‹day›
+**794.** ‹home›, kuanzia ‹day›<br>‹home›, from ‹day›
 
-**790.** Kwa nini unaghairi?<br>Why do you cancel?
+**795.** Kwa nini unaghairi?<br>Why do you cancel?
 
-**791.** Kwa nini hutaki?<br>Why not?
+**796.** Kwa nini hutaki?<br>Why not?
 
-**792.** ‹owner› anaweza kusoma hii.<br>‹owner› can read this.
+**797.** ‹owner› anaweza kusoma hii.<br>‹owner› can read this.
 
-**793.** Utaikosa ‹home›, na mtu mwingine anaweza kuipanga. Mkataba utabaki kwenye kumbukumbu kama umeghairiwa.<br>You lose ‹home›, and someone else can rent it. The contract stays on record as cancelled.
+**798.** Utaikosa ‹home›, na mtu mwingine anaweza kuipanga. Mkataba utabaki kwenye kumbukumbu kama umeghairiwa.<br>You lose ‹home›, and someone else can rent it. The contract stays on record as cancelled.
 
-**794.** Utaikosa ‹home›, na mtu mwingine anaweza kuipanga. Hudaiwi chochote.<br>You lose ‹home›, and someone else can rent it. You owe nothing.
+**799.** Utaikosa ‹home›, na mtu mwingine anaweza kuipanga. Hudaiwi chochote.<br>You lose ‹home›, and someone else can rent it. You owe nothing.
 
-**795.** Siku ya mwisho ya kughairi ni ‹day›. Huwezi kughairi wakati malipo yanamsubiri ‹owner›, au baada ya ‹owner› kuthibitisha malipo. Malipo yenye alama ya "Haijapokelewa" hayahesabiki.<br>The last day to cancel is ‹day›. You cannot cancel while a payment waits for ‹owner›, or after ‹owner› confirmed one. A payment marked "Not received" does not count.
+**800.** Siku ya mwisho ya kughairi ni ‹day›. Huwezi kughairi wakati malipo yanamsubiri ‹owner›, au baada ya ‹owner› kuthibitisha malipo. Malipo yenye alama ya "Haijapokelewa" hayahesabiki.<br>The last day to cancel is ‹day›. You cannot cancel while a payment waits for ‹owner›, or after ‹owner› confirmed one. A payment marked "Not received" does not count.
 
-**796.** Kwanza ongea na ‹owner›<br>Talk to ‹owner› first
+**801.** Kwanza ongea na ‹owner›<br>Talk to ‹owner› first
 
-**797.** Nyote wawili mmesaini mkataba huu. Labda ‹owner› anaweza kukusaidia.<br>Both of you signed this contract. Maybe ‹owner› can help.
+**802.** Nyote wawili mmesaini mkataba huu. Labda ‹owner› anaweza kukusaidia.<br>Both of you signed this contract. Maybe ‹owner› can help.
 
-**798.** ‹owner› bado anaweza kubadilisha kodi au siku ya kuanza.<br>‹owner› can still change the rent or the start day.
+**803.** ‹owner› bado anaweza kubadilisha kodi au siku ya kuanza.<br>‹owner› can still change the rent or the start day.
 
-**799.** Ndiyo, ghairi<br>Yes, cancel it
+**804.** Ndiyo, ghairi<br>Yes, cancel it
 
-**800.** Hapana, usighairi<br>No, keep it
+**805.** Hapana, usighairi<br>No, keep it
 
-**801.** Andika sababu<br>Type a reason
+**806.** Andika sababu<br>Type a reason
 
-**802.** Fupisha, isizidi herufi 300<br>Make it shorter, 300 letters at most
+**807.** Fupisha, isizidi herufi 300<br>Make it shorter, 300 letters at most
 
 ## Help
 
-**803.** Maswali yanayoulizwa sana<br>The most common questions
+**808.** Maswali yanayoulizwa sana<br>The most common questions
 
-**804.** Ninaombaje kuona nyumba?<br>How do I visit a home?
+**809.** Ninaombaje kuona nyumba?<br>How do I visit a home?
 
-**805.** Fungua nyumba kisha bonyeza "Omba kuona nyumba". Chagua siku na saa. Utapata kiungo chako cha siri. Jibu la mwenye nyumba litaonekana hapo.<br>Open the home and tap "Ask to visit". Choose a day and a time. You get a private link. The owner's answer shows there.
+**810.** Fungua nyumba kisha bonyeza "Omba kuona nyumba". Chagua siku na saa. Utapata kiungo chako cha siri. Jibu la mwenye nyumba litaonekana hapo.<br>Open the home and tap "Ask to visit". Choose a day and a time. You get a private link. The owner's answer shows there.
 
-**806.** Ninaombaje kupanga?<br>How do I apply?
+**811.** Ninaombaje kupanga?<br>How do I apply?
 
-**807.** Kwanza nenda kuiona nyumba. Mwenye nyumba akikubali ombi lako la kuiona, bonyeza "Omba kupanga nyumba hii" kwenye kiungo chako cha siri. Mwenye nyumba pia anaweza kukutumia kiungo cha mwaliko.<br>Visit the home first. After the owner accepts your visit, tap "Apply for this home" on your private link. An owner can also send you an invite link.
+**812.** Kwanza nenda kuiona nyumba. Mwenye nyumba akikubali ombi lako la kuiona, bonyeza "Omba kupanga nyumba hii" kwenye kiungo chako cha siri. Mwenye nyumba pia anaweza kukutumia kiungo cha mwaliko.<br>Visit the home first. After the owner accepts your visit, tap "Apply for this home" on your private link. An owner can also send you an invite link.
 
-**808.** Je, ninahitaji akaunti?<br>Do I need an account?
+**813.** Je, ninahitaji akaunti?<br>Do I need an account?
 
-**809.** Huhitaji akaunti kuangalia nyumba au kwenda kuiona. Unafungua akaunti unapoomba kupanga.<br>Not to look at homes or to visit one. You make an account when you apply.
+**814.** Huhitaji akaunti kuangalia nyumba au kwenda kuiona. Unafungua akaunti unapoomba kupanga.<br>Not to look at homes or to visit one. You make an account when you apply.
 
-**810.** Ninalipaje?<br>How do I pay?
+**815.** Ninalipaje?<br>How do I pay?
 
-**811.** Kwanza mlipe mwenye nyumba, kwa mfano kwa M-Pesa. Kisha bonyeza "Ongeza malipo" kwenye Kodi yangu na umtumie mwenye nyumba.<br>Pay the owner first, for example with M-Pesa. Then tap "Add a payment" on My rent and send it to the owner.
+**816.** Kwanza mlipe mwenye nyumba, kwa mfano kwa M-Pesa. Kisha bonyeza "Ongeza malipo" kwenye Kodi yangu na umtumie mwenye nyumba.<br>Pay the owner first, for example with M-Pesa. Then tap "Add a payment" on My rent and send it to the owner.
 
-**812.** "Inasubiri kuthibitishwa" maana yake nini?<br>What does "to confirm" mean?
+**817.** "Inasubiri kuthibitishwa" maana yake nini?<br>What does "to confirm" mean?
 
-**813.** Umetuma malipo, na mwenye nyumba bado hajajibu. Akithibitisha, utapata risiti.<br>You sent the payment, and the owner has not answered yet. After the owner confirms it, you get a receipt.
+**818.** Umetuma malipo, na mwenye nyumba bado hajajibu. Akithibitisha, utapata risiti.<br>You sent the payment, and the owner has not answered yet. After the owner confirms it, you get a receipt.
 
-**814.** Kodi yangu inachelewa lini?<br>When is my rent late?
+**819.** Kodi yangu inachelewa lini?<br>When is my rent late?
 
-**815.** Siku ya nne baada ya muda uliolipia kuisha. Siku 3 za kwanza hazihesabiwi kama kuchelewa.<br>On the fourth day after your paid time ends. The first 3 days are not late.
+**820.** Siku ya nne baada ya muda uliolipia kuisha. Siku 3 za kwanza hazihesabiwi kama kuchelewa.<br>On the fourth day after your paid time ends. The first 3 days are not late.
 
-**816.** Je, kama mwenye nyumba hakupata malipo yangu?<br>What if the owner did not get my payment?
+**821.** Je, kama mwenye nyumba hakupata malipo yangu?<br>What if the owner did not get my payment?
 
-**817.** Utaona "Haijapokelewa" na sababu ya mwenye nyumba. Rekebisha kosa, kisha bonyeza "Tuma malipo tena".<br>You see "Not received" and the owner's reason. Fix what is wrong, then tap "Send the payment again".
+**822.** Utaona "Haijapokelewa" na sababu ya mwenye nyumba. Rekebisha kosa, kisha bonyeza "Tuma malipo tena".<br>You see "Not received" and the owner's reason. Fix what is wrong, then tap "Send the payment again".
 
-**818.** Ninamwambiaje mwenye nyumba kuwa nahama?<br>How do I tell the owner that I leave?
+**823.** Ninamwambiaje mwenye nyumba kuwa nahama?<br>How do I tell the owner that I leave?
 
-**819.** Fungua Mkataba kisha bonyeza "Nataka kuhama". Chagua siku yako ya mwisho.<br>Open Contract and tap "I want to leave". Choose your last day.
+**824.** Fungua Mkataba kisha bonyeza "Nataka kuhama". Chagua siku yako ya mwisho.<br>Open Contract and tap "I want to leave". Choose your last day.
 
-**820.** Ninathibitishaje malipo?<br>How do I confirm a payment?
+**825.** Ninathibitishaje malipo?<br>How do I confirm a payment?
 
-**821.** Kwanza hakikisha umepata pesa. Kisha fungua malipo na ushikilie "Thibitisha" kwa sekunde 1, au ubonyeze mara moja.<br>First check that you have the money. Then open the payment and hold "Confirm" for 1 second, or tap it once.
+**826.** Kwanza hakikisha umepata pesa. Kisha fungua malipo na ushikilie "Thibitisha" kwa sekunde 1, au ubonyeze mara moja.<br>First check that you have the money. Then open the payment and hold "Confirm" for 1 second, or tap it once.
 
-**822.** Ninasahihishaje kosa?<br>How do I correct a mistake?
+**827.** Ninasahihishaje kosa?<br>How do I correct a mistake?
 
-**823.** Fungua malipo kisha bonyeza "Sahihisha malipo haya". Unaweza kufanya hivyo mara moja tu, na lazima uandike sababu. Mpangaji wako ataona yote mawili.<br>Open the payment and tap "Correct this payment". You can do it once, with a reason. Your tenant sees both.
+**828.** Fungua malipo kisha bonyeza "Sahihisha malipo haya". Unaweza kufanya hivyo mara moja tu, na lazima uandike sababu. Mpangaji wako ataona yote mawili.<br>Open the payment and tap "Correct this payment". You can do it once, with a reason. Your tenant sees both.
 
-**824.** Nifanye nini mpangaji akihama?<br>What do I do when a tenant moves out?
+**829.** Nifanye nini mpangaji akihama?<br>What do I do when a tenant moves out?
 
-**825.** Fungua Kodi, kisha mpangaji. Bonyeza kitufe chenye neno "amehama" na uchague siku. Unaweza kutengua ndani ya siku 7.<br>Open Rent, then the tenant. Tap the button that says "moved out" and choose the day. You can undo it for 7 days.
+**830.** Fungua Kodi, kisha mpangaji. Bonyeza kitufe chenye neno "amehama" na uchague siku. Unaweza kutengua ndani ya siku 7.<br>Open Rent, then the tenant. Tap the button that says "moved out" and choose the day. You can undo it for 7 days.
 
-**826.** Ninamwalikaje mpangaji?<br>How do I invite a tenant?
+**831.** Ninamwalikaje mpangaji?<br>How do I invite a tenant?
 
-**827.** Fungua nyumba iliyo wazi kisha bonyeza "Tengeneza kiungo cha mwaliko". Mtumie mtu mmoja tu kiungo hicho.<br>Open an empty home and tap "Make an invite link". Send the link to one person.
+**832.** Fungua nyumba iliyo wazi kisha bonyeza "Tengeneza kiungo cha mwaliko". Mtumie mtu mmoja tu kiungo hicho.<br>Open an empty home and tap "Make an invite link". Send the link to one person.
 
 ## When something goes wrong
 
-**828.** Kuna hitilafu<br>Something went wrong
+**833.** Kuna hitilafu<br>Something went wrong
 
-**829.** Kosa ni letu, si lako<br>This is our fault, not yours
+**834.** Kosa ni letu, si lako<br>This is our fault, not yours
 
-**830.** Angalia intaneti yako, kisha ujaribu tena. Ikiendelea, subiri dakika chache.<br>Check your internet, then try again. If it stays broken, wait a few minutes.
+**835.** Angalia intaneti yako, kisha ujaribu tena. Ikiendelea, subiri dakika chache.<br>Check your internet, then try again. If it stays broken, wait a few minutes.
 
-**831.** Nenda mwanzo<br>Go to the start
+**836.** Nenda mwanzo<br>Go to the start
 
-**832.** Haipo<br>Not found
+**837.** Haipo<br>Not found
 
-**833.** Ukurasa huu haupo<br>This page is not here
+**838.** Ukurasa huu haupo<br>This page is not here
 
-**834.** Labda kiungo ni cha zamani, au ukurasa ni wa mtu mwingine<br>The link may be old, or the page belongs to someone else
+**839.** Labda kiungo ni cha zamani, au ukurasa ni wa mtu mwingine<br>The link may be old, or the page belongs to someone else
 
 ## Privacy policy and Terms of use
 
-**835.** Mfano tu. Hakuna mwanasheria aliyekagua maandishi haya.<br>Sample. No lawyer has checked this text.
+**840.** Mfano tu. Hakuna mwanasheria aliyekagua maandishi haya.<br>Sample. No lawyer has checked this text.
 
-**836.** Tunachohifadhi<br>What we keep
+**841.** Tunachohifadhi<br>What we keep
 
-**837.** Jina lako, namba ya simu na barua pepe.<br>Your name, phone number and email.
+**842.** Jina lako, namba ya simu na barua pepe.<br>Your name, phone number and email.
 
-**838.** Nyumba zako, kodi, malipo, risiti na mikataba.<br>Your homes, rent, payments, receipts and contracts.
+**843.** Nyumba zako, kodi, malipo, risiti na mikataba.<br>Your homes, rent, payments, receipts and contracts.
 
-**839.** Gharama za mwenye nyumba.<br>An owner's costs.
+**844.** Gharama za mwenye nyumba.<br>An owner's costs.
 
-**840.** Ukiomba kuona nyumba: jina lako, namba yako ya simu, na siku na saa.<br>If you ask to visit a home: your name, your phone number, and the day and time.
+**845.** Ukiomba kuona nyumba: jina lako, namba yako ya simu, na siku na saa.<br>If you ask to visit a home: your name, your phone number, and the day and time.
 
-**841.** Ukiomba kupanga nyumba: siku ya kuhamia na idadi ya watu watakaohamia.<br>If you apply for a home: your move-in day and how many people move in.
+**846.** Ukiomba kupanga nyumba: siku ya kuhamia na idadi ya watu watakaohamia.<br>If you apply for a home: your move-in day and how many people move in.
 
-**842.** Mpangaji akiendelea kukaa au akihama: jibu lake, siku ya mwisho na sababu.<br>When a tenant stays or leaves: the tenant's answer, the last day and the reason.
+**847.** Mpangaji akiendelea kukaa au akihama: jibu lake, siku ya mwisho na sababu.<br>When a tenant stays or leaves: the tenant's answer, the last day and the reason.
 
-**843.** Nani anaweza kuona<br>Who can see it
+**848.** Nani anaweza kuona<br>Who can see it
 
-**844.** Mwenye nyumba na mpangaji wanaona tu taarifa za nyumba yao.<br>An owner and a tenant see only what belongs to their own home.
+**849.** Mwenye nyumba na mpangaji wanaona tu taarifa za nyumba yao.<br>An owner and a tenant see only what belongs to their own home.
 
-**845.** Ukiomba kuona nyumba, mwenye nyumba huyo anaona jina lako na namba yako ya simu.<br>When you ask to visit a home, its owner sees your name and phone number.
+**850.** Ukiomba kuona nyumba, mwenye nyumba huyo anaona jina lako na namba yako ya simu.<br>When you ask to visit a home, its owner sees your name and phone number.
 
-**846.** Ukiomba kupanga nyumba, mwenye nyumba huyo anaona jina lako na namba yako ya simu.<br>When you apply for a home, its owner sees your name and phone number.
+**851.** Ukiomba kupanga nyumba, mwenye nyumba huyo anaona jina lako na namba yako ya simu.<br>When you apply for a home, its owner sees your name and phone number.
 
-**847.** Mwenye nyumba akikubali ombi la kuona nyumba, mgeni anaona jina la mwenye nyumba, namba yake ya simu na mahali nyumba ilipo kwenye ramani.<br>When an owner accepts a visit, the guest sees the owner's name, phone number and the place on the map.
+**852.** Mwenye nyumba akikubali ombi la kuona nyumba, mgeni anaona jina la mwenye nyumba, namba yake ya simu na mahali nyumba ilipo kwenye ramani.<br>When an owner accepts a visit, the guest sees the owner's name, phone number and the place on the map.
 
-**848.** Kila mtu anaweza kuona nyumba zilizo kwenye orodha ya wazi.<br>Everyone can see the homes on the public list.
+**853.** Kila mtu anaweza kuona nyumba zilizo kwenye orodha ya wazi.<br>Everyone can see the homes on the public list.
 
-**849.** Watu wanaoendesha programu hii wanaweza kuona kilichohifadhiwa, lakini si nenosiri lako.<br>The people who run the app can see what is saved, but not your password.
+**854.** Watu wanaoendesha programu hii wanaweza kuona kilichohifadhiwa, lakini si nenosiri lako.<br>The people who run the app can see what is saved, but not your password.
 
-**850.** Hakuna anayeona nenosiri lako.<br>Nobody sees your password.
+**855.** Hakuna anayeona nenosiri lako.<br>Nobody sees your password.
 
-**851.** Kwenye simu yako<br>On your phone
+**856.** Kwenye simu yako<br>On your phone
 
-**852.** Kuingia kwako kwenye akaunti, hadi utakapotoka.<br>Your log in, until you log out.
+**857.** Kuingia kwako kwenye akaunti, hadi utakapotoka.<br>Your log in, until you log out.
 
-**853.** Mwanga au giza, kama ulichagua.<br>Light or dark, if you chose it.
+**858.** Mwanga au giza, kama ulichagua.<br>Light or dark, if you chose it.
 
-**854.** Lugha yako, kama uliichagua.<br>Your language, if you chose it.
+**859.** Lugha yako, kama uliichagua.<br>Your language, if you chose it.
 
-**855.** Viungo vya siri vya maombi yako 5 ya mwisho ya kuona nyumba.<br>The private links of your last 5 visits.
+**860.** Viungo vya siri vya maombi yako 5 ya mwisho ya kuona nyumba.<br>The private links of your last 5 visits.
 
-**856.** Hadi utakapofunga ukurasa: ulichoandika kwenye fomu (lakini kamwe si nenosiri lako), ukurasa wa kurudi, na kiungo cha kuweka nenosiri jipya.<br>Until you close the tab: what you typed in a form (but never your password), the page to go back to, and a link to set a new password.
+**861.** Hadi utakapofunga ukurasa: ulichoandika kwenye fomu (lakini kamwe si nenosiri lako), ukurasa wa kurudi, na kiungo cha kuweka nenosiri jipya.<br>Until you close the tab: what you typed in a form (but never your password), the page to go back to, and a link to set a new password.
 
-**857.** Kivinjari chako pia kinahifadhi nakala za picha, kama kinavyofanya kwa kila tovuti.<br>Your browser also keeps copies of pictures, as it does for every website.
+**862.** Kivinjari chako pia kinahifadhi nakala za picha, kama kinavyofanya kwa kila tovuti.<br>Your browser also keeps copies of pictures, as it does for every website.
 
-**858.** Kuzuia matumizi mabaya<br>Against misuse
+**863.** Kuzuia matumizi mabaya<br>Against misuse
 
-**859.** Tunahesabu majaribio ya kuingia yaliyokosewa na maombi ya kuona nyumba. Kwa ajili hiyo barua pepe yako, namba ya simu na anwani ya intaneti hufichwa kwa msimbo, na hufutwa baada ya siku moja hivi.<br>We count wrong log ins and visit requests. Your email, phone number and internet address are scrambled for this, and deleted after about a day.
+**864.** Tunahesabu majaribio ya kuingia yaliyokosewa na maombi ya kuona nyumba. Kwa ajili hiyo barua pepe yako, namba ya simu na anwani ya intaneti hufichwa kwa msimbo, na hufutwa baada ya siku moja hivi.<br>We count wrong log ins and visit requests. Your email, phone number and internet address are scrambled for this, and deleted after about a day.
 
-**860.** Taarifa ziko wapi<br>Where it is
+**865.** Taarifa ziko wapi<br>Where it is
 
-**861.** Supabase inahifadhi taarifa nchini Ujerumani.<br>Supabase stores the data in Germany.
+**866.** Supabase inahifadhi taarifa nchini Ujerumani.<br>Supabase stores the data in Germany.
 
-**862.** Vercel inaendesha programu.<br>Vercel runs the app.
+**867.** Vercel inaendesha programu.<br>Vercel runs the app.
 
-**863.** Hakuna ufuatiliaji<br>No trackers
+**868.** Hakuna ufuatiliaji<br>No trackers
 
-**864.** Hakuna matangazo, na hakuna anayefuatilia unachofanya hapa.<br>No ads, and nobody follows what you do here.
+**869.** Hakuna matangazo, na hakuna anayefuatilia unachofanya hapa.<br>No ads, and nobody follows what you do here.
 
-**865.** Soma [Masharti ya matumizi](terms)<br>Read the [Terms of use](terms)
+**870.** Soma [Masharti ya matumizi](terms)<br>Read the [Terms of use](terms)
 
-**866.** Programu inafanya nini<br>What the app does
+**871.** Programu inafanya nini<br>What the app does
 
-**867.** Inaweka kodi, malipo na mikataba mahali pamoja kwa wenye nyumba na wapangaji.<br>It keeps rent, payments and contracts in one place for owners and tenants.
+**872.** Inaweka kodi, malipo na mikataba mahali pamoja kwa wenye nyumba na wapangaji.<br>It keeps rent, payments and contracts in one place for owners and tenants.
 
-**868.** Pesa<br>Money
+**873.** Pesa<br>Money
 
-**869.** Unamlipa mwenye nyumba, si programu. Programu inatunza kumbukumbu tu.<br>You pay the owner, not the app. The app only keeps the record.
+**874.** Unamlipa mwenye nyumba, si programu. Programu inatunza kumbukumbu tu.<br>You pay the owner, not the app. The app only keeps the record.
 
-**870.** Akaunti moja ni ya mtu mmoja. Usimpe mtu nenosiri lako.<br>One account is for one person. Keep your password to yourself.
+**875.** Akaunti moja ni ya mtu mmoja. Usimpe mtu nenosiri lako.<br>One account is for one person. Keep your password to yourself.
 
-**871.** Wakati wa majaribio<br>While we test
+**876.** Wakati wa majaribio<br>While we test
 
-**872.** Hili ni toleo la majaribio. Tumia taarifa za kubuni tu.<br>This is a test version. Use made-up details only.
+**877.** Hili ni toleo la majaribio. Tumia taarifa za kubuni tu.<br>This is a test version. Use made-up details only.
 
-**873.** Soma [Sera ya faragha](privacy)<br>Read the [Privacy policy](privacy)
+**878.** Soma [Sera ya faragha](privacy)<br>Read the [Privacy policy](privacy)

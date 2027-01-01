@@ -4,6 +4,9 @@ import type { NearThing } from "./property";
 import { english, type Words } from "./speak";
 import { money } from "./words";
 
+/** What a photo shows, or "Photo 2". Words that are not ours stay as they are. */
+export const photoWords = (caption: string | null, number: number, { t }: Words) => (caption ? ((t.guestHome.captions as Record<string, string>)[caption] ?? caption) : t.guestHome.photo(number));
+
 /** One card on the public list: a home, or the free rooms of one property that have the same price and size. */
 export type Listing = {
   /** The first room. It stands for the whole group in links. */
