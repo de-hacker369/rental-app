@@ -56,7 +56,7 @@ async function topBar(browser) {
   const { context, page } = await open(browser, "owner");
   const words = clean(await menu(page).innerText());
   has("side menu", words, ["Prime", "Every day", "Homes", "Rent", "Records", "Money", "Requests", "Contracts", "5 of 8 rented", "62%", "3 are empty", "Amina", "Owner account"], ["Sample"]);
-  const has1 = await page.getByRole("link", { name: "Rent 1 tenant owes rent" }).count();
+  const has1 = await page.getByRole("link", { name: "Rent 1 tenant is late" }).count();
   ok("the number on Rent is in words for a screen reader", has1 === 1, has1);
   ok("the public list opens from the top bar", (await page.getByRole("link", { name: "See the public list" }).getAttribute("href")) === "/homes");
   has("the greeting has the owner's name and the date", await text(page), ["Amina", "Tuesday, 29 December 2026", "Coming next", "Contract ends", "Juma, Kigamboni House", "31 January", "Neema, Sinza Rooms", "1 February", "Asha, Mbezi House", "1 June", "150,000 each", "Baraka owes 450,000", "Daudi wants to rent", "Grace wants to visit", "All requests"], ["already sent", "coming soon"]);
@@ -164,7 +164,7 @@ async function one(browser) {
 async function fifty(browser) {
   const { context, page } = await open(browser, "zawadi");
   has("50 tenants: the dashboard", await text(page), ["6 tenants owe 3,210,000, and 4 people are waiting for your answer."]);
-  has("50 tenants: the menu", clean(await menu(page).innerText()), ["50 of 53 rented", "94%", "3 are empty", "6"]);
+  has("50 tenants: the menu", clean(await menu(page).innerText()), ["50 of 53 rented", "94%", "3 are empty", "5 tenants are late"]);
   const list = await go(page, "/owner/rent");
   has("50 tenants: rent", list, ["10 tenants need you", "6 of 50 owe TZS 3,210,000 in all, and 4 payments wait for your answer.", "28 days late", "40 tenants paid, nothing to do", "6 single houses", "Coming next"], ["already sent"]);
   const late = [...list.matchAll(/(\d+) days late/g)].map(([, days]) => Number(days));
@@ -187,7 +187,7 @@ async function fifty(browser) {
   const small = await go(phone.page, "/owner/rent");
   has("50 tenants on a phone", small, ["3 more owe rent", "2 more to confirm", "40 tenants paid"]);
   await phone.page.getByRole("button", { name: /3 more owe rent/ }).tap();
-  ok("phone: Show opens the other late tenants", ((await text(phone.page)).match(/days late|Due now/g) ?? []).length === 6);
+  ok("phone: Show opens the other late tenants", ((await text(phone.page)).match(/days late|pay by/g) ?? []).length === 6, await text(phone.page));
   const field = phone.page.getByRole("combobox").locator("visible=true");
   await field.fill("Moses");
   await phone.page.getByRole("option").first().tap();
@@ -210,7 +210,7 @@ async function number(browser) {
     select '${id}', t.id, 450000, 'Cash', 'DESK-TEST', '2026-12-28', 'waiting', t.tenant_id from tenancies t join auth.users u on u.id = t.tenant_id where u.email = 'baraka@example.com'`);
   try {
     const { context, page } = await open(browser, "owner");
-    const late = () => page.getByRole("link", { name: "Rent 1 tenant owes rent" }).count();
+    const late = () => page.getByRole("link", { name: "Rent 1 tenant is late" }).count();
     await go(page, `/owner/payments/${id}`);
     ok("the number on Rent is there before confirming", (await late()) === 1);
     await page.getByRole("button", { name: "Confirm" }).click();

@@ -143,7 +143,7 @@ export function OwnerArea({ name, facts, children }: { name: string; facts: Prom
 
   const items: MenuItem[] = [
     { label: "Homes", icon: "home", href: "/owner", group: "Every day" },
-    { label: "Rent", icon: "rent", href: "/owner/rent", badge: show((facts) => facts && <LateNumber count={facts.owing} />) },
+    { label: "Rent", icon: "rent", href: "/owner/rent", badge: show((facts) => facts && <LateNumber count={facts.late} />) },
     { label: "Requests", icon: "calendar", href: "/owner/requests", only: "side", badge: show((facts) => facts && <WaitingNumber count={facts.asks} />) },
     { label: "Money", icon: "money", href: "/owner/money", group: "Records", only: "side" },
     { label: "Contracts", icon: "doc", href: "/owner/contracts" },

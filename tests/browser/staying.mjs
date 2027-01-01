@@ -95,7 +95,7 @@ async function days(browser) {
     ["2027-02-04", ["3 days late", "You owe", "TZS 1,050,000", "Due since 1 February 2027"], ["Owes TZS 1,050,000", "3 days late", "Remind Juma"], ["Pay by", "Please talk", "Time to meet"]],
     ["2027-02-19", ["18 days late"], ["18 days late", "Remind Juma"], ["Please talk", "Time to meet"]],
     ["2027-02-20", ["19 days late"], ["19 days late", "Remind Juma"], ["Please talk", "Time to meet"]],
-    ["2027-02-21", ["20 days late", "Please talk to Amina", "You can leave by 28 February 2027, or stay and agree on dates to pay.", "without 30 days' written notice"], ["20 days late", "Time to meet Juma", "What you can agree on", "Leaves by 28 Feb 2027", "TZS 350,000", "TZS 1,050,000", "The app never makes anyone leave."], ["Remind Juma"]],
+    ["2027-02-21", ["20 days late", "Please talk to Amina", "You can leave by 28 February 2027, or stay and agree on dates to pay.", "without 30 days' written notice"], ["20 days late", "Time to meet Juma", "What you can agree on", "Leaves by 28 February", "TZS 350,000", "TZS 1,050,000", "The app never makes anyone leave."], ["Remind Juma"]],
   ]) {
     setDay(day);
     const late = (words) => words.filter((word) => word !== "late");

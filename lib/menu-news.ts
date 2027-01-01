@@ -1,6 +1,7 @@
 import "server-only";
 import { rentRows, totals, type Home } from "./homes";
 import type { MenuFacts } from "./menu-facts";
+import { isLate } from "./home-words";
 import { isEmpty } from "./signing";
 
 /** What the owner's menu and search field show. Only names of this owner's own homes and tenants. */
@@ -9,7 +10,7 @@ export function menuFacts(homes: Home[]): MenuFacts {
   const { units, rented, waiting } = totals(homes);
   const empty = homes.flatMap((home) => home.units.filter(isEmpty).map(({ name }) => (home.units.length > 1 ? `${name} in ${home.name}` : home.name)));
   return {
-    owing: rows.owes.length,
+    late: rows.owes.filter(isLate).length,
     asks: homes.flatMap((home) => home.units.flatMap(({ viewings, applications }) => [...viewings, ...applications])).length,
     homes: homes.length,
     units,

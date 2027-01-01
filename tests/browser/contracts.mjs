@@ -140,7 +140,7 @@ async function button(browser) {
 
 async function tenants(browser) {
   const rehema = await open(browser, "rehema", phone);
-  has("tenant: my contract", await go(rehema.page, "/tenant/contract"), ["Your place at Sinza", "Room 3, Sinza Rooms", "Contract ends in 9 months", "Signed by both", "1 October 2026", "30 September 2027", "TZS 150,000 a month", "Every 3 months", "30 days written notice"], ["Coming soon", "I want to leave", "Old contracts"]);
+  has("tenant: my contract", await go(rehema.page, "/tenant/contract"), ["Your place at Sinza", "Room 3, Sinza Rooms", "Contract ends in 9 months", "Signed by both", "1 October 2026", "30 September 2027", "TZS 150,000 a month", "Every 3 months", "30 days written notice", "I want to leave"], ["Coming soon", "Old contracts"]);
   await rehema.page.getByRole("link", { name: "Read the whole contract" }).click();
   await rehema.page.waitForURL("**/tenant/contract/*");
   await rehema.page.getByRole("heading", { name: "Your contract" }).waitFor();
