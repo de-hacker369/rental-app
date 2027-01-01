@@ -111,7 +111,6 @@ export const messages = {
   askToShow: (name: string, home: string, day: string, time: string) => `Hello ${firstName(name)}, someone wants to see ${home} on ${visitDate(day)} at ${time}. Is that good for you?`,
   waitFor: (name: string, home: string, day: string) => `Hello ${firstName(name)}, thank you for applying for ${home}. The tenant lives there until ${fullDate(day)}. I will answer you after that day.`,
   freeLater: (name: string, home: string, day: string) => `Hello ${firstName(name)}, thank you for applying for ${home}. The tenant stays a little longer, so it is free from ${fullDate(day)} now. Is that still good for you?`,
-  rentPart: (name: string, place: string, day: string, owed: number) => `Hello ${firstName(name)}, thank you for your last payment. TZS ${money(owed)} of the rent for ${place} is still owed since ${fullDate(day)}. When can you pay?`,
   cancelled: (name: string, home: string, day: string) => `Hello ${firstName(name)}, I cancelled your move-in to ${home} on ${fullDate(day)}. You owe nothing. Log in to read why.`,
   invite: (home: string, rent: number, link: string, until: string) => `Hello, you can apply for ${home} here, TZS ${money(rent)} a month. The link works once, until ${fullDate(until)}: ${link}`,
 };

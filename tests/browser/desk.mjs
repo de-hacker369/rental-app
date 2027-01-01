@@ -187,7 +187,7 @@ async function fifty(browser) {
   const small = await go(phone.page, "/owner/rent");
   has("50 tenants on a phone", small, ["3 more owe rent", "2 more to confirm", "40 tenants paid"]);
   await phone.page.getByRole("button", { name: /3 more owe rent/ }).tap();
-  ok("phone: Show opens the other late tenants", ((await text(phone.page)).match(/days late|pay by/g) ?? []).length === 6, await text(phone.page));
+  ok("phone: Show opens the other late tenants", ((await text(phone.page)).split("Owes rent").at(-1).match(/days late|Due now/g) ?? []).length === 6, await text(phone.page));
   const field = phone.page.getByRole("combobox").locator("visible=true");
   await field.fill("Moses");
   await phone.page.getByRole("option").first().tap();
@@ -202,7 +202,7 @@ async function fifty(browser) {
   await phone.context.close();
 }
 
-/** The number on "Rent" follows at once when Baraka's rent is confirmed. The payment goes away again. */
+/** The number on "Rent" follows at once. While a payment for all of Baraka's rent waits, nothing is late. After "Not received" it is. The payment goes away again. */
 async function number(browser) {
   const id = "eeee0000-0000-4000-8000-00000000fff1";
   const clear = `set session_replication_role = replica; delete from payments where id = '${id}'`;
@@ -212,12 +212,13 @@ async function number(browser) {
     const { context, page } = await open(browser, "owner");
     const late = () => page.getByRole("link", { name: "Rent 1 tenant is late" }).count();
     await go(page, `/owner/payments/${id}`);
-    ok("the number on Rent is there before confirming", (await late()) === 1);
-    await page.getByRole("button", { name: "Confirm" }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Confirm" }).click();
-    await page.getByRole("link", { name: "Rent", exact: true }).waitFor({ timeout: 8000 }).catch(() => {});
-    ok("the number on Rent goes away after confirming, without a reload", (await late()) === 0, await menu(page).innerText());
-    ok("the payment is confirmed", sql(`select status from payments where id = '${id}'`) === "confirmed");
+    ok("no number on Rent while the payment waits", (await late()) === 0);
+    await page.getByRole("link", { name: "Not received" }).click();
+    await page.getByLabel("The money is not in my account").check({ force: true });
+    await page.getByRole("button", { name: "Send to Baraka" }).click();
+    await page.getByRole("link", { name: "Rent 1 tenant is late" }).waitFor({ timeout: 8000 }).catch(() => {});
+    ok("the number on Rent comes back after Not received, without a reload", (await late()) === 1, await menu(page).innerText());
+    ok("the payment is saved as not received", sql(`select status from payments where id = '${id}'`) === "not received");
     await context.close();
   } finally {
     sql(clear);
