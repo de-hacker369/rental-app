@@ -104,8 +104,9 @@ Updated 1 January 2027. Steps 1 to 8, 10, "Edit property" and "Computer design" 
 - The migration is supabase/migrations/20270101210000_staying_or_leaving.sql. Every change is listed in docs/last-reply.md. **The real database is not changed.** When it is, give the file the number that the real project gives it.
 - The preview uses the real database, so the new app does not work there before that change: it asks the database for the day.
 - After the change of the real database, Belmont must replace the saved "Put sample data back" query: the new one also removes the answers and puts the day back. "Change the day" (supabase/change-the-day.sql) is a new query.
-- Belmont's rent rules are in PROJECT.md ("Part 4, staying or leaving"). They stand in lib/rent.ts and lib/staying.ts, and again in the database: private.full_until, leaving_on, latest_last_day and stay_or_leave. tests/stay-sums.mjs compares them in 600 made-up stays.
+- Belmont's rent rules are in PROJECT.md ("Part 4, staying or leaving"). They stand in lib/rent.ts and lib/staying.ts, and again in the database: private.full_until, leaving_on, latest_last_day and stay_or_leave. tests/stay-sums.mjs compares them in 800 made-up stays, also with payments that wait and a "date paid" that does not fit the order.
 - stay_answers keeps every answer as a new line, and the highest number is the newest. full_rent is decided when the answer is saved. After an undo of "Moved out" the old answers do not count (after_move_out).
+- Paying after "I am leaving": each answer keeps the payments that were already sent (sent_before). Only a payment that is not in that list came after the answer. private.leaving_on and stayOf decide with it, never with the "date paid" or a clock. meansStaying and lostIfConfirmed in lib/staying.ts give the question in the payment form and the warning on the leave page. sendPayment asks again on the server.
 - Two different ends: "paid until" is the end of the whole periods that are paid (full_until). The end of the last full month that is really paid (private.paid_until, realUntil in the app) protects the tenant against "Moved out" and can be chosen as the last day.
 - Words: isLate and allSent in lib/home-words.ts decide if something is pink. payBy is there only on the 3 days to pay.
 - Pages: components/my-stay.tsx (the first card on My rent), app/tenant/leave, components/owner-stay.tsx (the first page of the owner), owner/tenants/[id]/stay.tsx. The server function is app/tenant/stay-actions.ts.
@@ -125,7 +126,7 @@ Updated 1 January 2027. Steps 1 to 8, 10, "Edit property" and "Computer design" 
 
 ## Next
 
-1. Step 9, in four parts. Belmont's answers are in PROJECT.md, "Contracts and moving out", with what to show before each part. The pictures are in docs/step-9, and the plan itself is docs/last-reply.md in commit "Plan step 9". Parts 1, 2 and 3 are merged. **Part 4, staying or leaving, is built and works on the practice copy. It waits for Belmont's yes to change the real database, then a phone test, then a second yes for the merge.** See "Step 9, part 4". See "Step 9, part 3". See "Step 9, part 2". Ask again before each change in the real database.
+1. Step 9, in four parts. Belmont's answers are in PROJECT.md, "Contracts and moving out", with what to show before each part. The pictures are in docs/step-9, and the plan itself is docs/last-reply.md in commit "Plan step 9". Parts 1, 2 and 3 are merged. **Part 4, staying or leaving, is built and works on the practice copy, also with the fix of Belmont's review (paying after "I am leaving"). It waits for Belmont's yes to change the real database, then a phone test, then a second yes for the merge.** See "Step 9, part 4". See "Step 9, part 3". See "Step 9, part 2". Ask again before each change in the real database.
    - **The real database is changed** (31 December 2026, migration 20261231210123, with Belmont's yes). Before and after: 23 fingerprints of all records are the same, 15 accounts, 12 tenancies and 12 contracts, all signed by both. All rules are the same as on the practice copy. The app that was online kept working.
    - **The plan of part 3 is docs/last-reply.md** (commit "Plan step 9, part 3"), with 8 pictures, 17 database changes and 7 questions. When building the sample data for question 1: give Salma's payments their own insert, because the SAMPLE numbers of the others are counted in order.
    - Belmont tests on a phone only, and wants as few Supabase commands as possible in each test.
@@ -249,6 +250,8 @@ Belmont decided on 31 December 2026 that these come later, not before the first 
 - What stays: payments, contracts, receipts and the name on the contract.
 - What goes: the password and the settings, and the email and phone number after the 30 days. If rent is still owed, the email and phone number go when it is settled.
 - The privacy notice says this in simple Swahili and English. A lawyer decides how many years the records stay.
+
+**A small history of important changes** (added 1 January 2027, nothing is built): who changed the rent price, the home details or the phone number, from what to what, and when.
 
 **The rest.**
 - Turn off the demo day, in one place: empty app_day in the table private.settings (`update private.settings set app_day = null`, in a new migration). Empty means the real day in Dar es Salaam, for the app and the database together. Until the app of part 4 is on main, the online app still reads DEMO_TODAY in Vercel's settings. After the merge nothing reads it any more, so remove DEMO_TODAY there.

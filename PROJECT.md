@@ -92,6 +92,7 @@ Paid plans (decided by Belmont on 1 January 2027, not built now):
 Electronic doors must never lock a tenant out automatically over late rent. Sources read during planning say the Land Act needs a written notice of at least 30 days, and that a landlord who locks a tenant out himself can be sued or prosecuted. https://fbattorneys.co.tz/?p=12320 and https://globallawexperts.com/news/what-are-the-rights-of-tenants-in-tanzania
 - A payment plan with dates that both sides agree on, when rent is late (added 1 January 2027).
 - A written notice of 30 days that the owner can print (added 1 January 2027).
+- A full audit log (added 1 January 2027): who accessed what, from where and when. It cannot be changed, can be searched, and is kept apart from the app's data.
 - A rent record that a tenant can share, showing rent paid on time and confirmed by the owner.
 - A one-page year report for each home.
 - A map of areas for visitors.
@@ -341,6 +342,14 @@ Belmont's answers to the questions about these rules (1 January 2027):
 - "Time to meet" near the end of a rent month: with less than 7 days until the last day that the tenant can choose, the message only asks for a meeting and names no day to leave.
 - The 10 pictures of these pages are approved (59 to 68 in docs/step-9).
 
+Paying after "I am leaving" (decided by Belmont on 1 January 2027):
+
+- A payment that is sent after the answer "I am leaving", and pays a full period past the chosen last day, means "I am staying". The order in which things were saved counts, never the "date paid", because the tenant types that date.
+- Before such a payment is sent, the form asks: "You told Amina that you leave on 31 May 2027. This pays for the time after that day. Are you staying?" with "Yes, I am staying" and "Cancel". Cancel sends nothing. The server asks the same when the page is old.
+- It counts as staying when the owner confirms it. While it waits, the owner cannot mark "Moved out". After "Not received" the old last day still counts.
+- A tenant who is late and pays only what is owed until the last day is still leaving.
+- A payment that was already waiting when they chose to leave does not stop the leaving. The page and "Are you sure?" say how much is not refunded if the owner confirms it.
+
 The Money page has one bar of profit for each month, on the phone and the computer, amber below zero. Tapping a month shows each home. The page of one home has its own bars. Numbers do not count up, and there is no animation package.
 
 Computer design, part 1, the owner (decided by Belmont on 30 December 2026, pictures in docs/computer-design):
@@ -395,7 +404,7 @@ Edit property (after step 10, screens approved by Belmont on 30 December 2026):
 | invites | unit, token hash, expiry, used at, stopped at (a newer link replaced it) |
 | viewings | unit, visitor's name and phone, day, time, status, answered at, why it closed, private link hash |
 | applications | unit, applicant, viewing or invite, move-in date, people, the rent and months the person saw, status, answered at, why it closed (the home was taken, or the person got another home) |
-| stay_answers | tenancy, the last day that the tenant chose (empty means staying), until when the rent was paid at that moment, whether the whole period stays owed, the newest "Moved out" at that moment, when. Never changed or deleted. Only stay_or_leave writes it |
+| stay_answers | tenancy, the last day that the tenant chose (empty means staying), until when the rent was paid at that moment, whether the whole period stays owed, the newest "Moved out" at that moment, the payments that were already sent at that moment, when. Never changed or deleted. Only stay_or_leave writes it |
 | tenancies | unit, tenant, home and room name (copied, for old receipts), start, end, rent, months per payment, moved out on, move-out reason, date the owner last said "Still living here", the application it came from, cancelled at |
 | payments | tenancy, amount, method, reference, date paid, receipt photo (optional), status (waiting, confirmed, not received), reason, corrects, who recorded it (the tenant, or the owner after move-out) |
 | contracts | tenancy, the terms as agreed, status |
@@ -530,6 +539,7 @@ The free Supabase plan pauses a project after a week without use and has no auto
   - A tenant must have moved out. A landlord cannot have tenants living in the homes.
   - Payments, contracts, receipts and the name on the contract stay. The password and the settings are removed. The email and phone number are removed after the 30 days, or, if rent is still owed, when it is settled.
   - The privacy notice says this in simple Swahili and English. A lawyer decides how many years the records stay.
+- A small history of important changes: the rent price, the home details and the phone number (added 1 January 2027).
 - A nightly backup, two browser protections (Content-Security-Policy and Permissions-Policy), the old password or an email code before a password change, a yes from both the old and the new email address, a warning email when a password or email changes, and a second code at log in for owners. Belmont decided on 31 December 2026 to build these later. HANDOFF.md has the plan for each.
 - Take the lock off the testers' log ins, and remove the sample people.
 - Turn off the demo day in one place: app_day in private.settings. Empty means the real day in Dar es Salaam, for the app and the database.

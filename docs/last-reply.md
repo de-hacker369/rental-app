@@ -1,211 +1,127 @@
-# Part 4, staying or leaving: it works on the practice copy
+# Part 4, the fix: paying after "I am leaving"
 
-It is built with your 8 rules and your answers. It is not merged, and your real database is not changed. The preview does not work with part 4 yet, because it uses the real database. Please wait with the phone test until after step 4 below.
+You were right, and both cases were real. I repeated them on the practice copy first, and got the same answers as you. Now they are fixed there. Nothing is merged, and your real database is not changed.
 
-**What happens next**
+The preview does not work with part 4 yet, because it uses the real database. Please wait with the phone test until after the change.
 
-1. You read this page and look at the pictures.
-2. You say yes or no to the change in the real database (part 4 of this page).
-3. I compare everything before and after, and stop if anything else is different.
-4. I send you the preview link, and you do the phone test (part 5).
-5. I merge only after your second yes.
+## 1. What was wrong, and what happens now
 
-## 1. Your points, and where you see them
+| | Before | Now |
+|---|---|---|
+| **A.** Asha leaves on 31 May, and pays 3,600,000 on 25 May. Amina confirms it | Still leaving, still on the public list, and "Moved out" on 31 May worked | Asha stays. The home leaves the list at once. "Moved out" on 31 May is refused |
+| **B.** Rehema's 450,000 waits, and Rehema chooses 31 December. Amina confirms it | Nobody told Rehema that this money can be lost | Rehema still leaves, but the page and "Are you sure?" say first: TZS 450,000 is not refunded |
 
-| Your point | What the app does now |
+**How the app knows what came first:** each answer now keeps a list of the payments that were already sent at that moment. A payment that is not in the list came later. The "date paid" and the clock are not used for this any more.
+
+**Your six rules**
+
+| Your rule | What the app does |
 |---|---|
-| Paid time is protected | Someone who paid February and March can choose 31 March. One day later is refused |
-| The day moves only earlier | A new part does not move it. The database checks it too |
-| The smaller amount only once | The second time, the full 3 months stay owed until the tenant has moved out, and the form says so |
-| A part never stops the days late | Juma pays 2 of 3 months and is still 20 days late |
-| The form says what is still owed | "This is a part of the rent. After it you still owe TZS 700,000. The days late do not stop until all of it is paid." |
-| Time to meet, near the end of a month | With less than 7 days left, the message asks only for a meeting and names no day to leave |
-| The whole amount waits for an answer | "To confirm", not late, and "Time to meet" is gone. After "Not received" it is back |
+| 1. Sent after the answer, and a full period past the last day | Means "I am staying", with any "date paid" |
+| 2. The question | Your words, with "Yes, I am staying" and "Cancel". The server asks it too, for someone with an old page open |
+| 3. It counts when the owner confirms | While it waits, "Moved out" is blocked. After "Not received" the old last day counts again |
+| 4. Late, and only paying what is owed | Still leaving, and no question |
+| 5. Already waiting | They can leave, with the warning |
+| 6. The same rules in both places | Compared in 800 made-up stays |
 
 ## 2. The real pages
 
-These are pictures of the real app on the practice copy, with sample people. Phone: light left, dark right. Computer: light above, dark below.
+Real pages on the practice copy, with sample people. Phone: light left, dark right. Computer: light above, dark below. The 24 pictures of the other pages are in [my last reply](https://github.com/de-hacker369/rental-app/blob/174587a6dfc43db5ba63d030fd72ec6aaebb1f12/docs/last-reply.md).
 
-### Staying or leaving
+**1. The new question, before the payment is sent**
 
-**1. The question, one month before the paid time ends**
+Asha leaves on 31 May and pays for 6 more months. Cancel sends nothing, and what was typed stays in the form.
 
 ![Phone](pictures/01-question-phone.jpg)
 ![Computer](pictures/01-question-computer.jpg)
 
-**2. After "I am staying"**
+**2. The new warning, for a payment that already waits**
 
-![Phone](pictures/02-staying-phone.jpg)
-![Computer](pictures/02-staying-computer.jpg)
+Rehema's 450,000 waits, and Rehema chooses 31 December.
 
-**3. Amina reads the answer (the small line is new)**
+![Phone](pictures/02-warning-page-phone.jpg)
+![Computer](pictures/02-warning-page-computer.jpg)
 
-I found this while I did your phone test myself: the question went away, but nothing told Amina the answer. Now it says: Juma told you: "I am staying".
+**3. The same warning in "Are you sure?"**
 
-![Phone](pictures/03-staying-owner-phone.jpg)
-![Computer](pictures/03-staying-owner-computer.jpg)
+![Phone](pictures/03-warning-sure-phone.jpg)
+![Computer](pictures/03-warning-sure-computer.jpg)
 
-**4. No answer yet**
+**4. Rehema's page after it**
 
-![Phone](pictures/04-no-answer-phone.jpg)
-![Computer](pictures/04-no-answer-computer.jpg)
+The warning stays until Amina answers.
 
-**5. "Are you sure?" for leaving**
+![Phone](pictures/04-rehema-rent-phone.jpg)
+![Computer](pictures/04-rehema-rent-computer.jpg)
 
-![Phone](pictures/05-sure-phone.jpg)
-![Computer](pictures/05-sure-computer.jpg)
+**5. Asha's page after "Yes, I am staying"**
 
-**6. After "I am leaving"**
+The last day still counts until Amina confirms the payment.
 
-![Phone](pictures/06-leaving-phone.jpg)
-![Computer](pictures/06-leaving-computer.jpg)
+![Phone](pictures/05-asha-rent-phone.jpg)
+![Computer](pictures/05-asha-rent-computer.jpg)
 
-**7. Amina's first page**
+**6. Amina, before the answer (I added this)**
 
-![Phone](pictures/07-first-leaves-phone.jpg)
-![Computer](pictures/07-first-leaves-computer.jpg)
+Amina reads that confirming means that Asha stays.
 
-**8. The home is on the public list, and Asha still lives there**
+![Phone](pictures/06-amina-phone.jpg)
+![Computer](pictures/06-amina-computer.jpg)
 
-![Phone](pictures/08-listed-phone.jpg)
-![Computer](pictures/08-listed-computer.jpg)
+**7. Paying more than is owed, but not a full period (I added this)**
 
-**9. Someone applies before Asha has left**
+Juma owes 350,000 until the last day, and types 700,000. That is not a full period, so it does not mean staying. The form says what is not refunded.
 
-![Phone](pictures/09-application-phone.jpg)
-![Computer](pictures/09-application-computer.jpg)
+![Phone](pictures/07-too-much-phone.jpg)
+![Computer](pictures/07-too-much-computer.jpg)
 
-**10. Asha stays after all**
+**Small things that I decided**
 
-![Phone](pictures/10-first-stays-phone.jpg)
-![Computer](pictures/10-first-stays-computer.jpg)
-
-**11. The chosen last day has passed**
-
-![Phone](pictures/11-first-last-day-phone.jpg)
-![Computer](pictures/11-first-last-day-computer.jpg)
-
-### Your rent rules
-
-**12. The 3 days to pay, for the tenant**
-
-![Phone](pictures/12-due-phone.jpg)
-![Computer](pictures/12-due-computer.jpg)
-
-**13. The 3 days to pay, for the owner**
-
-![Phone](pictures/13-due-owner-phone.jpg)
-![Computer](pictures/13-due-owner-computer.jpg)
-
-**14. A day that is too late**
-
-![Phone](pictures/14-too-late-phone.jpg)
-![Computer](pictures/14-too-late-computer.jpg)
-
-**15. Leaving while the rent is late**
-
-![Phone](pictures/15-leave-filled-phone.jpg)
-![Computer](pictures/15-leave-filled-computer.jpg)
-
-**16. "Are you sure?" for that day**
-
-![Phone](pictures/16-sure-late-phone.jpg)
-![Computer](pictures/16-sure-late-computer.jpg)
-
-**17. After it: one month to pay**
-
-![Phone](pictures/17-late-leaving-phone.jpg)
-![Computer](pictures/17-late-leaving-computer.jpg)
-
-**18. Paying a part: what is still owed**
-
-![Phone](pictures/18-part-filled-phone.jpg)
-![Computer](pictures/18-part-filled-computer.jpg)
-
-**19. Two months of three are paid: still late, and the paid months are protected**
-
-![Phone](pictures/19-part-phone.jpg)
-![Computer](pictures/19-part-computer.jpg)
-
-### Time to meet
-
-**20. One tenant, on the first page**
-
-![Phone](pictures/20-meet-one-phone.jpg)
-![Computer](pictures/20-meet-one-computer.jpg)
-
-**21. Near the end of a month: the message names no day to leave**
-
-![Phone](pictures/21-meet-baraka-phone.jpg)
-![Computer](pictures/21-meet-baraka-computer.jpg)
-
-**22. Seven days or more left: the message names the day**
-
-![Phone](pictures/22-meet-owner-phone.jpg)
-![Computer](pictures/22-meet-owner-computer.jpg)
-
-**23. More than one tenant**
-
-![Phone](pictures/23-meet-many-phone.jpg)
-![Computer](pictures/23-meet-many-computer.jpg)
-
-**24. What the tenant sees**
-
-![Phone](pictures/24-meet-phone.jpg)
-![Computer](pictures/24-meet-computer.jpg)
+- The title above the question is "Before you send it".
+- After the last day has passed, the question says "your last day was 28 February 2027" instead of "you leave on".
+- If Asha says yes, and then chooses a last day again while the payment waits, the newest answer counts. Asha is leaving, and gets the warning.
+- If Amina later corrects that payment to 0, the last day counts again, because the money never came.
 
 ## 3. Test results
 
-Everything passes at the end. All of it ran on the practice copy.
+All of it ran on the practice copy, after the fix.
 
-| You asked for | Result |
+| What | Result |
 |---|---|
-| Your rules in lib/rent.ts and in the database, compared | The same in 600 made-up stays with 5,400 steps, and in 400 cases from part 3 |
-| "I am leaving" twice in the same unpaid period | The second time the 3 months stay owed |
-| A part of 1 and of 2 months | Still late. The latest days are 28 February and 31 March |
-| Day 1, 3, 4, 19 and 20 after the paid time | Day 1 and 3: calm, "Pay by". Day 4 and 19: late. "Time to meet" comes when the page says "20 days late" |
-| "Not received" after day 4 | Late again, counted from the due day |
-| A contract that starts in the middle of a month | Right |
-| A last day on 29, 30 and 31 | Right, also in February |
-| A day that is too late, sent straight to the database | Refused, nothing saved |
-| "I am staying" and "Moved out" at the same moment | One wins, the other gets a clear message. Both orders tested |
-| A guest applies while the day changes | No mix of old and new day. Both orders tested |
-| The app that is online now, with the new database | Works. I ran its own browser checks against it. The only difference is rule 4 in the sample contracts, which has the new words |
+| Your case A and your case B, step by step | Right now, also in the database |
+| Paying before, on and after the last day | Right, also when the typed "date paid" does not fit the real order |
+| A payment that waits, then "Confirm" or "Not received" | Right. "Not received" brings the old last day back |
+| The app and the database, compared | The same in 800 made-up stays with 9,600 steps |
+| Asha pays and Amina marks "Moved out" at the same moment | Only one wins, and the other reads what happened. Both orders, and exactly together |
+| Amina confirms and marks "Moved out" at the same moment, and Asha pays while the last day changes | Right in both orders |
+| A "yes" that is missing, or extra fields sent straight to the server | Nothing is saved |
+| Browser checks | All 28 parts green, at all 8 widths, in light and dark |
+| Database rules | 826 checks, 0 failed |
+| "Put sample data back" and "Change the day" | Green |
+| The app that is online now, with the new database | Works. The only difference is rule 4 in the sample contracts, which has the new words |
 
-**All checks together**
-
-- Browser: 30 parts, all green. The new pages were checked at all 8 widths, in light and dark.
-- After that run I added the small line of picture 3, and a check in which a guest sends the real visit form for a home that someone still lives in. I then repeated the two parts with these pages: 122 and 5,220 checks, 0 failures.
-- Database: 768 checks of the rules, and all tests with two people at the same moment.
-- "Put sample data back" and "Change the day": all green.
-- **Reading the day from the database** takes about 2 thousandths of a second on the practice copy. On the real one the distance adds some time. I measure it after the change.
-
-**Mistakes that I found and fixed**
-
-- Opening "You leave on" showed an error page.
-- When only a part was waiting, the first page said "Time to meet Juma", but Juma's page had no message to send.
-- Amina could not read the answer "I am staying" (picture 3).
+One of my new tests was wrong at first: it also counted an older payment of the same amount. I fixed the test, and ran all of it again.
 
 **Not tested:** a real phone and WhatsApp. That is your phone test.
 
 ## 4. What changes in the real database
 
-There are 21 changes: the 20 that you know, and 1 that is added. No existing rent, payment, contract or account changes, and your own property does not change.
+There are still 21 changes. Your fix needs no extra one, because nothing of part 4 is in the real database yet. Four of the 21 are different now, and they are marked **fixed**. No existing rent, payment, contract or account changes, and your own property does not change.
 
 **New (10)**
 
 | | What | Why |
 |---|---|---|
-| 1 | A table "stay answers" | Keeps each answer: staying or leaving, the last day, and for which paid time |
+| 1 | A table "stay answers" (**fixed**) | Keeps each answer: staying or leaving, the last day, and for which paid time. Now also which payments were already sent at that moment |
 | 2 | A rule for who reads it | Only that tenant and that owner |
 | 3 | A guard on it | An answer is never changed or deleted. A new answer is a new line |
-| 4 | A calculation of the chosen last day | All rules use the same day |
+| 4 | A calculation of the chosen last day (**fixed**) | All rules use the same day. Now it uses the order of saving, and a full period past that day |
 | 5 | A list of rooms that a guest can ask for | Empty, or the tenant is leaving |
-| 6 | The action "staying or leaving" | Checks the day, and takes the home off the list when someone stays, all or nothing |
+| 6 | The action "staying or leaving" (**fixed**) | Checks the day, and takes the home off the list when someone stays, all or nothing |
 | 7 | A function that gives the app its day, and only the day | One place for the day |
 | 8 | A calculation of the end of the whole periods that are paid | A part does not count there |
 | 9 | A calculation of the latest day that a tenant may choose | Your rules, also for someone who goes past the screen |
-| 10 | **Added:** when the owner confirms rent for a later time, and the chosen last day has passed, it counts as "I am staying" | Someone who pays for a later time still lives there. Without it, the home would stay on the public list |
+| 10 | When the owner confirms a payment that means "I am staying" (**fixed**), the home leaves the public list and guests get the kind answer | Before, it worked only after the last day had passed |
 
 **Changed (11)**
 
@@ -235,7 +151,7 @@ There are 21 changes: the 20 that you know, and 1 that is added. No existing ren
 
 **3 runs in Supabase:** "Put sample data back" before, "Change the day" in the middle, and "Put sample data back" at the end. You log in as Amina, Baraka, Rehema and Asha. If you lost their passwords, run the password command once.
 
-I did all these steps myself on the practice copy, and they work.
+I did the whole test myself before this fix. After it I did steps 5, 10, 11 and 13 again, the ones that the fix touches. They work.
 
 | | Who | What you do | What you must see |
 |---|---|---|---|
@@ -244,14 +160,16 @@ I did all these steps myself on the practice copy, and they work.
 | 2 | Baraka | "I want to leave". Try 15 January 2027, then 31 December 2026 | First: "Rent is paid 3 months each time." Then: TZS 150,000 to pay. Save it |
 | 3 | Baraka | "I am staying", yes. Then "I want to leave" again, 31 December | TZS 450,000 again. The second time it stays 450,000. Do not save |
 | 4 | Baraka | "Add a payment", type 150,000 | "After it you still owe TZS 300,000". Do not send |
-| 5 | Amina, then Rehema | Amina: Rehema's payment, "Not received". Rehema: "I am staying" | Amina first reads "No answer yet", then: Rehema told you: "I am staying" |
-| 6 | Asha | Contract, "I want to leave", 28 February 2027 | TZS 1,800,000 is not refunded, then "Are you sure?" |
-| 7 | Amina, then a guest in a private tab | Amina: "Find a new tenant", "Find a new tenant now". Guest: Mbezi House, "Ask to visit", send it, keep the page open | Free from 1 March 2027 |
-| 8 | Asha | "I am staying", yes. Then open the guest's page again | "The tenant is staying". Mbezi House is not on the list any more |
-| 9 | Asha | "I want to leave", 31 January 2027, save | TZS 2,400,000 is not refunded |
+| 5 | **New:** Rehema | "I want to leave", 31 December 2026, then the button. At "Are you sure?" tap Cancel | TZS 450,000 is not refunded if Amina confirms it |
+| 6 | Amina, then Rehema | Amina: Rehema's payment, "Not received". Rehema: "I am staying" | Amina first reads "No answer yet", then: Rehema told you: "I am staying" |
+| 7 | Asha | Contract, "I want to leave", 28 February 2027 | TZS 1,800,000 is not refunded, then "Are you sure?" |
+| 8 | Amina, then a guest in a private tab | Amina: "Find a new tenant", "Find a new tenant now". Guest: Mbezi House, "Ask to visit", send it, keep the page open | Free from 1 March 2027 |
+| 9 | Asha | "I am staying", yes. Then open the guest's page again | "The tenant is staying". Mbezi House is not on the list any more |
+| 10 | Asha | "I want to leave", 31 January 2027, save | TZS 2,400,000 is not refunded |
+| 11 | **New:** Asha | "Change the day", type 1 June 2027, tap "Pay the next 6 months". Type the reference TEST, tap "Send to the owner", then Cancel | "You told Amina that you leave on 31 January 2027. This pays for the time after that day. Are you staying?" After Cancel nothing is sent |
 | | You | Run "Change the day". The date in it is already right | "The app now thinks that it is 2 February 2027" |
-| 10 | Amina | First page, then Rent | 4 tenants owe 2,400,000. Juma: "pay by 3 February", not pink |
-| 11 | Amina | "Asha moved out", 31 January, "The tenant chose to leave" | It works, although Asha paid until 31 May |
+| 12 | Amina | First page, then Rent | 4 tenants owe 2,400,000. Juma: "pay by 3 February", not pink |
+| 13 | Amina | "Asha moved out", 31 January, "The tenant chose to leave" | It works, although Asha paid until 31 May |
 | | You | Run "Put sample data back" | The date is 2026-12-29 again |
 
 The day changes for everyone who uses the preview, so do this when nobody else is testing.

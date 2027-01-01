@@ -191,7 +191,7 @@ Rules:
 - "Moved out" always asks "Are you sure?". The owner can undo it for 7 days, only if the home has no new tenant, and both sides can see that it was undone.
 - The rent, dates and names in a contract always match the tenancy.
 - "Moved out", undo and "Still living here" are written only by mark_moved_out, undo_moved_out and still_living_here in the database. Nobody writes them directly. A tenant who left gets the owner's phone number only from after_moving_out, and never the map. The database counts "paid until" and "still owed" too: when lib/rent.ts changes, change those as well. npm run test:visits compares them.
-- "I am staying", "I want to leave" and the last day are written only by stay_or_leave in the database. Belmont's rent rules are in PROJECT.md ("Part 4, staying or leaving"). They stand in lib/rent.ts and lib/staying.ts, and again in the database: change both, and run npm run test:visits, which compares them.
+- "I am staying", "I want to leave" and the last day are written only by stay_or_leave in the database. What came first, an answer or a payment, is decided by the list in stay_answers.sent_before, never by the "date paid" or a clock. Belmont's rent rules are in PROJECT.md ("Part 4, staying or leaving"). They stand in lib/rent.ts and lib/staying.ts, and again in the database: change both, and run npm run test:visits, which compares them.
 - Never end a tenancy automatically. Only the owner does it, with a date and a reason that the tenant can see.
 - Costs and profit are for the owner only. Block tenants and visitors in the database, not only on the screen.
 - The owner never sees or sets a tenant's password.
