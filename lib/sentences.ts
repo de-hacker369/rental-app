@@ -83,8 +83,10 @@ export const sentences = {
         lines: [
           "An owner and a tenant see only what belongs to their own home.",
           "When you ask to visit a home, its owner sees your name and phone number.",
+          "When you apply for a home, its owner sees your name and phone number.",
           "When an owner accepts a visit, the guest sees the owner's name, phone number and the place on the map.",
           "Everyone can see the homes on the public list.",
+          "The people who run the app can see what is saved, but not your password.",
           "Nobody sees your password.",
         ],
       },

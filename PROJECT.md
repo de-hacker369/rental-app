@@ -413,8 +413,10 @@ Privacy policy, sentence by sentence. Each one was checked on 1 January 2027. Wh
 | When a tenant stays or leaves: the tenant's answer, the last day and the reason. | Tables stay_answers, move_outs and tenancies |
 | An owner and a tenant see only what belongs to their own home. | The rules on every table, and the tests with a second and a third owner |
 | When you ask to visit a home, its owner sees your name and phone number. | The rule on viewings, and the owner's page of a visit |
+| When you apply for a home, its owner sees your name and phone number. | The rules on applications, profiles and phone_numbers (private.is_my_tenant_or_applicant and private.applied_to_me), and the owner's page of an application |
 | When an owner accepts a visit, the guest sees the owner's name, phone number and the place on the map. | read_visit in the database. They go away again when the home is taken |
 | Everyone can see the homes on the public list. | The rules for strangers on units, properties and photos |
+| The people who run the app can see what is saved, but not your password. | Whoever can open the project in Supabase sees every table there. Passwords are only there in scrambled form |
 | Nobody sees your password. | Supabase keeps it scrambled (bcrypt), checked for every log in on the real project. No page or log shows it |
 | Your log in, until you log out. | The cookies of lib/supabase.ts |
 | Light or dark, if you chose it. | lib/theme.ts |
