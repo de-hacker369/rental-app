@@ -1,7 +1,7 @@
 export type Findable = { id: string; name: string; words: string; href: string };
 export type MenuFacts = {
-  /** Tenants whose rent is late. The number is pink, so nobody with days left to pay, or with a payment for all of it on its way. */
-  late: number;
+  /** Tenants who owe rent, the same number as "Owes rent" on the Rent page. */
+  owing: number;
   /** Visits and applications that wait for an answer. */
   asks: number;
   homes: number;

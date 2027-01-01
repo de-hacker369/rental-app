@@ -56,7 +56,7 @@ async function topBar(browser) {
   const { context, page } = await open(browser, "owner");
   const words = clean(await menu(page).innerText());
   has("side menu", words, ["Prime", "Every day", "Homes", "Rent", "Records", "Money", "Requests", "Contracts", "5 of 8 rented", "62%", "3 are empty", "Amina", "Owner account"], ["Sample"]);
-  const has1 = await page.getByRole("link", { name: "Rent 1 tenant is late" }).count();
+  const has1 = await page.getByRole("link", { name: "Rent 1 tenant owes rent" }).count();
   ok("the number on Rent is in words for a screen reader", has1 === 1, has1);
   ok("the public list opens from the top bar", (await page.getByRole("link", { name: "See the public list" }).getAttribute("href")) === "/homes");
   has("the greeting has the owner's name and the date", await text(page), ["Amina", "Tuesday, 29 December 2026", "Coming next", "Contract ends", "Juma, Kigamboni House", "31 January", "Neema, Sinza Rooms", "1 February", "Asha, Mbezi House", "1 June", "150,000 each", "Baraka owes 450,000", "Daudi wants to rent", "Grace wants to visit", "All requests"], ["already sent", "coming soon"]);
@@ -164,7 +164,7 @@ async function one(browser) {
 async function fifty(browser) {
   const { context, page } = await open(browser, "zawadi");
   has("50 tenants: the dashboard", await text(page), ["6 tenants owe 3,210,000, and 4 people are waiting for your answer."]);
-  has("50 tenants: the menu", clean(await menu(page).innerText()), ["50 of 53 rented", "94%", "3 are empty", "5 tenants are late"]);
+  has("50 tenants: the menu", clean(await menu(page).innerText()), ["50 of 53 rented", "94%", "3 are empty", "6 tenants owe rent"]);
   const list = await go(page, "/owner/rent");
   has("50 tenants: rent", list, ["10 tenants need you", "6 of 50 owe TZS 3,210,000 in all, and 4 payments wait for your answer.", "28 days late", "40 tenants paid, nothing to do", "6 single houses", "Coming next"], ["already sent"]);
   const late = [...list.matchAll(/(\d+) days late/g)].map(([, days]) => Number(days));
@@ -202,7 +202,7 @@ async function fifty(browser) {
   await phone.context.close();
 }
 
-/** The number on "Rent" follows at once. While a payment for all of Baraka's rent waits, nothing is late. After "Not received" it is. The payment goes away again. */
+/** The number on "Rent" follows at once when Baraka's rent is confirmed. The payment goes away again. */
 async function number(browser) {
   const id = "eeee0000-0000-4000-8000-00000000fff1";
   const clear = `set session_replication_role = replica; delete from payments where id = '${id}'`;
@@ -210,15 +210,14 @@ async function number(browser) {
     select '${id}', t.id, 450000, 'Cash', 'DESK-TEST', '2026-12-28', 'waiting', t.tenant_id from tenancies t join auth.users u on u.id = t.tenant_id where u.email = 'baraka@example.com'`);
   try {
     const { context, page } = await open(browser, "owner");
-    const late = () => page.getByRole("link", { name: "Rent 1 tenant is late" }).count();
+    const late = () => page.getByRole("link", { name: "Rent 1 tenant owes rent" }).count();
     await go(page, `/owner/payments/${id}`);
-    ok("no number on Rent while the payment waits", (await late()) === 0);
-    await page.getByRole("link", { name: "Not received" }).click();
-    await page.getByLabel("The money is not in my account").check({ force: true });
-    await page.getByRole("button", { name: "Send to Baraka" }).click();
-    await page.getByRole("link", { name: "Rent 1 tenant is late" }).waitFor({ timeout: 8000 }).catch(() => {});
-    ok("the number on Rent comes back after Not received, without a reload", (await late()) === 1, await menu(page).innerText());
-    ok("the payment is saved as not received", sql(`select status from payments where id = '${id}'`) === "not received");
+    ok("the number on Rent is there before confirming", (await late()) === 1);
+    await page.getByRole("button", { name: "Confirm" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Confirm" }).click();
+    await page.getByRole("link", { name: "Rent", exact: true }).waitFor({ timeout: 8000 }).catch(() => {});
+    ok("the number on Rent goes away after confirming, without a reload", (await late()) === 0, await menu(page).innerText());
+    ok("the payment is confirmed", sql(`select status from payments where id = '${id}'`) === "confirmed");
     await context.close();
   } finally {
     sql(clear);
