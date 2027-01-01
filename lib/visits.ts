@@ -86,7 +86,14 @@ export function checkPeople(value: string, { t }: Words = english) {
 export const checkTick = (value: string, { t }: Words = english) => (value ? undefined : t.checks.tick);
 
 /** "Tegeta House", or "Room 2, Temeke Rooms". */
-export const placeWords = (home: string, room: string) => (/^Whole /.test(room) ? home : `${room}, ${home}`);
+export const placeWords = (home: string, room: string, words: Words = english) => (/^Whole /.test(room) ? home : `${roomName(room, words)}, ${home}`);
+
+/** The database keeps "Whole house", "Whole apartment" and "Room 2" in English. Another name was typed by the owner, so it stays. */
+export function roomName(room: string, { t }: Words = english) {
+  if (room === "Whole house") return t.guestHome.house;
+  if (room === "Whole apartment") return t.guestHome.apartment;
+  return room.replace(/^Room (?=\d+$)/, `${t.guestHome.room} `);
+}
 
 // The ready WhatsApp messages. Each one is a whole sentence in one place, so it is easy to translate.
 export const messages = {

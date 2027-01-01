@@ -13,7 +13,7 @@ const names = {
     months: ["Januari", "Februari", "Machi", "Aprili", "Mei", "Juni", "Julai", "Agosti", "Septemba", "Oktoba", "Novemba", "Desemba"],
     shortMonths: ["Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ago", "Sep", "Okt", "Nov", "Des"],
     days: ["Jumapili", "Jumatatu", "Jumanne", "Jumatano", "Alhamisi", "Ijumaa", "Jumamosi"],
-    shortDays: ["Jumapili", "Jumatatu", "Jumanne", "Jumatano", "Alhamisi", "Ijumaa", "Jumamosi"],
+    shortDays: ["Jpili", "Jtatu", "Jnne", "Jtano", "Alh", "Ijumaa", "Jmosi"],
   },
 };
 
@@ -31,13 +31,20 @@ export function datesIn(language: Language) {
     shortDate,
     fullDate,
     /** Sat 9 January */
-    visitDate: (value: string) => `${shortDays[read(value).week]} ${shortDate(value)}`,
+    visitDate: (value: string) => `${(language === "sw" ? days : shortDays)[read(value).week]} ${shortDate(value)}`,
     /** Sat 9 Jan */
     shortDay: (value: string) => `${shortDays[read(value).week]} ${read(value).date} ${shortMonths[read(value).month]}`,
     /** Saturday 9 January 2027 */
     wholeDay: (value: string) => `${days[read(value).week]} ${fullDate(value)}`,
     /** Tuesday, 29 December 2026 */
     longDate: (value: string) => `${days[read(value).week]}, ${fullDate(value)}`,
+    /** 10:00. In Swahili the day starts at 6 in the morning, so both ways stand there: saa 4 asubuhi (10:00). */
+    clock: (time: string) => {
+      const [hour, minutes] = time.split(":").map(Number);
+      if (language === "en" || minutes) return time;
+      const part = hour < 5 || hour >= 19 ? "usiku" : hour < 12 ? "asubuhi" : hour < 16 ? "mchana" : "jioni";
+      return `saa ${(hour + 6) % 12 || 12} ${part} (${time})`;
+    },
     /** December */
     monthName: (value: string) => months[read(value).month],
     /** Dec */

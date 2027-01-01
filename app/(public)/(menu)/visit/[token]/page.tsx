@@ -12,43 +12,52 @@ import { OtherHomes } from "@/components/other-homes";
 import { keepLastTwoTogether, PageTitle } from "@/components/page-title";
 import { PageTheme } from "@/components/top-row";
 import { CallAndChat, costRows, heading, Hint, HomeBox, Message, Rows, two } from "@/components/visit-pieces";
+import { getWords } from "@/lib/get-words";
 import { readVisit } from "@/lib/links";
 import { photoUrl } from "@/lib/photo-url";
 import { today } from "@/lib/today";
 import type { Contacts, VisitLink } from "@/lib/visits";
-import { count, firstName, visitDate, wholeDay } from "@/lib/words";
+import { firstName } from "@/lib/words";
 import { KeepRemembered } from "./keep";
 
-export const metadata: Metadata = { title: "Your visit", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getWords();
+  return { title: t.link.page, robots: { index: false, follow: false } };
+}
 
 type Visit = Extract<VisitLink, { home: unknown }>;
 type PageProps = { token: string; visit: Visit };
 
-const PrivateLink = ({ token }: { token: string }) => (
-  <Card className="flex flex-col gap-3 pb-5">
-    <h2 className={heading}>Your private link</h2>
-    <p className="-mt-1 text-pretty text-[17px] leading-[23px] text-soft">Keep it. Open it any time to see the answer. You need no account.</p>
-    <CopyLink path={`/visit/${token}`} />
-  </Card>
-);
+async function PrivateLink({ token }: { token: string }) {
+  const { link } = (await getWords()).t;
+  return (
+    <Card className="flex flex-col gap-3 pb-5">
+      <h2 className={heading}>{link.yourLink}</h2>
+      <p className="-mt-1 text-pretty text-[17px] leading-[23px] text-soft">{link.keep}</p>
+      <CopyLink path={`/visit/${token}`} />
+    </Card>
+  );
+}
 
-function Waiting({ token, visit }: PageProps) {
+async function Waiting({ token, visit }: PageProps) {
+  const { t, wholeDay, clock } = await getWords();
+  const { link } = t;
   return (
     <>
-      <PageTitle top title={`Request sent, ${firstName(visit.name)}`}>The owner has not answered yet</PageTitle>
+      <PageTitle top title={link.sentTitle(firstName(visit.name))}>{link.notAnswered}</PageTitle>
       <div className={two}>
         <HomeBox
           home={visit.home}
           rows={[
-            ["Day", wholeDay(visit.day)],
-            ["Time", visit.time],
-            ["Status", <span key="status" className="text-accent">Waiting for the owner</span>],
+            [t.ask.day, wholeDay(visit.day)],
+            [t.ask.time, clock(visit.time)],
+            [link.status, <span key="status" className="text-accent">{link.waiting}</span>],
           ]}
         />
         <div className="flex flex-col gap-4">
           <PrivateLink token={token} />
           <ButtonLink look="second" href="/homes">
-            See more homes
+            {link.moreHomes}
           </ButtonLink>
         </div>
       </div>
@@ -57,7 +66,8 @@ function Waiting({ token, visit }: PageProps) {
 }
 
 /** Where it is and who to call. The database sends these only after a yes, and until 30 days after the visit. */
-function Where({ area, contacts: { map, owner, phone } }: { area: string; contacts: Contacts }) {
+async function Where({ area, contacts: { map, owner, phone } }: { area: string; contacts: Contacts }) {
+  const { link } = (await getWords()).t;
   return (
     <>
       {map && (
@@ -69,12 +79,12 @@ function Where({ area, contacts: { map, owner, phone } }: { area: string; contac
               </span>
             </span>
             <div>
-              <h2 className={heading}>The exact location</h2>
+              <h2 className={heading}>{link.location}</h2>
               <p className="text-[17px] leading-[23px] text-soft">{area}, Dar es Salaam</p>
             </div>
           </div>
           <ButtonLink href={map} target="_blank" rel="noopener noreferrer">
-            Open the map
+            {link.openMap}
           </ButtonLink>
         </Card>
       )}
@@ -82,7 +92,7 @@ function Where({ area, contacts: { map, owner, phone } }: { area: string; contac
         <div className="flex items-center gap-3.5">
           <LetterCircle name={owner} />
           <div className="min-w-0">
-            <h2 className="text-[17px] leading-[23px] font-semibold wrap-anywhere">{firstName(owner)}, the owner</h2>
+            <h2 className="text-[17px] leading-[23px] font-semibold wrap-anywhere">{link.theOwner(firstName(owner))}</h2>
             {phone && <p className="text-base leading-[22px] text-soft">{phone}</p>}
           </div>
         </div>
@@ -93,6 +103,8 @@ function Where({ area, contacts: { map, owner, phone } }: { area: string; contac
 }
 
 async function Accepted({ token, visit }: PageProps) {
+  const words = await getWords();
+  const { link, guestHome } = words.t;
   const { home, contacts, applied } = visit;
   const [photo] = home.photos.map(photoUrl);
   const page = `/homes/${home.homeId}`;
@@ -108,46 +120,46 @@ async function Accepted({ token, visit }: PageProps) {
         <div className="absolute top-4 right-4 flex gap-3">
           {home.listed && home.photos.length > 1 && (
             <Link href={`${page}/photos?room=${home.unitId}&at=1`} className="on-dark press flex h-12 items-center rounded-[15px] border border-white/40 bg-glass px-4 pt-1 text-base font-medium text-white backdrop-blur-[8px]">
-              See {count(home.photos.length, "photo")}
+              {guestHome.photos(home.photos.length)}
             </Link>
           )}
           <PageTheme look="photo" />
         </div>
         <GlassCard className="relative rounded-[22px] px-5 pt-4 pb-3 sm:max-w-[480px]">
-          <h1 className="font-title text-[25px] leading-[32px] font-bold wrap-anywhere">{keepLastTwoTogether(`Come home to ${home.area}`)}</h1>
+          <h1 className="font-title text-[25px] leading-[32px] font-bold wrap-anywhere">{keepLastTwoTogether(guestHome.title(home.area))}</h1>
           <p className="font-title text-[17px] leading-[24px] font-bold wrap-anywhere">{home.name}</p>
           <p className="flex items-center gap-2 pt-1 text-base leading-[22px] font-semibold">
             <Icon name="tick" />
             <span className="pt-0.5">
-              {contacts || visit.day >= await today() ? `Visit accepted: ${visitDate(visit.day)}, ${visit.time}` : `Your visit was on ${visitDate(visit.day)}`}
+              {contacts || visit.day >= await today() ? link.accepted(words.visitDate(visit.day), words.clock(visit.time)) : link.was(words.visitDate(visit.day))}
             </span>
           </p>
         </GlassCard>
       </header>
       <div className={two}>
         <div className="flex flex-col gap-4">
-          {contacts ? <Where area={home.area} contacts={contacts} /> : <Hint icon="pin">The map and the phone number no longer show here.</Hint>}
+          {contacts ? <Where area={home.area} contacts={contacts} /> : <Hint icon="pin">{link.hidden}</Hint>}
         </div>
         <div className="flex flex-col gap-4">
           <Card>
-            <Rows rows={costRows(home, await today())} />
+            <Rows rows={costRows(home, await today(), words)} />
             <div className="flex flex-col gap-2.5 border-t border-line pt-4 pb-1">
               {applied ? (
                 <>
-                  <p className="text-pretty text-[17px] leading-[23px] font-semibold">You applied for this home. Log in to see the answer.</p>
-                  <ButtonLink href="/tenant">Log in</ButtonLink>
+                  <p className="text-pretty text-[17px] leading-[23px] font-semibold">{link.applied}</p>
+                  <ButtonLink href="/tenant">{link.logIn}</ButtonLink>
                 </>
               ) : (
                 <>
-                  <ButtonLink href={`/visit/${token}/apply`}>Apply for this home</ButtonLink>
-                  <p className="text-pretty text-[15px] leading-5 text-soft">See the home first. Never pay before you have seen it.</p>
+                  <ButtonLink href={`/visit/${token}/apply`}>{link.apply}</ButtonLink>
+                  <p className="text-pretty text-[15px] leading-5 text-soft">{link.seeFirst}</p>
                 </>
               )}
             </div>
           </Card>
           {home.listed && (
             <ButtonLink look="second" href={`${page}?room=${home.unitId}`}>
-              See everything about this home
+              {link.everything}
             </ButtonLink>
           )}
         </div>
@@ -157,21 +169,23 @@ async function Accepted({ token, visit }: PageProps) {
 }
 
 async function Declined({ token, visit }: PageProps) {
+  const words = await getWords();
+  const { link } = words.t;
   const { home, taken } = visit;
   const name = firstName(visit.name);
   return (
     <>
-      <PageTitle top title={taken ? `Good news, ${name}` : `Another day, ${name}?`}>{taken ? `${home.name} is free again` : "The owner cannot do this time"}</PageTitle>
+      <PageTitle top title={taken ? link.freeAgainTitle(name) : link.declinedTitle(name)}>{taken ? link.freeAgain(home.name) : link.cannot}</PageTitle>
       <div className={two}>
-        <Message icon="calendar" title={taken ? "You can ask for a new time" : `${wholeDay(visit.day).replace(/ \d{4}$/, "")}, ${visit.time} was\u00a0declined`}>
-          <p className="max-w-[320px] pb-1 text-balance text-[17px] leading-[23px] text-soft">{taken ? "Your link stays the same." : `${home.name} is still free. Your link stays the same.`}</p>
-          <ButtonLink href={`/visit/${token}/again`}>Choose another time</ButtonLink>
+        <Message icon="calendar" title={taken ? link.newTime : link.declined(words.wholeDay(visit.day).replace(/ \d{4}$/, ""), words.clock(visit.time))}>
+          <p className="max-w-[320px] pb-1 text-balance text-[17px] leading-[23px] text-soft">{taken ? link.sameLink : link.stillFree(home.name)}</p>
+          <ButtonLink href={`/visit/${token}/again`}>{link.chooseAnother}</ButtonLink>
           <ButtonLink look="second" href="/homes">
-            See more homes
+            {link.moreHomes}
           </ButtonLink>
         </Message>
         <div className="max-sm:hidden">
-          <HomeBox home={home} rows={costRows(home, await today())} />
+          <HomeBox home={home} rows={costRows(home, await today(), words)} />
         </div>
       </div>
     </>
@@ -182,17 +196,18 @@ type Props = { params: Promise<{ token: string }>; searchParams: Promise<{ first
 
 export default async function VisitPage({ params, searchParams }: Props) {
   const [{ token }, { first }] = await Promise.all([params, searchParams]);
-  const visit = await readVisit(token);
+  const [visit, { t, visitDate, clock }] = await Promise.all([readVisit(token), getWords()]);
+  const { link } = t;
   if (!("home" in visit)) {
     return (
       <>
         <KeepRemembered token={token} visit={null} />
         {visit.state === "gone" ? (
-          <PageTitle top title="This home is no longer available">Look at the other homes that are free</PageTitle>
+          <PageTitle top title={link.goneTitle}>{link.gone}</PageTitle>
         ) : visit.state === "staying" ? (
-          <PageTitle top title={`The tenant is staying, ${firstName(visit.name)}`}>{`${visit.place} is not free after all. Look at the other homes that are free`}</PageTitle>
+          <PageTitle top title={link.stayingTitle(firstName(visit.name))}>{link.staying(visit.place)}</PageTitle>
         ) : (
-          <PageTitle top title="This link does not work">Check that you copied the whole link</PageTitle>
+          <PageTitle top title={link.wrongTitle}>{link.wrong}</PageTitle>
         )}
         <OtherHomes />
       </>
@@ -202,7 +217,7 @@ export default async function VisitPage({ params, searchParams }: Props) {
   return (
     <>
       <KeepRemembered token={token} visit={{ home: visit.home.name, day: visit.day }} />
-      {first && visit.state === "waiting" && <ErrorMessage>{`Your first request was already sent, for ${visitDate(visit.day)} at ${visit.time}. Your later change was not sent.`}</ErrorMessage>}
+      {first && visit.state === "waiting" && <ErrorMessage>{link.firstSent(visitDate(visit.day), clock(visit.time))}</ErrorMessage>}
       <Page token={token} visit={visit} />
     </>
   );

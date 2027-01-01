@@ -47,7 +47,7 @@ export function Choices<Value extends string>({ label, hideLabel = false, name, 
         {options.map((option) => (
           <label
             key={option.value}
-            className={`press relative flex h-12 cursor-pointer items-center justify-center rounded-[13px] border pt-1 ${wrap ? "min-w-11 px-3.5 lg:px-3" : "flex-1 px-1"} ${three ? "whitespace-nowrap max-sm:text-[15px]" : ""} text-base has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-accent ${
+            className={`press relative flex min-h-12 cursor-pointer items-center justify-center rounded-[13px] border pt-1 text-center leading-[21px] text-balance ${wrap ? "min-w-11 px-3.5 lg:px-3" : "flex-1 px-1"} ${three ? "whitespace-nowrap max-sm:text-[15px]" : ""} text-base has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-accent ${
               option.value === value ? "border-transparent bg-teal font-semibold text-white" : "border-field bg-card font-medium"
             }`}
           >
