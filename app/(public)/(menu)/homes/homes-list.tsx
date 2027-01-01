@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AreaField } from "@/components/area-field";
-import { BackLink, Button, ButtonLink, IconButton } from "@/components/button";
+import { Button, ButtonLink, IconButton } from "@/components/button";
 import { Card } from "@/components/cards";
 import { Choices } from "@/components/choices";
 import { HomeResult } from "@/components/home-result";
@@ -13,6 +13,7 @@ import { Icon } from "@/components/icons";
 import { PageTitle } from "@/components/page-title";
 import { SelectField } from "@/components/select-field";
 import { TickChips } from "@/components/tick-chips";
+import { TopLine, TopRow } from "@/components/top-row";
 import { areas as allAreas, meantArea } from "@/lib/areas";
 import { areasNear, areasNow, countHomes, type Filters, filterHomes, homesWords, type Listing, lowestRent, noFilters, readFilters, writeFilters } from "@/lib/find-homes";
 import { rememberList } from "@/lib/last-list";
@@ -203,7 +204,7 @@ export function HomesList({ homes }: { homes: Listing[] }) {
       {!!homes.length && (
         <div data-filters className={`flex-col gap-4 lg:sticky lg:top-[108px] lg:flex lg:max-h-[calc(100dvh-124px)] lg:self-start lg:overflow-y-auto lg:rounded-[22px] ${open ? "flex" : "hidden"}`}>
           <div className="flex flex-col gap-4 lg:hidden">
-            <IconButton icon="back" label="Back" onClick={() => write(address(filters, false))} />
+            <TopLine back={<IconButton icon="back" label="Back" onClick={() => write(address(filters, false))} />} />
             <PageTitle title="Filters" />
           </div>
           <Card className="flex flex-col gap-5 pb-5!">
@@ -222,7 +223,7 @@ export function HomesList({ homes }: { homes: Listing[] }) {
       )}
       <div data-list className={`min-w-0 flex-col gap-4 lg:col-start-2 lg:flex ${open ? "hidden" : "flex"} ${homes.length ? "" : "lg:col-span-2 lg:col-start-1"}`}>
         <div className="lg:hidden">
-          <BackLink href={area ? "/where" : "/"} />
+          <TopRow href={area ? "/where" : "/"} />
         </div>
         <div className="flex items-start justify-between gap-3">
           <PageTitle title={area ? `Homes in ${area}` : "Modern living in Dar"}>

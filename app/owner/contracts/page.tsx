@@ -88,7 +88,7 @@ export default async function Contracts({ searchParams }: { searchParams: Promis
   const nothing = contracts.length === 0;
   return (
     <>
-      <PageTitle title="Your contracts">{listWords(soon.length + signed.length, waiting.length)}</PageTitle>
+      <PageTitle top title="Your contracts">{listWords(soon.length + signed.length, waiting.length)}</PageTitle>
       {isLost(not) && <ErrorMessage>{lostWords(not, "owner", "The tenant")}</ErrorMessage>}
       {nothing && (
         <Message icon="doc" title="No contracts yet">

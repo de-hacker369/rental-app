@@ -75,7 +75,7 @@ export default async function Rent() {
     const need = rows.owes.length + rows.confirm.length;
     const waits = rows.confirm.length === 1 ? "1 payment waits" : `${rows.confirm.length} payments wait`;
     const title = (
-      <PageTitle title={!need ? "Nobody needs you today" : need === 1 ? "1 tenant needs you" : `${need} tenants need you`}>
+      <PageTitle top title={!need ? "Nobody needs you today" : need === 1 ? "1 tenant needs you" : `${need} tenants need you`}>
         {rows.owes.length ? (
           <>
             {rows.owes.length} of {all} {rows.owes.length === 1 ? "owes" : "owe"} {amount} in all{rows.confirm.length > 0 && `, and ${waits} for your answer`}.
@@ -97,7 +97,7 @@ export default async function Rent() {
   }
 
   const title = (
-    <PageTitle title={rows.owes.length ? "Who still owes rent" : "Nobody owes rent"}>
+    <PageTitle top title={rows.owes.length ? "Who still owes rent" : "Nobody owes rent"}>
       {!all ? "You have no tenants yet" : owed ? (
         <>
           {count(rows.owes.length, "tenant")} of {all}, {amount} in all

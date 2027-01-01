@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BackLink } from "@/components/button";
 import { PageTitle } from "@/components/page-title";
+import { TopRow } from "@/components/top-row";
 import { getEditHome } from "@/lib/edit-home";
 import { only } from "@/lib/person";
 import { DetailsForm } from "./details-form";
@@ -17,7 +17,7 @@ export default async function EditDetails({ params }: { params: Promise<{ id: st
 
   return (
     <>
-      <BackLink href={`/owner/homes/${id}/edit`} />
+      <TopRow href={`/owner/homes/${id}/edit`} />
       <PageTitle title={`Details of ${name}`}>Old receipts and contracts keep the old name</PageTitle>
       <DetailsForm start={{ id, name, type, area, mapLink, water: water ?? "", meter: electricity_meter ?? "own", security: security ?? "", near }} />
     </>

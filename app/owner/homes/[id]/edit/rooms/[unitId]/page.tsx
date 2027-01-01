@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BackLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { PageTitle } from "@/components/page-title";
+import { TopRow } from "@/components/top-row";
 import { getEditHome } from "@/lib/edit-home";
 import { removeQuestion, unitWords, whyItStays } from "@/lib/edit-words";
 import { only } from "@/lib/person";
@@ -26,7 +26,7 @@ export default async function EditRoom({ params, searchParams }: Props) {
 
   return (
     <>
-      <BackLink href={`/owner/homes/${id}/edit`} />
+      <TopRow href={`/owner/homes/${id}/edit`} />
       <PageTitle title={`Edit ${isRoom ? unit.name : home.name}`}>{isRoom ? `${home.name}. ${state}` : state}</PageTitle>
       {first && (
         <Card className="pb-5!">

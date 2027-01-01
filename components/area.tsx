@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, use, useState, type ReactNode } from "react";
 import type { MenuFacts } from "@/lib/menu-facts";
+import { sentences } from "@/lib/sentences";
 import { useBallLanded } from "./ball-waits";
 import { BallLandsHere } from "./log-in-button";
 import { Logo } from "./logo";
@@ -24,19 +25,21 @@ const visitorItems: Record<NonNullable<Looker> | "guest", MenuItem[]> = {
 
 const page = "mx-auto flex max-w-[560px] flex-col gap-4 px-4 pt-8 pb-28 sm:max-w-[820px] sm:px-6 lg:pb-12 print:has-[.print-page]:max-w-none print:has-[.print-page]:p-0";
 
+const bottomLink = "press flex min-h-11 min-w-11 items-center justify-center pt-1 font-medium underline-offset-4 hover:underline";
+
 /** The menu and the space around a page. It hides nothing: each page checks the person itself. */
 export function VisitorArea({ who, children }: { who: Looker; children: ReactNode }) {
   const path = usePathname();
   useBallLanded();
   const isWelcome = path === "/";
   return (
-    <div className={isWelcome ? "" : "lg:pt-[82px]"}>
+    <div data-has-theme className={isWelcome ? "" : "lg:pt-[82px]"}>
       {/* The first page has its own buttons on a phone, so the photo stays free. */}
       <div className={isWelcome ? "hidden lg:block" : "[&>nav]:lg:border-line [&>nav]:lg:bg-card/92"}>
         <Menu
           look="top"
           items={visitorItems[who ?? "guest"]}
-          active={isWelcome ? "" : path === "/account" ? "Account" : "Homes"}
+          active={isWelcome ? "" : path.startsWith("/account") ? "Account" : "Homes"}
           top={
             <Link href="/" className="press flex h-14 items-center gap-2.5 rounded-[13px] px-2 font-title text-[20px] leading-6 font-bold">
               <Logo part="mark" width={44} alt="" />
@@ -56,6 +59,18 @@ export function VisitorArea({ who, children }: { who: Looker; children: ReactNod
         />
       </div>
       <main className={isWelcome ? "" : `${page} lg:max-w-[1232px] lg:px-4 lg:pt-6`}>{children}</main>
+      {/* On a computer a guest has no Account in the menu, so Help and the two texts are here. */}
+      <nav aria-label={sentences.bottom.label} className={`mx-auto hidden max-w-[1232px] gap-6 px-5 pb-8 text-[17px] text-soft lg:flex print:hidden ${isWelcome ? "pt-4" : ""}`}>
+        <Link href={who ? `/${who}/account/help` : "/account/help"} className={bottomLink}>
+          {sentences.account.help}
+        </Link>
+        <Link href="/privacy" target="_blank" rel="noopener" className={bottomLink}>
+          {sentences.account.privacy}
+        </Link>
+        <Link href="/terms" target="_blank" rel="noopener" className={bottomLink}>
+          {sentences.account.terms}
+        </Link>
+      </nav>
     </div>
   );
 }
@@ -82,7 +97,7 @@ export function TenantArea({ name, owner, hasHome, children }: { name: string; o
   const [newest, setNewest] = useState<boolean | null>(null);
   const items = (newest ?? hasHome) ? tenantItems : tenantItems.filter(({ href }) => href !== "/tenant/my-home" && href !== "/tenant/contract");
   // Payments and receipts belong to My rent. On a phone, My home opens from there too.
-  const active = path.startsWith("/tenant/contract") ? "Contract" : (tenantItems.find((item) => item.href === path)?.label ?? "My rent");
+  const active = path.startsWith("/tenant/contract") ? "Contract" : path.startsWith("/tenant/account") ? "Account" : (tenantItems.find((item) => item.href === path)?.label ?? "My rent");
   return (
     <NewestHome value={setNewest}>
       <div className="lg:pl-[228px] xl:pl-[264px] print:pl-0">
@@ -152,7 +167,7 @@ export function OwnerArea({ name, facts, children }: { name: string; facts: Prom
 
   return (
     <NewestFacts value={told.tell}>
-      <div className="lg:pl-[228px] xl:pl-[264px] print:pl-0">
+      <div data-has-theme className="lg:pl-[228px] xl:pl-[264px] print:pl-0">
         <BallLandsHere />
         <Menu
           look="side"

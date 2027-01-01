@@ -79,7 +79,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       {facts}
       {/* A phone and a tablet: the photo with the title. */}
       <div className="flex flex-col gap-4 lg:hidden">
-        <PhotoTop photo={photo} className="h-[176px]" buttons={<span />}>
+        <PhotoTop photo={photo} className="min-h-[216px]">
           <div className="pt-3 pb-1">
             <div className="flex items-center justify-between gap-3">
               <h1 className="font-title text-[22px] leading-[29px] font-bold">{"Your homes\u00a0today"}</h1>

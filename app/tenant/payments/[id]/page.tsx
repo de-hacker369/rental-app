@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BackLink, ButtonLink } from "@/components/button";
+import { ButtonLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { PageTitle } from "@/components/page-title";
 import { Details, PaymentRecords, paymentRows, ReceiptPhotoLink } from "@/components/payment-pieces";
 import { ShareButton } from "@/components/share-button";
+import { TopRow } from "@/components/top-row";
 import { receiptPlace, receiptText } from "@/lib/payment-words";
 import { only } from "@/lib/person";
 import { findPayment, getMyTenancies } from "@/lib/tenancies";
@@ -32,10 +33,7 @@ export default async function Receipt({ params }: { params: Promise<{ id: string
 
   return (
     <>
-      <div className="flex justify-between">
-        <BackLink href="/tenant" />
-        {confirmed && <ShareButton text={text} label="Share this receipt" />}
-      </div>
+      <TopRow href="/tenant">{confirmed && <ShareButton text={text} label="Share this receipt" />}</TopRow>
       <PageTitle title={title}>{words}</PageTitle>
       <div className="grid items-start gap-4 sm:grid-cols-2">
         <Card className="flex flex-col gap-4">

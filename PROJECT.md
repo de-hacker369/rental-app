@@ -173,7 +173,7 @@ Show Belmont a picture of each moved out screen and each Money screen, and wait 
 - Each owner sees only his own properties and tenants. Each tenant sees only their own tenancy.
 - A unit can have only one current tenancy. When the owner accepts an application, the home leaves the public list and the other applications are declined.
 - A signed contract cannot be edited. New terms mean a new contract.
-- The app is in English. Only the contract itself is in Swahili.
+- The app is in English. Only the contract itself is in Swahili. Part 2 of "Swahili and English" changes this: then every page is in both languages, and the contract keeps its own text.
 
 Moved out:
 
@@ -356,7 +356,7 @@ Computer design, part 1, the owner (decided by Belmont on 30 December 2026, pict
 
 - The number on "Rent" counts everyone who owes rent, also someone who paid a part. The menu and the Rent page always agree.
 - The top bar (search, light and dark, New) is only for the computer. A phone gets the search field on the Rent page when there are more than 10 tenants.
-- The moon button switches between light and dark. "Same as my phone" is on the account page.
+- The moon button switches between light and dark. Without a tap the app follows the phone (changed 1 January 2027, see "Account page, privacy and help").
 - "Coming next" shows the next rents and the contracts that end within 60 days. The app does not know if a tenant is a man or a woman, so it always writes "If the tenant stays".
 - Rooms: "150,000 each" when all rooms cost the same, "from 150,000" when they differ.
 - More than 10 tenants: those who owe and those who wait come first, paid tenants are folded into one line, and one box shows each room. A box has a mark and words, not only a colour.
@@ -389,6 +389,53 @@ Edit property (after step 10, screens approved by Belmont on 30 December 2026):
 - A room added later has its own start day, so the Money page does not count it as empty for months before it existed.
 - The Money page compares with the period before only when the owner has figures for that whole period. Otherwise it says "No earlier figures yet". Each home follows the same rule, and "Slowed down most" counts only homes with figures for the whole earlier period. With one home there is no "Best".
 - After a lost answer, "Add a property" never says that later changes were saved.
+
+Account page, privacy and help (decided by Belmont on 1 January 2027, pictures in docs/account-page):
+
+- The account page follows the pictures. On a phone "Edit" opens "Your details". From a tablet the form is on the page itself.
+- Changes from the pictures: the line under both titles is "Sample. No lawyer has checked this text.", the Privacy policy has more true sentences, and the Language row comes with part 2.
+- No Back button on the Privacy policy and the Terms of use. They open in a new tab, the phone's own back button brings people back, and the logo opens the first page.
+- Guests on a computer have no Account in the menu, so Help and the two texts are in a small line at the bottom of their pages.
+- "Delete account" says "Coming in version 2" and does nothing.
+- Light or dark: one button at the top of every page. The app follows the phone until someone taps it. A tap that makes the app the same as the phone again lets it follow the phone again.
+- A new account needs the tick "I agree to the Terms of use and the Privacy policy." Someone who has an account does not see it.
+- No tracker, no analytics and no script from another website. So there is no cookie banner.
+
+Privacy policy, sentence by sentence. Each one was checked on 1 January 2027. When one of these places changes, check the sentence again:
+
+| Sentence | Where it was checked |
+|---|---|
+| Your name, phone number and email. | Tables profiles and phone_numbers, and the log ins of Supabase |
+| Your homes, rent, payments, receipts and contracts. | Tables properties, units, tenancies, payments, contracts and signatures, and the private folder "receipts" |
+| An owner's costs. | Table costs |
+| If you ask to visit a home: your name, your phone number, and the day and time. | Table viewings |
+| If you apply for a home: your move-in day and how many people move in. | Table applications |
+| An owner and a tenant see only what belongs to their own home. | The rules on every table, and the tests with a second and a third owner |
+| When you ask to visit a home, its owner sees your name and phone number. | The rule on viewings, and the owner's page of a visit |
+| When an owner accepts a visit, the guest sees the owner's name, phone number and the place on the map. | read_visit in the database. They go away again when the home is taken |
+| Everyone can see the homes on the public list. | The rules for strangers on units, properties and photos |
+| Nobody sees your password. | Supabase keeps it scrambled (bcrypt), checked for every log in on the real project. No page or log shows it |
+| Your log in, until you log out. | The cookies of lib/supabase.ts |
+| Light or dark, if you chose it. | lib/theme.ts |
+| The private links of your last 5 visits. | lib/remembered.ts |
+| Until you close the tab: what you typed in a form, never your password, the page to go back to, and a link to set a new password. | components/use-draft.ts, pay-form.tsx, add-property.tsx, lib/last-list.ts, lib/apply-place.ts and lib/reset-link.ts |
+| Your browser also keeps copies of pictures, as it does for every website. | The normal memory of a browser |
+| We count wrong log ins and visit requests. Your email, phone number and internet address are scrambled for this, and deleted after about a day. | Private tables login_tries and visit_tries, and the two jobs that clear them every hour on the real project |
+| Supabase stores the data in Germany. | The project "rental-app" is in eu-central-1, Frankfurt |
+| Vercel runs the app. | vercel.json |
+| No ads, and nobody follows what you do here. | tests/page-rules.test.ts, tests/browser/every-width.mjs and lib/page-rules.ts |
+
+Words for part 2 (Belmont corrected them on 1 January 2027, and corrects more on the preview of part 2): Rent is "Kodi ya nyumba" in page titles and the first time on a page, because "kodi" also means tax, and "Kodi" everywhere else. Owner Mwenye nyumba. Tenant Mpangaji. Home Nyumba. Room Chumba. Area Eneo. Payment Malipo. Receipt Risiti. Reference number Namba ya muamala. Paid until 31 May: Imelipwa hadi 31 Mei. Pay by 3 April: Mwisho wa kulipa: 3 Aprili. 3 days late: Imechelewa siku 3. Owes 150,000: Anadaiwa 150,000. To confirm Inasubiri kuthibitishwa. Confirm Thibitisha. Not received Haijapokelewa. Contract Mkataba. Sign Weka saini. Ask to visit Omba kuona nyumba. Application Ombi la kupanga. Accept Kubali. Decline Kataa. Empty Iko wazi. Move in Kuhamia. Moved out Amehama. I am staying: Ninaendelea kukaa. I want to leave: Nataka kuhama. Cost Gharama. Profit Faida. Account Akaunti. Log in Ingia. Log out Toka. Password Nenosiri.
+
+The plan of part 2, approved by Belmont on 1 January 2027:
+
+- Two lists of sentences, one for each language, and a test that fails when one is missing. The phone remembers the choice, not the account.
+- A small button next to the moon with the name of the other language, "Kiswahili" or "English", and a row on the account page.
+- English words that the database keeps, such as "Whole house", are shown in Swahili. What a person typed is never translated. House names, areas, the slogan and the contract text stay.
+- The time of a visit shows both ways: "saa 4 asubuhi (10:00)", "saa 8 mchana (14:00)", "saa 10 jioni (16:00)".
+- The ready WhatsApp messages are in the language that the owner uses in the app.
+- The password email of Supabase stays English until there is an email service of our own.
+- Guest and tenant pages first, with a preview. Then the owner's pages. One merge, when everything is ready.
 
 ## Data
 
@@ -533,14 +580,15 @@ The free Supabase plan pauses a project after a week without use and has no auto
 
 ## Before real users
 
-- When someone makes an account: a tick to agree to our terms and privacy rules. The lawyer checks the text (added 31 December 2026).
+- The lawyer checks the Privacy policy and the Terms of use. Now they say "Sample. No lawyer has checked this text."
+- Save that someone ticked "I agree", with the day and the version of the text. That is a small database change. Today the server only checks the tick and keeps nothing (decided by Belmont on 1 January 2027).
 - "Delete my account", for tenants, landlords and people who only applied (rules decided by Belmont on 31 December 2026):
   - First the password, then "Are you sure?", then 30 days to change your mind.
   - A tenant must have moved out. A landlord cannot have tenants living in the homes.
   - Payments, contracts, receipts and the name on the contract stay. The password and the settings are removed. The email and phone number are removed after the 30 days, or, if rent is still owed, when it is settled.
   - The privacy notice says this in simple Swahili and English. A lawyer decides how many years the records stay.
 - A small history of important changes: the rent price, the home details and the phone number (added 1 January 2027).
-- A nightly backup, two browser protections (Content-Security-Policy and Permissions-Policy), the old password or an email code before a password change, a yes from both the old and the new email address, a warning email when a password or email changes, and a second code at log in for owners. Belmont decided on 31 December 2026 to build these later. HANDOFF.md has the plan for each.
+- A nightly backup, one more browser protection (Permissions-Policy. The Content-Security-Policy is built), the old password or an email code before a password change, a yes from both the old and the new email address, a warning email when a password or email changes, and a second code at log in for owners. Belmont decided on 31 December 2026 to build these later. HANDOFF.md has the plan for each.
 - Take the lock off the testers' log ins, and remove the sample people.
 - Turn off the demo day in one place: app_day in private.settings. Empty means the real day in Dar es Salaam, for the app and the database.
 - Choose an email service for password emails, add an "are you human" check, and send each visitor's real connection address to Supabase. HANDOFF.md has the details and costs.

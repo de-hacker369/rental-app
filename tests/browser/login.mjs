@@ -453,7 +453,14 @@ async function account(browser) {
   await logIn(page, "neema");
   await page.getByRole("link", { name: "Account" }).click();
   await page.waitForURL("**/tenant/account");
+  const main = page.getByRole("main");
+  await main.getByRole("link", { name: "Edit" }).waitFor();
+  ok("a phone shows the name and the phone number, without the form", (await main.getByText("Neema (sample)").locator("visible=true").count()) === 1 && (await main.getByText("0700 000 008").locator("visible=true").count()) === 1 && !(await page.getByLabel("Name").isVisible()));
+  const gone = main.getByText("Delete account");
+  ok("\"Delete account\" says version 2 and does nothing", (await main.getByText("Coming in version 2").isVisible()) && (await gone.evaluate((e) => !e.closest("a, button") && !e.closest("li").querySelector("a, button"))));
   ok("a tenant sees their home", await appears(page, "Tenant, Room 1, Sinza Rooms"));
+  await main.getByRole("link", { name: "Edit" }).click();
+  await page.waitForURL("**/tenant/account/details");
   const name = page.getByLabel("Name");
   const phone = page.getByLabel("Phone number");
   const save = page.getByRole("button", { name: "Save changes" });
@@ -492,8 +499,9 @@ async function account(browser) {
   // The log in is renewed when it runs out.
   const visitor = await open(browser, "10.6.0.3");
   await visitor.page.goto(`${U}/account`);
-  await visitor.page.locator("label", { hasText: "Dark" }).click();
-  await visitor.page.getByRole("link", { name: "Log in" }).click();
+  await visitor.page.getByRole("button", { name: "Change to dark" }).click();
+  await visitor.page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+  await visitor.page.getByRole("main").getByRole("link", { name: "Log in" }).click();
   await visitor.page.waitForURL("**/log-in");
   ok("a visitor's theme choice follows to log in", (await visitor.page.evaluate(() => document.documentElement.dataset.theme)) === "dark");
   await Promise.all([context.close(), past.context.close(), visitor.context.close()]);

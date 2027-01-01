@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { BackLink } from "@/components/button";
 import { CancelForm } from "@/components/contract-forms";
 import { PageTitle } from "@/components/page-title";
+import { TopRow } from "@/components/top-row";
 import { Hint, two } from "@/components/visit-pieces";
 import { isId } from "@/lib/payment";
 import { homePlace } from "@/lib/payment-words";
@@ -29,7 +29,7 @@ export default async function CancelMoveIn({ params }: { params: Promise<{ id: s
   const day = fullDate(tenancy.start).replaceAll(" ", "\u00a0");
   return (
     <>
-      <BackLink href={back} />
+      <TopRow href={back} />
       <PageTitle title={`Cancel ${name}'s move-in`}>{`${place}, from ${fullDate(tenancy.start)}`}</PageTitle>
       <div className={two}>
         <CancelForm

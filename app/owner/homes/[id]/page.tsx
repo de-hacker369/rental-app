@@ -181,12 +181,8 @@ export default async function HomePage({ params, searchParams }: Props) {
     <>
       <PhotoTop
         photo={photos[0]}
-        buttons={
-          <>
-            <BackLink href="/owner" />
-            <EditLink id={id} />
-          </>
-        }
+        back={<BackLink href="/owner" />}
+        more={<EditLink id={id} />}
       >
         <div className="flex flex-col gap-1.5 pt-4 pb-3">
           <h1 className="font-title text-[21px] leading-[26px] font-bold break-words">{keepLastTwoTogether(title)}</h1>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BackLink, ButtonLink } from "@/components/button";
+import { ButtonLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { Icon } from "@/components/icons";
 import { MonthBoard } from "@/components/month-board";
@@ -9,6 +9,7 @@ import { ChangePill } from "@/components/money-pieces";
 import { PageTitle } from "@/components/page-title";
 import { PeriodSwitch } from "@/components/period-switch";
 import { SavedNote } from "@/components/saved-note";
+import { TopRow } from "@/components/top-row";
 import { moneyFigures, type Cost } from "@/lib/money";
 import { getMoneyHomes } from "@/lib/money-data";
 import { monthWords, periodName, shareWords, signed, typeName } from "@/lib/money-words";
@@ -51,7 +52,7 @@ export default async function HomeCosts({ params, searchParams }: Props) {
 
   return (
     <>
-      <BackLink href={`/owner/money?months=${period}`} />
+      <TopRow href={`/owner/money?months=${period}`} />
       <PageTitle title={`${data.name}, profit and costs`}>{periodName(months)}</PageTitle>
       {(saved || deleted) && (
         <SavedNote>

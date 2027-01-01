@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { BackLink } from "@/components/button";
 import { PageTitle } from "@/components/page-title";
 import { LeaveForm } from "@/components/stay-forms";
+import { TopRow } from "@/components/top-row";
 import { getMyHome } from "@/lib/my-home";
 import { homePlace } from "@/lib/payment-words";
 import { only } from "@/lib/person";
@@ -23,7 +23,7 @@ export default async function Leave() {
   const place = homePlace(tenancy);
   return (
     <>
-      <BackLink href="/tenant" />
+      <TopRow href="/tenant" />
       <PageTitle title="When do you want to leave?">{details.paidUntil ? `${place}, paid until ${fullDate(details.paidUntil)}` : details.paid ? `${place}, TZS ${money(details.paid)} paid so far` : place}</PageTitle>
       <LeaveForm
         tenancyId={tenancy.id}

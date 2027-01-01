@@ -80,7 +80,7 @@ async function works(browser) {
       ok(`${T} no errors in the browser`, !page.errors.length, page.errors);
       await page.getByRole("link", { name: "Account" }).click();
       await page.waitForURL("**/account");
-      await page.locator("label", { hasText: colorScheme === "light" ? "Dark" : "Light" }).click();
+      await page.getByRole("button", { name: colorScheme === "light" ? "Change to dark" : "Change to light" }).click();
       await page.waitForTimeout(700);
       const last = await page.evaluate(() => window.seen.at(-1).names);
       ok(`${T} the theme circle still works afterwards`, last.includes("spread") && !last.includes("ball-grows"), last);

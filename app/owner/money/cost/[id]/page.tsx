@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BackLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { PageTitle } from "@/components/page-title";
+import { TopRow } from "@/components/top-row";
 import { getCost, getHomeChoices } from "@/lib/money-data";
 import { only } from "@/lib/person";
 import { today } from "@/lib/today";
@@ -21,7 +21,7 @@ export default async function EditCost({ params, searchParams }: Props) {
 
   return (
     <>
-      <BackLink href={`/owner/money/${cost.homeId}`} />
+      <TopRow href={`/owner/money/${cost.homeId}`} />
       <PageTitle title="Correct this cost">Change what is wrong, or delete it</PageTitle>
       {first && (
         <Card className="pb-5">

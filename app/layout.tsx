@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cinzel, Josefin_Sans } from "next/font/google";
+import { headers } from "next/headers";
 import { resetLinkScript } from "@/lib/reset-link";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
@@ -21,14 +22,16 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // proxy.ts makes a new code for each page. The browser runs only scripts from our own address, or with this code.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang="en" className={`${cinzel.variable} ${josefin.variable}`} suppressHydrationWarning>
       <head>
         {/* First of all: takes the secret part of a password reset link out of the address bar. */}
-        <script dangerouslySetInnerHTML={{ __html: resetLinkScript }} />
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: resetLinkScript }} />
         {/* Runs before anything is drawn, so no page flashes the wrong theme. */}
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="font-sans antialiased">{children}</body>
     </html>

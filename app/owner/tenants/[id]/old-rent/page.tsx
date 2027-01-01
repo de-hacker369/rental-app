@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { BackLink } from "@/components/button";
 import { OldRentForm } from "@/components/moved-out-forms";
 import { PageTitle } from "@/components/page-title";
+import { TopRow } from "@/components/top-row";
 import { Hint, two } from "@/components/visit-pieces";
 import { isId } from "@/lib/payment";
 import { only } from "@/lib/person";
@@ -30,7 +30,7 @@ export default async function OldRent({ params }: { params: Promise<{ id: string
   const name = firstName(tenancy.name);
   return (
     <>
-      <BackLink href={`/owner/tenants/${id}`} />
+      <TopRow href={`/owner/tenants/${id}`} />
       <PageTitle title={`${name} paid old rent`}>{`${name} still owes TZS ${money(owed)}`}</PageTitle>
       <div className={two}>
         <OldRentForm key={nextId(tenancy)} id={nextId(tenancy)} tenancyId={id} owed={owed} today={await today()} />

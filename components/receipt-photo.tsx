@@ -1,16 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { BackLink } from "./button";
 import { Card } from "./cards";
 import { PageTitle } from "./page-title";
+import { TopRow } from "./top-row";
 
 /** The photo behind it works for 1 minute, only for this tenant and this owner. Opening the page again makes a new link. */
 export function ReceiptPhoto({ id, back, about }: { id: string; back: string; about: string }) {
   const [failed, setFailed] = useState(false);
   return (
     <>
-      <BackLink href={back} />
+      <TopRow href={back} />
       <PageTitle title="Receipt photo">{about}</PageTitle>
       <Card className="max-w-[640px] pb-5">
         {failed ? (

@@ -10,6 +10,7 @@ import { Icon } from "@/components/icons";
 import { LetterCircle } from "@/components/letter-circle";
 import { OtherHomes } from "@/components/other-homes";
 import { keepLastTwoTogether, PageTitle } from "@/components/page-title";
+import { PageTheme } from "@/components/top-row";
 import { CallAndChat, costRows, heading, Hint, HomeBox, Message, Rows, two } from "@/components/visit-pieces";
 import { readVisit } from "@/lib/links";
 import { photoUrl } from "@/lib/photo-url";
@@ -34,7 +35,7 @@ const PrivateLink = ({ token }: { token: string }) => (
 function Waiting({ token, visit }: PageProps) {
   return (
     <>
-      <PageTitle title={`Request sent, ${firstName(visit.name)}`}>The owner has not answered yet</PageTitle>
+      <PageTitle top title={`Request sent, ${firstName(visit.name)}`}>The owner has not answered yet</PageTitle>
       <div className={two}>
         <HomeBox
           home={visit.home}
@@ -104,11 +105,14 @@ async function Accepted({ token, visit }: PageProps) {
             <HeroPhoto src={photo} />
           </div>
         )}
-        {home.listed && home.photos.length > 1 && (
-          <Link href={`${page}/photos?room=${home.unitId}&at=1`} className="on-dark press absolute top-4 right-4 flex h-12 items-center rounded-[15px] border border-white/40 bg-glass px-4 pt-1 text-base font-medium text-white backdrop-blur-[8px]">
-            See {count(home.photos.length, "photo")}
-          </Link>
-        )}
+        <div className="absolute top-4 right-4 flex gap-3">
+          {home.listed && home.photos.length > 1 && (
+            <Link href={`${page}/photos?room=${home.unitId}&at=1`} className="on-dark press flex h-12 items-center rounded-[15px] border border-white/40 bg-glass px-4 pt-1 text-base font-medium text-white backdrop-blur-[8px]">
+              See {count(home.photos.length, "photo")}
+            </Link>
+          )}
+          <PageTheme look="photo" />
+        </div>
         <GlassCard className="relative rounded-[22px] px-5 pt-4 pb-3 sm:max-w-[480px]">
           <h1 className="font-title text-[25px] leading-[32px] font-bold wrap-anywhere">{keepLastTwoTogether(`Come home to ${home.area}`)}</h1>
           <p className="font-title text-[17px] leading-[24px] font-bold wrap-anywhere">{home.name}</p>
@@ -157,7 +161,7 @@ async function Declined({ token, visit }: PageProps) {
   const name = firstName(visit.name);
   return (
     <>
-      <PageTitle title={taken ? `Good news, ${name}` : `Another day, ${name}?`}>{taken ? `${home.name} is free again` : "The owner cannot do this time"}</PageTitle>
+      <PageTitle top title={taken ? `Good news, ${name}` : `Another day, ${name}?`}>{taken ? `${home.name} is free again` : "The owner cannot do this time"}</PageTitle>
       <div className={two}>
         <Message icon="calendar" title={taken ? "You can ask for a new time" : `${wholeDay(visit.day).replace(/ \d{4}$/, "")}, ${visit.time} was\u00a0declined`}>
           <p className="max-w-[320px] pb-1 text-balance text-[17px] leading-[23px] text-soft">{taken ? "Your link stays the same." : `${home.name} is still free. Your link stays the same.`}</p>
@@ -184,11 +188,11 @@ export default async function VisitPage({ params, searchParams }: Props) {
       <>
         <KeepRemembered token={token} visit={null} />
         {visit.state === "gone" ? (
-          <PageTitle title="This home is no longer available">Look at the other homes that are free</PageTitle>
+          <PageTitle top title="This home is no longer available">Look at the other homes that are free</PageTitle>
         ) : visit.state === "staying" ? (
-          <PageTitle title={`The tenant is staying, ${firstName(visit.name)}`}>{`${visit.place} is not free after all. Look at the other homes that are free`}</PageTitle>
+          <PageTitle top title={`The tenant is staying, ${firstName(visit.name)}`}>{`${visit.place} is not free after all. Look at the other homes that are free`}</PageTitle>
         ) : (
-          <PageTitle title="This link does not work">Check that you copied the whole link</PageTitle>
+          <PageTitle top title="This link does not work">Check that you copied the whole link</PageTitle>
         )}
         <OtherHomes />
       </>

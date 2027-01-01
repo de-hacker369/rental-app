@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BackLink, ButtonLink } from "@/components/button";
+import { ButtonLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { Icon } from "@/components/icons";
 import { PageTitle } from "@/components/page-title";
 import { SavedNote } from "@/components/saved-note";
+import { TopRow } from "@/components/top-row";
 import { getEditHome } from "@/lib/edit-home";
 import { deleteQuestion, unitWords, whyItStays } from "@/lib/edit-words";
 import { only } from "@/lib/person";
@@ -43,7 +44,7 @@ export default async function EditHome({ params, searchParams }: Props) {
 
   return (
     <>
-      <BackLink href={`/owner/homes/${id}`} />
+      <TopRow href={`/owner/homes/${id}`} />
       <PageTitle title={`Edit ${name}`}>Choose what you want to change</PageTitle>
       {note && <SavedNote>{note}</SavedNote>}
       {/* On a computer the rooms are on the right, and the last row takes the space that is left, so the cards on the left stay together. */}

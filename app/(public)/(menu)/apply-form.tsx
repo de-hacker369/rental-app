@@ -14,8 +14,10 @@ import { useChecks } from "@/components/use-checks";
 import { useDraft, useInBrowser } from "@/components/use-draft";
 import { Demo, heading } from "@/components/visit-pieces";
 import { YourAccount, type Me } from "@/components/your-account";
+import { WithLinks } from "@/components/with-links";
 import { keepPlaceToApply } from "@/lib/apply-place";
 import { checkEmail, checkName, checkNewPassword, checkPhone } from "@/lib/checks";
+import { sentences } from "@/lib/sentences";
 import { checkDay, checkPeople, checkTick, lastMoveIn } from "@/lib/visits";
 import { sendApplication, type ApplyResult } from "./apply-actions";
 
@@ -66,6 +68,7 @@ function Form({ kind, token, rent, months, freeFrom, me }: ApplyFormProps) {
     moveIn: (value) => checkDay(value, freeFrom, lastMoveIn(freeFrom)),
     people: checkPeople,
     agree: checkTick,
+    terms: (value) => (me ? undefined : checkTick(value)),
   });
 
   function bind(name: keyof typeof draft) {
@@ -86,12 +89,14 @@ function Form({ kind, token, rent, months, freeFrom, me }: ApplyFormProps) {
     if (sending.current || state === "sent") return;
     setProblem(null);
     if (!checkAll(event.currentTarget)) return;
-    const password = new FormData(event.currentTarget).get("password"); // never kept in the draft
+    const form = new FormData(event.currentTarget);
+    const password = form.get("password"); // never kept in the draft
+    const terms = form.get("terms") === "yes";
     sending.current = true;
     setState("sending");
     let result: ApplyResult | "unsure";
     try {
-      result = await sendApplication({ ...latest.current, ...(me && { name: "", email: "" }), password, kind, token, rent, months });
+      result = await sendApplication({ ...latest.current, ...(me && { name: "", email: "" }), password, terms, kind, token, rent, months });
     } catch {
       result = "unsure"; // the server may have saved it before the internet failed
     }
@@ -135,6 +140,12 @@ function Form({ kind, token, rent, months, freeFrom, me }: ApplyFormProps) {
           <TextField label="People" inputMode="numeric" autoComplete="off" maxLength={2} {...bind("people")} />
         </div>
         <TickLine {...field("agree")}>The owner can see my name and phone number, but never my password.</TickLine>
+        {/* Only for a new account. The links open a new tab, so this form stays as it was. */}
+        {!me && (
+          <TickLine {...field("terms")}>
+            <WithLinks words={sentences.agree} className="py-3.5 whitespace-nowrap" />
+          </TickLine>
+        )}
         <div className="flex flex-col gap-3">
           {problem && <ErrorMessage>{problems[problem]}</ErrorMessage>}
           <SendButton state={state} label={problem ? "Try again" : "Send application"} sendingLabel="Sending" sentLabel="Sent" />

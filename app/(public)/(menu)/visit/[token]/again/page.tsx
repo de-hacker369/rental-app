@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { BackLink } from "@/components/button";
 import { PageTitle } from "@/components/page-title";
+import { TopRow } from "@/components/top-row";
 import { costRows, Hint, HomeBox, two } from "@/components/visit-pieces";
 import { readVisit } from "@/lib/links";
 import { today } from "@/lib/today";
@@ -16,7 +16,7 @@ export default async function AnotherTime({ params }: { params: Promise<{ token:
   const { home } = visit;
   return (
     <>
-      <BackLink href={`/visit/${token}`} />
+      <TopRow href={`/visit/${token}`} />
       <PageTitle title={`Come and see ${home.area}`}>Choose another day or time</PageTitle>
       <div className={two}>
         <VisitForm home={home.name} token={token} today={await today()} />

@@ -65,6 +65,7 @@ async function openAccount(kind: "visit" | "invite", token: string, values: Reco
   const name = text(values.name).trim();
   const email = text(values.email).trim().toLowerCase();
   const password = text(values.password);
+  if (values.terms !== true) return "form"; // the tick under the Terms of use and the Privacy policy
   if (checkName(name) || checkPhone(text(values.phone)) || checkEmail(email) || checkNewPassword(password)) return "form";
 
   // Look first, so nobody gets an account for a price that has changed or a home that is gone.

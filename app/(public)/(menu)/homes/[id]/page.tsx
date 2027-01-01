@@ -8,6 +8,7 @@ import { HomeResult } from "@/components/home-result";
 import { Icon } from "@/components/icons";
 import { OtherHomes } from "@/components/other-homes";
 import { keepLastTwoTogether, PageTitle } from "@/components/page-title";
+import { PageTheme, TopLine } from "@/components/top-row";
 import { each, roomsFree, sizeWords, whenFree } from "@/lib/find-homes";
 import { isId } from "@/lib/payment";
 import { nearLabel } from "@/lib/property";
@@ -31,7 +32,7 @@ export default async function GuestHome({ params, searchParams }: Props) {
   if (!home) {
     return (
       <>
-        <BackToList />
+        <TopLine back={<BackToList />} />
         <PageTitle title="This home is not free now" />
         <OtherHomes />
       </>
@@ -76,11 +77,14 @@ export default async function GuestHome({ params, searchParams }: Props) {
         )}
         <div className="relative flex justify-between">
           <BackToList />
-          {photos.length > 1 && (
-            <Link href={photosLink(1)} className="on-dark press flex h-12 items-center rounded-[15px] border border-white/40 bg-glass px-4 pt-1 text-base font-medium text-white backdrop-blur-[8px]">
-              See {photos.length} photos
-            </Link>
-          )}
+          <div className="flex gap-3">
+            {photos.length > 1 && (
+              <Link href={photosLink(1)} className="on-dark press flex h-12 items-center rounded-[15px] border border-white/40 bg-glass px-4 pt-1 text-base font-medium text-white backdrop-blur-[8px]">
+                See {photos.length} photos
+              </Link>
+            )}
+            <PageTheme look="photo" />
+          </div>
         </div>
         <GlassCard className="relative rounded-[22px] px-5 pt-4 pb-3 sm:max-w-[480px]">
           <h1 tabIndex={-1} className="font-title text-[25px] leading-[32px] font-bold outline-none wrap-anywhere">

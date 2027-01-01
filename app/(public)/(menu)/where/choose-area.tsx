@@ -4,10 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { AreaSearch } from "@/components/area-search";
-import { BackLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { Choices } from "@/components/choices";
 import { PageTitle } from "@/components/page-title";
+import { TopRow } from "@/components/top-row";
 import { areasNow, countHomes, type Filters, type Listing, writeFilters } from "@/lib/find-homes";
 
 const tile = "press relative flex h-[148px] flex-col justify-end overflow-hidden rounded-[20px] bg-bar p-3.5 text-white sm:h-[190px]";
@@ -20,7 +20,7 @@ export function ChooseArea({ homes }: { homes: Listing[] }) {
   return (
     <>
       <div className="lg:hidden">
-        <BackLink href="/" />
+        <TopRow href="/" />
       </div>
       <PageTitle title="Where do you want to live?">Choose an area, or type one</PageTitle>
       <AreaSearch now={now} more={{ type }} label="Area" hideLabel placeholder={now.slice(0, 3).map(({ name }) => name).join(", ")} className="sm:max-w-[560px]" />

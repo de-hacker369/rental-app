@@ -1,11 +1,18 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { pageRules } from "@/lib/page-rules";
 import { clientWithCookies } from "@/lib/supabase";
 
 /**
- * Runs before the pages below. It renews the log in, because pages cannot write cookies,
+ * Runs before every page. It renews the log in, because pages cannot write cookies,
  * and sends visitors to log in. Each page still checks the person and the role itself.
+ * It also tells the browser what a page may load (lib/page-rules.ts).
  */
 export async function proxy(request: NextRequest) {
+  const nonce = crypto.randomUUID();
+  const rules = pageRules(nonce, process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NODE_ENV === "development");
+  // Next.js reads the code from here and puts it on its own scripts. Whatever a visitor sent is replaced.
+  request.headers.set("x-nonce", nonce);
+  request.headers.set("Content-Security-Policy", rules);
   let response = NextResponse.next({ request });
   const isPrivate = /^\/(owner|tenant)(\/|$)/.test(request.nextUrl.pathname);
   let loggedIn = false;
@@ -31,7 +38,9 @@ export async function proxy(request: NextRequest) {
     for (const cookie of response.cookies.getAll()) away.cookies.set(cookie);
     return away;
   }
+  response.headers.set("Content-Security-Policy", rules);
   return response;
 }
 
-export const config = { matcher: ["/", "/homes/:path*", "/visit/:path*", "/join/:path*", "/where", "/owner/:path*", "/tenant/:path*", "/receipts/:path*", "/account", "/log-in"] };
+// Every page, also one that does not exist. Not the files of Next.js, the photos, the logo and the app icon.
+export const config = { matcher: ["/((?!_next/static|_next/image|photos/|brand/|manifest.webmanifest|favicon.ico).*)"] };

@@ -137,9 +137,21 @@ Updated 1 January 2027. Steps 1 to 8, 10, "Edit property" and "Computer design" 
    - **The plan of part 3 is docs/last-reply.md** (commit "Plan step 9, part 3"), with 8 pictures, 17 database changes and 7 questions. When building the sample data for question 1: give Salma's payments their own insert, because the SAMPLE numbers of the others are counted in order.
    - Belmont tests on a phone only, and wants as few Supabase commands as possible in each test.
    - On the real project all 6 active and all 6 moved out tenancies have one contract, signed by both (checked on 31 December 2026, after "Put sample data back"). Checked again just before the merge of part 2.
-2. **Next: Swahili and English. It has two parts: the new account page with privacy and safety, then the two languages. The plan is in docs/last-reply.md, on the branch claude/account-and-swahili. Build nothing before Belmont's yes and answers.** After it: "Movement on the guest pages", 11, 12.
+2. **Swahili and English. Part 1, the new account page with privacy and safety, is built on the branch claude/account-and-swahili and waits for Belmont's phone test. Do not merge before the yes.** See "Account page, privacy and safety". Then part 2, the two languages: the plan and the 30 words are in PROJECT.md, "Account page, privacy and help". After it: "Movement on the guest pages", 11, 12.
 3. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 4. The first testers are Belmont's family. Before anyone outside the family gets the link, remind Belmont of the list "Before sharing outside the family" in PLAN.md.
+
+## Account page, privacy and safety (part 1 of "Swahili and English", not merged)
+
+- No database change, no new package.
+- lib/sentences.ts has all new sentences in one place. components/with-links.tsx draws a whole sentence with links in it.
+- components/account.tsx is the account page and "Your details". components/help-page.tsx and components/rules-page.tsx draw Help and the two texts. New pages: owner/account/details, owner/account/help, tenant/account/details, tenant/account/help, account/help, privacy and terms.
+- components/top-row.tsx is the first row of a page: Back and the light or dark button. A page without Back uses PageTitle with "top". A photo at the top uses PhotoTop. Every new page needs one of these, and every-width.mjs checks that there is exactly one button.
+- lib/theme.ts saves a choice only when it differs from the phone.
+- proxy.ts now runs for every page and makes the code (nonce) for its scripts. So every page is drawn on the server for each visit, also /forgot-password and /new-password, which were ready-made files before.
+- lib/page-rules.ts is the Content-Security-Policy. When something new must load from another address, add it there, and to the Privacy policy.
+- The server refuses an application of a new account without terms: true. Nothing is saved about the tick yet.
+- Tests: tests/page-rules.test.ts, tests/browser/rules.mjs and the new checks in every-width.mjs and theme.mjs.
 
 ## Step 9, part 1 (reading contracts, on main)
 
@@ -238,8 +250,7 @@ Belmont decided on 31 December 2026 that these come later, not before the first 
 6. The photos and receipts are not in that copy. They need a second part.
 7. Belmont makes the private repository and types the database password there as a GitHub secret. Never in chat.
 
-**Two missing browser protections.**
-- Content-Security-Policy: a list of whose code may run on our pages. Make it in proxy.ts with a new code for each page (a nonce). Allow our two small scripts in app/layout.tsx (resetLinkScript and themeScript), photos and receipts from our Supabase address, and blob: for photo previews. First switch it on as "report only", then test every page, because a mistake can stop the theme or the log in button.
+**One missing browser protection.** The Content-Security-Policy is built (lib/page-rules.ts).
 - Permissions-Policy: switches off the microphone, the location and other things that we never use. One line in next.config.ts. Check that taking a receipt photo still works.
 
 **Safer accounts.**

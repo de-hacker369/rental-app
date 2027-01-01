@@ -67,7 +67,8 @@ async function applyForm(page, { name, number, email, secret, day, people = "2" 
   }
   await page.getByLabel("Move-in day").fill(day);
   await page.getByLabel("People").fill(people);
-  await page.getByRole("checkbox").check();
+  await page.getByLabel(/^The owner can see my name/).check();
+  if (name) await page.getByLabel(/^I agree to the Terms of use/).check(); // only for a new account
 }
 
 /** One house from the first question to "You move in on", and the cancel. */
