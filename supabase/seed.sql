@@ -12,7 +12,8 @@ begin
   end if;
 end $$;
 
-truncate public.move_outs, public.costs, public.signatures, public.contracts, public.payments, public.tenancies, public.applications,
+update private.settings set app_day = '2026-12-29';
+truncate public.stay_answers, public.move_outs, public.costs, public.signatures, public.contracts, public.payments, public.tenancies, public.applications,
   public.viewings, public.invites, public.photos, public.units, public.property_locations, public.properties,
   public.phone_numbers, public.photo_folders, public.profiles;
 
@@ -152,7 +153,7 @@ select t.id, jsonb_build_object('sample', true, 'home', t.home_name, 'unit', t.u
     jsonb_build_array('Kodi hulipwa mapema, kwa miezi ' || t.months_per_payment || ' kila mara.', 'Rent is paid in advance, ' || t.months_per_payment || ' months each time.'),
     jsonb_build_array('Muda uliolipiwa unalindwa. Mwenye nyumba hawezi kumtoa mpangaji kabla muda huo haujaisha.', 'Paid time is protected. The owner cannot make the tenant leave before it ends.'),
     jsonb_build_array('Mpangaji anaweza kuondoka mapema. Kodi iliyolipwa hairudishwi.', 'The tenant can leave early. Paid rent is not refunded.'),
-    jsonb_build_array('Muda uliolipiwa ukiisha bila malipo mapya, kodi inahesabiwa kuwa imechelewa kuanzia siku ya kwanza.', 'When the paid time ends without a new payment, rent is late from the first day.'),
+    jsonb_build_array('Muda uliolipiwa ukiisha, mpangaji ana siku 3 za kulipa. Kuanzia siku ya nne kodi inahesabiwa kuwa imechelewa, na siku za kuchelewa zinahesabiwa kuanzia siku ya kwanza.', 'When the paid time ends, the tenant has 3 days to pay. From the fourth day the rent is late, and the days late are counted from the first day.'),
     jsonb_build_array('Kodi ikichelewa, mwenye nyumba hawezi kumtaka mpangaji aondoke bila kumpa notisi ya maandishi ya siku 30.', 'If rent is late, the owner cannot ask the tenant to leave without 30 days'' written notice.'),
     jsonb_build_array('Mwenye nyumba hawezi kumfungia mpangaji nje wala kuondoa vitu vyake.', 'The owner cannot lock the tenant out or remove their things.'),
     jsonb_build_array('Mkataba ukiisha na mpangaji akiendelea kuishi hapo, masharti haya yanaendelea.', 'If the contract ends and the tenant still lives there, these rules continue.'),
