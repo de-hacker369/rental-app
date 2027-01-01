@@ -21,7 +21,7 @@ const scene = (name, day, before, pages) => ({ name, pages, set() { freshData();
 /** A page can need an id that is made in "before". */
 export const scenes = [
   scene("before", "2027-01-05", null, [["juma", "/tenant", "question"], ["owner", tenantPage("02"), "no-answer"], ["juma", "/tenant/leave", "leave-form"], ["asha", "/tenant/contract", "contract"]]),
-  scene("staying", "2027-01-05", () => void answer("02", null), [["juma", "/tenant?now=staying", "staying"]]),
+  scene("staying", "2027-01-05", () => void answer("02", null), [["juma", "/tenant?now=staying", "staying"], ["owner", tenantPage("02"), "staying-owner"]]),
   scene("leaving", "2026-12-29", () => {
     answer("01", "2027-02-28");
   }, [["asha", "/tenant?now=leaving", "leaving"], ["asha", "/tenant/leave", "change-day"], ["owner", "/owner", "first-leaves"], ["owner", tenantPage("01"), "find-new"], ["owner", `${tenantPage("01")}/moved-out`, "too-early"]]),

@@ -53,6 +53,17 @@ async function whole(browser) {
   has("and the home page", await go(guest, guestPage), ["Mbezi House", "1 March 2027"], ["Asha", "leav", "tenant"]);
   ok("who leaves is not in the data", !/Asha|stay_answers|last_on/.test(await guest.content()));
 
+  // A guest sends the real form for a home that someone still lives in.
+  await guest.getByRole("link", { name: "Ask to visit" }).first().click();
+  await guest.getByLabel("Full name").fill("Neema Guest (sample)");
+  await guest.getByLabel(/phone/i).first().fill("0700 000 123");
+  await guest.getByLabel("10:00").check({ force: true });
+  await guest.getByRole("checkbox").check({ force: true });
+  await button(guest, "Send request").click();
+  await guest.waitForURL(/\/visit\/[\w-]{43}/);
+  has("the real form works for a home that is free later", await text(guest), ["Mbezi House"], ["Asha"]);
+  const sent = new URL(guest.url()).pathname;
+
   const token = "Lulu".padEnd(43, "x");
   const asked = visit("Lulu");
   has("the request", await go(owner, `/owner/requests/visits/${asked}`), ["Ask Asha first", "Hello Asha, someone wants to see Mbezi House on Fri 8 January at 10:00. Is that good for you?", "Accept the visit"]);
@@ -69,6 +80,7 @@ async function whole(browser) {
   await yes(asha, "I am staying");
   await asha.waitForURL(/now=staying/);
   has("staying", await text(asha), ["Saved. Amina can see that you are staying."], ["You leave on"]);
+  has("the guest of the real form gets it too", await go(guest, sent), ["The tenant is staying, Neema"], ["0700", "Open the map", "Asha"]);
   has("the guest gets a kind answer", await go(guest, `/visit/${token}`), ["The tenant is staying, Lulu"], ["0700", "Open the map", "Asha"]);
   has("the home left the list", await go(guest, "/homes"), ["Goba House"], ["Mbezi"]);
   has("Amina reads it", await go(owner, "/owner"), ["Asha is staying", "Mbezi House is not on the public list any more.", "See who to tell"]);
@@ -88,7 +100,7 @@ async function days(browser) {
   await button(juma, "I am staying").click();
   await juma.waitForURL(/now=staying/);
   has("the first yes asks nothing and says what comes next", await text(juma), ["You are staying", "Your next rent is TZS 1,050,000 for February, March and April. It is due on 1 February 2027."]);
-  has("the owner sees no question any more", await go(owner, tenantPage("02")), ["Juma"], ["No answer yet"]);
+  has("the owner reads the answer, and no question any more", await go(owner, tenantPage("02")), ['Juma told you: "I am staying".'], ["No answer yet"]);
   for (const [day, mine, hers, not] of [
     ["2027-02-01", ["Your rent is due", "TZS 1,050,000", "Pay by 3 February 2027"], ["TZS 1,050,000 is due", "Juma can pay until 3 February 2027", "Remind Juma"], ["late", "Please talk"]],
     ["2027-02-03", ["Your rent is due", "TZS 1,050,000", "Pay by 3 February 2027"], ["TZS 1,050,000 is due", "Juma can pay until 3 February 2027", "Remind Juma"], ["late", "Please talk"]],

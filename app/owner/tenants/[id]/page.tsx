@@ -13,7 +13,7 @@ import { PaymentToAnswer } from "@/components/payment-answer";
 import { PaymentList } from "@/components/payment-pieces";
 import { SavedNote } from "@/components/saved-note";
 import { UndoneNews } from "@/components/undone-news";
-import { heading } from "@/components/visit-pieces";
+import { heading, Hint } from "@/components/visit-pieces";
 import { allSent, isLate, lateWords, paidUntilWords } from "@/lib/home-words";
 import { getHomes } from "@/lib/homes";
 import { isLostOut, isNews, lostOutWords, owedAgain, owedMonths, partPaid, undoUntil } from "@/lib/moved-out";
@@ -141,6 +141,7 @@ async function LivesThere({ tenancy, name, room, ownerId }: PageProps & { ownerI
           <MonthLegend due={details.months.some(({ status }) => status === "due")} />
         </Card>
         {unit && <FindNew tenancy={tenancy} unit={unit} room={room} />}
+        {stay.answer === "staying" && <Hint icon="home">{`${name} told you: "I am staying".`}</Hint>}
         {/* First the answer to the payment. Only "Time to meet" also stays while a part waits. */}
         {phone && (!waiting || timeToMeet(tenancy.details, tenancy.stay)) && <Talk tenancy={tenancy} phone={phone} today={now} />}
         {tenancy.start >= now && (

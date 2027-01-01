@@ -1,162 +1,261 @@
-# Part 4 with your own rent rules: pictures, database changes and problems
+# Part 4, staying or leaving: it works on the practice copy
 
-Nothing is built, and your real database is not changed. Your 8 rules are in PROJECT.md. The payment plan with dates and the printed notice of 30 days are there under Later.
+It is built with your 8 rules and your answers. It is not merged, and your real database is not changed. The preview does not work with part 4 yet, because it uses the real database. Please wait with the phone test until after step 4 below.
 
-The 16 pictures that you approved are saved in docs/step-9, numbers 43 to 58.
+**What happens next**
 
-## 1. The pictures
+1. You read this page and look at the pictures.
+2. You say yes or no to the change in the real database (part 4 of this page).
+3. I compare everything before and after, and stop if anything else is different.
+4. I send you the preview link, and you do the phone test (part 5).
+5. I merge only after your second yes.
 
-These are drawings, not the real app. Phone: light left, dark right. Computer: light above, dark below. I checked one phone size and one computer size. All 8 widths come when I build.
+## 1. Your points, and where you see them
 
-**1. Someone tries a day after the paid time**
+| Your point | What the app does now |
+|---|---|
+| Paid time is protected | Someone who paid February and March can choose 31 March. One day later is refused |
+| The day moves only earlier | A new part does not move it. The database checks it too |
+| The smaller amount only once | The second time, the full 3 months stay owed until the tenant has moved out, and the form says so |
+| A part never stops the days late | Juma pays 2 of 3 months and is still 20 days late |
+| The form says what is still owed | "This is a part of the rent. After it you still owe TZS 700,000. The days late do not stop until all of it is paid." |
+| Time to meet, near the end of a month | With less than 7 days left, the message asks only for a meeting and names no day to leave |
+| The whole amount waits for an answer | "To confirm", not late, and "Time to meet" is gone. After "Not received" it is back |
 
-Your rule 7, with a button to pay the next 3 months. The number comes from the contract.
+## 2. The real pages
 
-![Phone](pictures/01-stay-longer-phone.jpg)
-![Computer](pictures/01-stay-longer-computer.jpg)
+These are pictures of the real app on the practice copy, with sample people. Phone: light left, dark right. Computer: light above, dark below.
 
-**2. Leaving after the paid time (changed)**
+### Staying or leaving
 
-21 February: Juma is 20 days late. 28 February is the latest day, and Juma pays one month.
+**1. The question, one month before the paid time ends**
 
-![Phone](pictures/02-leave-late-phone.jpg)
-![Computer](pictures/02-leave-late-computer.jpg)
+![Phone](pictures/01-question-phone.jpg)
+![Computer](pictures/01-question-computer.jpg)
 
-**3. "Are you sure?" for that day (new words)**
+**2. After "I am staying"**
 
-It says that the day can only move earlier, and what happens if Juma stays.
+![Phone](pictures/02-staying-phone.jpg)
+![Computer](pictures/02-staying-computer.jpg)
 
-![Phone](pictures/03-leave-late-sure-phone.jpg)
-![Computer](pictures/03-leave-late-sure-computer.jpg)
+**3. Amina reads the answer (the small line is new)**
 
-**4. The 3 days to pay, for the tenant**
+I found this while I did your phone test myself: the question went away, but nothing told Amina the answer. Now it says: Juma told you: "I am staying".
 
-2 February. No pink. The months that are due have a teal line.
+![Phone](pictures/03-staying-owner-phone.jpg)
+![Computer](pictures/03-staying-owner-computer.jpg)
 
-![Phone](pictures/04-three-days-tenant-phone.jpg)
-![Computer](pictures/04-three-days-tenant-computer.jpg)
+**4. No answer yet**
 
-**5. The 3 days to pay, for the owner**
+![Phone](pictures/04-no-answer-phone.jpg)
+![Computer](pictures/04-no-answer-computer.jpg)
 
-The same calm colour. The reminder is a light button, because nothing is late yet.
+**5. "Are you sure?" for leaving**
 
-![Phone](pictures/05-three-days-owner-phone.jpg)
-![Computer](pictures/05-three-days-owner-computer.jpg)
+![Phone](pictures/05-sure-phone.jpg)
+![Computer](pictures/05-sure-computer.jpg)
 
-**6. No answer, and the paid time is over (changed)**
+**6. After "I am leaving"**
 
-4 February, the fourth day. It says "3 days late", because you count from the due day, as now.
+![Phone](pictures/06-leaving-phone.jpg)
+![Computer](pictures/06-leaving-computer.jpg)
 
-![Phone](pictures/06-late-no-answer-phone.jpg)
-![Computer](pictures/06-late-no-answer-computer.jpg)
+**7. Amina's first page**
 
-**7. "Time to meet Baraka" on the first page**
+![Phone](pictures/07-first-leaves-phone.jpg)
+![Computer](pictures/07-first-leaves-computer.jpg)
 
-Baraka is 28 days late in the sample data today. So you will see this card at once, without changing the day.
+**8. The home is on the public list, and Asha still lives there**
 
-![Phone](pictures/07-meet-first-page-phone.jpg)
-![Computer](pictures/07-meet-first-page-computer.jpg)
+![Phone](pictures/08-listed-phone.jpg)
+![Computer](pictures/08-listed-computer.jpg)
 
-**8. Time to meet more than one tenant**
+**9. Someone applies before Asha has left**
 
-21 February. Three big cards would fill the whole first page, so several people become one list. Rehema is not in it, because Rehema's payment waits for an answer.
+![Phone](pictures/09-application-phone.jpg)
+![Computer](pictures/09-application-computer.jpg)
 
-![Phone](pictures/08-meet-several-phone.jpg)
-![Computer](pictures/08-meet-several-computer.jpg)
+**10. Asha stays after all**
 
-**9. "Time to meet Juma" on the tenant's page**
+![Phone](pictures/10-first-stays-phone.jpg)
+![Computer](pictures/10-first-stays-computer.jpg)
 
-With the ready message, and what each choice costs.
+**11. The chosen last day has passed**
 
-![Phone](pictures/09-meet-owner-phone.jpg)
-![Computer](pictures/09-meet-owner-computer.jpg)
+![Phone](pictures/11-first-last-day-phone.jpg)
+![Computer](pictures/11-first-last-day-computer.jpg)
 
-**10. What Juma sees**
+### Your rent rules
 
-Kind, and with the 30 days' notice, so nobody is afraid.
+**12. The 3 days to pay, for the tenant**
 
-![Phone](pictures/10-meet-tenant-phone.jpg)
-![Computer](pictures/10-meet-tenant-computer.jpg)
+![Phone](pictures/12-due-phone.jpg)
+![Computer](pictures/12-due-computer.jpg)
 
-## 2. Problems that your rules cause
+**13. The 3 days to pay, for the owner**
 
-**Problem 1: paying month by month is still possible, by saying "I am leaving" again and again.**
+![Phone](pictures/13-due-owner-phone.jpg)
+![Computer](pictures/13-due-owner-computer.jpg)
 
-- Juma is late, chooses 28 February and pays one month. The app says "Nothing owed".
-- Juma does not leave. On 1 March the 3 months are owed again, as in your rule 4.
-- Juma chooses 31 March and pays one month. And so on, every month.
-- **My suggestion:** the smaller amount works only once for each unpaid period. The second time Juma can still say "I am leaving", but the 3 months stay owed while Juma lives there. After a real "Moved out", only the months that Juma started count, as today. So nobody pays for months after leaving.
+**14. A day that is too late**
 
-**Problem 2: your rules do not say what happens on the first 3 days.**
+![Phone](pictures/14-too-late-phone.jpg)
+![Computer](pictures/14-too-late-computer.jpg)
 
-- On 2 February the paid time is over, so rule 1 gives no day. The rent is not late yet, so rule 3 does not work either.
-- **My suggestion:** the same as rule 3. Until 28 February at the latest, and Juma pays February.
+**15. Leaving while the rent is late**
 
-**Problem 3: someone who paid a part can lose money.**
+![Phone](pictures/15-leave-filled-phone.jpg)
+![Computer](pictures/15-leave-filled-computer.jpg)
 
-- Juma pays 2 of the 3 months, for February and March. On 21 February Juma wants to leave at the end of March. Your rule 3 allows only 28 February, so the 350,000 for March is lost.
-- **My suggestion:** keep your rule, because a part must never buy extra time. But before a part is sent, the form says: "This is a part of the rent. You still owe TZS 350,000, and it does not let you stay longer." So nobody is surprised.
+**16. "Are you sure?" for that day**
 
-**Problem 4: the tenant paid in time, but the owner answers late.**
+![Phone](pictures/16-sure-late-phone.jpg)
+![Computer](pictures/16-sure-late-computer.jpg)
 
-- Juma sends the money on 2 February. Amina answers on 10 February. Today the app would say "late" from 4 February, although Juma did everything right.
-- **My suggestion:** while a payment for the whole amount waits for an answer, the app says "To confirm", not late, and there is no "Time to meet". If Amina taps "Not received", the days count from the due day again.
+**17. After it: one month to pay**
 
-**Problem 5: "Paid until" and "late" can disagree.**
+![Phone](pictures/17-late-leaving-phone.jpg)
+![Computer](pictures/17-late-leaving-computer.jpg)
 
-- Baraka pays 1 of 3 months. Today the app then says "Paid until 31 December" and 0 days late. Your rule 5 says 28 days late. Both on one page is confusing.
-- **My suggestion:** "Paid until" moves only when the whole period is paid: "Paid until 30 November, 28 days late. Baraka paid 150,000 of the 450,000." This also changes the words that you approved in part 3, after an undo. The owner still can't mark "Moved out" inside a month that was really paid, unless the tenant chose to leave.
+**18. Paying a part: what is still owed**
 
-**Small things, no answer needed**
+![Phone](pictures/18-part-filled-phone.jpg)
+![Computer](pictures/18-part-filled-computer.jpg)
 
-- **The end of a month:** someone who is late on 27 February can choose only 27 or 28 February. From 1 March it is 31 March, with one more month to pay. Nobody is made to leave.
-- **After the last day:** the app cannot know if Juma left. The first page asks "Has Juma moved out?" and says that the 3 months are owed again if Juma still lives there.
-- **"Still owed":** rent in the first 3 days counts in "Still owed" on your first page and in the number next to Rent, because you said that the amount does not change. Only its colour on the tenant's pages is calm.
-- **Within the paid time** the last day can move earlier and later, until the end of the paid time. "Never later" is only for someone who leaves while the rent is due or late.
-- **When Juma has chosen a last day,** "Time to meet Juma" goes away.
-- **Old contracts** say "late from the first day". The app gives these tenants 3 days too. That is better for them, so it breaks nothing.
+**19. Two months of three are paid: still late, and the paid months are protected**
 
-## 3. The new rule 4 in the contract
+![Phone](pictures/19-part-phone.jpg)
+![Computer](pictures/19-part-computer.jpg)
 
-Only for new contracts, and for the sample contracts after "Put sample data back".
+### Time to meet
 
-- **Swahili:** "Muda uliolipiwa ukiisha, mpangaji ana siku 3 za kulipa. Kuanzia siku ya nne kodi inahesabiwa kuwa imechelewa, na siku za kuchelewa zinahesabiwa kuanzia siku ya kwanza."
-- **English:** "When the paid time ends, the tenant has 3 days to pay. From the fourth day the rent is late, and the days late are counted from the first day."
+**20. One tenant, on the first page**
 
-Please let someone who speaks Swahili very well read it. The other 8 rules do not change. Your rule 3, what someone pays who leaves while the rent is late, is not in the contract. I put it on the list for the lawyer.
+![Phone](pictures/20-meet-one-phone.jpg)
+![Computer](pictures/20-meet-one-computer.jpg)
 
-## 4. Database changes
+**21. Near the end of a month: the message names no day to leave**
 
-There were 17. **Three are added, so now there are 20.** None of them changes an existing rent, payment, contract or account, or your own property.
+![Phone](pictures/21-meet-baraka-phone.jpg)
+![Computer](pictures/21-meet-baraka-computer.jpg)
 
-| | Added | Why |
+**22. Seven days or more left: the message names the day**
+
+![Phone](pictures/22-meet-owner-phone.jpg)
+![Computer](pictures/22-meet-owner-computer.jpg)
+
+**23. More than one tenant**
+
+![Phone](pictures/23-meet-many-phone.jpg)
+![Computer](pictures/23-meet-many-computer.jpg)
+
+**24. What the tenant sees**
+
+![Phone](pictures/24-meet-phone.jpg)
+![Computer](pictures/24-meet-computer.jpg)
+
+## 3. Test results
+
+Everything passes at the end. All of it ran on the practice copy.
+
+| You asked for | Result |
+|---|---|
+| Your rules in lib/rent.ts and in the database, compared | The same in 600 made-up stays with 5,400 steps, and in 400 cases from part 3 |
+| "I am leaving" twice in the same unpaid period | The second time the 3 months stay owed |
+| A part of 1 and of 2 months | Still late. The latest days are 28 February and 31 March |
+| Day 1, 3, 4, 19 and 20 after the paid time | Day 1 and 3: calm, "Pay by". Day 4 and 19: late. "Time to meet" comes when the page says "20 days late" |
+| "Not received" after day 4 | Late again, counted from the due day |
+| A contract that starts in the middle of a month | Right |
+| A last day on 29, 30 and 31 | Right, also in February |
+| A day that is too late, sent straight to the database | Refused, nothing saved |
+| "I am staying" and "Moved out" at the same moment | One wins, the other gets a clear message. Both orders tested |
+| A guest applies while the day changes | No mix of old and new day. Both orders tested |
+| The app that is online now, with the new database | Works. I ran its own browser checks against it. The only difference is rule 4 in the sample contracts, which has the new words |
+
+**All checks together**
+
+- Browser: 30 parts, all green. The new pages were checked at all 8 widths, in light and dark.
+- After that run I added the small line of picture 3, and a check in which a guest sends the real visit form for a home that someone still lives in. I then repeated the two parts with these pages: 122 and 5,220 checks, 0 failures.
+- Database: 768 checks of the rules, and all tests with two people at the same moment.
+- "Put sample data back" and "Change the day": all green.
+- **Reading the day from the database** takes about 2 thousandths of a second on the practice copy. On the real one the distance adds some time. I measure it after the change.
+
+**Mistakes that I found and fixed**
+
+- Opening "You leave on" showed an error page.
+- When only a part was waiting, the first page said "Time to meet Juma", but Juma's page had no message to send.
+- Amina could not read the answer "I am staying" (picture 3).
+
+**Not tested:** a real phone and WhatsApp. That is your phone test.
+
+## 4. What changes in the real database
+
+There are 21 changes: the 20 that you know, and 1 that is added. No existing rent, payment, contract or account changes, and your own property does not change.
+
+**New (10)**
+
+| | What | Why |
 |---|---|---|
-| 18 | New: a calculation of the last day until which whole periods are paid | The database counts month by month today. Your rules 1 and 5 count whole periods |
-| 19 | New: a calculation of the latest day that a tenant may choose | The end of the paid time, or the end of this rent month. So nobody can send a later day past the screen |
-| 20 | Changed: the text of the contract rules | The new rule 4, only for contracts made after the change |
+| 1 | A table "stay answers" | Keeps each answer: staying or leaving, the last day, and for which paid time |
+| 2 | A rule for who reads it | Only that tenant and that owner |
+| 3 | A guard on it | An answer is never changed or deleted. A new answer is a new line |
+| 4 | A calculation of the chosen last day | All rules use the same day |
+| 5 | A list of rooms that a guest can ask for | Empty, or the tenant is leaving |
+| 6 | The action "staying or leaving" | Checks the day, and takes the home off the list when someone stays, all or nothing |
+| 7 | A function that gives the app its day, and only the day | One place for the day |
+| 8 | A calculation of the end of the whole periods that are paid | A part does not count there |
+| 9 | A calculation of the latest day that a tenant may choose | Your rules, also for someone who goes past the screen |
+| 10 | **Added:** when the owner confirms rent for a later time, and the chosen last day has passed, it counts as "I am staying" | Someone who pays for a later time still lives there. Without it, the home would stay on the public list |
 
-Three of the 17 do a little more than before:
+**Changed (11)**
 
-| | What | Now also |
+| | What | Why |
 |---|---|---|
-| 1 | The table "stay answers" | Keeps for which paid period the answer was, for problem 1 |
-| 4 | The calculation of the chosen last day | Knows when the promise is over: the day has passed, or the tenant is staying |
-| 6 | The action "staying or leaving" | Refuses a day after the latest day, and moving the day later when the rent is due or late |
+| 11 | The guard on tenancies | "Moved out" inside the paid time is possible only when the tenant chose to leave, and never before that day |
+| 12 | The action "Moved out" | The same rule, with a clear message |
+| 13 | The action "Undo moved out" | The old answer does not count after an undo |
+| 14 | The guard on homes | A home whose tenant is leaving can be on the public list. "Free from" follows the last day |
+| 15 | The calculation of the first free day | Uses the chosen last day |
+| 16 | The action "Ask to visit" | Also for a home whose tenant is leaving |
+| 17 | What a guest reads through the private link | The same, and the kind answer |
+| 18 | The action "Apply" | The same, with a move-in day after the last day |
+| 19 | What someone who applied reads | Knows these homes too |
+| 20 | The action "Accept" | Still only for an empty home. People who can still get another room stay open |
+| 21 | The contract rules | The new rule 4, only for contracts made after the change |
 
-**Not in the database:** the 3 days, the 20 days, the days late and the messages are in the app's own rent calculation, lib/rent.ts. I change that file and its tests first, because every page uses it. If I find one more change while I build, I mark it "added" and ask you first.
+**Closed: nothing.**
 
-## 5. Your phone test later
+**After the change**
 
-Still 3 runs in Supabase. The later day becomes **2 February** instead of 1 February, so you also see "Pay by 3 February". "Time to meet Baraka" and leaving while the rent is late can be tested with Baraka at once, without changing the day.
+- Replace your saved "Put sample data back" with the new one. I send you the link then. The old one stops with an error, and changes nothing, as soon as a tenant has given an answer. I tried it.
+- Until the merge, the main address still believes that it is 29 December 2026.
+- After the merge, the setting DEMO_TODAY in Vercel is not used any more. I will tell you when you can remove it.
 
-## 6. My questions
+## 5. Your phone test, after the change
 
-1. The smaller amount only once for each unpaid period (problem 1)? I suggest yes. Without it, your rule "never month by month" does not hold.
-2. On the first 3 days, the same as when the rent is late (problem 2)? I suggest yes.
-3. A part never buys extra time, and the form says so before sending (problem 3)? I suggest yes.
-4. Not late while a payment for the whole amount waits for the owner (problem 4)? I suggest yes.
-5. "Paid until" moves only when the whole period is paid (problem 5)? I suggest yes.
-6. Are the new words of rule 4 good?
-7. Are the 10 pictures good?
+**3 runs in Supabase:** "Put sample data back" before, "Change the day" in the middle, and "Put sample data back" at the end. You log in as Amina, Baraka, Rehema and Asha. If you lost their passwords, run the password command once.
 
-You can write "yes to all", or only the numbers you want different.
+I did all these steps myself on the practice copy, and they work.
+
+| | Who | What you do | What you must see |
+|---|---|---|---|
+| | You | Run "Put sample data back" | The date is 2026-12-29 |
+| 1 | Amina | First page, "See the message" at "Time to meet Baraka" | The message names no day to leave, because the month ends in 2 days |
+| 2 | Baraka | "I want to leave". Try 15 January 2027, then 31 December 2026 | First: "Rent is paid 3 months each time." Then: TZS 150,000 to pay. Save it |
+| 3 | Baraka | "I am staying", yes. Then "I want to leave" again, 31 December | TZS 450,000 again. The second time it stays 450,000. Do not save |
+| 4 | Baraka | "Add a payment", type 150,000 | "After it you still owe TZS 300,000". Do not send |
+| 5 | Amina, then Rehema | Amina: Rehema's payment, "Not received". Rehema: "I am staying" | Amina first reads "No answer yet", then: Rehema told you: "I am staying" |
+| 6 | Asha | Contract, "I want to leave", 28 February 2027 | TZS 1,800,000 is not refunded, then "Are you sure?" |
+| 7 | Amina, then a guest in a private tab | Amina: "Find a new tenant", "Find a new tenant now". Guest: Mbezi House, "Ask to visit", send it, keep the page open | Free from 1 March 2027 |
+| 8 | Asha | "I am staying", yes. Then open the guest's page again | "The tenant is staying". Mbezi House is not on the list any more |
+| 9 | Asha | "I want to leave", 31 January 2027, save | TZS 2,400,000 is not refunded |
+| | You | Run "Change the day". The date in it is already right | "The app now thinks that it is 2 February 2027" |
+| 10 | Amina | First page, then Rent | 4 tenants owe 2,400,000. Juma: "pay by 3 February", not pink |
+| 11 | Amina | "Asha moved out", 31 January, "The tenant chose to leave" | It works, although Asha paid until 31 May |
+| | You | Run "Put sample data back" | The date is 2026-12-29 again |
+
+The day changes for everyone who uses the preview, so do this when nobody else is testing.
+
+## 6. My question
+
+May I change your real Supabase database for part 4 of step 9, with these 21 changes?
