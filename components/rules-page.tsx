@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { sentences } from "@/lib/sentences";
 import { Card } from "./cards";
 import { Logo } from "./logo";
 import { PageTitle } from "./page-title";
@@ -10,7 +9,7 @@ import { WithLinks } from "./with-links";
  * The Privacy policy and the Terms of use. They open in a new tab, without the menu and without a Back button:
  * the phone's own back button closes them. The logo opens the first page, for a phone without one.
  */
-export function RulesPage({ title, cards, other }: { title: string; cards: { title: string; lines: string[] }[]; other: string }) {
+export function RulesPage({ title, cards, other, sample }: { title: string; sample: string; cards: { title: string; lines: string[] }[]; other: string }) {
   return (
     <main className="mx-auto flex max-w-[560px] flex-col gap-4 px-4 pt-4 pb-10 sm:max-w-[820px] sm:px-6 sm:pt-6">
       <div className="flex items-center justify-between gap-3 pb-2 print:hidden">
@@ -20,7 +19,7 @@ export function RulesPage({ title, cards, other }: { title: string; cards: { tit
         </Link>
         <PageTheme />
       </div>
-      <PageTitle title={title}>{sentences.sample}</PageTitle>
+      <PageTitle title={title}>{sample}</PageTitle>
       <div className="grid gap-4 sm:grid-cols-2">
         {cards.map((card) => (
           <Card key={card.title} className="pb-5">

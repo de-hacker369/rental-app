@@ -5,10 +5,12 @@ import { startTransition, useRef, useState, useSyncExternalStore, type FormEvent
 import { BackLink, ButtonLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { ErrorMessage } from "@/components/error-message";
+import { useWords } from "@/components/language";
 import { PageTitle } from "@/components/page-title";
 import { PasswordField } from "@/components/password-field";
 import { SendButton } from "@/components/send-button";
 import { useChecks } from "@/components/use-checks";
+import { WithPart } from "@/components/with-part";
 import { checkAgain, checkNewPassword } from "@/lib/checks";
 import { forgetResetLink, readResetLink } from "@/lib/reset-link";
 import { saveNewPassword, type NewPasswordResult } from "../actions";
@@ -29,24 +31,19 @@ function openLink(link: string | null): { tokens: Tokens; email: string } | null
   }
 }
 
-const problems = {
-  same: "Not saved. Choose a password that is different from the old one.",
-  weak: "Not saved. Use at least 10 characters, and type the same password twice.",
-  server: "Not saved. This is our fault, not yours. Try again in a few minutes.",
-  internet: "Not saved. Check your internet, then try again.",
-};
-
 const neverChanges = () => () => {};
 
 export function NewPassword() {
   const router = useRouter();
+  const words = useWords();
+  const { newPassword } = words.t;
   // undefined while the server draws the page, because only the browser has the link.
   const link = useSyncExternalStore(neverChanges, readResetLink, () => undefined);
   const { field, checkAll } = useChecks({
-    password: checkNewPassword,
-    again: (value, form) => checkAgain(value, String(form.get("password") ?? "")),
+    password: (value) => checkNewPassword(value, words),
+    again: (value, form) => checkAgain(value, String(form.get("password") ?? ""), words),
   });
-  const [problem, setProblem] = useState<keyof typeof problems | "expired" | "shared" | null>(null);
+  const [problem, setProblem] = useState<"same" | "weak" | "server" | "internet" | "expired" | "shared" | null>(null);
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
   const opened = openLink(link ?? null);
@@ -90,8 +87,8 @@ export function NewPassword() {
         <Corner>
           <BackLink href="/log-in" />
         </Corner>
-        <PageTitle title="Set a new password" />
-        <noscript>Turn on JavaScript in your browser, then open the link again.</noscript>
+        <PageTitle title={newPassword.title} />
+        <noscript>{newPassword.noScript}</noscript>
       </div>
     );
   }
@@ -100,14 +97,14 @@ export function NewPassword() {
     return (
       <div className="flex flex-col gap-4">
         {/* No Back button here, so the title keeps free of the light and dark button. */}
-        <div className="pr-14 sm:pr-0">
-          <PageTitle title="This password stays the same">Nothing was changed</PageTitle>
+        <div className="pr-44 sm:pr-0">
+          <PageTitle title={newPassword.sharedTitle}>{newPassword.sharedAbout}</PageTitle>
         </div>
         <Card className="flex flex-col gap-4 sm:bg-transparent sm:p-0!">
           <p role="alert" className="text-[17px] leading-[23px]">
-            Several testers use this log in, so nobody can change its password here. Ask the person who gave it to you.
+            {newPassword.shared}
           </p>
-          <ButtonLink href="/log-in">Back to log in</ButtonLink>
+          <ButtonLink href="/log-in">{newPassword.back}</ButtonLink>
         </Card>
       </div>
     );
@@ -119,12 +116,12 @@ export function NewPassword() {
         <Corner>
           <BackLink href="/log-in" />
         </Corner>
-        <PageTitle title="Get a new link">This one does not work any more</PageTitle>
+        <PageTitle title={newPassword.oldTitle}>{newPassword.oldAbout}</PageTitle>
         <Card className="flex flex-col gap-4 sm:bg-transparent sm:p-0!">
           <p className="text-[17px] leading-[23px]">
-            A link works once, for 1 hour. If you asked for more than one, only the newest works.
+            {newPassword.old}
           </p>
-          <ButtonLink href="/forgot-password">Send a new link</ButtonLink>
+          <ButtonLink href="/forgot-password">{newPassword.sendNew}</ButtonLink>
         </Card>
       </div>
     );
@@ -135,19 +132,21 @@ export function NewPassword() {
       <Corner>
         <BackLink href="/log-in" />
       </Corner>
-      <PageTitle title="Set a new password">
-        For <span className="font-semibold break-all text-ink">{opened.email}</span>. Use at least 10 characters.
+      <PageTitle title={newPassword.title}>
+        <WithPart words={newPassword.about}>
+          <span className="font-semibold break-all text-ink">{opened.email}</span>
+        </WithPart>
       </PageTitle>
       <Card className="sm:bg-transparent sm:p-0!">
         <form method="post" onSubmit={send} noValidate className="flex flex-col gap-3.5">
-          {problem && <ErrorMessage>{problems[problem]}</ErrorMessage>}
+          {problem && <ErrorMessage>{newPassword[problem]}</ErrorMessage>}
           <input type="hidden" name="username" autoComplete="username" value={opened.email} readOnly />
-          <PasswordField label="New password" autoComplete="new-password" {...field("password")} />
-          <PasswordField label="Type it again" autoComplete="new-password" {...field("again")} />
-          <SendButton state={busy ? "sending" : "ready"} label="Save and log in" sendingLabel="Saving" sentLabel="Saved" />
+          <PasswordField label={newPassword.password} autoComplete="new-password" {...field("password")} />
+          <PasswordField label={newPassword.again} autoComplete="new-password" {...field("again")} />
+          <SendButton state={busy ? "sending" : "ready"} label={newPassword.save} sendingLabel={newPassword.saving} sentLabel={newPassword.saved} />
         </form>
       </Card>
-      <p className="px-1 text-base leading-[22px] text-soft">Your other phones and computers will be logged out.</p>
+      <p className="px-1 text-base leading-[22px] text-soft">{newPassword.others}</p>
     </div>
   );
 }

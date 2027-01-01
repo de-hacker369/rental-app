@@ -1,7 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import type { MenuFacts } from "@/lib/menu-facts";
 import { callLink, whatsAppLink } from "@/lib/phone";
 import { firstName } from "@/lib/words";
+import { useWords } from "./language";
 import { Icon } from "./icons";
 import { LetterCircle } from "./letter-circle";
 
@@ -62,16 +65,17 @@ export function AccountLink({ name, on, href, words }: { name: string; on: boole
 
 /** The tenant's owner, with Call and WhatsApp. After moving out there is no phone number, so no buttons. */
 export function OwnerCard({ owner }: { owner: { name: string; phone: string | null } }) {
+  const { t } = useWords();
   const button = "press flex min-h-11 grow items-center justify-center gap-1.5 rounded-[13px] bg-white/12 px-1.5 text-[15px] font-medium";
   return (
     <div className="rounded-[15px] bg-white/8 px-3.5 pt-3 pb-3.5 text-white">
-      <p className="text-[15px] leading-5 text-white/75">Your owner</p>
+      <p className="text-[15px] leading-5 text-white/75">{t.menu.yourOwner}</p>
       <p className="truncate text-[17px] leading-6 font-medium">{firstName(owner.name)}</p>
       {owner.phone && (
         <div className="flex flex-col gap-2 pt-2.5 xl:flex-row">
           <a href={callLink(owner.phone)} className={button}>
             <Icon name="call" />
-            <span className="pt-1">Call</span>
+            <span className="pt-1">{t.common.call}</span>
           </a>
           <a href={whatsAppLink(owner.phone)} target="_blank" rel="noopener noreferrer" className={button}>
             <Icon name="chat" />

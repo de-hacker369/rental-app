@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { useWords } from "./language";
 import { Icon, type IconName } from "./icons";
 
 export type MenuItem = {
@@ -49,12 +52,13 @@ type MenuProps = {
 
 export function Menu({ look, items, active, activeAtBottom = active, top, end, keepPlace = false }: MenuProps) {
   const style = looks[look];
+  const { t } = useWords();
   const isSide = look === "side";
   const width = !isSide ? "" : top ? "lg:w-[212px] xl:w-[248px]" : "lg:w-[212px]";
 
   return (
     <nav
-      aria-label="Main menu"
+      aria-label={t.menu.main}
       className={`print:hidden fixed inset-x-4 bottom-4 z-10 mx-auto flex h-[66px] max-w-[480px] items-center justify-between gap-1 rounded-[22px] px-1.5 sm:max-w-[640px] ${style.nav} ${width}`}
     >
       {top && <div className={`hidden lg:block ${isSide ? "" : "mr-auto"}`}>{top}</div>}

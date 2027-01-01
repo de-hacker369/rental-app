@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import { Account } from "@/components/account";
+import { getWords } from "@/lib/get-words";
 import { getPhone, only } from "@/lib/person";
-import { sentences } from "@/lib/sentences";
 import { supabaseForVisitor } from "@/lib/supabase";
 
-export const metadata: Metadata = { title: sentences.account.yours };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getWords();
+  return { title: t.account.yours };
+}
 
 type Home = { home_name: string; unit_name: string };
 
 export default async function TenantAccount() {
-  const person = await only("tenant");
+  const [person, { t }] = await Promise.all([only("tenant"), getWords()]);
   const supabase = await supabaseForVisitor();
   const [phone, homes] = await Promise.all([
     getPhone(person.id),
@@ -25,6 +28,6 @@ export default async function TenantAccount() {
   const home = homes.data?.[0];
   // "Room 3, Sinza Rooms", but just "Kigamboni House" for a whole house.
   const place = home?.unit_name.startsWith("Whole ") ? home.home_name : home && `${home.unit_name}, ${home.home_name}`;
-  const about = place ? sentences.account.tenantOf(place) : sentences.account.tenant;
+  const about = place ? t.account.tenantOf(place) : t.account.tenant;
   return <Account role="tenant" about={about} name={person.name} phone={phone} />;
 }

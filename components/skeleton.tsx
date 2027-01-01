@@ -1,15 +1,21 @@
+"use client";
+
 import { Card } from "./cards";
+import { useWords } from "./language";
 
 /** A soft grey shape in the place of words, a photo or a button. It does not move. */
 export function Shape({ className }: { className: string }) {
   return <div className={`rounded-[10px] bg-line/60 ${className}`} />;
 }
 
-const LoadingWords = () => (
-  <p role="status" className="sr-only">
-    Loading
-  </p>
-);
+function LoadingWords() {
+  const { t } = useWords();
+  return (
+    <p role="status" className="sr-only">
+      {t.common.loading}
+    </p>
+  );
+}
 
 function TitleShape() {
   return (

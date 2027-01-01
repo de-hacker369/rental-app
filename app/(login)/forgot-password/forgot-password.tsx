@@ -5,6 +5,7 @@ import { BackLink, Button, ButtonLink, IconButton } from "@/components/button";
 import { Card } from "@/components/cards";
 import { ErrorMessage } from "@/components/error-message";
 import { MailIcon } from "@/components/icons";
+import { useWords } from "@/components/language";
 import { PageTitle } from "@/components/page-title";
 import { SendButton } from "@/components/send-button";
 import { TextField } from "@/components/text-field";
@@ -17,15 +18,18 @@ const pause = 60; // Supabase sends one email a minute to the same person
 
 /** Everyone sees this, whatever email they type. So it never tells which emails have an account. */
 function SharedLogIn() {
+  const { t } = useWords();
   return (
     <p className="px-1 text-base leading-[22px] text-soft">
-      Did someone give you a log in for testing? Its password cannot be changed here. Ask that person for help.
+      {t.forgot.shared}
     </p>
   );
 }
 
 export function ForgotPassword() {
-  const { field, checkAll } = useChecks({ email: checkEmail });
+  const words = useWords();
+  const { t } = words;
+  const { field, checkAll } = useChecks({ email: (value) => checkEmail(value, words) });
   const [email, setEmail] = useState(""); // stays in this page: never in the address bar
   const [sent, setSent] = useState(0); // how many times
   const [seconds, setSeconds] = useState(0);
@@ -72,33 +76,33 @@ export function ForgotPassword() {
     if (checkAll(form)) void send(String(new FormData(form).get("email")));
   }
 
-  const problem = noInternet && <ErrorMessage>Not sent. Check your internet, then try again.</ErrorMessage>;
+  const problem = noInternet && <ErrorMessage>{t.forgot.internet}</ErrorMessage>;
 
   if (isSent) {
     return (
       <div ref={page} className="flex min-h-[calc(100dvh-3rem)] flex-col gap-4 sm:min-h-0">
         <Corner>
-          <IconButton icon="back" label="Back" onClick={() => { setSent(0); setSeconds(0); }} />
+          <IconButton icon="back" label={t.common.back} onClick={() => { setSent(0); setSeconds(0); }} />
         </Corner>
-        <PageTitle title="Check your email">A link is on its way</PageTitle>
+        <PageTitle title={t.forgot.sentTitle}>{t.forgot.sentAbout}</PageTitle>
         <Card className="flex flex-col items-center gap-3.5 pt-7 pb-6 text-center sm:bg-transparent sm:p-0!">
           <span className="flex size-16 items-center justify-center rounded-[20px] bg-page text-accent">
             <MailIcon />
           </span>
-          <h2 className="text-xl leading-[27px] font-semibold">We sent a link if the account exists</h2>
+          <h2 className="text-xl leading-[27px] font-semibold">{t.forgot.ifExists}</h2>
           <p className="text-[17px] leading-[23px] text-soft">
-            Open it within 1 hour to set a new password. It works once. Look in spam if you cannot find it.
+            {t.forgot.open}
           </p>
           <SharedLogIn />
         </Card>
         <div className="mt-auto flex flex-col gap-3 sm:mt-0">
           {problem}
           <p role="status" className="px-1 text-center text-base leading-[22px] text-soft">
-            {sent > 1 ? "We sent it again. Use the newest email." : ""}
+            {sent > 1 ? t.forgot.sentAgain : ""}
           </p>
-          <ButtonLink href="/log-in">Back to log in</ButtonLink>
+          <ButtonLink href="/log-in">{t.forgot.back}</ButtonLink>
           <Button look="second" aria-disabled={busy || seconds > 0} onClick={() => { if (seconds === 0) void send(email); }}>
-            {busy ? "Sending" : seconds > 0 ? `Send it again in ${seconds} s` : "Send it again"}
+            {busy ? t.forgot.sending : seconds > 0 ? t.forgot.againIn(seconds) : t.forgot.again}
           </Button>
         </div>
       </div>
@@ -110,12 +114,12 @@ export function ForgotPassword() {
       <Corner>
         <BackLink href="/log-in" />
       </Corner>
-      <PageTitle title="Forgot your password?">We will email you a link to set a new one</PageTitle>
+      <PageTitle title={t.forgot.title}>{t.forgot.about}</PageTitle>
       <Card className="sm:bg-transparent sm:p-0!">
         <form method="post" onSubmit={submit} noValidate className="flex flex-col gap-3.5">
           {problem}
-          <TextField label="Email" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" placeholder="name@example.com" defaultValue={email} {...field("email")} />
-          <SendButton state={busy ? "sending" : "ready"} label="Send the link" sendingLabel="Sending" sentLabel="Sent" />
+          <TextField label={t.login.email} type="email" inputMode="email" autoComplete="username" autoCapitalize="none" placeholder="name@example.com" defaultValue={email} {...field("email")} />
+          <SendButton state={busy ? "sending" : "ready"} label={t.forgot.send} sendingLabel={t.forgot.sending} sentLabel={t.forgot.sent} />
         </form>
       </Card>
       <SharedLogIn />

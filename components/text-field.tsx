@@ -1,4 +1,7 @@
+"use client";
+
 import { useId, type ComponentProps, type ReactNode } from "react";
+import { useWords } from "./language";
 import { Icon, type IconName } from "./icons";
 import { Shake } from "./shake";
 
@@ -24,6 +27,7 @@ type TextFieldProps = Omit<ComponentProps<"input">, "id"> & {
 
 export function TextField({ label, hint, error, shakeCount = 0, valid = false, start, startFrom = "phone", end, hideLabel = false, children, className = "", ...props }: TextFieldProps) {
   const id = useId();
+  const { t } = useWords();
   const note = error ?? hint;
 
   return (
@@ -48,7 +52,7 @@ export function TextField({ label, hint, error, shakeCount = 0, valid = false, s
           {valid && !error && (
             <span className={end ? "text-accent" : "pr-4 text-accent"} data-valid>
               <Icon name="tick" />
-              <span className="sr-only">Right format</span>
+              <span className="sr-only">{t.common.rightFormat}</span>
             </span>
           )}
           {end}

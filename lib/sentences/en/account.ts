@@ -1,11 +1,9 @@
-// The sentences of the account pages, Help, the Privacy policy and the Terms of use, in one place.
-// Each one is whole and never glued together from pieces, so a second list can hold them in Swahili.
-// [words](place) is a link. The places are in components/with-links.tsx.
+// The account pages, Help, the Privacy policy and the Terms of use. The Swahili words are in ../sw/account.ts.
 //
-// Every sentence under "privacy" must be true. Before you change one, or change what the app keeps,
-// look at the list in PROJECT.md ("Privacy policy, sentence by sentence").
+// Every sentence under "privacy" must be true, in both languages. Before you change one, or change what the
+// app keeps, look at the list in PROJECT.md ("Privacy policy, sentence by sentence").
 
-export const sentences = {
+export const account = {
   account: {
     yours: "Your account",
     guest: "Account",
@@ -21,6 +19,7 @@ export const sentences = {
     ownerDetails: "Your tenants can see these",
     tenantDetails: "The owner of your home can see these",
     app: "App",
+    language: "Language",
     help: "Help",
     rules: "Privacy and terms",
     privacy: "Privacy policy",
@@ -95,6 +94,7 @@ export const sentences = {
         lines: [
           "Your log in, until you log out.",
           "Light or dark, if you chose it.",
+          "Your language, if you chose it.",
           "The private links of your last 5 visits.",
           "Until you close the tab: what you typed in a form (but never your password), the page to go back to, and a link to set a new password.",
           "Your browser also keeps copies of pictures, as it does for every website.",

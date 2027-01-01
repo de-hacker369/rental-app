@@ -5,15 +5,18 @@ import { BackLink, ButtonLink } from "@/components/button";
 import { Logo } from "@/components/logo";
 import { PageTitle } from "@/components/page-title";
 import { WithLinks } from "@/components/with-links";
+import { getWords } from "@/lib/get-words";
 import { getPersonOrVisitor } from "@/lib/person";
-import { sentences } from "@/lib/sentences";
 import { Corner } from "../corner";
 import { LogInForm } from "./log-in-form";
 
-export const metadata: Metadata = { title: "Log in" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getWords();
+  return { title: t.login.page };
+}
 
 export default async function LogInPage() {
-  const person = await getPersonOrVisitor();
+  const [person, { t }] = await Promise.all([getPersonOrVisitor(), getWords()]);
   if (person) redirect(`/${person.role}`);
 
   return (
@@ -32,14 +35,14 @@ export default async function LogInPage() {
           <Logo part="mark" width={40} alt="" />
           Prime Rentals
         </p>
-        <PageTitle title="Welcome back">Log in to see your homes or your rent</PageTitle>
+        <PageTitle title={t.login.title}>{t.login.about}</PageTitle>
         <LogInForm />
-        <p className="flex items-center gap-4 text-[17px] leading-[22px] text-soft before:h-px before:grow before:bg-line after:h-px after:grow after:bg-line max-sm:-my-1 tiny:hidden">or</p>
+        <p className="flex items-center gap-4 text-[17px] leading-[22px] text-soft before:h-px before:grow before:bg-line after:h-px after:grow after:bg-line max-sm:-my-1 tiny:hidden">{t.login.or}</p>
         <ButtonLink look="second" href="/where" className="border-accent!">
-          Continue as guest
+          {t.login.guest}
         </ButtonLink>
         <p className="-my-2 text-center text-base leading-[22px] text-soft short:-my-1.5 tiny:-mt-2.5 tiny:mb-0">
-          <WithLinks words={sentences.bottom.logIn} className="inline-flex min-h-11 items-center pt-0.5" />
+          <WithLinks words={t.bottom.logIn} className="inline-flex min-h-11 items-center pt-0.5" />
         </p>
       </div>
     </div>

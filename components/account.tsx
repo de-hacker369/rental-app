@@ -1,16 +1,17 @@
+"use client";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { logOut } from "@/app/(login)/actions";
-import { sentences } from "@/lib/sentences";
 import { Button } from "./button";
 import { Card } from "./cards";
 import { DetailsForm } from "./details-form";
 import { Icon, type IconName } from "./icons";
+import { LanguageRow, useWords } from "./language";
 import { LetterCircle } from "./letter-circle";
 import { PageTitle } from "./page-title";
 import { TopRow } from "./top-row";
 
-const words = sentences.account;
 type Role = "owner" | "tenant";
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
@@ -26,6 +27,7 @@ const line = "flex min-h-[58px] items-center gap-3.5 text-[17px] leading-[23px]"
 
 /** One line that opens a page. "outside" opens it in a new tab, so what you were doing stays open. */
 function Row({ href, icon, outside = false, children }: { href: string; icon: IconName; outside?: boolean; children: ReactNode }) {
+  const { account: words } = useWords().t;
   return (
     <li>
       <Link href={href} {...(outside && { target: "_blank", rel: "noopener" })} className={`press ${line} font-medium`}>
@@ -42,11 +44,13 @@ function Row({ href, icon, outside = false, children }: { href: string; icon: Ic
   );
 }
 
-/** Help, the two texts, and for someone with an account "Delete account", which does nothing yet. */
+/** The language, Help, the two texts, and for someone with an account "Delete account", which does nothing yet. */
 export function AccountLists({ help, hasAccount = false }: { help: string; hasAccount?: boolean }) {
+  const { account: words } = useWords().t;
   return (
     <>
       <Group title={words.app}>
+        <LanguageRow className={line} />
         <Row href={help} icon="help">
           {words.help}
         </Row>
@@ -74,6 +78,7 @@ type AccountProps = { role: Role; about: string; name: string; phone: string };
 
 /** On a phone "Edit" opens a page with the form. From a tablet the form is on the page itself. */
 export function Account({ role, about, name, phone }: AccountProps) {
+  const { account: words } = useWords().t;
   return (
     <>
       <PageTitle top title={words.yours}>
@@ -111,6 +116,7 @@ export function Account({ role, about, name, phone }: AccountProps) {
 
 /** "Edit" on a phone. */
 export function YourDetails({ role, name, phone }: Omit<AccountProps, "about">) {
+  const { account: words } = useWords().t;
   return (
     <>
       <TopRow href={`/${role}/account`} label={words.back} />

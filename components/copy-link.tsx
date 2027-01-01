@@ -1,23 +1,25 @@
 "use client";
 
 import { useState } from "react";
+import { useWords } from "./language";
 import { useInBrowser } from "./use-draft";
 import { Icon } from "./icons";
 
 /** A private link with Copy. After a tap it says "Copied" for 2 seconds. */
 export function CopyLink({ path }: { path: string }) {
-  const [news, setNews] = useState<"" | "Copied" | "Not copied">("");
+  const { t } = useWords();
+  const [news, setNews] = useState<"copy" | "copied" | "notCopied">("copy");
   const inBrowser = useInBrowser();
   const link = `${inBrowser ? location.origin : ""}${path}`;
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(link);
-      setNews("Copied");
+      setNews("copied");
     } catch {
-      setNews("Not copied");
+      setNews("notCopied");
     }
-    setTimeout(() => setNews(""), 2000);
+    setTimeout(() => setNews("copy"), 2000);
   }
 
   return (
@@ -29,9 +31,9 @@ export function CopyLink({ path }: { path: string }) {
         {link.replace(/^https?:\/\//, "")}
       </span>
       <button type="button" onClick={copy} className="press flex h-[52px] shrink-0 cursor-pointer items-center gap-1.5 px-4 text-[17px] font-semibold text-accent">
-        {news === "Copied" && <Icon name="tick" />}
+        {news === "copied" && <Icon name="tick" />}
         <span className="pt-1" aria-live="polite">
-          {news || "Copy"}
+          {t.common[news]}
         </span>
       </button>
     </div>

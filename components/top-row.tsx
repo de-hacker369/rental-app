@@ -1,13 +1,15 @@
 import type { ReactNode } from "react";
 import { BackLink } from "./button";
+import { LanguageButton } from "./language";
 import { ThemeButton } from "./theme-switch";
 
 /**
- * The light and dark button at the top of a page. On a computer the owner's bar and the guests' menu
- * have one already (their area says data-has-theme), so there it hides.
+ * The buttons at the top of a page: the other language (only for guests) and light or dark. On a computer the owner's bar and the guests' menu
+ * have them already (their area says data-has-theme), so there they hide.
  */
 export const PageTheme = ({ look }: { look?: "page" | "photo" }) => (
-  <div className="shrink-0 lg:in-data-[has-theme]:hidden print:hidden">
+  <div className="flex shrink-0 gap-3 lg:in-data-[has-theme]:hidden print:hidden">
+    <LanguageButton look={look} />
     <ThemeButton look={look} />
   </div>
 );
