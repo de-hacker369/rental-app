@@ -40,7 +40,7 @@ export async function englishOn(page) {
   return [...new Set(found)].flatMap((text) => {
     let left = text;
     for (const words of mine) left = left.replaceAll(words, " ");
-    const bad = words(left).filter((word) => english.has(word));
+    const bad = (/^\S+\/(visit|join)\/\S+$/.test(text) ? [] : words(left)).filter((word) => english.has(word));
     return bad.length ? [`${text.slice(0, 90)} [${bad.join(", ")}]`] : [];
   });
 }
@@ -56,7 +56,7 @@ export const cutOff = () => {
     const range = document.createRange();
     range.selectNodeContents(text);
     const box = range.getBoundingClientRect();
-    if (!box.width) continue;
+    if (!box.width || /^\S+\/(visit|join)\/\S+$/.test(text.data.trim())) continue; // a private link is shortened on purpose
     for (let e = parent; e && e !== document.body; e = e.parentElement) {
       const style = getComputedStyle(e);
       const hides = /hidden|clip/.test(style.overflowX);

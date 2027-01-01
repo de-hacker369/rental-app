@@ -72,10 +72,10 @@ export function OwnerCard({ owner }: { owner: { name: string; phone: string | nu
       <p className="text-[15px] leading-5 text-white/75">{t.menu.yourOwner}</p>
       <p className="truncate text-[17px] leading-6 font-medium">{firstName(owner.name)}</p>
       {owner.phone && (
-        <div className="flex flex-col gap-2 pt-2.5 xl:flex-row">
+        <div className="flex flex-col gap-2 pt-2.5 xl:flex-row xl:flex-wrap">
           <a href={callLink(owner.phone)} className={button}>
             <Icon name="call" />
-            <span className="pt-1">{t.common.call}</span>
+            <span className="pt-1 whitespace-nowrap">{t.common.call}</span>
           </a>
           <a href={whatsAppLink(owner.phone)} target="_blank" rel="noopener noreferrer" className={button}>
             <Icon name="chat" />

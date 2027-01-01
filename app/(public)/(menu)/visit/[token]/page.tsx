@@ -92,7 +92,7 @@ async function Where({ area, contacts: { map, owner, phone } }: { area: string; 
         <div className="flex items-center gap-3.5">
           <LetterCircle name={owner} />
           <div className="min-w-0">
-            <h2 className="text-[17px] leading-[23px] font-semibold wrap-anywhere">{link.theOwner(firstName(owner))}</h2>
+            <h2 className="text-[17px] leading-[23px] font-semibold wrap-anywhere">{keepLastTwoTogether(link.theOwner(firstName(owner)))}</h2>
             {phone && <p className="text-base leading-[22px] text-soft">{phone}</p>}
           </div>
         </div>

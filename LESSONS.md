@@ -107,3 +107,8 @@ Short notes on what went wrong and how it was fixed. Newest first.
 - 1 January 2027: the link "Check it" is only on the computer's Rent page. On a phone the whole row is the link. Try the words of a phone test on a phone size first.
 - 2 January 2027: two true sentences were missing in the Privacy policy, and one of them was put off as an idea for later. Belmont wanted both at once. When a true sentence about who can see the data is missing, ask to add it now.
 - 2 January 2027: Chrome showed "Dangerous site" on the preview, probably a false alarm. Our own checks do not see such a warning. Look at the live address in Chrome on a real phone before a tester gets the link.
+- 2 January 2027: my own old test server kept running while the app was built again, so the page asked for files that no longer existed and no button worked. Stop the old server before every new build, and check that it is gone.
+- 2 January 2027: a search in the terminal got an empty file name and waited for two minutes. Check that a name is there before you use it.
+- 2 January 2027: Swahili words are longer than English ones. The checks at 8 widths found a button that was too narrow for "WhatsApp" next to "Piga simu", days that left their box at 600 px, and four titles with one word alone on the last line. Pictures alone did not show them.
+- 2 January 2027: "Inside a room" and "Living room" came from the database and stood in English on a Swahili page. The test that compares every word on the page with the English list found them. What a person typed is taken out first.
+- 2 January 2027: a shared piece that asked the server for the language would have put Swahili on the owner's English pages. Shared pieces now get their words from the page around them.

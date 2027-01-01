@@ -164,6 +164,11 @@ async function kept(browser) {
   let now = await what();
   ok("a first look: nothing stays, and no cookie", !now.stays.length && !(await cookies()).length, [now, await cookies()]);
   await page.getByRole("button", { name: /^Change to/ }).tap();
+  for (const [other, language] of [["Kiswahili", "sw"], ["English", "en"]]) {
+    await page.locator("button:visible", { hasText: new RegExp(`^${other}$`) }).tap();
+    await page.waitForFunction((language) => document.documentElement.lang === language, language);
+  }
+  ok("after choosing a language: one cookie, with only the language", String((await page.context().cookies()).map(({ name, value }) => `${name}=${value}`)) === "language=en", await page.context().cookies());
   await go(page, "/homes/a0000000-0000-4000-8000-000000000007/visit");
   await page.getByLabel("Full name").fill("Zawadi (sample)");
   await page.getByRole("textbox", { name: "Phone number" }).fill("0700 000 062");
@@ -181,11 +186,11 @@ async function kept(browser) {
   await page.getByLabel("Password", { exact: true }).fill(process.env.TEST_PASSWORD);
   await page.getByRole("button", { name: "Log in" }).tap();
   await page.waitForURL("**/tenant");
-  ok("the log in is the only cookie", String([...new Set(await cookies())]) === "log in", await cookies());
+  ok("the language and the log in are the only cookies", String([...new Set(await cookies())].sort()) === "language,log in", await cookies());
   await go(page, "/tenant/account");
   await page.getByRole("button", { name: "Log out" }).tap();
   await page.waitForURL("**/log-in");
-  ok("after logging out the cookie is gone", !(await cookies()).length, await cookies());
+  ok("after logging out only the language stays", String(await cookies()) === "language", await cookies());
   ok("the app keeps nothing else, and no database on the phone", String((await what()).stays) === "theme,visits" && !(await page.evaluate(async () => (await indexedDB.databases()).length + (await navigator.serviceWorker.getRegistrations()).length)), await what());
   await page.context().close();
 }

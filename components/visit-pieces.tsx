@@ -4,6 +4,7 @@ import type { HomeFacts } from "@/lib/visits";
 import { money } from "@/lib/words";
 import { Card } from "./cards";
 import { Icon, type IconName } from "./icons";
+import { keepLastTwoTogether } from "./page-title";
 
 export const heading = "text-[19px] leading-[26px] font-semibold";
 /** A form or an answer, with the home next to it. */
@@ -53,7 +54,7 @@ export function Message({ icon, title, children }: { icon: IconName; title: stri
       <span className="flex size-16 items-center justify-center rounded-[18px] bg-page text-accent">
         <Icon name={icon} />
       </span>
-      <h2 className="max-w-[320px] text-balance text-[21px] leading-7 font-semibold">{title}</h2>
+      <h2 className="max-w-[320px] text-balance text-[21px] leading-7 font-semibold">{keepLastTwoTogether(title)}</h2>
       {children}
     </Card>
   );

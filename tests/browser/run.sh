@@ -49,7 +49,7 @@ for _ in $(seq 40); do curl -s -o /dev/null http://localhost:3100 && break; slee
 
 parts=${PARTS:-login screens widths owner tenant pieces theme payments lost money edit desk opening timing guests free visits own-name rules extra-fields new-passwords lock contracts signing same-moment moved-out staying widths-visits widths-signing widths-moved-out widths-staying language sw-widths sw-widths-visits sw-widths-signing sw-widths-moved-out sw-widths-staying}
 # These measure movement or time, or change the data, so they run alone, one after another, when the computer is quiet.
-quiet=" guests free payments lost money edit desk pieces theme opening timing visits own-name rules extra-fields new-passwords lock contracts signing same-moment moved-out staying widths-visits widths-signing widths-moved-out widths-staying language sw-widths-visits sw-widths-signing sw-widths-moved-out sw-widths-staying "
+quiet=" guests free payments lost money edit desk pieces theme opening timing visits own-name rules extra-fields new-passwords lock contracts signing same-moment moved-out staying widths-visits widths-signing widths-moved-out widths-staying language sw-widths sw-widths-visits sw-widths-signing sw-widths-moved-out sw-widths-staying "
 # "sw-widths" is the check "widths" with a phone in Swahili.
 check() { TEST_LANGUAGE=$([[ $1 == sw-* ]] && echo sw || echo en) timeout 290 node "tests/browser/${1#sw-}.mjs" "$out" >"$out/$1.log" 2>&1; }
 failed=0

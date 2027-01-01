@@ -34,7 +34,7 @@ export function HomeBox({ home, photo = home.photos[0] && photoUrl(home.photos[0
 export function CallAndChat({ phone, text, main = false }: { phone: string; text?: string; main?: boolean }) {
   const { t } = useWords();
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-3">
       <ButtonLink look="second" href={callLink(phone)} className="gap-2 [&>svg]:-mt-1">
         <Icon name="call" /> {t.common.call}
       </ButtonLink>

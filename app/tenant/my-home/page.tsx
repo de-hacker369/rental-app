@@ -39,7 +39,7 @@ async function Owner({ owner, children }: { owner: NonNullable<MyHome["owner"]>;
       {owner.phone && (
         <>
           <p className="text-[17px] leading-[23px]">{owner.phone}</p>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-3">
             <ButtonLink look="second" href={callLink(owner.phone)} className={button}>
               <Icon name="call" /> {t.common.call}
             </ButtonLink>
