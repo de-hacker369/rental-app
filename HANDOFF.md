@@ -101,7 +101,7 @@ Updated 1 January 2027. Steps 1 to 8, 10, "Edit property" and "Computer design" 
 
 ## Step 9, part 4: staying or leaving (on the branch, not merged)
 
-- The migration is supabase/migrations/20270101210000_staying_or_leaving.sql. Every change is listed in docs/last-reply.md. **The real database is not changed.** When it is, give the file the number that the real project gives it.
+- The migration is supabase/migrations/20270101170557_staying_or_leaving.sql. Every change is listed in docs/last-reply.md. **The real database is not changed.** When it is, give the file the number that the real project gives it.
 - The preview uses the real database, so the new app does not work there before that change: it asks the database for the day.
 - After the change of the real database, Belmont must replace the saved "Put sample data back" query: the new one also removes the answers and puts the day back. "Change the day" (supabase/change-the-day.sql) is a new query.
 - Belmont's rent rules are in PROJECT.md ("Part 4, staying or leaving"). They stand in lib/rent.ts and lib/staying.ts, and again in the database: private.full_until, leaving_on, latest_last_day and stay_or_leave. tests/stay-sums.mjs compares them in 800 made-up stays, also with payments that wait and a "date paid" that does not fit the order.
