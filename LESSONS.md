@@ -85,3 +85,5 @@ Short notes on what went wrong and how it was fixed. Newest first.
 - 31 December 2026: the online app would have crashed on a new answer from the database, because it looks for "home" in every answer. The new answer uses another word, so the old app says "This link does not work". Try each new answer with the old app too.
 - 31 December 2026: a check of the old app printed no failures, but it had stopped before the first check. "No failures" is not enough: look at how many checks ran.
 - 31 December 2026: two browser checks ran at the same time on one database and broke each other. Checks that change the data run one after another.
+- 1 January 2027: in the demo the day stands still and the clock moves on, so 08:00 the next morning looks earlier than 23:30. An undo on the next morning was refused. Belmont found it by thinking about it, and no test did, because every test ran within one minute. Ask for each rule that compares two times: what if the second one is earlier? And use a number, not a time, to know what came last.
+- 1 January 2027: Supabase opens a new counter of a table to everyone by habit, like a new table. Close it in the same migration.

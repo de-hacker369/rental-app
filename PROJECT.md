@@ -285,6 +285,8 @@ Part 3, moved out (approved by Belmont on 31 December 2026, with the 8 pictures 
 - After an undo the rent counts for whole payment periods again. When a part of a period is paid, both sides see until when it is paid and how much of that period is still owed. For Baraka: paid until 31 December 2026, and 300,000 of the 3 months still owed.
 - "Amina undid it" stays on My rent for 30 days, and always on the contract page. The owner reads the same news.
 - A tenant who left still sees the owner's phone number while undo is possible, and as long as rent is owed. Never the map.
+- A tenant who left sees My rent with a plain dark header, without the house photo. Belmont saw it and wants to keep it (1 January 2027).
+- An undo is never earlier than its "Moved out", also when the clock says so: in the demo the day stands still and the clock moves on. The newest "Moved out" goes by its number, not by the time. My rent and the owner's page of that tenant show only the newest one. The contract page always keeps the undo.
 - Old rent can be paid in parts. One payment is never 0 and never more than what is still owed.
 - The app asks "Has ... moved out?" only when both the contract and the paid time have ended. "Still living here" makes it ask again after 30 days.
 - In the sample data Salma's contract runs from 29 December 2025 to 28 December 2026, so Joseph's first page asks the question. Salma owes 300,000 since 29 December 2026.

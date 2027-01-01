@@ -1,17 +1,83 @@
-# Step 9, part 3: moved out
+# Step 9, part 3: the real database is ready for your phone test
 
-Part 3 works on the practice copy (a separate test database with only fake people). It is not merged, and your real database is not changed.
+The fix is done, all tests are green, and your real database has the 20 changes. Nothing else in it changed. Part 3 is not merged.
 
-## 1. Your four additions
+**Three links**
 
-1. **Undo after old rent:** Amina and Baraka both read: paid until 31 December 2026, owes TZS 300,000, and "paid TZS 150,000 of the TZS 450,000 for 1 December 2026 to 28 February 2027". It is step 4 of your phone test.
-2. **The phone number:** a tenant who left sees it while undo is possible, and as long as rent is owed. Never the map.
-3. **Old rent:** a part is fine. 0 is refused, and so is more than what is owed.
-4. **Accepted visits:** after an undo, a visit you already accepted for that day or later also reads "The tenant is staying". You get a list of these people, with a ready WhatsApp message for each.
+- Preview: https://rental-app-git-claude-gifted-johnson-g7rlin-noob-f6e0.vercel.app
+- The new "Put sample data back": https://github.com/de-hacker369/rental-app/blob/claude/gifted-johnson-g7rlin/supabase/put-sample-data-back.sql
+- New passwords for the 7 test log ins, only if you need them: https://github.com/de-hacker369/rental-app/blob/main/supabase/new-tester-passwords.sql
 
-When another room in the same building is still free, their visit or application stays open.
+## 1. The fix
 
-## 2. The real pages
+You were right. I first made a test for it, and the database refused the undo, exactly as you said.
+
+- **Undo the next morning works now.** An undo is never earlier than its "Moved out".
+- **The newest one always counts.** Each "Moved out" now has a number. The app looks at the number, not at the clock. If someone is marked again, My rent and your page show only the newest one. The contract page keeps the older undo, as agreed.
+- **Tests:** in the database, in the app's own calculation, and in a real browser: marked late in the evening, undone the next morning, marked again, and undone again.
+
+This is inside changes 1 and 8 of your list, so there are still 20.
+
+## 2. Tests, all run again
+
+| | Result |
+|---|---|
+| Browser checks, every page at 8 widths, light and dark | All pass |
+| Smaller tests | 358 pass |
+| Database checks | 642 pass |
+| The database against lib/rent.ts | Same in 400 made-up cases |
+| "Put sample data back", twice in a row | Passes, and leaves other homes alone |
+| GitHub's own tests | Pass |
+| The app that is online now, with the new database | Works |
+
+The online app gave one red line. That was the old test itself: it still looks for Salma's old contract date, which you changed in question 1.
+
+## 3. The real database, before and after
+
+| | Before | After |
+|---|---|---|
+| Accounts and log ins | 15 | 15, all the same |
+| Properties, yours too | 8 | 8, all the same |
+| Tenancies | 14 (6 active) | 14 (6 active), all the same |
+| Contracts | 15 | 15, all the same |
+| Payments | 45 | 45, all the same |
+| "Moved out" records | did not exist | 0, a new empty table |
+
+- I compared every record, not only the counts: also rooms, photos, costs, signatures, visits, applications, files and the lock. Nothing is different.
+- All rules in the real database are exactly the same as on the practice copy, where everything was tested.
+- The app online now works: 7 guest pages open without errors, private pages ask for a log in, and a made-up log in gets the normal message. I have no passwords, so I could not look inside.
+
+## 4. Your phone test
+
+**First, once:** open the new "Put sample data back" (link above), copy all of it, and replace your saved query in Supabase with it. Then run it. Do not use the old one any more.
+
+Vercel asks for its own log in first. Use a normal tab for Amina, and a private tab for Baraka.
+
+| | Who | What you do | What you must see |
+|---|---|---|---|
+| 1 | Amina | Rent, Baraka, "Baraka moved out", 28 December 2026, "Rent was not paid" | Baraka still owes 150,000, and Room 2 is empty |
+| 2 | Baraka | Log in | "You moved out on 28 December 2026", the reason, and "Ask Amina on WhatsApp" |
+| 3 | Amina | "Record old rent", first 100,000, then 50,000 | First "Owes TZS 50,000", then "Nothing owed" |
+| 4 | Amina | "Undo", "Yes, undo it" | Baraka lives there again, is paid until 31 December, and **still owes 300,000 of the 3 months** |
+| 5 | Baraka | Load the page again | "Amina undid it on the same day", and the same 300,000 |
+| 6 | Amina | Tap "Baraka moved out" again | Only from 31 December 2026, because the paid time is protected |
+| 7 | Amina | Rent, Rehema, "Rehema moved out" | "First answer Rehema's payment" |
+| 8 | Joseph | Log in, tap "Still living here" | The question about Salma goes away |
+| 9 | Joseph, if you like | In the evening: Rent, Salma, "Salma moved out", 29 December 2026. The next morning: "Undo" | The undo works. This is the mistake you found |
+
+**After the test:** run "Put sample data back" again.
+
+Until the merge, please use only the preview for "Moved out". The app on the main address has no Undo yet.
+
+## 5. Written down, not built
+
+- **PROJECT.md:** the plain header without the house photo for a tenant who left.
+- **PLAN.md, step 11:** the security test on the practice copy, the speed test behind the log in, and the pale text on /where.
+- **One thing to know:** CodeQL is free only while this repository is public. So I wrote that it must run before you make the repository private.
+
+## 6. The real pages
+
+These are the same as last time.
 
 Fake people only. Phone: light left, dark right. Computer: light above, dark below.
 
@@ -98,99 +164,3 @@ The map and the number are gone too.
 
 ![Phone](pictures/14-paid-time-phone.jpg)
 ![Computer](pictures/14-paid-time-computer.jpg)
-
-## 3. Test results
-
-**Your three extra tests**
-
-| Test | Result |
-|---|---|
-| Undo on day 7 | Works |
-| Undo on day 8 | Refused: "The 7 days to undo this are over." The same when midnight passes while the page is open |
-| A new tenant accepted at the same moment as an undo | One wins, in both orders and exactly together. The other gets a clear message |
-| Old rent on two phones at once, the same payment | Saved once |
-| Old rent on two phones at once, different amounts | One is saved. The other phone reads what was saved, and that its own was not |
-
-**Everything else**
-
-- All browser checks pass, with every page at the 8 widths in light and dark. 357 smaller tests, 629 database checks and the build pass too.
-- "Paid until" and "still owed" are now also calculated in the database. A test compared them with lib/rent.ts in 400 made-up cases: always the same.
-- On 1 February 2027 the first page says "4 tenants owe 2,400,000" and asks about Juma. "Still living here" makes it ask again after 30 days, not after 29.
-- Another owner, another tenant and a stranger can't use or read any of this.
-- "Put sample data back" works, also twice in a row, and leaves other homes alone.
-- **The app that is online now** also works with the new database.
-
-**Mistakes the tests found, now fixed**
-
-- The page after "Moved out" crashed.
-- The question about Salma came one day too late.
-- Two phones could save the same part of old rent in cash twice.
-
-**Not tested:** a real phone, and WhatsApp itself. That is your phone test.
-
-## 4. Exactly what will change in the real database
-
-There are 20 changes. The plan had 17. The extra ones are marked "added", with the reason. No existing rent, payment, contract, account, log in, photo or home changes. The new table starts empty.
-
-**New (10)**
-
-| | What | Why |
-|---|---|---|
-| 1 | A table "move outs": day, reason, when it was marked, when it was undone | Both sides can see that it was undone |
-| 2 | A rule for who reads it: only that owner and that tenant | Nobody else sees it, and nobody writes in it directly |
-| 3 | A guard on it: never deleted, and undone only once | It is a record |
-| 4 | A calculation of what is paid, and until when | Protects paid time |
-| 5 | **Added:** a calculation of what someone who left still owes | Your points 2 and 3 |
-| 6 | **Added:** one check for "can this still be undone?" | The button and the page then always give the same answer |
-| 7 | The action "Moved out" | Checks the day, the reason, the paid time and waiting payments, all or nothing |
-| 8 | The action "Undo" | Checks the 7 days and that nobody new has the home, takes it off the public list, and gives the kind answers |
-| 9 | The action "Still living here" | Saves the day, so the app asks again after 30 days |
-| 10 | A question "what can someone see after moving out?" | The phone number, only while undo is possible or rent is owed. In the plan this was a change to an old rule. A separate question is safer, because the old rule stays closed |
-
-**Changed (7)**
-
-| | What | Why |
-|---|---|---|
-| 11 | The guard on tenancies | Allows a real undo, and protects paid time |
-| 12 | The guard on payments | Refuses a payment sent after "Moved out", and old rent that is more than what is owed |
-| 13 | **Added:** the guard on answers | An accepted visit can be closed, only when the tenant stays (your point 4) |
-| 14 | Visits: a new reason "the tenant is staying" | For the kind answer |
-| 15 | Applications: the same new reason | The same |
-| 16 | What a guest reads through the private link | Shows that answer |
-| 17 | What someone who applied reads | Shows that answer |
-
-**Closed (3)**
-
-| | What | Why |
-|---|---|---|
-| 18 | The rule that lets owners change a tenancy directly | Only actions 7, 8 and 9 may do it |
-| 19 | The right to write the move-out day, the reason and "still living here" directly | The same |
-| 20 | The old action "Cancel this move-in" from step 8 | The app does not use it any more |
-
-Before and after, I compare your own property, all accounts, all log ins and every record, and stop if anything else is different.
-
-## 5. "Put sample data back" changes this time
-
-- Until you say yes: keep using your saved query. The new one does not work yet.
-- After the change: the saved one stops with an error as soon as someone was marked "Moved out", and then puts nothing back. Replace it with the new one. I send you the link at that moment.
-
-## 6. Your phone test, for after the database change
-
-**The preview can't show part 3 yet**, because it uses the real database. Please wait until I send you the link.
-
-You need one command, "Put sample data back", once before and once after. You log in as Amina, Baraka and Joseph.
-
-| | Who | What you do | What you must see |
-|---|---|---|---|
-| 1 | Amina | Rent, Baraka, "Baraka moved out", 28 December, "Rent was not paid" | Baraka still owes 150,000, and Room 2 is empty |
-| 2 | Baraka | Log in | "You moved out on 28 December 2026", the reason, and "Ask Amina on WhatsApp" |
-| 3 | Amina | "Record old rent", first 100,000, then 50,000 | First "Owes TZS 50,000", then "Nothing owed" |
-| 4 | Amina | "Undo", "Yes, undo it" | Baraka lives there again, is paid until 31 December, and **still owes 300,000 of the 3 months** |
-| 5 | Baraka | Load the page again | "Amina undid it on the same day", and the same 300,000 |
-| 6 | Amina | Tap "Baraka moved out" again | Only from 31 December, because the paid time is protected |
-| 7 | Amina | The same for Rehema | "First answer Rehema's payment" |
-| 8 | Joseph | Log in, tap "Still living here" | The question about Salma goes away |
-
-## 7. My question
-
-May I change your real Supabase database for part 3 of step 9, with these 20 changes? I merge only after your phone test and a second yes.
