@@ -23,7 +23,7 @@ function fresh() {
   sql(`delete from properties where id = '${newId}'; delete from photo_folders`);
   freshData();
   sql("update viewings set link_hash = encode(sha256(id::text::bytea), 'hex')"); // the sample data makes a new one each time
-  sql("alter sequence move_outs_number_seq restart"); // both tries get the same number, so a forged one shows
+  sql("alter sequence move_outs_number_seq restart; alter sequence stay_answers_number_seq restart"); // both tries get the same number, so a forged one shows
 }
 
 // ------------------------------------------------------------------ the forbidden fields
@@ -203,6 +203,8 @@ const forms = [
   { name: "owner/moved-out-actions undoMovedOut", who: "owner", path: "/owner/tenants/x", values: async () => (await barakaLeft(), { args: [tenancy("04")] }), saves: "now=undone", wrong: [...strangers, "baraka"] },
   { name: "owner/moved-out-actions recordOldRent", who: "owner", path: "/owner/tenants/x/old-rent", values: async () => (await barakaLeft(), { args: [tenancy("04"), { id: newId, amount: "50,000", method: "M-Pesa", reference: "OLD-1", paidOn: "2026-12-29" }] }), saves: "now=old-", wrong: [...strangers, "baraka"] },
   { name: "owner/moved-out-actions stillLivingHere", who: "joseph", path: "/owner", values: () => ({ args: [tenancy("12")] }), saves: "now=still", wrong: [...strangers, "owner"] },
+  { name: "tenant/stay-actions stayOrLeave", who: "asha", path: "/tenant/leave", values: () => ({ args: [tenancy("01"), "2027-02-28"] }), saves: "now=leaving", wrong: [...strangers, "owner", "baraka"] },
+  { name: "tenant/stay-actions stayOrLeave", who: "asha", path: "/tenant", values: () => ({ args: [tenancy("01"), null] }), saves: "now=staying", wrong: [...strangers, "owner", "baraka"] },
   { name: "owner/requests makeInvite", who: "owner", path: `/owner/homes/${home(6)}`, values: () => ({ args: [unit(60), token("m")] }), saves: "until", wrong: strangers },
 ];
 
@@ -227,7 +229,7 @@ async function everyForm() {
   ok("every form of the app is in this test", !missing.length && Object.keys(actions).length > 25, missing);
   const writing = globSync("app/**/route.ts").filter((file) => /export (async function|const) (POST|PUT|PATCH|DELETE)/.test(readFileSync(file, "utf8")));
   ok("every address that takes a file is in this test", writing.sort().join() === "app/owner/photos/route.ts,app/tenant/receipts/route.ts", writing);
-  for (const who of ["owner", "owner2", "rehema", "baraka", "daudi", "joseph"]) await logIn(who);
+  for (const who of ["owner", "owner2", "rehema", "baraka", "daudi", "joseph", "asha"]) await logIn(who);
   await clearFiles();
   for (const form of forms) await twice(form);
   for (const file of files) {
@@ -264,7 +266,7 @@ const mayChange = {
   units: "bathrooms bedrooms free_from monthly_rent months_per_payment name on_public_list parking",
 };
 /** Nobody may write these, and it is tried anyway. */
-const never = { contracts: "terms", tenancies: "move_out_reason moved_out_on still_living_on", move_outs: "undone_at reason" };
+const never = { contracts: "terms", tenancies: "move_out_reason moved_out_on still_living_on", move_outs: "undone_at reason", stay_answers: "full_rent last_on paid_until" };
 const allOf = (table) => mayChange[table] ?? never[table];
 /** The rows of the first owner and those tenants. The others may not change any of them. */
 const amina = `select id from properties where owner_id = '${idOf.owner}'`;
@@ -278,6 +280,7 @@ const theirs = {
   properties: ["id", amina],
   property_locations: ["property_id", amina],
   move_outs: ["id", "select gen_random_uuid()"],
+  stay_answers: ["id", "select gen_random_uuid()"],
   tenancies: ["id", `select t.id from tenancies t join units u on u.id = unit_id where property_id in (${amina})`],
   units: ["id", `select id from units where property_id in (${amina})`],
 };
@@ -345,7 +348,7 @@ async function everyTable() {
       units: { property_id: home(3), name: "Room 8", monthly_rent: 1000, months_per_payment: 3 }, costs: { property_id: home(3), type: "repairs", amount: 1, spent_on: "2026-12-01" },
       photos: { property_id: home(3), path: "/photos/kitchen.jpg", position: 9 }, property_locations: { property_id: home(3), google_maps_link: "https://maps.app.goo.gl/x" }, photo_folders: { id: home(3) },
       payments: { tenancy_id: tenancy("04"), amount: 1000, method: "Cash", paid_on: "2026-12-01" }, contracts: { tenancy_id: tenancy("04"), terms: {} },
-      move_outs: { tenancy_id: tenancy("04"), moved_out_on: "2026-12-28", reason: "x" }, signatures: { contract_id: contract, signer_id: idOf.baraka }, phone_numbers: { person_id: idOf.baraka, phone: "0799 999 999" },
+      move_outs: { tenancy_id: tenancy("04"), moved_out_on: "2026-12-28", reason: "x" }, stay_answers: { tenancy_id: tenancy("01"), last_on: "2027-06-30" }, signatures: { contract_id: contract, signer_id: idOf.baraka }, phone_numbers: { person_id: idOf.baraka, phone: "0799 999 999" },
     };
     for (const [table, body] of Object.entries(others)) tries.push(() => ask(who, "POST", `/rest/v1/${table}`, body).then(({ status, text }) => (status >= 400 ? null : `${table}: ${status} ${text}`)));
     const saved = await all(tries);

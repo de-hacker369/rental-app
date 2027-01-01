@@ -50,7 +50,7 @@ async function pdf(page, name) {
   return { pages, words };
 }
 
-const rules = ["Kodi hulipwa mapema, kwa miezi 3 kila mara.", "kodi inahesabiwa kuwa imechelewa kuanzia siku ya kwanza.", "hawezi kumtaka mpangaji aondoke bila kumpa notisi ya maandishi ya siku 30.", "kila upande unaweza kufuta mkataba huu kwa kutoa sababu."];
+const rules = ["Kodi hulipwa mapema, kwa miezi 3 kila mara.", "mpangaji ana siku 3 za kulipa. Kuanzia siku ya nne kodi inahesabiwa kuwa imechelewa, na siku za kuchelewa zinahesabiwa kuanzia siku ya kwanza.", "hawezi kumtaka mpangaji aondoke bila kumpa notisi ya maandishi ya siku 30.", "kila upande unaweza kufuta mkataba huu kwa kutoa sababu."];
 
 async function owner(browser) {
   const { context, page } = await open(browser, "owner");

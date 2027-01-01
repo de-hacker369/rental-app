@@ -34,7 +34,7 @@ Updated 1 January 2027. Steps 1 to 8, 10, "Edit property" and "Computer design" 
   - A tenant who moves in later has the group "soon" in lib/rent.ts. "paidUntil" can be empty: always use the words in lib/home-words.ts.
   - Pages: app/owner (dashboard), app/owner/homes (all homes), homes/[id] (one home), homes/new (add a property), app/owner/rent (Rent list).
   - lib/homes.ts reads everything for these pages and gets every rent figure from lib/rent.ts.
-  - lib/today.ts gives the date. DEMO_TODAY can change it, and without it the date is 29 December 2026.
+  - lib/today.ts gives the date. It asks the database (see "Step 9, part 4").
   - Add a property: the form keeps what was typed in the browser tab (sessionStorage). The database function add_property saves the home, rooms and photos together, or nothing.
   - Photos: lib/shrink-photo.ts makes them smaller on the phone, app/owner/photos/route.ts receives them, and lib/photo.ts removes everything hidden in the file. Photos of a form that was never saved are removed after 2 days, when that owner starts another form.
   - A page that log in opens must put NotDuringLogIn around its loading shapes.
@@ -95,9 +95,21 @@ Updated 1 January 2027. Steps 1 to 8, 10, "Edit property" and "Computer design" 
 ## Running the tests
 
 - npm test: the rent calculation, the payment form, profit and costs, the connection address, removing hidden photo data, the property form and the edit forms.
-- npm run test:browser: every browser check, in about 7 minutes. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, owner, payments, lost, money, edit, desk, tenant, theme, opening, timing, guests, free, visits, own-name, extra-fields, new-passwords, lock, widths-visits). THEME=dark PARTS="payments" takes the payment pictures in dark. widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. The pages of step 8 are in widths-visits.mjs, with one request in every state (visit-states.mjs). Pictures and logs go in test-results.
+- npm run test:browser: every browser check, in about 7 minutes. Checks of movement and time run one after another at the end. It needs Docker, psql and Playwright, which a Claude cloud session has. PARTS="login screens" runs only those parts (pieces, login, screens, widths, owner, payments, lost, money, edit, desk, tenant, theme, opening, timing, guests, free, visits, own-name, extra-fields, new-passwords, lock, widths-visits). THEME=dark PARTS="payments" takes the payment pictures in dark. widths.mjs opens every page at 8 widths in light and dark: add each new page to its list. The pages of staying and leaving are in widths-staying.mjs. The pages of step 8 are in widths-visits.mjs, with one request in every state (visit-states.mjs). Pictures and logs go in test-results.
 - npm run test:visits: visits and applications in the database, with two taps, two phones and two owners at the same moment. npm run test:put-back: the "Put sample data back" command.
 - tests/rules.sql and tests/privacy.test.ts: the database rules, as described in step 3.
+
+## Step 9, part 4: staying or leaving (on the branch, not merged)
+
+- The migration is supabase/migrations/20270101210000_staying_or_leaving.sql. Every change is listed in docs/last-reply.md. **The real database is not changed.** When it is, give the file the number that the real project gives it.
+- The preview uses the real database, so the new app does not work there before that change: it asks the database for the day.
+- After the change of the real database, Belmont must replace the saved "Put sample data back" query: the new one also removes the answers and puts the day back. "Change the day" (supabase/change-the-day.sql) is a new query.
+- Belmont's rent rules are in PROJECT.md ("Part 4, staying or leaving"). They stand in lib/rent.ts and lib/staying.ts, and again in the database: private.full_until, leaving_on, latest_last_day and stay_or_leave. tests/stay-sums.mjs compares them in 600 made-up stays.
+- stay_answers keeps every answer as a new line, and the highest number is the newest. full_rent is decided when the answer is saved. After an undo of "Moved out" the old answers do not count (after_move_out).
+- Two different ends: "paid until" is the end of the whole periods that are paid (full_until). The end of the last full month that is really paid (private.paid_until, realUntil in the app) protects the tenant against "Moved out" and can be chosen as the last day.
+- Words: isLate and allSent in lib/home-words.ts decide if something is pink. payBy is there only on the 3 days to pay.
+- Pages: components/my-stay.tsx (the first card on My rent), app/tenant/leave, components/owner-stay.tsx (the first page of the owner), owner/tenants/[id]/stay.tsx. The server function is app/tenant/stay-actions.ts.
+- Tests: tests/staying.sql, tests/stay-sums.mjs, tests/staying.test.ts, and staying and widths-staying in the browser checks. tests/browser/stay-scenes.mjs makes every situation, also for the pictures.
 
 ## Step 9, part 3: moved out (on main)
 
@@ -113,7 +125,7 @@ Updated 1 January 2027. Steps 1 to 8, 10, "Edit property" and "Computer design" 
 
 ## Next
 
-1. Step 9, in four parts. Belmont's answers are in PROJECT.md, "Contracts and moving out", with what to show before each part. The pictures are in docs/step-9, and the plan itself is docs/last-reply.md in commit "Plan step 9". Parts 1, 2 and 3 are merged. **Next: part 4, staying or leaving. The plan is approved (1 January 2027), with Belmont's own rent rules in PROJECT.md. The first plan, with the phone test, is docs/last-reply.md in commit "Plan step 9, part 4". The new pictures, the 20 database changes and 7 questions are docs/last-reply.md now. They wait for Belmont's yes. Nothing of it is built.** See "Step 9, part 3". See "Step 9, part 2". Ask again before each change in the real database.
+1. Step 9, in four parts. Belmont's answers are in PROJECT.md, "Contracts and moving out", with what to show before each part. The pictures are in docs/step-9, and the plan itself is docs/last-reply.md in commit "Plan step 9". Parts 1, 2 and 3 are merged. **Part 4, staying or leaving, is built and works on the practice copy. It waits for Belmont's yes to change the real database, then a phone test, then a second yes for the merge.** See "Step 9, part 4". See "Step 9, part 3". See "Step 9, part 2". Ask again before each change in the real database.
    - **The real database is changed** (31 December 2026, migration 20261231210123, with Belmont's yes). Before and after: 23 fingerprints of all records are the same, 15 accounts, 12 tenancies and 12 contracts, all signed by both. All rules are the same as on the practice copy. The app that was online kept working.
    - **The plan of part 3 is docs/last-reply.md** (commit "Plan step 9, part 3"), with 8 pictures, 17 database changes and 7 questions. When building the sample data for question 1: give Salma's payments their own insert, because the SAMPLE numbers of the others are counted in order.
    - Belmont tests on a phone only, and wants as few Supabase commands as possible in each test.
@@ -189,7 +201,7 @@ Built on 31 December 2026 from the approved pictures (docs/step-8) and the decis
 - Guests: app/(public)/(menu)/homes/[id]/visit, visit/[token] (with again and apply), join/[token]. apply-form.tsx and apply-actions.ts serve both visits and invites. lib/remembered.ts keeps the links on this phone.
 - Someone who applied: app/tenant/applied.tsx. lib/applicant.ts says if they have a home, and the menu follows that.
 - The owner: app/owner/requests (lib/requests.ts), components/invite-card.tsx on an empty home, and "Cancel this move-in" on the request and on the tenant's page.
-- private.settings holds the day of the app for the database. It must be the same as DEMO_TODAY. tests/app-day.test.ts compares them.
+- private.settings holds the day of the app. Since part 4 of step 9 it is the only place. tests/app-day.test.ts checks that.
 - A cancelled move-in ends the day before it starts, so it owes nothing. Every list leaves it out (isCancelled in lib/tenancies.ts).
 
 **Good to know:**
@@ -239,9 +251,7 @@ Belmont decided on 31 December 2026 that these come later, not before the first 
 - The privacy notice says this in simple Swahili and English. A lawyer decides how many years the records stay.
 
 **The rest.**
-- Turn off the demo day in both places, at the same moment. If only one is done, the app and the database use different days:
-  - The app: empty DEMO_TODAY in Vercel's settings. **That alone is not enough today:** lib/today.ts still says 29 December 2026 when it is empty. First change lib/today.ts so that empty means the real day in Dar es Salaam, with a test, then empty it and deploy again.
-  - The database: empty app_day in the table private.settings (`update private.settings set app_day = null`, in a new migration). There, empty already means the real day in Dar es Salaam.
+- Turn off the demo day, in one place: empty app_day in the table private.settings (`update private.settings set app_day = null`, in a new migration). Empty means the real day in Dar es Salaam, for the app and the database together. Until the app of part 4 is on main, the online app still reads DEMO_TODAY in Vercel's settings. After the merge nothing reads it any more, so remove DEMO_TODAY there.
 - Choose an email service, because Supabase's free one only reaches Belmont. Figures checked on 29 December 2026, check them again before choosing:
   - Resend: free for 3,000 emails a month and 100 a day. It needs our own domain (a web address we own) before it can write to other people.
   - Brevo: free for 300 emails a day, with a "Sent with Brevo" mark. Our own domain is recommended.

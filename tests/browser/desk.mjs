@@ -168,12 +168,12 @@ async function fifty(browser) {
   const list = await go(page, "/owner/rent");
   has("50 tenants: rent", list, ["10 tenants need you", "6 of 50 owe TZS 3,210,000 in all, and 4 payments wait for your answer.", "28 days late", "40 tenants paid, nothing to do", "6 single houses", "Coming next"], ["already sent"]);
   const late = [...list.matchAll(/(\d+) days late/g)].map(([, days]) => Number(days));
-  ok("50 tenants: the longest late first", late.length === 6 && late.every((days, i) => !i || days <= late[i - 1]), late);
+  ok("50 tenants: the longest late first", late.length === 5 && late.every((days, i) => !i || days <= late[i - 1]), late);
   const boxes = page.locator("[data-boxes]").locator("visible=true").locator("li li a");
   ok("50 tenants: one box for each room", (await boxes.count()) === 53, await boxes.count());
   const says = await boxes.allInnerTexts();
   const number = (word) => says.filter((words) => words.trim().endsWith(word)).length;
-  ok("50 tenants: each box says its state in words", number("paid") === 40 && number("owes") === 6 && number("to confirm") === 4 && number("empty") === 3, says);
+  ok("50 tenants: each box says its state in words", number("paid") === 40 && number("owes") === 5 && number("due now") === 1 && number("to confirm") === 4 && number("empty") === 3, says);
   ok("50 tenants: 4 times Check it", (await page.getByRole("link", { name: /^Check it/ }).locator("visible=true").count()) === 4);
   await page.getByRole("button", { name: /40 tenants paid/ }).locator("visible=true").click();
   ok("50 tenants: Show opens the paid tenants", (await page.getByRole("link", { name: /^See tenant/ }).locator("visible=true").count()) === 46);
@@ -187,7 +187,7 @@ async function fifty(browser) {
   const small = await go(phone.page, "/owner/rent");
   has("50 tenants on a phone", small, ["3 more owe rent", "2 more to confirm", "40 tenants paid"]);
   await phone.page.getByRole("button", { name: /3 more owe rent/ }).tap();
-  ok("phone: Show opens the other late tenants", ((await text(phone.page)).match(/days late/g) ?? []).length === 6);
+  ok("phone: Show opens the other late tenants", ((await text(phone.page)).match(/days late|Due now/g) ?? []).length === 6);
   const field = phone.page.getByRole("combobox").locator("visible=true");
   await field.fill("Moses");
   await phone.page.getByRole("option").first().tap();

@@ -78,7 +78,7 @@ async function rentList(browser) {
     await page.reload();
     await page.getByText("Part paid").locator("visible=true").first().waitFor();
     const part = await text(page);
-    ok("Rent list: a part payment stays at the top", order(part, ["Owes rent", "Baraka", "Part paid, owes 250,000", "To confirm", "Rehema"]) && part.includes("0 days late"), part);
+    ok("Rent list: a part payment stays at the top", order(part, ["Owes rent", "Baraka", "Part paid, owes 250,000", "To confirm", "Rehema"]) && part.includes("Paid until 30 November 2026, 28 days late"), part);
   } finally {
     sql("set session_replication_role = replica; delete from payments where reference = 'PART-TEST'");
   }

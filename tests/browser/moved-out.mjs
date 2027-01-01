@@ -1,43 +1,9 @@
 // Moved out: the day, undo until day 7, old rent in parts, "Still living here", the kind answer after an undo, and two phones at the same moment.
-import { spawn } from "node:child_process";
-import { U, freshData, look, ok, run, sql } from "./tools.mjs";
+import { button, clean, go, has, link, open, phone, text, yes } from "./people.mjs";
+import { U, freshData, look, ok, run, setDay as day, sql } from "./tools.mjs";
 
-const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
-const clean = (words) => words.replaceAll("\u00a0", " ");
-const has = (name, words, list, not = []) => ok(name, list.every((word) => words.includes(word)) && !not.some((word) => words.includes(word)), words);
-const text = async (page) => {
-  await page.waitForFunction(() => document.querySelector("main h1"));
-  return clean(await page.locator("main").innerText());
-};
-let address = 0;
-/** One person on one device. "at" is the server, because each server has its own day. */
-async function open(browser, who, options = {}, at = U) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce", locale: "en-GB", extraHTTPHeaders: { "x-real-ip": `10.61.0.${++address}` }, ...options });
-  const page = await context.newPage();
-  page.setDefaultTimeout(10_000);
-  page.errors = [];
-  page.at = at;
-  page.on("console", (message) => ["error", "warning"].includes(message.type()) && page.errors.push(message.text()));
-  page.on("pageerror", (error) => page.errors.push(String(error)));
-  if (who) {
-    await page.goto(`${at}/log-in`);
-    await page.getByLabel("Email").fill(`${who}@example.com`);
-    await page.getByLabel("Password", { exact: true }).fill(process.env.TEST_PASSWORD);
-    await page.getByRole("button", { name: "Log in" }).click();
-    await page.waitForURL(/\/(owner|tenant)$/);
-  }
-  return page;
-}
-const go = async (page, path) => {
-  await page.goto(page.at + path, { waitUntil: "networkidle" });
-  return text(page);
-};
-const button = (page, name) => page.locator("main").getByRole("button", { name, exact: true });
-const link = (page, name) => page.locator("main").getByRole("link", { name, exact: true });
-const yes = (page, name) => page.getByRole("dialog").getByRole("button", { name, exact: true }).click();
 const stay = (n) => `c0000000-0000-4000-8000-0000000000${n}`;
 const baraka = `/owner/tenants/${stay("04")}`;
-const day = (value) => sql(`update private.settings set app_day = '${value}'`);
 const state = (n = "04") => sql(`select concat_ws('|', moved_out_on, move_out_reason, still_living_on, (select sum(amount) from payments where tenancy_id = t.id and status = 'confirmed'), (select count(*) from move_outs where tenancy_id = t.id)) from tenancies t where id = '${stay(n)}'`);
 const markSql = (n = "04", on = "2026-12-28") => sql(`begin; select set_config('request.jwt.claims', json_build_object('sub', p.owner_id)::text, true) from tenancies t join units u on u.id = t.unit_id join properties p on p.id = u.property_id where t.id = '${stay(n)}'; select mark_moved_out('${stay(n)}', '${on}', 'Rent was not paid'); commit`);
 
@@ -56,7 +22,7 @@ async function oldRent(page, amount, how, reference) {
 /** Belmont's phone test: mark, read, record a part, undo, and what both sides see. */
 async function whole(browser) {
   const [owner, tenant] = await Promise.all([open(browser, "owner", phone), open(browser, "baraka", phone)]);
-  has("Baraka's page", await go(owner, baraka), ["Owes TZS 450,000", "28 days late", "Hello Baraka, the rent for Room 2 in Sinza Rooms was due on 1 December 2026: TZS 450,000. When can you pay?", "Has Baraka left?"], ["moved out on"]);
+  has("Baraka's page", await go(owner, baraka), ["Owes TZS 450,000", "28 days late", "Time to meet Baraka", "Hello Baraka, I hope you are well. The rent for Room 2 in Sinza Rooms is 28 days late. Can we meet this week to talk about it?", "Has Baraka left?"], ["moved out on"]);
   await look(owner, "late tenant");
   await link(owner, "Baraka moved out").click();
   await owner.waitForURL(/moved-out$/);
@@ -114,9 +80,9 @@ async function whole(browser) {
   has("undo asks, with what is owed again", clean(await owner.getByRole("dialog").innerText()), ["Baraka lives in Room 2 again, and rent counts again from 1 December 2026. Baraka then owes TZS 300,000."]);
   await yes(owner, "Yes, undo it");
   await owner.waitForURL(/now=undone/);
-  has("after undo, the owner sees the part that is paid", await text(owner), ["Undone. Baraka lives in Room 2 again.", "On 29 December 2026 you marked that Baraka moved out. You undid it on the same day.", "Owes TZS 300,000", "Paid until 31 December 2026", "Baraka paid TZS 150,000 of the TZS 450,000 for 1 December 2026 to 28 February 2027.", "TZS 300,000 of the rent for Room 2 in Sinza Rooms is still owed since 1 December 2026"], ["late"]);
+  has("after undo, the owner sees the part that is paid", await text(owner), ["Undone. Baraka lives in Room 2 again.", "On 29 December 2026 you marked that Baraka moved out. You undid it on the same day.", "Owes TZS 300,000", "Paid until 30 November 2026, 28 days late", "Baraka paid TZS 150,000 of the TZS 450,000 for 1 December 2026 to 28 February 2027.", "Time to meet Baraka"]);
   await look(owner, "after undo, owner");
-  has("after undo, Baraka sees the same", await go(tenant, "/tenant"), ["Welcome home, Baraka", "On 29 December 2026 Amina marked that you moved out. Amina undid it on the same day. You live here as before.", "31 December 2026", "Part paid", "You owe", "TZS 300,000", "You paid TZS 150,000 of the TZS 450,000 for 1 December 2026 to 28 February 2027.", "Add a payment"]);
+  has("after undo, Baraka sees the same", await go(tenant, "/tenant"), ["Welcome home, Baraka", "On 29 December 2026 Amina marked that you moved out. Amina undid it on the same day. You live here as before.", "30 November 2026", "28 days late", "You owe TZS 300,000", "You paid TZS 150,000 of the TZS 450,000 for 1 December 2026 to 28 February 2027.", "Add a payment"]);
   await look(tenant, "after undo, tenant");
   has("the news is on the contract too", await go(tenant, "/tenant/contract"), ["Amina marked that you moved out"]);
   has("the map is back", await go(tenant, "/tenant/my-home"), ["Open the map"]);
@@ -244,59 +210,40 @@ async function nextMorning(browser) {
   await Promise.all([owner, tenant].map((page) => page.context().close()));
 }
 
-/** A server with another day, with the same day in the database. */
-async function onDay(date, port, check) {
-  const server = spawn("node", ["node_modules/next/dist/bin/next", "start", "-p", String(port)], { env: { ...process.env, DEMO_TODAY: date }, stdio: "ignore" });
-  const at = `http://localhost:${port}`;
-  try {
-    for (let i = 0; i < 80; i++) {
-      if (await fetch(at).then(() => true, () => false)) break;
-      await new Promise((done) => setTimeout(done, 250));
-    }
-    day(date);
-    await check(at);
-  } finally {
-    day("2026-12-29");
-    server.kill();
-  }
+async function dayEight(browser) {
+  markSql();
+  day("2027-01-06");
+  const [owner, tenant] = await Promise.all([open(browser, "owner", phone), open(browser, "baraka", phone)]);
+  has("day 8: no undo", await go(owner, baraka), ["The 7 days to undo this are over.", "Owes TZS 150,000"], ["Was this a mistake?"]);
+  has("day 8: Baraka still owes, so the number stays", await go(tenant, "/tenant"), ["You still owe rent", "Ask Amina on WhatsApp"], ["Is this wrong?"]);
+  await look(tenant, "you still owe rent");
+  sql(`insert into payments (tenancy_id, amount, method, paid_on, status, recorded_by) select id, 150000, 'Cash', '2027-01-06', 'confirmed', tenant_id from tenancies where id = '${stay("04")}'`);
+  has("day 8 and all paid: no number", await go(tenant, "/tenant"), ["Nothing"], ["WhatsApp", "You still owe rent"]);
+  ok("also not in the data", !/0700 000 001|255700000001/.test(await tenant.content()));
+  has("also not on my home", await go(tenant, "/tenant/my-home"), ["The phone number and the map are only for"], ["0700"]);
+  await Promise.all([owner, tenant].map((page) => page.context().close()));
 }
 
-async function lastDays(browser) {
-  freshData();
+async function daySeven(browser) {
   markSql();
-  await onDay("2027-01-06", 3112, async (at) => {
-    const [owner, tenant] = await Promise.all([open(browser, "owner", phone, at), open(browser, "baraka", phone, at)]);
-    has("day 8: no undo", await go(owner, baraka), ["The 7 days to undo this are over.", "Owes TZS 150,000"], ["Was this a mistake?"]);
-    has("day 8: Baraka still owes, so the number stays", await go(tenant, "/tenant"), ["You still owe rent", "Ask Amina on WhatsApp"], ["Is this wrong?"]);
-    await look(tenant, "you still owe rent");
-    sql(`insert into payments (tenancy_id, amount, method, paid_on, status, recorded_by) select id, 150000, 'Cash', '2027-01-06', 'confirmed', tenant_id from tenancies where id = '${stay("04")}'`);
-    has("day 8 and all paid: no number", await go(tenant, "/tenant"), ["Nothing"], ["WhatsApp", "You still owe rent"]);
-    ok("also not in the data", !/0700 000 001|255700000001/.test(await tenant.content()));
-    has("also not on my home", await go(tenant, "/tenant/my-home"), ["The phone number and the map are only for"], ["0700"]);
-    await Promise.all([owner, tenant].map((page) => page.context().close()));
-  });
-  freshData();
-  markSql();
-  await onDay("2027-01-05", 3113, async (at) => {
-    const owner = await open(browser, "owner", phone, at);
-    has("day 7: undo is there", await go(owner, baraka), ["Was this a mistake?", "until 5 January 2027"]);
-    await button(owner, "Undo").click();
-    day("2027-01-06"); // midnight passes while the box is open
-    await yes(owner, "Yes, undo it");
-    await owner.waitForURL(/not=undo-late/);
-    has("past midnight: refused, with a message", await text(owner), ["Not undone. The 7 days are over."]);
-    day("2027-01-05");
-    await go(owner, baraka);
-    await button(owner, "Undo").click();
-    await yes(owner, "Yes, undo it");
-    await owner.waitForURL(/now=undone/);
-    has("day 7: undone", await text(owner), ["You undid it on 5 January 2027."]);
-    await owner.context().close();
-  });
+  day("2027-01-05");
+  const owner = await open(browser, "owner", phone);
+  has("day 7: undo is there", await go(owner, baraka), ["Was this a mistake?", "until 5 January 2027"]);
+  await button(owner, "Undo").click();
+  day("2027-01-06"); // midnight passes while the box is open
+  await yes(owner, "Yes, undo it");
+  await owner.waitForURL(/not=undo-late/);
+  has("past midnight: refused, with a message", await text(owner), ["Not undone. The 7 days are over."]);
+  day("2027-01-05");
+  await go(owner, baraka);
+  await button(owner, "Undo").click();
+  await yes(owner, "Yes, undo it");
+  await owner.waitForURL(/now=undone/);
+  has("day 7: undone", await text(owner), ["You undid it on 5 January 2027."]);
+  await owner.context().close();
 }
 
 async function question(browser) {
-  freshData();
   const joseph = await open(browser, "joseph", phone);
   has("Joseph is asked about Salma", await go(joseph, "/owner"), ["Has Salma moved out?", "The contract for Room 1, Temeke Rooms ended on 28 December 2026.", "We ask again after 30 days."]);
   has("and Salma owes from today", clean(await joseph.locator("[data-news]").innerText()), ["Salma owes 300,000"]);
@@ -320,27 +267,24 @@ async function question(browser) {
   has("Amina is asked nothing today", await go(amina, "/owner"), ["Baraka owes 450,000"], ["moved out?"]);
   await Promise.all([joseph, amina].map((page) => page.context().close()));
 
-  freshData();
-  await onDay("2027-02-01", 3114, async (at) => {
-    const owner = await open(browser, "owner", phone, at);
-    has("1 February: 4 tenants owe 2,400,000", await go(owner, "/owner"), ["4 tenants owe 2,400,000", "Has Juma moved out?", "The contract for Kigamboni House ended on 31 January 2027."], ["Has Rehema", "Has Baraka", "Has Salma"]);
-    await look(owner, "1 February");
-    await button(owner, "Still living here").click();
-    await owner.waitForURL(/now=still/);
-    day("2027-03-02");
-    await owner.context().close();
-  });
-  for (const [date, asks] of [["2027-03-02", false], ["2027-03-03", true]]) {
-    await onDay(date, date.endsWith("2") ? 3115 : 3116, async (at) => {
-      const owner = await open(browser, "owner", phone, at);
-      const words = await go(owner, "/owner");
-      ok(`${date}: ${asks ? "30 days later it asks again" : "it does not ask yet"}`, words.includes("Has Juma moved out?") === asks, words.slice(0, 300));
-      await owner.context().close();
-    });
-  }
 }
 
-const parts = { whole, nextMorning, sameMoment, kindAnswer, lastDays, question };
+async function askAgain(browser) {
+  day("2027-02-01");
+  const owner = await open(browser, "owner", phone);
+  has("1 February: 4 tenants owe 2,400,000", await go(owner, "/owner"), ["4 tenants owe 2,400,000", "Has Juma moved out?", "The contract for Kigamboni House ended on 31 January 2027."], ["Has Rehema", "Has Baraka", "Has Salma"]);
+  await look(owner, "1 February");
+  await button(owner, "Still living here").click();
+  await owner.waitForURL(/now=still/);
+  for (const [date, asks] of [["2027-03-02", false], ["2027-03-03", true]]) {
+    day(date);
+    const words = await go(owner, "/owner");
+    ok(`${date}: ${asks ? "30 days later it asks again" : "it does not ask yet"}`, words.includes("Has Juma moved out?") === asks, words.slice(0, 300));
+  }
+  await owner.context().close();
+}
+
+const parts = { whole, nextMorning, sameMoment, kindAnswer, dayEight, daySeven, question, askAgain };
 const wanted = (process.env.MOVED_OUT ?? Object.keys(parts).join(" ")).split(" ");
 for (const part of wanted) {
   freshData();

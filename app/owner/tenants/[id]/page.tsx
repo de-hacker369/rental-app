@@ -22,6 +22,7 @@ import { homePlace, methodWords, roomWords } from "@/lib/payment-words";
 import { getPhone, only } from "@/lib/person";
 import { getSentAway } from "@/lib/requests";
 import { canCancel, isEmpty } from "@/lib/signing";
+import { timeToMeet } from "@/lib/staying";
 import { getAfterMovingOut, getTenancy, isCancelled, type TenancyView } from "@/lib/tenancies";
 import { today } from "@/lib/today";
 import { firstName, fullDate, money, shortMonth } from "@/lib/words";
@@ -140,7 +141,8 @@ async function LivesThere({ tenancy, name, room, ownerId }: PageProps & { ownerI
           <MonthLegend due={details.months.some(({ status }) => status === "due")} />
         </Card>
         {unit && <FindNew tenancy={tenancy} unit={unit} room={room} />}
-        {!waiting && phone && <Talk tenancy={tenancy} phone={phone} today={now} />}
+        {/* First the answer to the payment. Only "Time to meet" also stays while a part waits. */}
+        {phone && (!waiting || timeToMeet(tenancy.details, tenancy.stay)) && <Talk tenancy={tenancy} phone={phone} today={now} />}
         {tenancy.start >= now && (
           <Card className="pb-5">
             <CancelBox tenancyId={id} name={name} start={tenancy.start} can={canCancel({ signed: true, start: tenancy.start, statuses: payments.map(({ status }) => status) }, now)} />
