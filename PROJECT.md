@@ -82,6 +82,13 @@ Automatic messages by email about visits and applications (added 31 December 202
 
 Owners choose their own times for visits (added 31 December 2026).
 
+Paid plans (decided by Belmont on 1 January 2027, not built now):
+
+- Only landlords pay. Tenants and guests are always free.
+- Four plans, by the number of tenants who live there now: Free up to 5, Pro up to 20, Max up to 50, Ultra without a limit. Tenants who left do not count. There are no prices yet.
+- An owner who stops paying can still read old receipts and contracts.
+- During the beta the words are: "Free while we test. Paid plans come later."
+
 Electronic doors must never lock a tenant out automatically over late rent. Sources read during planning say the Land Act needs a written notice of at least 30 days, and that a landlord who locks a tenant out himself can be sued or prosecuted. https://fbattorneys.co.tz/?p=12320 and https://globallawexperts.com/news/what-are-the-rights-of-tenants-in-tanzania
 - A rent record that a tenant can share, showing rent paid on time and confirmed by the owner.
 - A one-page year report for each home.
