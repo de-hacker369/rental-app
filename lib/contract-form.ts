@@ -1,5 +1,6 @@
 // The forms for a new version of a contract, and for cancelling. The same checks run in the browser and on the server. The database has the last word.
 import { checkFreeFrom, checkRent, readRent } from "./property";
+import { english, type Words } from "./speak";
 import { shortDate } from "./words";
 
 export type ContractForm = { start: string; rent: string; months: string };
@@ -18,8 +19,8 @@ export function readContractForm(sent: unknown) {
 }
 
 const MOST = 300;
-export function checkCancelReason(value: string) {
-  if (!value.trim()) return "Type a reason";
-  if (value.trim().length > MOST) return `Make it shorter, ${MOST} letters at most`;
+export function checkCancelReason(value: string, { t }: Words = english) {
+  if (!value.trim()) return t.cancelChecks.reason;
+  if (value.trim().length > MOST) return t.cancelChecks.long;
 }
 export const readCancelReason = (sent: unknown) => (typeof sent === "string" && !checkCancelReason(sent) ? sent.trim() : null);

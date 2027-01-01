@@ -1,5 +1,6 @@
 import type { Home, Tenant, Unit } from "./homes";
 import { isEmpty } from "./signing";
+import { english, type Words } from "./speak";
 import { count, firstName, fullDate, lowerFirst, money, monthName, shortDate } from "./words";
 
 type Owing = Pick<Tenant, "owed" | "payBy" | "toConfirm">;
@@ -29,7 +30,7 @@ function notPaidWords({ paid, movesIn }: Paid) {
 export const paidUntilWords = (tenant: Paid) => (tenant.paidUntil ? `Paid until ${fullDate(tenant.paidUntil)}` : notPaidWords(tenant));
 /** The same, shorter: Paid to 31 May. */
 export const paidToWords = (tenant: Paid) => (tenant.paidUntil ? `Paid to ${shortDate(tenant.paidUntil)}` : notPaidWords(tenant));
-export const lateWords = (days: number) => `${count(days, "day")} late`;
+export const lateWords = (days: number, { t }: Words = english) => t.rent.late(days);
 
 export function rentWords(home: Home) {
   const rents = home.units.map(({ rent }) => rent);
