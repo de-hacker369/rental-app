@@ -35,7 +35,7 @@ export default async function Join({ params }: { params: Promise<{ token: string
     const [title, words] = closed[invite.state];
     return (
       <>
-        <PageTitle title={title}>{words}</PageTitle>
+        <PageTitle top title={title}>{words}</PageTitle>
         <OtherHomes />
       </>
     );
@@ -46,7 +46,7 @@ export default async function Join({ params }: { params: Promise<{ token: string
   const size = sizeWords(home);
   return (
     <>
-      <PhotoTop photo={home.photos[0] && photoUrl(home.photos[0])} className="h-[240px]" buttons={<span />}>
+      <PhotoTop photo={home.photos[0] && photoUrl(home.photos[0])} className="min-h-[240px]">
         <div className="pt-4 pb-3">
           <h1 className="font-title text-[23px] leading-[29px] font-bold wrap-anywhere">{keepLastTwoTogether(`${firstName(owner)} invites you`)}</h1>
           <p className="pt-1 text-base leading-[22px]">

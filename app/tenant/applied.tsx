@@ -93,7 +93,7 @@ export async function Applied({ name, applications }: { name: string; applicatio
   if (!main) {
     return (
       <>
-        <PageTitle title={`Welcome, ${name}`}>You have no home here yet</PageTitle>
+        <PageTitle top title={`Welcome, ${name}`}>You have no home here yet</PageTitle>
         <OtherHomes title="Homes to rent" />
       </>
     );
@@ -107,7 +107,7 @@ export async function Applied({ name, applications }: { name: string; applicatio
       </>
     );
   }
-  const title = <PageTitle title={main.cancelledBy === "tenant" ? `You cancelled, ${name}` : `Not this time, ${name}`}>{answerWords(main)}</PageTitle>;
+  const title = <PageTitle top title={main.cancelledBy === "tenant" ? `You cancelled, ${name}` : `Not this time, ${name}`}>{answerWords(main)}</PageTitle>;
   // A cancelled contract stays on record. The owner did not sign the newest one? Then it cannot be read, and an older one never stands in its place.
   const contracts = main.cancelled && main.tenancyId ? await getContracts(main.tenancyId) : [];
   const contract = contracts.find(({ newest }) => newest);

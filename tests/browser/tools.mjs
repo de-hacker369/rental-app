@@ -115,6 +115,18 @@ export const contrast = () => {
   return { out, parts };
 };
 
+/** Everything these pages ask from another website. It must stay empty: no tracker, no analytics, no script, font or picture from outside. House and receipt photos come from our own Supabase. */
+export function fromOutside(context) {
+  const found = [];
+  const ours = [U, process.env.NEXT_PUBLIC_SUPABASE_URL];
+  context.on("request", (request) => {
+    const url = request.url();
+    if (/^https?:|^wss?:/.test(url) && !ours.includes(new URL(url).origin)) found.push(`${request.resourceType()} ${url}`);
+    else if (request.resourceType() === "script" && !url.startsWith(`${U}/_next/static/`)) found.push(`script ${url}`);
+  });
+  return found;
+}
+
 /** The checks for every screen at every size: errors, sideways scroll, small buttons, lonely words and hard to read words. */
 export async function look(page, name) {
   const errors = page.errors.splice(0);

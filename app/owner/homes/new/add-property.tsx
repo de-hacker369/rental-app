@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { saveProperty } from "@/app/owner/actions";
 import { AreaField } from "@/components/area-field";
-import { BackLink, Button, IconButton } from "@/components/button";
+import { Button, IconButton } from "@/components/button";
 import { Card } from "@/components/cards";
 import { Choices } from "@/components/choices";
 import { ErrorMessage } from "@/components/error-message";
@@ -15,6 +15,7 @@ import { SendButton, type SendState } from "@/components/send-button";
 import { CardPageShapes } from "@/components/skeleton";
 import { TextField } from "@/components/text-field";
 import { TickChips } from "@/components/tick-chips";
+import { TopLine, TopRow } from "@/components/top-row";
 import { useChecks } from "@/components/use-checks";
 import { areas, fullArea, tidyArea } from "@/lib/areas";
 import { whyNoAnswer } from "@/lib/no-answer";
@@ -153,7 +154,7 @@ function StepOne({ draft, set }: StepProps) {
 
   return (
     <>
-      <BackLink href="/owner" />
+      <TopRow href="/owner" />
       <PageTitle title="Add your property">{`Step 1 of 2. The property and its ${type === "rooms" ? "rooms" : "rent"}`}</PageTitle>
       <form method="post" onSubmit={next} noValidate className="grid items-start gap-4 sm:grid-cols-2">
         <Card className="flex flex-col gap-3.5">
@@ -260,7 +261,7 @@ function StepTwo({ draft, set, photos, done }: StepProps & { photos: ReturnType<
 
   return (
     <>
-      <IconButton icon="back" label="Back to step 1" onClick={() => window.history.pushState(null, "", window.location.pathname)} />
+      <TopLine back={<IconButton icon="back" label="Back to step 1" onClick={() => window.history.pushState(null, "", window.location.pathname)} />} />
       <PageTitle title="Show it at its best">Step 2 of 2. Photos and facts</PageTitle>
       <form method="post" onSubmit={save} noValidate className="grid items-start gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-4">

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { BackLink } from "@/components/button";
 import { PageTitle } from "@/components/page-title";
+import { TopRow } from "@/components/top-row";
 import { methodWords } from "@/lib/payment-words";
 import { firstName, fullDate } from "@/lib/words";
 import { paymentOrNothing } from "../read";
@@ -16,7 +16,7 @@ export default async function NotReceived({ params }: { params: Promise<{ id: st
 
   return (
     <>
-      <BackLink href="/owner" />
+      <TopRow href="/owner" />
       <PageTitle title={`Tell ${name} why`}>{`${name} can fix it and send the payment again`}</PageTitle>
       <NotReceivedForm id={entry.id} name={name} amount={entry.amount} words={`${methodWords(entry)}, ${fullDate(entry.paidOn)}`} />
     </>

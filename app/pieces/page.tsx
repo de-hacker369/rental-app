@@ -6,7 +6,7 @@ import { Button, IconButton } from "@/components/button";
 import { Card, GlassCard, HouseCard, Paper } from "@/components/cards";
 import { Menu, type MenuItem } from "@/components/menu";
 import { MonthLegend, MonthStrip, type MonthStatus } from "@/components/month-strip";
-import { ThemeSwitch } from "@/components/theme-switch";
+import { ThemeButton } from "@/components/theme-switch";
 import { TextField } from "@/components/text-field";
 import { DemoForm } from "./demo-form";
 
@@ -107,7 +107,7 @@ export default async function PiecesPage({ searchParams }: PageProps) {
         </Section>
 
         <Section title="Light or dark">
-          <ThemeSwitch />
+          <ThemeButton />
           <p className="px-1 text-[15px] leading-5 text-soft">This phone or computer remembers your choice.</p>
         </Section>
 

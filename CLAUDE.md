@@ -10,7 +10,7 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (login, Postgres, file 
 
 ## Folders
 
-- app/(public): the pages for guests. (menu) has the first page, where, homes, homes/[id] and account. Photos open without the menu. homes/[id]/visit asks to visit, visit/[token] is the private link with apply, join/[token] is an invite
+- app/(public): the pages for guests. (menu) has the first page, where, homes, homes/[id], account and its help. privacy and terms have no menu. Photos open without the menu. homes/[id]/visit asks to visit, visit/[token] is the private link with apply, join/[token] is an invite
 - app/(login): log in, forgot password, new password
 - app/owner: the owner's screens
 - app/tenant: the tenant's screens
@@ -27,6 +27,7 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (login, Postgres, file 
 - public/photos: sample house photos
 - docs/computer-design: Belmont's pictures of the computer pages and the new phone pages. Their figures are examples
 - docs/last-reply.md and docs/pictures: the last final reply and its pictures. At the end of every step, replace both and push them. Sample data only, no keys, passwords or email addresses, because this repository is public
+- docs/account-page: the 5 pictures of the account page and the two texts, approved by Belmont, with the changes in PROJECT.md ("Account page, privacy and help")
 - docs/step-10: the 4 pictures of the Money page, approved by Belmont
 - docs/step-8: the pictures of visits and applications, approved by Belmont, with the fixes in PROJECT.md
 - docs/step-9: the pictures of contracts and moving out, approved by Belmont, with the changes in PROJECT.md ("Contracts and moving out"). Picture 17 is not built
@@ -74,8 +75,8 @@ Match the Figma file "Rental app - final glass": https://www.figma.com/design/AU
 
 Version 1, built at the start of step 4, before the real screens.
 
-- Choices: Light, Dark, Same as my phone. Start with Same as my phone, and remember the choice on that device.
-- The switch is on the account page, and somewhere easy to find for visitors.
+- The app follows the phone by itself, also when the phone changes while the app is open. There is no "Same as my phone" and no card for it.
+- One button for light or dark at the top of every page (components/top-row.tsx, PageTitle "top" and PhotoTop). A tap wins and is remembered on that device. A tap that makes the app the same as the phone again forgets the choice, so it follows the phone again. Only the full-screen house photo has no button. npm run test:browser checks it on every page.
 - Dark means deep teal backgrounds, not pure black. Same fonts, glass and layout. Text stays easy to read, and paid, owed and to confirm stay easy to tell apart.
 - No flash of the wrong theme when a page opens.
 - Contracts, printed pages and PDFs stay white.
@@ -156,7 +157,7 @@ Rules:
 - Do one step of PLAN.md at a time, in the order written at the top of PLAN.md (step 10, "Edit property" and "Computer design" come before 7). Test it and show Belmont before starting the next.
 - Commit to Git before each step.
 - A database change must work with both the old and the new version of the app, because the online app is still the old one when the database changes. Add the new column first. Remove the old one only in a later update.
-- From now on, keep the words of new screens easy to translate into Swahili: whole sentences, each in one place, never glued together from small pieces.
+- From now on, keep the words of new screens easy to translate into Swahili: whole sentences, each in one place, never glued together from small pieces. The new ones are in lib/sentences.ts.
 - Build each step on a separate branch. Merge it into main only after Belmont approves the step.
 - supabase/put-sample-data-back.sql may remove accounts, but only those made by applying for a sample home and with nothing that links them to another home. Never one of the 15 accounts that existed on 31 December 2026. It counts requests, applications and tenants on homes that are not sample homes, and changes nothing there.
 - Belmont has a property of their own on the real project, next to the sample data. Never delete, change or copy it, also not when the sample data is put back, and never write its name, details or photos in this repository. A sample property has an id that starts with a0000000-0000-4000-8000. supabase/seed.sql refuses to run where any other property exists. Never run it on the real project.
@@ -167,9 +168,11 @@ Rules:
 - lib/public-homes.ts is the only place that reads the list for guests. It always asks as a stranger, so a map link, a phone number, an owner or a tenant can never come along.
 - Areas come from our own list in lib/areas.ts. No map service.
 - Keep new words short, like on a real website. Do not explain what a button already says.
-- Never write a step number of PLAN.md inside the app. Testers do not know our steps. Write "Coming soon". npm run test:browser checks it.
-- The app can be added to the home screen, where it has no address bar and no back button. So every page is in the menu or has its own way back, and a private file opens on a page inside the app, not in a new tab. npm run test:browser checks it.
+- Never write a step number of PLAN.md inside the app. Testers do not know our steps. Write "Coming soon". Only "Delete account" says "Coming in version 2", with Belmont's yes. npm run test:browser checks it.
+- The app can be added to the home screen, where it has no address bar and no back button. So every page is in the menu or has its own way back, and a private file opens on a page inside the app, not in a new tab. Only the Privacy policy and the Terms of use open in a new tab, without a Back button: the phone's own back button brings people back, and the logo opens the first page. npm run test:browser checks it.
 - This repository is public for now, so everything committed can be read by anyone. Belmont will make it private before production.
+- "Make sure no tracking pixels, analytics or third-party scripts load until the user clicks Accept on my cookie banner." The app has no trackers, so there is no banner. lib/page-rules.ts tells the browser to block every script from another website (a Content-Security-Policy), and npm run test:browser fails when a page asks anything from one.
+- Every sentence about our app in the Privacy policy must be true. When the app keeps or shows something new, change lib/sentences.ts and the list in PROJECT.md ("Privacy policy, sentence by sentence").
 - Fake data only. No real names, phone numbers, TINs or ID numbers.
 - Turn on row level security for every table, and test it with the second owner.
 - Row level security hides whole rows, not single columns. Keep private details in their own table, as PROJECT.md shows.

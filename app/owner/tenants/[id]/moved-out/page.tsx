@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { BackLink } from "@/components/button";
 import { ErrorMessage } from "@/components/error-message";
 import { MovedOutForm } from "@/components/moved-out-forms";
 import { PageTitle } from "@/components/page-title";
 import { PaymentToAnswer } from "@/components/payment-answer";
+import { TopRow } from "@/components/top-row";
 import { Hint, two } from "@/components/visit-pieces";
 import { isLostOut, lostOutWords } from "@/lib/moved-out";
 import { isId } from "@/lib/payment";
@@ -35,7 +35,7 @@ export default async function MovedOut({ params, searchParams }: Props) {
   if (waiting) {
     return (
       <>
-        <BackLink href={back} />
+        <TopRow href={back} />
         <PageTitle title={`First answer ${name}'s payment`}>{place}</PageTitle>
         {isLostOut(not) && <ErrorMessage>{lostOutWords(not, name, place)}</ErrorMessage>}
         <div className={two}>
@@ -54,7 +54,7 @@ export default async function MovedOut({ params, searchParams }: Props) {
     const day = fullDate(first);
     return (
       <>
-        <BackLink href={back} />
+        <TopRow href={back} />
         <PageTitle title={on ? `${name} leaves on ${day}` : `${name} has paid until ${day}`}>{on ? place : `So this home is ${name}'s until then`}</PageTitle>
         <div className={two}>
           <Hint icon="lock">{`You can mark "Moved out" from ${day}.${on ? ` If ${name} leaves sooner, ${name} changes the day in the app.` : ""}`}</Hint>
@@ -64,7 +64,7 @@ export default async function MovedOut({ params, searchParams }: Props) {
   }
   return (
     <>
-      <BackLink href={back} />
+      <TopRow href={back} />
       <PageTitle title={`${name} moved out`}>{place}</PageTitle>
       <MovedOutForm
         tenancyId={id}

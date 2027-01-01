@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { BackLink } from "@/components/button";
 import { ChangeForm } from "@/components/contract-forms";
 import { PageTitle } from "@/components/page-title";
 import { Hint, Rows, two } from "@/components/visit-pieces";
 import { Card } from "@/components/cards";
+import { TopRow } from "@/components/top-row";
 import { getContract } from "@/lib/contracts";
 import { isId } from "@/lib/payment";
 import { only } from "@/lib/person";
@@ -26,7 +26,7 @@ export default async function ChangeContract({ params }: { params: Promise<{ id:
   const first = [await today(), contract.freeFrom ?? ""].sort().at(-1)!;
   return (
     <>
-      <BackLink href={contract.applicationId ? `/owner/requests/applications/${contract.applicationId}` : `/owner/contracts/${id}`} />
+      <TopRow href={contract.applicationId ? `/owner/requests/applications/${contract.applicationId}` : `/owner/contracts/${id}`} />
       <PageTitle title={late ? `A new contract for ${name}` : `Change ${name}'s contract`}>{late ? "The start day has passed, so choose a new one" : `${name} has not signed yet, so you can still change it`}</PageTitle>
       <div className={two}>
         <ChangeForm contractId={id} first={first} start={{ start: late ? "" : contract.start, rent: money(contract.rent), months: String(contract.monthsPerPayment) }} />

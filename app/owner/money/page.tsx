@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BackLink, ButtonLink } from "@/components/button";
+import { ButtonLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { EarnBar } from "@/components/earn-bar";
 import { Fold } from "@/components/fold";
@@ -9,6 +9,7 @@ import { ChangePill, Tag } from "@/components/money-pieces";
 import { MonthBoard } from "@/components/month-board";
 import { PageTitle } from "@/components/page-title";
 import { PeriodSwitch } from "@/components/period-switch";
+import { TopRow } from "@/components/top-row";
 import { moneyFigures, type HomeFigures, type Money } from "@/lib/money";
 import { getMoneyHomes } from "@/lib/money-data";
 import { aheadWords, homeReason, moneyNews, monthWords, periodName, shortNames, signed, typeName } from "@/lib/money-words";
@@ -149,9 +150,9 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
   if (!money.anything) {
     return (
       <>
-        <span className="lg:hidden">
-          <BackLink href="/owner" />
-        </span>
+        <div className="lg:hidden">
+          <TopRow href="/owner" />
+        </div>
         <PageTitle title="How your homes are doing">Your profit will show here</PageTitle>
         <Card className="flex flex-col gap-4 pb-5 sm:max-w-[480px]">
           <div className="flex flex-col gap-1">
@@ -177,9 +178,9 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
     <>
       <div className="flex flex-col gap-4 xl:flex-row xl:items-end">
         <div className="flex grow flex-col gap-4">
-          <span className="lg:hidden">
-            <BackLink href="/owner" />
-          </span>
+          <div className="lg:hidden">
+            <TopRow href="/owner" />
+          </div>
           <PageTitle title="How your homes are doing">
             {news.month} {news.verb} <strong className="font-semibold text-ink">{news.amount}</strong>.{news.look}
           </PageTitle>

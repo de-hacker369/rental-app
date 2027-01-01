@@ -39,6 +39,8 @@ async function ask(path, cookie = "", headers = {}) {
 }
 const cookieText = async (context) => (await context.cookies()).map(({ name, value }) => `${name}=${value}`).join("; ");
 
+/** The page of a reset link is drawn in the browser, just after it has loaded. So wait for it, but not longer than 5 seconds. */
+const comes = (place) => place.waitFor({ timeout: 5000 }).then(() => true, () => false);
 /** Waits a moment, because grey shapes can come before the words. */
 const appears = (page, words) => page.getByText(words).locator("visible=true").first().waitFor({ timeout: 5000 }).then(() => true, () => false);
 
@@ -324,7 +326,7 @@ async function resetProblems(browser) {
   await page.waitForURL(`${U}/new-password`);
   ok(
     "a link that lands on the wrong page still works, without tokens in the address",
-    await page.getByLabel("New password", { exact: true }).isVisible(),
+    await comes(page.getByLabel("New password", { exact: true })),
     page.url(),
   );
 
@@ -347,7 +349,7 @@ async function resetProblems(browser) {
   await page.evaluate(() => sessionStorage.clear());
   await page.goto("about:blank");
   await page.goto(`${U}/new-password`);
-  ok("the page without a link offers a new one", await page.getByRole("heading", { name: "Get a new link" }).isVisible());
+  ok("the page without a link offers a new one", await comes(page.getByRole("heading", { name: "Get a new link" })));
 
   // A browser that blocks storage.
   await context.addInitScript(() =>
@@ -361,7 +363,7 @@ async function resetProblems(browser) {
   await page.goto(`${U}/new-password#access_token=${login.access_token}&refresh_token=x&type=recovery`);
   ok(
     "it also works when the browser blocks storage",
-    (await page.getByLabel("New password", { exact: true }).isVisible()) && !page.url().includes("#"),
+    (await comes(page.getByLabel("New password", { exact: true }))) && !page.url().includes("#"),
     page.url(),
   );
   await context.close();
@@ -453,7 +455,14 @@ async function account(browser) {
   await logIn(page, "neema");
   await page.getByRole("link", { name: "Account" }).click();
   await page.waitForURL("**/tenant/account");
+  const main = page.getByRole("main");
+  await main.getByRole("link", { name: "Edit" }).waitFor();
+  ok("a phone shows the name and the phone number, without the form", (await main.getByText("Neema (sample)").locator("visible=true").count()) === 1 && (await main.getByText("0700 000 008").locator("visible=true").count()) === 1 && !(await page.getByLabel("Name").isVisible()));
+  const gone = main.getByText("Delete account");
+  ok("\"Delete account\" says version 2 and does nothing", (await main.getByText("Coming in version 2").isVisible()) && (await gone.evaluate((e) => !e.closest("a, button") && !e.closest("li").querySelector("a, button"))));
   ok("a tenant sees their home", await appears(page, "Tenant, Room 1, Sinza Rooms"));
+  await main.getByRole("link", { name: "Edit" }).click();
+  await page.waitForURL("**/tenant/account/details");
   const name = page.getByLabel("Name");
   const phone = page.getByLabel("Phone number");
   const save = page.getByRole("button", { name: "Save changes" });
@@ -492,8 +501,9 @@ async function account(browser) {
   // The log in is renewed when it runs out.
   const visitor = await open(browser, "10.6.0.3");
   await visitor.page.goto(`${U}/account`);
-  await visitor.page.locator("label", { hasText: "Dark" }).click();
-  await visitor.page.getByRole("link", { name: "Log in" }).click();
+  await visitor.page.getByRole("button", { name: "Change to dark" }).click();
+  await visitor.page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+  await visitor.page.getByRole("main").getByRole("link", { name: "Log in" }).click();
   await visitor.page.waitForURL("**/log-in");
   ok("a visitor's theme choice follows to log in", (await visitor.page.evaluate(() => document.documentElement.dataset.theme)) === "dark");
   await Promise.all([context.close(), past.context.close(), visitor.context.close()]);

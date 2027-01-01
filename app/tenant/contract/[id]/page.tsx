@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BackLink, ButtonLink } from "@/components/button";
+import { ButtonLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { ContractPage, Versions } from "@/components/contract";
 import { SignButton } from "@/components/contract-forms";
 import { PageTitle } from "@/components/page-title";
+import { TopRow } from "@/components/top-row";
 import { heading, Rows } from "@/components/visit-pieces";
 import { getMyApplications } from "@/lib/applicant";
 import { getContract, getContracts } from "@/lib/contracts";
@@ -101,7 +102,7 @@ export default async function MyWholeContract(props: Props) {
   return (
     <>
       <div className="print:hidden">
-        <BackLink href={toSign || !newest ? "/tenant" : "/tenant/contract"} label={toSign || !newest ? "Back to My rent" : "Back to Contract"} />
+        <TopRow href={toSign || !newest ? "/tenant" : "/tenant/contract"} label={toSign || !newest ? "Back to My rent" : "Back to Contract"} />
       </div>
       <div className="print:hidden">
         {toSign ? (

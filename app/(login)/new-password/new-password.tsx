@@ -99,7 +99,10 @@ export function NewPassword() {
   if (problem === "shared") {
     return (
       <div className="flex flex-col gap-4">
-        <PageTitle title="This password stays the same">Nothing was changed</PageTitle>
+        {/* No Back button here, so the title keeps free of the light and dark button. */}
+        <div className="pr-14 sm:pr-0">
+          <PageTitle title="This password stays the same">Nothing was changed</PageTitle>
+        </div>
         <Card className="flex flex-col gap-4 sm:bg-transparent sm:p-0!">
           <p role="alert" className="text-[17px] leading-[23px]">
             Several testers use this log in, so nobody can change its password here. Ask the person who gave it to you.

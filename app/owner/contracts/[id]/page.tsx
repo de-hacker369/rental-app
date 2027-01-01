@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BackLink, ButtonLink } from "@/components/button";
+import { ButtonLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { ContractPage, Versions } from "@/components/contract";
 import { SignButton } from "@/components/contract-forms";
 import { PageTitle } from "@/components/page-title";
+import { TopRow } from "@/components/top-row";
 import { UndoneNews } from "@/components/undone-news";
 import { heading } from "@/components/visit-pieces";
 import { getContract, getContracts } from "@/lib/contracts";
@@ -82,7 +83,7 @@ export default async function OwnerContract(props: Props) {
   return (
     <>
       <div className="print:hidden">
-        <BackLink href="/owner/contracts" label="Back to all contracts" />
+        <TopRow href="/owner/contracts" label="Back to all contracts" />
       </div>
       <div className="print:hidden">
         <PageTitle title={`${name}'s contract`}>{open && state === "owner" ? `Read it, then sign. ${name} signs after you` : homePlace(contract)}</PageTitle>

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BackLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { Fold } from "@/components/fold";
 import { Icon } from "@/components/icons";
 import { LetterCircle } from "@/components/letter-circle";
 import { PageTitle } from "@/components/page-title";
+import { TopRow } from "@/components/top-row";
 import { only } from "@/lib/person";
 import { getRequests, type ApplicationRow, type VisitRow } from "@/lib/requests";
 import { signState, signWords } from "@/lib/signing";
@@ -91,7 +91,7 @@ export default async function Requests() {
   return (
     <>
       <div className="lg:hidden">
-        <BackLink href="/owner" />
+        <TopRow href="/owner" />
       </div>
       <PageTitle title="Who wants your homes">
         {!waiting.length ? "Nobody is waiting for your answer" : waiting.length === 1 ? "1 person is waiting for your answer" : `${waiting.length} people are waiting for your answer`}

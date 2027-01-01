@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { BackLink, ButtonLink } from "@/components/button";
+import { ButtonLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { ErrorMessage } from "@/components/error-message";
 import { Icon } from "@/components/icons";
@@ -12,6 +12,7 @@ import { PageTitle } from "@/components/page-title";
 import { PaymentToAnswer } from "@/components/payment-answer";
 import { PaymentList } from "@/components/payment-pieces";
 import { SavedNote } from "@/components/saved-note";
+import { TopRow } from "@/components/top-row";
 import { UndoneNews } from "@/components/undone-news";
 import { heading, Hint } from "@/components/visit-pieces";
 import { allSent, isLate, lateWords, paidUntilWords } from "@/lib/home-words";
@@ -194,7 +195,7 @@ export default async function TenantPayments({ params, searchParams }: Props) {
 
   return (
     <>
-      <BackLink href={tenancy.homeId ? `/owner/homes/${tenancy.homeId}` : "/owner/rent"} />
+      <TopRow href={tenancy.homeId ? `/owner/homes/${tenancy.homeId}` : "/owner/rent"} />
       {left ? <PageTitle title={`${name} has moved out`}>{`${place}, until ${fullDate(movedOutOn)}`}</PageTitle> : <PageTitle title={cancelled || !stay.on ? `${name}'s payments` : `${name}${stay.over ? "'s last day was" : " leaves on"} ${fullDate(stay.on)}`}>{place}</PageTitle>}
       {saved && <SavedNote>{saved}</SavedNote>}
       {lost && <ErrorMessage>{lost}</ErrorMessage>}

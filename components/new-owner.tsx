@@ -17,7 +17,7 @@ const example = [62, 66, 80, 74, 90, 100];
 export function NewOwner({ name }: { name: string }) {
   return (
     <>
-      <PageTitle title={`Welcome, ${firstName(name)}`}>Three small steps and your rent is under control.</PageTitle>
+      <PageTitle top title={`Welcome, ${firstName(name)}`}>Three small steps and your rent is under control.</PageTitle>
       <div className="grid gap-4 lg:grid-cols-[1.08fr_1fr]">
         <section className="on-dark relative flex min-h-[380px] flex-col justify-end overflow-hidden rounded-[26px] bg-bar text-white lg:min-h-[640px]">
           <Image src="/photos/mbezi-house.jpg" alt="" fill preload sizes="(min-width: 900px) 600px, 100vw" className="object-cover" />

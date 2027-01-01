@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { BackLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { CancelForm } from "@/components/contract-forms";
 import { PageTitle } from "@/components/page-title";
+import { TopRow } from "@/components/top-row";
 import { heading, Hint, two } from "@/components/visit-pieces";
 import { getMyHome } from "@/lib/my-home";
 import { homePlace } from "@/lib/payment-words";
@@ -31,7 +31,7 @@ export default async function CancelMyContract() {
   const day = fullDate(tenancy.start).replaceAll(" ", "\u00a0");
   return (
     <>
-      <BackLink href={signed ? "/tenant/contract" : "/tenant"} />
+      <TopRow href={signed ? "/tenant/contract" : "/tenant"} />
       <PageTitle title={signed ? "Cancel your contract" : "You do not want this home?"}>{signed ? `${place}, from ${fullDate(tenancy.start)}` : place}</PageTitle>
       <div className={two}>
         <CancelForm

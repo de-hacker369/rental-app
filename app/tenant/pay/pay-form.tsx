@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { sendPayment } from "@/app/tenant/actions";
-import { BackLink, ButtonLink } from "@/components/button";
+import { ButtonLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { Choices } from "@/components/choices";
 import { ErrorMessage } from "@/components/error-message";
@@ -12,6 +12,7 @@ import { SendButton, type SendState } from "@/components/send-button";
 import { CardPageShapes } from "@/components/skeleton";
 import { SureBox } from "@/components/sure-box";
 import { TextField } from "@/components/text-field";
+import { TopRow } from "@/components/top-row";
 import { useChecks } from "@/components/use-checks";
 import { whyNoAnswer } from "@/lib/no-answer";
 import { checkAmount, checkPaidOn, checkReference, methods, readAmount, type PaymentDraft } from "@/lib/payment";
@@ -106,7 +107,7 @@ function Form(props: PayFormProps) {
   if (waiting && state === "ready") {
     return (
       <>
-        <BackLink href="/tenant" />
+        <TopRow href="/tenant" />
         <PageTitle title="Payment sent">It waits for the owner. You can add another one after the owner answers.</PageTitle>
         <ButtonLink href="/tenant" className="sm:max-w-[400px]">
           Back to my rent
@@ -183,7 +184,7 @@ function Form(props: PayFormProps) {
 
   return (
     <>
-      <BackLink href="/tenant" />
+      <TopRow href="/tenant" />
       <PageTitle title="Record your payment">Pay the owner first, then record it here</PageTitle>
       <form method="post" onSubmit={check} noValidate className="grid items-start gap-4 sm:grid-cols-2">
         <Card className="flex flex-col gap-2">

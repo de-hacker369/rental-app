@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BackLink } from "@/components/button";
 import { PageTitle } from "@/components/page-title";
+import { TopRow } from "@/components/top-row";
 import { getEditHome } from "@/lib/edit-home";
 import { only } from "@/lib/person";
 import { today } from "@/lib/today";
@@ -23,7 +23,7 @@ export default async function NewRoom({ params }: { params: Promise<{ id: string
 
   return (
     <>
-      <BackLink href={`/owner/homes/${id}/edit`} />
+      <TopRow href={`/owner/homes/${id}/edit`} />
       <PageTitle title="Add a room">{`${home.name} has ${count(taken.length, "room")} now`}</PageTitle>
       <UnitForm
         kind="new"

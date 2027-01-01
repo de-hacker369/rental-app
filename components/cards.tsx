@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { homeLabel, homeWords, rentShort, rentWords, whoWords } from "@/lib/home-words";
 import type { Home } from "@/lib/homes";
 import { widePhoto } from "@/lib/wide-photo";
+import { PageTheme } from "./top-row";
 
 type CardProps = { children: ReactNode; className?: string };
 
@@ -55,20 +56,27 @@ export function HouseCard({ name, facts, price, freeFrom, photo, photoPosition }
 type PhotoTopProps = {
   photo?: string;
   photoPosition?: string;
-  /** Buttons at the top of the photo, such as Back. */
-  buttons?: ReactNode;
+  /** Buttons at the top of the photo: Back on the left, others next to light or dark on the right. */
+  back?: ReactNode;
+  more?: ReactNode;
   children: ReactNode;
   className?: string;
 };
 
 /** A photo across the top of a page, with a glass card on it. On a phone it reaches the edges of the screen. Without a photo it is plain teal. */
-export function PhotoTop({ photo, photoPosition, buttons, children, className = "h-[222px]" }: PhotoTopProps) {
+export function PhotoTop({ photo, photoPosition, back, more, children, className = "min-h-[222px]" }: PhotoTopProps) {
   const wide = photo && widePhoto(photo);
   return (
-    <header className={`relative -mx-4 -mt-8 flex flex-col justify-between overflow-hidden bg-bar p-4 sm:mx-0 sm:mt-0 sm:h-[280px] sm:rounded-[26px] ${className}`}>
+    <header className={`relative -mx-4 -mt-8 flex flex-col justify-between gap-3 overflow-hidden bg-bar p-4 sm:mx-0 sm:mt-0 sm:min-h-[280px] sm:rounded-[26px] ${className}`}>
       {photo && <Image src={photo} alt="" fill preload={wide === photo} sizes="(min-width: 900px) 1040px, 100vw" className={`object-cover ${wide === photo ? "" : "lg:hidden"}`} style={{ objectPosition: photoPosition }} />}
       {wide && wide !== photo && <Image src={wide} alt="" fill sizes="(min-width: 900px) 1040px, 1px" className="hidden object-cover object-[50%_40%] lg:block" />}
-      <div className="relative flex justify-between">{buttons}</div>
+      <div className="relative flex justify-between gap-3">
+        {back ?? <span />}
+        <div className="flex gap-3">
+          {more}
+          <PageTheme look="photo" />
+        </div>
+      </div>
       <GlassCard className="relative rounded-[22px] px-5 sm:max-w-[420px]">{children}</GlassCard>
     </header>
   );

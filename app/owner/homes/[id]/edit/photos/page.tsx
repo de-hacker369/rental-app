@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BackLink } from "@/components/button";
 import { PageTitle } from "@/components/page-title";
+import { TopRow } from "@/components/top-row";
 import { getEditHome } from "@/lib/edit-home";
 import { only } from "@/lib/person";
 import { PhotosForm } from "./photos-form";
@@ -16,7 +16,7 @@ export default async function EditPhotos({ params }: { params: Promise<{ id: str
 
   return (
     <>
-      <BackLink href={`/owner/homes/${id}/edit`} />
+      <TopRow href={`/owner/homes/${id}/edit`} />
       <PageTitle title={`Photos of ${home.name}`}>The first photo is the one people see on the list</PageTitle>
       <PhotosForm homeId={id} saved={home.photos} />
     </>

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { BackLink, ButtonLink } from "@/components/button";
+import { ButtonLink } from "@/components/button";
 import { HomeCard } from "@/components/cards";
 import { MenuNews } from "@/components/menu-news";
 import { PageTitle } from "@/components/page-title";
 import { SavedNote } from "@/components/saved-note";
+import { TopRow } from "@/components/top-row";
 import { needsMeFirst } from "@/lib/home-words";
 import { getHomes, totals } from "@/lib/homes";
 import { menuFacts } from "@/lib/menu-news";
@@ -20,7 +21,7 @@ export default async function AllHomes({ searchParams }: { searchParams: Promise
   return (
     <>
       <MenuNews facts={menuFacts(homes)} />
-      <BackLink href="/owner" />
+      <TopRow href="/owner" />
       <PageTitle title="All your homes">
         {rentedWords(totals(homes))}
       </PageTitle>

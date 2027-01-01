@@ -1,36 +1,16 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import type { ThemeChoice } from "@/lib/theme";
-import { Icon, type IconName } from "./icons";
-
-// "on" uses the attribute on <html>, so the right button is marked before React starts.
-const options: { choice: ThemeChoice; label: string; icon: IconName; on: string }[] = [
-  { choice: "light", label: "Light", icon: "sun", on: "in-data-[choice=light]:border-transparent in-data-[choice=light]:bg-teal in-data-[choice=light]:font-semibold in-data-[choice=light]:text-white" },
-  { choice: "dark", label: "Dark", icon: "moon", on: "in-data-[choice=dark]:border-transparent in-data-[choice=dark]:bg-teal in-data-[choice=dark]:font-semibold in-data-[choice=dark]:text-white" },
-  { choice: "phone", label: "Same as my phone", icon: "phone", on: "in-data-[choice=phone]:border-transparent in-data-[choice=phone]:bg-teal in-data-[choice=phone]:font-semibold in-data-[choice=phone]:text-white" },
-];
-
-function watchChoice(changed: () => void) {
-  const watcher = new MutationObserver(changed);
-  watcher.observe(document.documentElement, { attributeFilter: ["data-choice"] });
-  return () => watcher.disconnect();
-}
+import type { Theme } from "@/lib/theme";
+import { Icon } from "./icons";
 
 let latest: ViewTransition | undefined;
 
 /** The new theme spreads in a circle from the button. Without support, or with reduce motion on, it switches at once. */
-function changeTheme(choice: ThemeChoice, button: HTMLElement) {
+function changeTheme(next: Theme, button: HTMLElement) {
   const html = document.documentElement;
-  const choose = () => window.chooseTheme?.(choice);
-  const phoneIsDark = matchMedia("(prefers-color-scheme: dark)").matches;
-  const next = choice === "phone" ? (phoneIsDark ? "dark" : "light") : choice;
+  const choose = () => window.chooseTheme?.(next);
 
-  if (
-    next === html.dataset.theme ||
-    !document.startViewTransition ||
-    matchMedia("(prefers-reduced-motion: reduce)").matches
-  ) {
+  if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
     choose();
     return;
   }
@@ -52,7 +32,7 @@ function changeTheme(choice: ThemeChoice, button: HTMLElement) {
   });
 }
 
-/** One button for the top of a computer page. It switches between light and dark. "Same as my phone" is on the account page. */
+/** The one button for light and dark, at the top of every page. Without a tap the app follows the phone. */
 export function ThemeButton({ look = "page" }: { look?: "page" | "photo" }) {
   return (
     <button
@@ -69,36 +49,5 @@ export function ThemeButton({ look = "page" }: { look?: "page" | "photo" }) {
         <span className="sr-only">Change to light</span>
       </span>
     </button>
-  );
-}
-
-export function ThemeSwitch() {
-  const chosen = useSyncExternalStore(
-    watchChoice,
-    () => document.documentElement.dataset.choice,
-    () => undefined,
-  );
-
-  return (
-    <fieldset className="flex flex-wrap gap-1.5">
-      <legend className="sr-only">Light or dark theme</legend>
-      {options.map(({ choice, label, icon, on }) => (
-        <label
-          key={choice}
-          className={`press relative flex h-12 cursor-pointer items-center gap-2 rounded-[13px] border border-edge bg-card px-3.5 text-base font-medium has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-accent ${on}`}
-        >
-          <input
-            type="radio"
-            name="theme"
-            value={choice}
-            checked={chosen === choice}
-            onChange={(event) => changeTheme(choice, event.currentTarget.parentElement!)}
-            className="absolute inset-0 cursor-pointer appearance-none opacity-0"
-          />
-          <Icon name={icon} />
-          <span className="pt-1">{label}</span>
-        </label>
-      ))}
-    </fieldset>
   );
 }

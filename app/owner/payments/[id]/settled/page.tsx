@@ -17,7 +17,7 @@ export default async function Settled({ params }: { params: Promise<{ id: string
 
   return (
     <>
-      <PageTitle title={owed ? "Payment confirmed" : "All settled"}>{`${name} can see the receipt now`}</PageTitle>
+      <PageTitle top title={owed ? "Payment confirmed" : "All settled"}>{`${name} can see the receipt now`}</PageTitle>
       <Card className="flex max-w-[560px] flex-col items-center gap-3 pt-7 text-center">
         <span className="flex size-16 items-center justify-center rounded-[18px] bg-page text-accent">
           <svg className="tick" width="30" height="30" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

@@ -75,7 +75,7 @@ export function LogInForm() {
       {problem && <ErrorMessage>{words(problem)}</ErrorMessage>}
       <TextField start="mail" startFrom="sm" label="Email" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" placeholder="name@example.com" {...field("email")} />
       <PasswordField start="lock" startFrom="sm" label="Password" autoComplete="current-password" {...password} shakeCount={shakeCount + wrongTries} />
-      <Link href="/forgot-password" className="press -my-1 flex min-h-11 w-fit items-center pt-1 text-[17px] leading-[23px] font-semibold text-accent">
+      <Link href="/forgot-password" className="press -my-1 tiny:-my-2 flex min-h-11 w-fit items-center pt-1 text-[17px] leading-[23px] font-semibold text-accent">
         Forgot password?
       </Link>
       <LogInButton busy={busy} />

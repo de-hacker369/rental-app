@@ -1,16 +1,17 @@
-export type ThemeChoice = "light" | "dark" | "phone";
+export type Theme = "light" | "dark";
 
 declare global {
   interface Window {
     /** Set by themeScript before the page is drawn. */
-    chooseTheme?: (choice: ThemeChoice) => void;
+    chooseTheme?: (theme: Theme) => void;
   }
 }
 
 /**
- * Small script in the head of every page. It sets data-theme (what is shown) and
- * data-choice (what the person chose) on <html>, remembers the choice on this
- * device, and follows the phone's own setting and the app's other tabs.
+ * Small script in the head of every page. It sets data-theme (what is shown) on <html>.
+ * Without a choice the app follows the phone, also when the phone changes while the app is open.
+ * A tap on the button wins and is remembered on this device. A tap that makes the app the same
+ * as the phone again forgets the choice, so the app follows the phone again.
  */
 export const themeScript = `(function () {
   var html = document.documentElement;
@@ -18,20 +19,23 @@ export const themeScript = `(function () {
   var bar = document.createElement("meta");
   bar.name = "theme-color";
   document.head.appendChild(bar);
-  var choice;
+  var chosen;
   function read() {
-    try { choice = localStorage.getItem("theme"); } catch (e) {}
-    if (choice !== "light" && choice !== "dark") choice = "phone";
+    try { chosen = localStorage.getItem("theme"); } catch (e) {}
+    if (chosen !== "light" && chosen !== "dark") chosen = null;
   }
+  function phoneTheme() { return phone.matches ? "dark" : "light"; }
   function show() {
-    var dark = choice === "dark" || (choice === "phone" && phone.matches);
-    html.dataset.theme = dark ? "dark" : "light";
-    html.dataset.choice = choice;
-    bar.content = dark ? "#08242c" : "#eef5f6";
+    var theme = chosen || phoneTheme();
+    html.dataset.theme = theme;
+    bar.content = theme === "dark" ? "#08242c" : "#eef5f6";
   }
   window.chooseTheme = function (next) {
-    choice = next;
-    try { localStorage.setItem("theme", next); } catch (e) {}
+    chosen = next === phoneTheme() ? null : next;
+    try {
+      if (chosen) localStorage.setItem("theme", chosen);
+      else localStorage.removeItem("theme");
+    } catch (e) {}
     show();
   };
   phone.addEventListener("change", show);

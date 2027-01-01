@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { BackLink, ButtonLink } from "@/components/button";
+import { ButtonLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { ErrorMessage } from "@/components/error-message";
 import { PageTitle } from "@/components/page-title";
 import { PaymentToAnswer } from "@/components/payment-answer";
 import { Details, PaymentRecords, paymentRows, ReceiptPhotoLink } from "@/components/payment-pieces";
+import { TopRow } from "@/components/top-row";
 import { methodWords, receiptPlace } from "@/lib/payment-words";
 import { staysAfter } from "@/lib/staying";
 import { today } from "@/lib/today";
@@ -31,7 +32,7 @@ export default async function Payment({ params, searchParams }: { params: Promis
 
   return (
     <>
-      <BackLink href={`/owner/tenants/${tenancy.id}`} />
+      <TopRow href={`/owner/tenants/${tenancy.id}`} />
       <PageTitle title={title}>{words}</PageTitle>
       {saved === entry.id && entry.status === "not received" && <ErrorMessage>{`Your first answer was already sent. ${name} sees this reason: "${entry.reason}". The reason you wrote after it was not sent.`}</ErrorMessage>}
       {correction && (

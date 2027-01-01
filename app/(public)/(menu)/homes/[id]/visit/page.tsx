@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { BackLink } from "@/components/button";
 import { PageTitle } from "@/components/page-title";
+import { TopRow } from "@/components/top-row";
 import { costRows, Hint, HomeBox, two } from "@/components/visit-pieces";
 import { isId } from "@/lib/payment";
 import { getPersonOrVisitor, getPhone } from "@/lib/person";
@@ -23,7 +23,7 @@ export default async function AskToVisit({ params, searchParams }: Props) {
 
   return (
     <>
-      <BackLink href={`/homes/${id}?room=${home.id}`} />
+      <TopRow href={`/homes/${id}?room=${home.id}`} />
       <PageTitle title={`Come and see ${home.area}`}>Choose a day and time that suit you</PageTitle>
       <div className={two}>
         <VisitForm home={home.name} unitId={home.id} today={await today()} me={me} />

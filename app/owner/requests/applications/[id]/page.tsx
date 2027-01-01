@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { BackLink, ButtonLink } from "@/components/button";
+import { ButtonLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { ErrorMessage } from "@/components/error-message";
 import { PageTitle } from "@/components/page-title";
 import { dayAfter } from "@/components/owner-stay";
 import { SavedNote } from "@/components/saved-note";
 import { Steps } from "@/components/steps";
+import { TopRow } from "@/components/top-row";
 import { CallAndChat, heading, Hint, HomeBox, Rows, two, type RowList } from "@/components/visit-pieces";
 import { getHomes } from "@/lib/homes";
 import { isId } from "@/lib/payment";
@@ -88,7 +89,7 @@ export default async function Application({ params, searchParams }: Props) {
     );
     return (
       <>
-        <BackLink href="/owner/requests" label="Back to all requests" />
+        <TopRow href="/owner/requests" label="Back to all requests" />
         <PageTitle title={`Meet ${name}`}>{isRoom ? `An application for a room in ${home}` : `An application for ${home}`}</PageTitle>
         <div className={two}>
           <div className="flex flex-col gap-4">
@@ -130,7 +131,7 @@ export default async function Application({ params, searchParams }: Props) {
   if (tenancy && !tenancy.moved_out_on) {
     return (
       <>
-        <BackLink href="/owner/requests" label="Back to all requests" />
+        <TopRow href="/owner/requests" label="Back to all requests" />
         <Accepted application={application} tenancy={tenancy} name={name} place={place} phone={phone} now={now} problem={problem} />
       </>
     );
@@ -139,7 +140,7 @@ export default async function Application({ params, searchParams }: Props) {
   const { title, saved, message } = answerOf(application, name, place, leaving.map(({ unitId }) => unitId));
   return (
     <>
-      <BackLink href="/owner/requests" label="Back to all requests" />
+      <TopRow href="/owner/requests" label="Back to all requests" />
       <PageTitle title={title}>{tenancy?.cancelled_at ? `${place}, cancelled` : place}</PageTitle>
       {problem}
       {now && saved && <SavedNote>{saved}</SavedNote>}

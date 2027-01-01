@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { BackLink } from "@/components/button";
 import { PageTitle } from "@/components/page-title";
+import { TopRow } from "@/components/top-row";
 import { methodWords } from "@/lib/payment-words";
 import { firstName, fullDate } from "@/lib/words";
 import { paymentOrNothing } from "../read";
@@ -16,7 +16,7 @@ export default async function Correct({ params }: { params: Promise<{ id: string
 
   return (
     <>
-      <BackLink href={`/owner/payments/${entry.id}`} />
+      <TopRow href={`/owner/payments/${entry.id}`} />
       <PageTitle title="Correct this payment">{`${name} will see both records and your reason`}</PageTitle>
       <CorrectForm
         newestId={entry.newestId}

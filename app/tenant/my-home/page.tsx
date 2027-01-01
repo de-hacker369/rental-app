@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
-import { BackLink, ButtonLink } from "@/components/button";
+import { ButtonLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { Icon, type IconName } from "@/components/icons";
 import { LetterCircle } from "@/components/letter-circle";
 import { PageTitle } from "@/components/page-title";
 import { ShareButton } from "@/components/share-button";
 import { ThemeButton } from "@/components/theme-switch";
+import { TopRow } from "@/components/top-row";
 import { getMyHome, type MyHome } from "@/lib/my-home";
 import { homePlace } from "@/lib/payment-words";
 import { only } from "@/lib/person";
@@ -51,7 +52,7 @@ function Owner({ owner, children }: { owner: NonNullable<MyHome["owner"]>; child
 const Top = ({ children }: { children?: ReactNode }) => (
   <>
     <div className="lg:hidden">
-      <BackLink href="/tenant" label="Back to My rent" />
+      <TopRow href="/tenant" label="Back to My rent" />
     </div>
     <div className="flex items-start justify-between gap-4">
       <PageTitle title="My home">{children}</PageTitle>

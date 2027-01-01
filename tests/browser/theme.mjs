@@ -1,18 +1,16 @@
 // Checks the light and dark theme: no flash, the saved choice, the circle, easy reading and printing.
 import { U, OUT, contrast, ok, run } from "./tools.mjs";
 const theme = (g) =>
-  g.evaluate(() =>
-    [
-      document.documentElement.dataset.theme,
-      document.documentElement.dataset.choice,
-      getComputedStyle(document.body).backgroundColor,
-      document.querySelector("meta[name=theme-color]").content,
-      document.querySelector("input[name=theme]:checked")?.value,
-    ].join("|"),
-  );
+  g.evaluate(() => {
+    let saved = "blocked";
+    try {
+      saved = localStorage.getItem("theme") ?? "phone";
+    } catch {}
+    return [document.documentElement.dataset.theme, saved, getComputedStyle(document.body).backgroundColor, document.querySelector("meta[name=theme-color]").content].join("|");
+  });
 const DARK = "rgb(8, 36, 44)",
   LIGHT = "rgb(238, 245, 246)";
-const pick = (g, l) => g.locator("label", { hasText: l }).click();
+const pick = (g, l) => g.getByRole("button", { name: `Change to ${l}` }).click();
 async function shots(b) {
   await Promise.all(
     ["light", "dark"].flatMap((t) =>
@@ -33,7 +31,7 @@ async function shots(b) {
           await g.screenshot({ path: `${OUT}/${v}-${w}-${t}-end.png` });
           ok(
             `${t} ${w} ${v} follows the phone, no errors`,
-            (await theme(g)) == `${t}|phone|${t == "dark" ? DARK : LIGHT}|${t == "dark" ? "#08242c" : "#eef5f6"}|phone` && !er.length,
+            (await theme(g)) == `${t}|phone|${t == "dark" ? DARK : LIGHT}|${t == "dark" ? "#08242c" : "#eef5f6"}` && !er.length,
             [await theme(g), er],
           );
           if (v == "owner" && w < 500) {
@@ -65,7 +63,7 @@ async function flash(b) {
     [
       ["dark", "light"],
       ["light", "dark"],
-      ["phone", "dark"],
+      ["phone", "dark"], // what older versions saved for "Same as my phone"
     ].map(async ([choice, os]) => {
       const want = choice == "phone" ? os : choice;
       const c = await b.newContext({ viewport: { width: 390, height: 844 }, colorScheme: os });
@@ -121,7 +119,7 @@ async function use(b) {
       g.on("pageerror", (e) => er.push(String(e)));
       await g.goto(`${U}/account`, { waitUntil: "networkidle" });
       const T = `[${mode}]`;
-      await pick(g, "Dark");
+      await pick(g, "dark");
       // On a busy computer the circle can start a little later.
       const moves = mode == "no-preference" || mode == "blocked";
       if (moves)
@@ -146,9 +144,9 @@ async function use(b) {
           await g.screenshot({ path: `${OUT}/spread.png` });
           await g.evaluate(() => document.getAnimations({ subtree: true }).forEach((x) => x.finish()));
         }
-      } else ok(T + " no movement, already dark", !a.length && (await theme(g)).startsWith("dark|dark|" + DARK), a);
+      } else ok(T + " no movement, already dark", !a.length && (await theme(g)).startsWith(`dark|${mode == "blocked" ? "blocked" : "dark"}|${DARK}`), a);
       await g.waitForFunction(() => !("spreading" in document.documentElement.dataset), null, { timeout: 3000 }).catch(() => {});
-      ok(T + " dark is chosen", (await theme(g)) == `dark|dark|${DARK}|#08242c|dark`, await theme(g));
+      ok(T + " dark is chosen", (await theme(g)) == `dark|${mode == "blocked" ? "blocked" : "dark"}|${DARK}|#08242c`, await theme(g));
       ok(T + " cleaned up", await g.evaluate(() => !("spreading" in document.documentElement.dataset)));
       if (mode != "blocked") {
         await g.reload({ waitUntil: "networkidle" });
@@ -158,32 +156,34 @@ async function use(b) {
         const h = await c.newPage();
         await h.goto(`${U}/account`, { waitUntil: "networkidle" });
         ok("second tab is dark", (await theme(h)).startsWith("dark"));
-        await pick(h, "Light");
+        await pick(h, "light");
         await h.waitForTimeout(700);
-        ok("first tab follows", (await theme(g)).startsWith("light|light") && (await theme(g)).endsWith("light"), await theme(g));
+        ok("first tab follows, and a tap back to the phone's own setting is not kept as a choice", (await theme(g)).startsWith("light|phone"), await theme(g));
         await h.close();
         await g.evaluate(() => {
-          const l = [...document.querySelectorAll("input[name=theme]")];
-          l[1].click();
-          l[0].click();
-          l[1].click();
+          const button = [...document.querySelectorAll("button")].find((e) => e.getClientRects().length && /^Change to/.test(e.innerText.trim()));
+          button.click();
+          window.chooseTheme("light");
+          window.chooseTheme("dark");
         });
         await g.waitForTimeout(1200);
-        ok(
-          "quick taps end on the last one",
-          (await theme(g)) == `dark|dark|${DARK}|#08242c|dark` && (await g.evaluate(() => !("spreading" in document.documentElement.dataset))),
-          await theme(g),
-        );
-        await pick(g, "Same as my phone");
-        await g.waitForTimeout(700);
-        ok("back to the phone setting", (await theme(g)).startsWith("light|phone"));
+        ok("quick changes end on the last one", (await theme(g)) == `dark|dark|${DARK}|#08242c` && (await g.evaluate(() => !("spreading" in document.documentElement.dataset))), await theme(g));
+        // The choice wins over the phone, also when the phone changes.
         await g.emulateMedia({ colorScheme: "dark" });
         await g.waitForTimeout(100);
-        ok("follows the phone when it changes", (await theme(g)).startsWith("dark|phone"));
-        await g.locator("input[value=phone]").focus();
-        await g.keyboard.press("ArrowUp");
+        await g.emulateMedia({ colorScheme: "light" });
+        await g.waitForTimeout(100);
+        ok("a choice stays when the phone changes", (await theme(g)).startsWith("dark|dark"), await theme(g));
+        await pick(g, "light");
         await g.waitForTimeout(700);
-        ok("arrow keys work", (await theme(g)).includes("|dark|"), await theme(g));
+        ok("a tap that makes it the same as the phone: no choice any more", (await theme(g)).startsWith("light|phone"), await theme(g));
+        await g.emulateMedia({ colorScheme: "dark" });
+        await g.waitForTimeout(100);
+        ok("so it follows the phone again, while the page is open", (await theme(g)).startsWith("dark|phone"), await theme(g));
+        await g.getByRole("button", { name: "Change to light" }).focus();
+        await g.keyboard.press("Enter");
+        await g.waitForTimeout(700);
+        ok("the keyboard works, and light is kept on a dark phone", (await theme(g)).startsWith("light|light"), await theme(g));
       }
       ok(T + " no errors", !er.length, er);
       await c.close();

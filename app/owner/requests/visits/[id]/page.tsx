@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BackLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { PageTitle } from "@/components/page-title";
 import { dayAfter } from "@/components/owner-stay";
 import { SavedNote } from "@/components/saved-note";
+import { TopRow } from "@/components/top-row";
 import { CallAndChat, costRows, Hint, HomeBox, Rows, two, type RowList } from "@/components/visit-pieces";
 import { getHomes } from "@/lib/homes";
 import { isId } from "@/lib/payment";
@@ -49,7 +49,7 @@ export default async function Visit({ params, searchParams }: Props) {
 
   return (
     <>
-      <BackLink href="/owner/requests" label="Back to all requests" />
+      <TopRow href="/owner/requests" label="Back to all requests" />
       <PageTitle title={title}>{status === "waiting" && lives ? `${home}, free from ${fullDate(dayAfter(lives.on))}` : status === "waiting" && free !== "rented" ? `${home}, your empty home` : staying ? `The tenant is staying in ${home}` : home}</PageTitle>
       {now && status !== "waiting" && <SavedNote>{status === "accepted" ? `Visit accepted. Now tell ${name}.` : `Visit declined. Now tell ${name}.`}</SavedNote>}
       <div className={two}>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { BackLink } from "@/components/button";
 import { PageTitle } from "@/components/page-title";
+import { TopRow } from "@/components/top-row";
 import { costRows, Hint, HomeBox, homeWords, two } from "@/components/visit-pieces";
 import { whoApplies } from "@/lib/applicant";
 import { readVisit } from "@/lib/links";
@@ -20,7 +20,7 @@ export default async function Apply({ params }: { params: Promise<{ token: strin
   const { home } = visit;
   return (
     <>
-      <BackLink href={`/visit/${token}`} />
+      <TopRow href={`/visit/${token}`} />
       <PageTitle title={`Make ${home.area} your home`}>
         {homeWords(home)}, TZS {money(home.rent)} a month
       </PageTitle>
