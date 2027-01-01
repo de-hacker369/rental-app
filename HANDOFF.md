@@ -1,6 +1,6 @@
 # Handoff
 
-Updated 1 January 2027. Steps 1 to 8, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved and on main.** The small security step and the lock on the testers' log ins are on main too, see "Security step". The plan of step 9 (contracts and moving out) is approved. **Part 1, reading contracts, is approved and on main.** **Part 2, sign first, then pay, is approved and on main.** Belmont tested it on an Android phone on 31 December 2026, also with an invite link. **Part 3, moved out, is approved and on main** (1 January 2027). **Part 4, staying or leaving, is approved and on main** (1 January 2027). **Step 9 is done.**
+Updated 2 January 2027. Steps 1 to 8, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved and on main.** The small security step and the lock on the testers' log ins are on main too, see "Security step". The plan of step 9 (contracts and moving out) is approved. **Part 1, reading contracts, is approved and on main.** **Part 2, sign first, then pay, is approved and on main.** Belmont tested it on an Android phone on 31 December 2026, also with an invite link. **Part 3, moved out, is approved and on main** (1 January 2027). **Part 4, staying or leaving, is approved and on main** (1 January 2027). **Step 9 is done.** **Part 1 of "Swahili and English", the new account page with privacy and help, is approved and on main** (2 January 2027).
 
 ## Done
 
@@ -137,11 +137,15 @@ Updated 1 January 2027. Steps 1 to 8, 10, "Edit property" and "Computer design" 
    - **The plan of part 3 is docs/last-reply.md** (commit "Plan step 9, part 3"), with 8 pictures, 17 database changes and 7 questions. When building the sample data for question 1: give Salma's payments their own insert, because the SAMPLE numbers of the others are counted in order.
    - Belmont tests on a phone only, and wants as few Supabase commands as possible in each test.
    - On the real project all 6 active and all 6 moved out tenancies have one contract, signed by both (checked on 31 December 2026, after "Put sample data back"). Checked again just before the merge of part 2.
-2. **Swahili and English. Part 1, the new account page with privacy and safety, is built on the branch claude/account-and-swahili and waits for Belmont's phone test. Do not merge before the yes.** See "Account page, privacy and safety". Then part 2, the two languages: the plan and the 30 words are in PROJECT.md, "Account page, privacy and help". After it: "Movement on the guest pages", 11, 12.
+2. **Swahili and English. Part 1, the new account page with privacy and safety, is approved and on main (2 January 2027).** See "Account page, privacy and safety". **Next: part 2, the two languages, in a new chat, on a new branch from main. Wait for Belmont's message.** the plan and the 30 words are in PROJECT.md, "Account page, privacy and help". After it: "Movement on the guest pages", 11, 12.
 3. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 4. The first testers are Belmont's family. Before anyone outside the family gets the link, remind Belmont of the list "Before sharing outside the family" in PLAN.md.
 
-## Account page, privacy and safety (part 1 of "Swahili and English", not merged)
+## Account page, privacy and safety (part 1 of "Swahili and English", on main)
+
+- Belmont tested it on a phone on the preview and said yes on 2 January 2027. Merge commit 9cca9c8.
+- After the merge the live address was checked as a guest: 11 pages open, all photos show, the theme works, the browser blocks nothing of ours, and /owner and /tenant ask for a log in.
+- Chrome showed "Dangerous site" on the preview on 2 January 2027, probably a false alarm. PLAN.md, "Before the first tester", says what to check.
 
 - No database change, no new package.
 - lib/sentences.ts has all new sentences in one place. components/with-links.tsx draws a whole sentence with links in it.
@@ -152,7 +156,7 @@ Updated 1 January 2027. Steps 1 to 8, 10, "Edit property" and "Computer design" 
 - lib/page-rules.ts is the Content-Security-Policy. When something new must load from another address, add it there, and to the Privacy policy.
 - The server refuses an application of a new account without terms: true. Nothing is saved about the tick yet.
 - Every browser part is green on the final code (1 January 2027). On the practice copy the phone test in docs/last-reply.md works, without the home screen step.
-- Not tested on the preview, because Vercel's log in comes first: log in, receipt photos, printing and the theme under the security list. Belmont's phone test covers them.
+- Not tested on the preview, because Vercel's log in comes first: log in, receipt photos, printing and the theme under the security list. Belmont's phone test covered them, and it worked.
 - Tests: tests/page-rules.test.ts, tests/browser/rules.mjs and the new checks in every-width.mjs and theme.mjs.
 
 ## Step 9, part 1 (reading contracts, on main)
