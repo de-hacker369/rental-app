@@ -410,6 +410,7 @@ Privacy policy, sentence by sentence. Each one was checked on 1 January 2027. Wh
 | An owner's costs. | Table costs |
 | If you ask to visit a home: your name, your phone number, and the day and time. | Table viewings |
 | If you apply for a home: your move-in day and how many people move in. | Table applications |
+| When a tenant stays or leaves: the tenant's answer, the last day and the reason. | Tables stay_answers, move_outs and tenancies |
 | An owner and a tenant see only what belongs to their own home. | The rules on every table, and the tests with a second and a third owner |
 | When you ask to visit a home, its owner sees your name and phone number. | The rule on viewings, and the owner's page of a visit |
 | When an owner accepts a visit, the guest sees the owner's name, phone number and the place on the map. | read_visit in the database. They go away again when the home is taken |
@@ -418,7 +419,7 @@ Privacy policy, sentence by sentence. Each one was checked on 1 January 2027. Wh
 | Your log in, until you log out. | The cookies of lib/supabase.ts |
 | Light or dark, if you chose it. | lib/theme.ts |
 | The private links of your last 5 visits. | lib/remembered.ts |
-| Until you close the tab: what you typed in a form, never your password, the page to go back to, and a link to set a new password. | components/use-draft.ts, pay-form.tsx, add-property.tsx, lib/last-list.ts, lib/apply-place.ts and lib/reset-link.ts |
+| Until you close the tab: what you typed in a form (but never your password), the page to go back to, and a link to set a new password. | components/use-draft.ts, pay-form.tsx, add-property.tsx, lib/last-list.ts, lib/apply-place.ts and lib/reset-link.ts |
 | Your browser also keeps copies of pictures, as it does for every website. | The normal memory of a browser |
 | We count wrong log ins and visit requests. Your email, phone number and internet address are scrambled for this, and deleted after about a day. | Private tables login_tries and visit_tries, and the two jobs that clear them every hour on the real project |
 | Supabase stores the data in Germany. | The project "rental-app" is in eu-central-1, Frankfurt |

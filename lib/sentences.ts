@@ -55,7 +55,7 @@ export const sentences = {
       { question: "How do I tell the owner that I leave?", answer: "Open Contract and tap \"I want to leave\". Choose your last day." },
     ],
     owner: [
-      { question: "How do I confirm a payment?", answer: "Look if you have the money. Then open the payment and hold \"Confirm\" for 1 second, or tap it once." },
+      { question: "How do I confirm a payment?", answer: "First check that you have the money. Then open the payment and hold \"Confirm\" for 1 second, or tap it once." },
       { question: "How do I correct a mistake?", answer: "Open the payment and tap \"Correct this payment\". You can do it once, with a reason. Your tenant sees both." },
       { question: "What do I do when a tenant moves out?", answer: "Open Rent, then the tenant. Tap the button that says \"moved out\" and choose the day. You can undo it for 7 days." },
       { question: "How do I invite a tenant?", answer: "Open an empty home and tap \"Make an invite link\". Send the link to one person." },
@@ -75,6 +75,7 @@ export const sentences = {
           "An owner's costs.",
           "If you ask to visit a home: your name, your phone number, and the day and time.",
           "If you apply for a home: your move-in day and how many people move in.",
+          "When a tenant stays or leaves: the tenant's answer, the last day and the reason.",
         ],
       },
       {
@@ -93,7 +94,7 @@ export const sentences = {
           "Your log in, until you log out.",
           "Light or dark, if you chose it.",
           "The private links of your last 5 visits.",
-          "Until you close the tab: what you typed in a form, never your password, the page to go back to, and a link to set a new password.",
+          "Until you close the tab: what you typed in a form (but never your password), the page to go back to, and a link to set a new password.",
           "Your browser also keeps copies of pictures, as it does for every website.",
         ],
       },
