@@ -51,7 +51,7 @@ Match the Figma file "Rental app - final glass": https://www.figma.com/design/AU
 
 - Cinzel for big titles and house names only. Josefin Sans for everything else, including prices and dates.
 - Main buttons #0F766E, dark menu bar #0B3B46, page #EEF5F6 with white cards, text #12363C, softer text #43626A.
-- Pink #C2255C only for rent that is owed and for errors. Light teal #7FE0D4 for "to confirm". Always show words with the colour.
+- Pink #C2255C only for rent that is owed and for errors. From step 9, part 4 on, the first 3 days after the paid time are calm, not pink: "Pay by 3 April". Light teal #7FE0D4 for "to confirm". Always show words with the colour.
 - Amber only for losses and drops. Light: shape #C98300, text #8A5200, background #FDF1D8. Dark: shape and text #FFC04D, background #4A3D22. Always with a minus sign, an arrow or a word, never colour alone.
 - Dark see-through glass, #082E3A at 65%, with blur and a thin white border. Use it only over photos: house cards, title cards and the welcome card. Light glass is for the visitor menu.
 - Colour balance, about 60-30-10: 60% page and cards, 30% dark teal (menu and glass), 10% bright teal for main buttons, links and what is selected. At most one filled teal button in each card, except "Check it" in the list on the Rent page. Never use bright teal as a big background (the log in circle, under half a second, is the only exception). Pink is only for rent owed and errors.
