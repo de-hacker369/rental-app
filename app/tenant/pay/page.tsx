@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { getWords } from "@/lib/get-words";
 import { methods, type Method } from "@/lib/payment";
 import { getMyHome } from "@/lib/my-home";
 import { only } from "@/lib/person";
@@ -8,10 +9,14 @@ import { today } from "@/lib/today";
 import { firstName, money } from "@/lib/words";
 import { PayForm } from "./pay-form";
 
-export const metadata: Metadata = { title: "Record your payment" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getWords();
+  return { title: t.pay.page };
+}
 
 export default async function Pay({ searchParams }: { searchParams: Promise<{ again?: string }> }) {
   const person = await only("tenant");
+  const { t } = await getWords();
   const { again } = await searchParams;
   const [tenancies, home] = await Promise.all([getMyTenancies(person.id), getMyHome(person.id)]);
   const tenancy = tenancies.find(({ movedOutOn }) => !movedOutOn);
@@ -24,7 +29,7 @@ export default async function Pay({ searchParams }: { searchParams: Promise<{ ag
       terms={{ start: tenancy.start, rent: tenancy.rent, monthsPerPayment: tenancy.monthsPerPayment }}
       need={{ amount: tenancy.details.next.amount, dueOn: tenancy.details.next.dueOn, owed: tenancy.details.owed > 0, leaves: tenancy.stay.on !== null && !tenancy.stay.over }}
       leaving={tenancy.stay.on}
-      owner={home?.owner ? firstName(home.owner.name) : "the owner"}
+      owner={home?.owner ? firstName(home.owner.name) : t.pay.theOwner}
       paid={tenancy.details.paid}
       today={await today()}
       waiting={tenancy.payments.some(({ status }) => status === "waiting")}

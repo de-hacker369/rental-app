@@ -11,27 +11,33 @@ import { heading, Message, Rows, two } from "@/components/visit-pieces";
 import { getHomeState } from "@/lib/applicant";
 import { shortArea, timeLeft } from "@/lib/contract-words";
 import { getContracts, type Contract } from "@/lib/contracts";
+import { getWords } from "@/lib/get-words";
 import { getMyHome } from "@/lib/my-home";
 import { homePlace } from "@/lib/payment-words";
 import { only } from "@/lib/person";
 import { canCancel } from "@/lib/signing";
 import { getMyTenancies } from "@/lib/tenancies";
 import { today } from "@/lib/today";
-import { count, firstName, fullDate, money } from "@/lib/words";
+import { firstName, money } from "@/lib/words";
 
-export const metadata: Metadata = { title: "Contract" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getWords();
+  return { title: t.contract.page };
+}
 
 const Note = ({ children }: { children: string }) => <p className="text-pretty text-[15px] leading-5 text-soft">{children}</p>;
 
 /** How long it still runs, first and biggest. */
-function TimeCard({ contract, today }: { contract: Contract; today: string }) {
-  const { words, passed, ended } = timeLeft(contract, today);
+async function TimeCard({ contract, today }: { contract: Contract; today: string }) {
+  const say = await getWords();
+  const { t, fullDate } = say;
+  const { words, passed, ended } = timeLeft(contract, today, say);
   const { movedOutOn, signed, start, end } = contract;
   return (
     <Card className="flex flex-col gap-3 pb-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="text-[25px] leading-8 font-semibold text-balance">{keepLastTwoTogether(movedOutOn ? "Contract has ended" : words)}</h2>
-        <p className={`text-[17px] leading-[23px] font-semibold ${signed ? "text-accent" : ""}`}>{signed ? "Signed by both" : "Not signed by both yet"}</p>
+        <h2 className="text-[25px] leading-8 font-semibold text-balance">{keepLastTwoTogether(movedOutOn ? t.contractTime.ended : words)}</h2>
+        <p className={`text-[17px] leading-[23px] font-semibold ${signed ? "text-accent" : ""}`}>{signed ? t.contract.signedByBoth : t.contract.notSigned}</p>
       </div>
       {!movedOutOn && (
         <div aria-hidden="true" className="h-2.5 overflow-hidden rounded-[5px] bg-line">
@@ -42,12 +48,15 @@ function TimeCard({ contract, today }: { contract: Contract; today: string }) {
         <span>{fullDate(start)}</span>
         <span>{fullDate(end)}</span>
       </p>
-      {movedOutOn ? <Note>{`You moved out on ${fullDate(movedOutOn)}.`}</Note> : ended && <Note>You still live here, so the same rent and rules continue.</Note>}
+      {movedOutOn ? <Note>{t.contract.movedOut(fullDate(movedOutOn))}</Note> : ended && <Note>{t.contract.goesOn}</Note>}
     </Card>
   );
 }
 
 export default async function MyContract() {
+  const words = await getWords();
+  const { t, fullDate } = words;
+  const { contract: say } = t;
   const person = await only("tenant");
   if ((await getHomeState(person.id)) === "never") redirect("/tenant"); // someone who only applied has no contract
   const [all, home, tenancies] = await Promise.all([getContracts(), getMyHome(person.id), getMyTenancies(person.id)]);
@@ -57,7 +66,7 @@ export default async function MyContract() {
   // Ready to sign: the contract itself is the page.
   const toSign = waits && all.find((one) => one.tenancyId === now.id && one.newest && one.state === "tenant");
   if (toSign) redirect(`/tenant/contract/${toSign.id}`);
-  const owner = home?.owner ? firstName(home.owner.name) : "The owner";
+  const owner = home?.owner ? firstName(home.owner.name) : say.theOwner;
   // Where they live now first, then the newest.
   const contracts = all.filter(({ newest, tenancyId }) => newest && !(waits && tenancyId === now.id)).sort((a, b) => Number(a.movedOutOn !== null) - Number(b.movedOutOn !== null) || b.start.localeCompare(a.start));
   const canStop = now?.signedOn && canCancel({ signed: true, start: now.start, statuses: now.payments.map(({ status }) => status) }, day) === "yes";
@@ -67,11 +76,11 @@ export default async function MyContract() {
   const contractUndone = tenancies.find(({ id }) => id === contract?.tenancyId)?.undone;
   const older = none ? contracts : contracts.slice(1);
   const area = contract?.area ?? home?.area ?? null;
-  const place = contract ? homePlace(contract) : home ? homePlace(home) : "";
+  const place = contract ? homePlace(contract, words) : home ? homePlace(home, words) : "";
 
   return (
     <>
-      <MyTop title={!area ? "Your contract" : contract?.movedOutOn ? `Your old place at ${shortArea(area)}` : `Your place at ${shortArea(area)}`} place={place} area={area} photo={contract ? contract.photo : (home?.photo ?? undefined)} />
+      <MyTop title={!area ? say.yours : contract?.movedOutOn ? say.oldPlace(shortArea(area)) : say.yourPlace(shortArea(area))} place={place} area={area} photo={contract ? contract.photo : (home?.photo ?? undefined)} />
       {contractUndone && <UndoneNews undone={contractUndone} owner={owner} livesHere={!contract?.movedOutOn} />}
       <div className={two}>
         {contract ? (
@@ -81,32 +90,32 @@ export default async function MyContract() {
               <div className="-my-3">
                 <Rows
                   rows={[
-                    ["Rent", `TZS ${money(contract.rent)} a month`],
-                    ["You pay", `Every ${count(contract.monthsPerPayment, "month")}`],
-                    ...(contract.rules.length ? [["If rent is late", "30 days written notice"] satisfies [string, string]] : []),
+                    [say.rent, say.aMonth(`TZS ${money(contract.rent)}`)],
+                    [say.youPay, say.every(contract.monthsPerPayment)],
+                    ...(contract.rules.length ? [[say.late, say.notice] satisfies [string, string]] : []),
                   ]}
                 />
               </div>
-              <ButtonLink href={`/tenant/contract/${contract.id}`}>Read the whole contract</ButtonLink>
+              <ButtonLink href={`/tenant/contract/${contract.id}`}>{say.readWhole}</ButtonLink>
               {canStop && (
                 <ButtonLink look="second" href="/tenant/cancel">
-                  Cancel the contract
+                  {say.cancel}
                 </ButtonLink>
               )}
               {now?.signedOn && now.start <= day && contract.tenancyId === now.id && (
                 <ButtonLink look="second" href="/tenant/leave">
-                  {now.stay.on ? "Change my last day" : "I want to leave"}
+                  {now.stay.on ? say.changeDay : say.leave}
                 </ButtonLink>
               )}
             </Card>
           </>
         ) : (
-          <Message icon="doc" title={!waits ? "No contract here yet" : now.start < day ? "The start day has passed" : now.version > 1 ? `${owner} is changing the contract` : `${owner} signs first`}>
+          <Message icon="doc" title={!waits ? say.none : now.start < day ? say.startPassed : now.version > 1 ? say.changing(owner) : say.signsFirst(owner)}>
             {waits && (
               <>
-                <p className="max-w-[320px] pb-1 text-balance text-[17px] leading-[23px] text-soft">{now.start < day ? `This contract cannot be signed any more. ${owner} can make a new one.` : "After that you read and sign it here."}</p>
+                <p className="max-w-[320px] pb-1 text-balance text-[17px] leading-[23px] text-soft">{now.start < day ? say.canMakeNew(owner) : say.afterThat}</p>
                 <ButtonLink look="second" href="/tenant">
-                  See what happens next
+                  {say.next}
                 </ButtonLink>
               </>
             )}
@@ -114,14 +123,14 @@ export default async function MyContract() {
         )}
         {older.length > 0 && (
           <Card className="pb-2">
-            <h2 className={`pb-2 ${heading}`}>Old contracts</h2>
+            <h2 className={`pb-2 ${heading}`}>{say.old}</h2>
             <ul className="divide-y divide-line border-t border-line">
               {older.map((one) => (
                 <li key={one.id}>
                   <Link href={`/tenant/contract/${one.id}`} className="press flex items-center justify-between gap-4 py-3.5">
                     <span className="min-w-0">
-                      <span className="block text-[17px] leading-[23px] font-semibold wrap-anywhere">{homePlace(one)}</span>
-                      <span className="block text-[15px] leading-5 text-soft">{one.cancelledOn ? `Cancelled on ${fullDate(one.cancelledOn)}` : `${fullDate(one.start)} to ${fullDate(one.end)}`}</span>
+                      <span className="block text-[17px] leading-[23px] font-semibold wrap-anywhere">{homePlace(one, words)}</span>
+                      <span className="block text-[15px] leading-5 text-soft">{one.cancelledOn ? say.cancelledOn(fullDate(one.cancelledOn)) : t.rent.span(fullDate(one.start), fullDate(one.end))}</span>
                     </span>
                     <span className="shrink-0 text-accent">
                       <Icon name="next" />

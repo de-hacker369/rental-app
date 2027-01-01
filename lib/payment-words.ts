@@ -53,3 +53,13 @@ export function receiptText(entry: PaymentEntry, tenancy: TenancyView, today: st
 export const roomWords = ({ homeName, unitName }: Place, words: Words = english) => (/^Whole /.test(unitName) ? homeName : roomName(unitName, words));
 /** Room 2 in Sinza Rooms. For messages to the tenant. */
 export const rentPlace = ({ homeName, unitName }: Place) => (/^Whole /.test(unitName) ? homeName : `${unitName} in ${homeName}`);
+
+export const paymentRows = (entry: PaymentEntry, today: string, words: Words = english): [label: string, value: string | null][] => {
+  const { payment: say } = words.t;
+  return [
+    [say.paidOn, words.fullDate(entry.paidOn)],
+    [say.paidBy, methodWords({ ...entry, reference: null }, words)],
+    [say.reference, entry.reference],
+    [say.covers, coversWords(entry, today, words)],
+  ];
+};

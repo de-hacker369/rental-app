@@ -4,37 +4,33 @@ import { useRef, useState, type FormEvent } from "react";
 import { stayOrLeave, type StayProblem } from "@/app/tenant/stay-actions";
 import { monthNames } from "@/lib/moved-out";
 import { checkLastDay, costOfLeaving, latestWords, lostIfConfirmed, type Stay } from "@/lib/staying";
-import { fullDate, money } from "@/lib/words";
+import { money } from "@/lib/words";
 import { Send, useAnswer } from "./answer";
 import { ButtonLink } from "./button";
 import { Card } from "./cards";
+import { useWords } from "./language";
 import { SureBox } from "./sure-box";
 import { TextField } from "./text-field";
 import { useChecks } from "./use-checks";
 import { heading, Rows, two, type RowList } from "./visit-pieces";
 
-const problems: Record<StayProblem, string> = {
-  day: "Not saved. Choose your last day again.",
-  later: "Not saved. This day is too late now. Look at the last day you can choose, then try again.",
-  loggedOut: "You are logged out. Log in, then try again.",
-  unsure: "We could not check if this was saved. Try again. It will not be saved twice.",
-};
 const body = "text-pretty text-[17px] leading-[23px]";
 const small = "text-pretty text-[15px] leading-5 text-soft";
 /** The day and the amount never break over two lines. */
-const day = (value: string) => fullDate(value).replaceAll(" ", "\u00a0");
+const whole = (day: string) => day.replaceAll(" ", "\u00a0");
 const tzs = (amount: number) => `TZS\u00a0${money(amount)}`;
 
 /** With a question: for someone who was leaving. The first "I am staying" asks nothing. */
 export function StayButton({ tenancyId, question, look }: { tenancyId: string; question?: string; look?: "second" }) {
-  const { answer, busy, message } = useAnswer(problems);
+  const { leave: say } = useWords().t;
+  const { answer, busy, message } = useAnswer<StayProblem>(say);
   const box = useRef<HTMLDialogElement>(null);
   const stay = () => answer("stay", () => stayOrLeave(tenancyId, null));
   return (
     <div className="flex flex-col gap-3">
       {message}
-      <Send look={look} label="I am staying" busyLabel="Saving" busy={busy("stay")} onClick={() => (question ? box.current?.showModal() : stay())} />
-      {question && <SureBox ref={box} question={question} yes="I am staying" onYes={stay} />}
+      <Send look={look} label={say.staying} busyLabel={say.saving} busy={busy("stay")} onClick={() => (question ? box.current?.showModal() : stay())} />
+      {question && <SureBox ref={box} question={question} yes={say.staying} onYes={stay} />}
     </div>
   );
 }
@@ -58,8 +54,11 @@ type LeaveProps = {
 /** The last day and "Are you sure?". Next to it, what that day costs. */
 export function LeaveForm({ tenancyId, owner, terms, paid, realUntil, stay, next, toConfirm, today }: LeaveProps) {
   const { monthsPerPayment: months } = terms;
-  const { answer, busy, message } = useAnswer(problems);
-  const check = (value: string) => checkLastDay(value, { today, latest: stay.latest, paidUntil: stay.paidUntil, on: stay.on, monthsPerPayment: months });
+  const words = useWords();
+  const { leave: say } = words.t;
+  const day = (value: string) => whole(words.fullDate(value));
+  const { answer, busy, message } = useAnswer<StayProblem>(say);
+  const check = (value: string) => checkLastDay(value, { today, latest: stay.latest, paidUntil: stay.paidUntil, on: stay.on, monthsPerPayment: months }, words);
   const { field, checkAll } = useChecks({ day: check });
   const [last, setLast] = useState(stay.on && !check(stay.on) ? stay.on : "");
   const box = useRef<HTMLDialogElement>(null);
@@ -73,30 +72,28 @@ export function LeaveForm({ tenancyId, owner, terms, paid, realUntil, stay, next
   const period = terms.rent * months;
   // Sent before this answer, and not answered yet: they can still leave, but that money can be lost.
   const waits = right ? lostIfConfirmed(terms, paid, toConfirm, last) : 0;
-  const notRefunded = waits ? `Your payment of ${tzs(toConfirm)} still waits for an answer. If ${owner} confirms it, ${tzs(waits)} is not refunded.` : "";
-  const forMonths = (span: { from: string; to: string } | null) => (span ? ` for ${monthNames(span)}` : "");
+  const notRefunded = waits ? say.waits(tzs(toConfirm), owner, tzs(waits)) : "";
 
   function question() {
     if (!cost) return "";
-    const yours = `Your last day is ${day(last)}`;
-    if (again) return `${yours}. The ${months} months stay owed until you have left: ${tzs(cost.owed)}. You can move this day earlier, but not later.${waits ? ` ${notRefunded}` : ""}`;
-    if (cost.owed) return `${yours}, and you pay ${tzs(cost.owed)}${forMonths(cost.owes)}. You can move this day earlier, but not later. If you stay after it, the ${months} months are owed again.${waits ? ` ${notRefunded}` : ""}`;
-    const lost = cost.lost ? `${tzs(cost.lost)}${forMonths(cost.loses)} is not refunded.${waits ? ` ${notRefunded}` : ""}` : waits ? notRefunded : "You owe nothing more.";
-    return `${yours}. ${lost} ${after ? "You can move this day earlier, but not later." : `${owner} sees this at once. You can change your mind until ${owner} marks "Moved out".`}`;
+    const all = (...parts: (string | false)[]) => parts.filter(Boolean).join(" ");
+    if (again) return all(say.sureAgain(day(last), months, tzs(cost.owed)), notRefunded);
+    if (cost.owed) return all(cost.owes ? say.surePayFor(day(last), tzs(cost.owed), monthNames(cost.owes, words), months) : say.surePay(day(last), tzs(cost.owed), months), notRefunded);
+    const lost = cost.lost > 0 && (cost.loses ? say.lostFor(tzs(cost.lost), monthNames(cost.loses, words)) : say.lost(tzs(cost.lost)));
+    return all(say.sure(day(last)), lost, notRefunded, !lost && !waits && say.nothingMore, after ? say.onlyEarlier : say.canChange(owner));
   }
 
-  const inTime = `${owner} sees your last day at once and can look for a new tenant. You can stay in the home until your last day.`;
-  const sent = notRefunded ? <p className={body} data-waits>{notRefunded}</p> : toConfirm > 0 && <p className={small}>{`Your payment of ${tzs(toConfirm)} is not counted here, because ${owner} has not answered it yet.`}</p>;
+  const sent = notRefunded ? <p className={body} data-waits>{notRefunded}</p> : toConfirm > 0 && <p className={small}>{say.notCounted(tzs(toConfirm), owner)}</p>;
   function side() {
     if (last > stay.latest) {
       return (
         <>
-          <h2 className={heading}>Do you want to stay longer?</h2>
-          <Table rows={[[`Next ${months} months`, next.months], [toConfirm ? "To pay" : "Rent", tzs(next.amount)]]} />
-          <p className={small}>{`If you want to leave now, choose a day until ${day(stay.latest)}.`}</p>
+          <h2 className={heading}>{say.longer}</h2>
+          <Table rows={[[say.nextMonths(months), next.months], [toConfirm ? say.toPay : say.rent, tzs(next.amount)]]} />
+          <p className={small}>{say.chooseUntil(day(stay.latest))}</p>
           {toConfirm ? sent : (
             <ButtonLink look="second" href="/tenant/pay">
-              {`Pay the next ${months} months`}
+              {say.payNext(months)}
             </ButtonLink>
           )}
         </>
@@ -105,20 +102,18 @@ export function LeaveForm({ tenancyId, owner, terms, paid, realUntil, stay, next
     if (!cost) {
       return (
         <>
-          <h2 className={heading}>What it costs</h2>
-          <p className="text-pretty text-[17px] leading-[23px]">Choose the day, and you see here what you still pay or lose.</p>
+          <h2 className={heading}>{say.costs}</h2>
+          <p className="text-pretty text-[17px] leading-[23px]">{say.chooseFirst}</p>
         </>
       );
     }
     if (cost.owed) {
       return (
         <>
-          <h2 className={heading}>What you still pay</h2>
-          <Table rows={[...(cost.owes ? [["For", monthNames(cost.owes)] satisfies [string, string]] : []), ["Rent", tzs(cost.owed)]]} />
+          <h2 className={heading}>{say.stillPay}</h2>
+          <Table rows={[...(cost.owes ? [[say.forLabel, monthNames(cost.owes, words)] satisfies [string, string]] : []), [say.rent, tzs(cost.owed)]]} />
           <p className={small}>
-            {again
-              ? `You already chose a last day for this unpaid time, and then you stayed. So all ${months} months stay owed while you live here. After you have moved out, only the months that you started count.`
-              : `You pay only the months that you started. If you stay after your last day, the ${months} months are owed again: ${tzs(period)}, less what you paid.`}
+            {again ? say.againRule(months) : say.startedRule(months, tzs(period))}
           </p>
           {sent}
         </>
@@ -126,10 +121,10 @@ export function LeaveForm({ tenancyId, owner, terms, paid, realUntil, stay, next
     }
     return (
       <>
-        <h2 className={heading}>{cost.lost ? "What you lose" : waits ? "What you can lose" : "Nothing more to pay"}</h2>
-        {cost.lost > 0 && <Table rows={[...(cost.loses ? [["Paid, but not used", monthNames(cost.loses)] satisfies [string, string]] : []), ["Not refunded", tzs(cost.lost)]]} />}
+        <h2 className={heading}>{cost.lost ? say.lose : waits ? say.canLose : say.nothingToPay}</h2>
+        {cost.lost > 0 && <Table rows={[...(cost.loses ? [[say.notUsed, monthNames(cost.loses, words)] satisfies [string, string]] : []), [say.notRefunded, tzs(cost.lost)]]} />}
         {sent}
-        <p className={small}>{inTime}</p>
+        <p className={small}>{say.inTime(owner)}</p>
       </>
     );
   }
@@ -145,10 +140,10 @@ export function LeaveForm({ tenancyId, owner, terms, paid, realUntil, stay, next
           {message}
           {/* No "max": the phone would hide later days, and the person would not read why they are too late. */}
           <TextField
-            label="Your last day"
+            label={say.label}
             type="date"
             min={today}
-            hint={latestWords(stay, realUntil)}
+            hint={latestWords(stay, realUntil, words)}
             {...dayField}
             value={last}
             onChange={(event) => {
@@ -156,9 +151,9 @@ export function LeaveForm({ tenancyId, owner, terms, paid, realUntil, stay, next
               dayField.onChange(event);
             }}
           />
-          <Send type="submit" label={stay.on ? "Save the new day" : `Tell ${owner} I am leaving`} busyLabel="Saving" busy={busy("leave")} />
+          <Send type="submit" label={stay.on ? say.saveNew : say.tell(owner)} busyLabel={say.saving} busy={busy("leave")} />
         </form>
-        <SureBox ref={box} question={question()} yes="I am leaving" onYes={() => answer("leave", () => stayOrLeave(tenancyId, last))} />
+        <SureBox ref={box} question={question()} yes={say.yes} onYes={() => answer("leave", () => stayOrLeave(tenancyId, last))} />
       </Card>
       <Card className="flex flex-col gap-3 pb-5">
         <div role="status" className="flex flex-col gap-3">

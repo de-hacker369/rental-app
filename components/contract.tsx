@@ -1,8 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { swahiliDate, swahiliFacts, type Rule } from "@/lib/contract-words";
 import type { Contract } from "@/lib/contracts";
-import { firstName, fullDate } from "@/lib/words";
+import { firstName } from "@/lib/words";
+import { useWords } from "./language";
 import { Card, Paper } from "./cards";
 import { Fold } from "./fold";
 import { Icon } from "./icons";
@@ -19,7 +22,7 @@ function Signed({ name, on }: { name: string; on: string | null }) {
 }
 
 const Numbered = ({ rules, side, className = "" }: { rules: Rule[]; side: 0 | 1; className?: string }) => (
-  <ol className={`flex flex-col gap-2 ${className}`}>
+  <ol lang={side ? "en" : "sw"} className={`flex flex-col gap-2 ${className}`}>
     {rules.map((rule, i) => (
       <li key={i} className="flex gap-3">
         <span className="w-4 shrink-0 text-right text-soft">{i + 1}</span>
@@ -71,20 +74,21 @@ function ContractPaper({ contract }: { contract: Contract }) {
 
 /** The same rules in English. On a phone they open with a tap. */
 function English({ rules }: { rules: Rule[] }) {
+  const { contract: say } = useWords().t;
   const text = (
     <>
       <Numbered rules={rules} side={1} className="text-base leading-[22px]" />
-      <p className="pt-3 text-pretty text-[15px] leading-5 text-soft">Only the Swahili text counts.</p>
+      <p className="pt-3 text-pretty text-[15px] leading-5 text-soft">{say.onlySwahili}</p>
     </>
   );
   return (
     <>
       <Card className="pb-5 max-sm:hidden print:hidden">
-        <h2 className={`pb-3 ${heading}`}>In English</h2>
+        <h2 className={`pb-3 ${heading}`}>{say.inEnglish}</h2>
         {text}
       </Card>
       <Card className="pb-5 print:hidden max-sm:order-4 sm:hidden">
-        <Fold words="Read it in English">
+        <Fold words={say.readEnglish}>
           <div className="pt-2">{text}</div>
         </Fold>
       </Card>
@@ -94,6 +98,7 @@ function English({ rules }: { rules: Rule[] }) {
 
 /** The older versions, or the newest one. Both sides can always read them. */
 export function Versions({ title, contracts, path }: { title: string; contracts: Contract[]; path: string }) {
+  const { t, fullDate } = useWords();
   if (!contracts.length) return null;
   return (
     <Card className="pb-2">
@@ -103,8 +108,8 @@ export function Versions({ title, contracts, path }: { title: string; contracts:
           <li key={id}>
             <Link href={`${path}/${id}`} className="press flex items-center justify-between gap-4 py-3.5">
               <span className="min-w-0">
-                <span className="block text-[17px] leading-[23px] font-semibold">{`Contract ${version}, from ${fullDate(start)}`}</span>
-                <span className="block text-[15px] leading-5 text-soft">Made on {fullDate(madeOn)}</span>
+                <span className="block text-[17px] leading-[23px] font-semibold">{t.contract.version(version, fullDate(start))}</span>
+                <span className="block text-[15px] leading-5 text-soft">{t.contract.madeOn(fullDate(madeOn))}</span>
               </span>
               <span className="shrink-0 text-accent">
                 <Icon name="next" />
@@ -129,6 +134,7 @@ type ContractPageProps = {
 
 /** The contract with the English text and the print button. The owner and the tenant see the same. */
 export function ContractPage({ contract, path, lead, leadFirst = false, children }: ContractPageProps) {
+  const { contract: say } = useWords().t;
   return (
     <div className={`${two} print:block`}>
       <ContractPaper contract={contract} />
@@ -136,12 +142,12 @@ export function ContractPage({ contract, path, lead, leadFirst = false, children
       <div className="flex min-w-0 flex-col gap-4 max-sm:contents print:hidden">
         {lead && <div className={`flex min-w-0 flex-col gap-4 print:hidden ${leadFirst ? "max-sm:order-1" : "max-sm:order-3"}`}>{lead}</div>}
         <Card className="flex min-w-0 flex-col gap-3 pb-5 max-sm:order-5 print:hidden">
-          <p className="text-[17px] leading-[23px]">Both sides see this same copy.</p>
+          <p className="text-[17px] leading-[23px]">{say.sameCopy}</p>
           <PrintButton path={path} />
         </Card>
         {contract.rules.length > 0 ? <English rules={contract.rules} /> : (
           <div className="min-w-0 max-sm:order-4 print:hidden">
-            <Hint icon="doc">The rules were not saved with this older contract, only the main facts.</Hint>
+            <Hint icon="doc">{say.noRules}</Hint>
           </div>
         )}
         {children && <div className="flex min-w-0 flex-col gap-4 max-sm:order-6 print:hidden">{children}</div>}
