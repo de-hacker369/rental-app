@@ -23,6 +23,7 @@ function fresh() {
   sql(`delete from properties where id = '${newId}'; delete from photo_folders`);
   freshData();
   sql("update viewings set link_hash = encode(sha256(id::text::bytea), 'hex')"); // the sample data makes a new one each time
+  sql("alter sequence move_outs_number_seq restart"); // both tries get the same number, so a forged one shows
 }
 
 // ------------------------------------------------------------------ the forbidden fields
