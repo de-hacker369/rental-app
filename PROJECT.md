@@ -62,6 +62,7 @@ Decided by Belmont on 30 December 2026.
 - The full amount to move in is only the rent for the first months.
 - Rooms of one property with the same price, size and payment months are one card.
 - On a computer, a guest has "Log in" at the top and no "Account". Someone who is logged in has "Account" there. On a phone, a guest still has the Account button, for the theme.
+- Movement on the guest pages is for phones, tablets and computers (decided by Belmont on 2 January 2027, before it was only for a computer). Never on the owner's or tenant's pages. On a phone or tablet a card presses in softly on a tap, because there is no mouse. Smooth comes first: an effect that stutters on a cheap phone stays off phones. Belmont approved all four effects on 2 January 2027, with the speed and strength of the preview. The slow big photo is on the first page and on each house page. On a phone the first page does not scroll, so there it shows only on the house page. To make the photo grow, the browser gets the house pages of the cards on the screen in the background. So such a page can be up to 5 minutes old. The database still checks every visit request.
 - A home page has "Come and see it" with "Ask to visit". The rules are under "Visits and applications".
 
 ## Later

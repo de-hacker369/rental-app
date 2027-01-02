@@ -73,11 +73,11 @@ export default async function GuestHome({ params, searchParams }: Props) {
 
   return (
     <>
-      <header className="relative -mx-4 -mt-8 flex h-[360px] flex-col justify-between overflow-hidden bg-bar p-4 sm:mx-0 sm:mt-0 sm:rounded-[26px] lg:h-[440px]">
-        {photos[0] && <Image src={photos[0].url} alt="" fill preload sizes="(min-width: 900px) 1px, 100vw" className="object-cover object-[50%_60%] lg:hidden" />}
+      <header data-house={home.id} className="photo-box relative -mx-4 -mt-8 flex h-[360px] flex-col justify-between bg-bar p-4 sm:mx-0 sm:mt-0 sm:rounded-[26px] lg:h-[440px]">
+        {photos[0] && <Image src={photos[0].url} alt="" fill preload sizes="(min-width: 900px) 1px, 100vw" className="move-slower object-cover object-[50%_60%] lg:hidden" />}
         {photos[0] && (
           <div className="hidden lg:contents">
-            <HeroPhoto src={photos[0].url} />
+            <HeroPhoto src={photos[0].url} slower />
           </div>
         )}
         <div className="relative flex justify-between">
