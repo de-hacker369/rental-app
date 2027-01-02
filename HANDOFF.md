@@ -137,21 +137,25 @@ Updated 2 January 2027. Steps 1 to 8, 10, "Edit property" and "Computer design" 
    - **The plan of part 3 is docs/last-reply.md** (commit "Plan step 9, part 3"), with 8 pictures, 17 database changes and 7 questions. When building the sample data for question 1: give Salma's payments their own insert, because the SAMPLE numbers of the others are counted in order.
    - Belmont tests on a phone only, and wants as few Supabase commands as possible in each test.
    - On the real project all 6 active and all 6 moved out tenancies have one contract, signed by both (checked on 31 December 2026, after "Put sample data back"). Checked again just before the merge of part 2.
-2. **Swahili and English. Part 1, the new account page with privacy and safety, is approved and on main (2 January 2027).** See "Account page, privacy and safety". **Part 2, round 1 is built on claude/swahili and waits for the phone test and the corrections by number in docs/swahili-words.md. Round 2, the owner's pages, starts only after Belmont's yes. One merge at the end, never before round 2 is done.** See "Swahili and English, part 2". After it: "Movement on the guest pages", 11, 12.
+2. **Swahili and English. Part 1, the new account page with privacy and safety, is approved and on main (2 January 2027).** See "Account page, privacy and safety". **Part 2 is built on claude/swahili and not merged. Round 1 (guests, log in, tenants) is approved without corrections (2 January 2027). Round 2 (the owner's pages) waits for the phone test and the corrections from number 879 on in docs/swahili-words.md. One merge after Belmont's yes.** See "Swahili and English, part 2". After it: "Movement on the guest pages", 11, 12.
 3. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 4. The first testers are Belmont's family. Before anyone outside the family gets the link, remind Belmont of the list "Before sharing outside the family" in PLAN.md.
 
 ## Swahili and English, part 2 (branch claude/swahili, not merged)
 
-- Round 1 is built: the switch, and every guest, log in and tenant page, Account, Your details, Help, the Privacy policy, the Terms of use and the error pages.
+- Round 1 is built and approved: the switch, and every guest, log in and tenant page, Account, Your details, Help, the Privacy policy, the Terms of use and the error pages.
+- Round 2 is built: every page of the owner. Its sentences are in the files that begin with "owner" in lib/sentences.
 - The sentences are in lib/sentences/en and lib/sentences/sw, in the same files. lib/speak.ts puts a list and the dates of that language together. A page on the server uses getWords() (lib/get-words.ts), a component in the browser uses useWords() (components/language.tsx). Functions in lib take the words as their last parameter, and use English without it.
 - The choice is the cookie "language" (app/choose-language.ts). Only the server reads it. Without it the phone's Accept-Language decides (lib/language.ts).
-- app/owner/layout.tsx keeps the owner's pages in English. app/owner/account/layout.tsx gives the chosen language back for Account, Your details and Help. For round 2: move the owner's sentences to the two lists, then take both of these away.
-- Shared pieces that the owner also sees take their words from useWords(), never from getWords().
+- app/owner/account/layout.tsx does nothing any more. It can go when Belmont says yes to deleting it.
+- Bold words inside a sentence are written **like this** in the lists, and components/bold.tsx shows them.
+- An owner can type "Chumba 2". It is saved as "Room 2" (savedRoomName in lib/visits.ts), so each person reads it in their own language.
+- Lists for the owner (reasons, types of cost, ways of paying) keep their English value in the database. Only the words on the page change.
+- docs/swahili-words.md: numbers 1 to 878 are round 1 and stay as they are. Round 2 starts at 879. tests/word-list.ts has both parts.
 - To correct a word: change it in lib/sentences/sw, then npm run words, which writes docs/swahili-words.md again. The numbers can move when a sentence is added, so do all corrections of one message before running it. The questions at the top of that list are in tests/word-list.ts.
 - Words of ours that the database keeps are translated on the page: roomName, reasonWords, outReasonWords, photoWords and the methods of paying. What the owner typed after a reason stays as it is.
 - Tests: tests/sentences.test.ts (both lists are complete, the numbered list is new), tests/browser/language.mjs (first visit, remember, typed text, no internet), and "sw-" in front of the "widths" parts (English words on a Swahili page, cut off words). tests/browser/swahili.mjs does the last two.
-- Known: the owner's Help in Swahili names buttons in Swahili that come with round 2. The password email from Supabase is in English. The calendar of a date field follows the phone, not the app.
+- Known: the password email from Supabase is in English. The calendar of a date field follows the phone, not the app. The owner has no small button next to the moon, only the row on the account page.
 
 ## Account page, privacy and safety (part 1 of "Swahili and English", on main)
 
