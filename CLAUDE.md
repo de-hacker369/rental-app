@@ -161,7 +161,7 @@ Rules:
 - Do one step of PLAN.md at a time, in the order written at the top of PLAN.md (step 10, "Edit property" and "Computer design" come before 7). Test it and show Belmont before starting the next.
 - Commit to Git before each step.
 - A database change must work with both the old and the new version of the app, because the online app is still the old one when the database changes. Add the new column first. Remove the old one only in a later update.
-- Every sentence of a page stands in both lists: lib/sentences/en and lib/sentences/sw. Whole sentences, each in one place, never glued together from small pieces. After a change run npm run words, which writes docs/swahili-words.md again. npm test fails when a sentence is missing in one language or when that list is old. The owner's pages still have their own English words until round 2 is built.
+- Every sentence of a page stands in both lists: lib/sentences/en and lib/sentences/sw. Whole sentences, each in one place, never glued together from small pieces. After a change run npm run words, which writes docs/swahili-words.md again. npm test fails when a sentence is missing in one language or when that list is old.
 - Use simple Swahili, as people in Dar es Salaam speak it, and the words in PROJECT.md ("Words for part 2"). Belmont corrects them by number. Never change a word that Belmont corrected.
 - Build each step on a separate branch. Merge it into main only after Belmont approves the step.
 - supabase/put-sample-data-back.sql may remove accounts, but only those made by applying for a sample home and with nothing that links them to another home. Never one of the 15 accounts that existed on 31 December 2026. It counts requests, applications and tenants on homes that are not sample homes, and changes nothing there.
@@ -210,7 +210,8 @@ Rules:
 - Never send the Google Maps link or the owner's phone number to a visitor whose viewing has not been accepted. Leave them out of the data, not only off the screen.
 - The app is in Swahili and English. The contract keeps its own text. Names, areas, the slogan and what a person typed are never translated. English words of ours that the database keeps, such as "Whole house", are translated on the page, and the database stays as it is.
 - On a first visit the app follows the language of the phone: Swahili or English. A tap wins and is remembered on that phone, in the cookie "language", which the server reads, so no page opens in the wrong language first. The small button next to the moon is only on the guest and log in pages. Everyone has the Language row on the account page. Changing the language never loses what someone typed.
-- A piece that the owner's pages use too must take its words from useWords() and not from getWords(), until round 2 is done. Otherwise an owner sees half a page in Swahili.
+- A page on the server takes its words from getWords(), a component in the browser from useWords(). A function in lib takes them as its last parameter, and without them it speaks English: never forget them on a page.
+- A room "Room 2" stays "Room 2" in the database, also when an owner types "Chumba 2" (savedRoomName). roomName shows it in the language of the reader.
 - No saved homes, hearts or favourites. They are for version 2.
 - Maps are plain Google Maps links. Do not add a paid maps API.
 - Never build automatic door locking for late rent.

@@ -5,6 +5,7 @@ import type { Words } from "@/lib/speak";
 import { Card } from "./cards";
 import { Icon } from "./icons";
 import { MonthBars } from "./month-bars";
+import { keepLastTwoTogether } from "./page-title";
 
 /** On the dashboard: this month's profit and a bar for each of the last 6 months. The whole card opens the Money page. */
 export function ProfitCard({ money, words: all, className = "" }: { money: Money; words: Words; className?: string }) {
@@ -22,7 +23,7 @@ export function ProfitCard({ money, words: all, className = "" }: { money: Money
     <Link href="/owner/money" className={`press block rounded-[22px] ${className}`}>
       <Card className="flex h-full flex-col">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-base leading-[22px] text-soft">{say.profit(monthName(`${now.month}-01`))}</h2>
+          <h2 className="text-base leading-[22px] text-soft">{keepLastTwoTogether(say.profit(monthName(`${now.month}-01`)))}</h2>
           <span className="flex items-center gap-0.5 text-[17px] leading-[23px] font-semibold text-accent">
             {say.open} <Icon name="next" />
           </span>

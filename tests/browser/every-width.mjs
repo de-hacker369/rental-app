@@ -6,8 +6,8 @@ const widths = [390, 600, 768, 900, 980, 1024, 1280, 1440];
 
 /** Opens these pages as one person, at every width, in one theme. */
 export async function every(browser, who, paths, theme, address, names = {}, prepare) {
-  // The owner's pages come later in Swahili, in round 2.
-  if (language === "sw") paths = paths.filter((path) => !path.startsWith("/pieces") && (!/^(owner2?|joseph)$/.test(who) || /^\/owner\/account/.test(path)));
+  // The page with the shared pieces is only for these checks, so it is in English.
+  if (language === "sw") paths = paths.filter((path) => !path.startsWith("/pieces"));
   if (!paths.length) return;
   const context = await browser.newContext({ locale, viewport: { width: 390, height: 844 }, colorScheme: theme, reducedMotion: "reduce", extraHTTPHeaders: { "x-real-ip": address } });
   if (who === "owner") await sampleDraft(context);

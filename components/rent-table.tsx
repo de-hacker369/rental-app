@@ -61,7 +61,7 @@ export function RentTable({ rows, title }: { rows: RentRow[]; title: ReactNode }
                     </span>
                   </span>
                 </th>
-                <td className="pl-3">
+                <td className="pr-2 pl-3">
                   {row.paidUntil ? (
                     <>
                       <span className="block text-base leading-[22px] font-medium whitespace-nowrap xl:text-[17px]">{fullDate(row.paidUntil)}</span>

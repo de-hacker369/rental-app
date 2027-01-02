@@ -18,7 +18,7 @@ const english = new Set([...pairs.flatMap(([, , two]) => words(two)), ..."the an
 /** What people typed themselves is never translated, and "English" is the name of the other language. */
 const typed = () =>
   sql(`select distinct words from (select unnest(array[name, water, security, area]) as words from properties union select unnest(array[cancelled_by, home_name, move_out_reason]) from tenancies union select reason from move_outs
-    union select name from profiles union select visitor_name from viewings union select unnest(array[reference, reason]) from payments) all_words where words <> ''`)
+    union select note from costs union select name from profiles union select visitor_name from viewings union select unnest(array[reference, reason]) from payments) all_words where words <> ''`)
     .split("\n")
     .flatMap((text) => (text.endsWith("Dar es Salaam") ? split(text) : [text]))
     .concat("English")
@@ -38,7 +38,7 @@ export async function englishOn(page) {
   });
   const mine = typed();
   return [...new Set(found)].flatMap((text) => {
-    let left = text;
+    let left = text.replaceAll("\u00a0", " "); // PageTitle keeps the last two words together with this space
     for (const words of mine) left = left.replaceAll(words, " ");
     const bad = (/^\S+\/(visit|join)\/\S+$/.test(text) ? [] : words(left)).filter((word) => english.has(word));
     return bad.length ? [`${text.slice(0, 90)} [${bad.join(", ")}]`] : [];

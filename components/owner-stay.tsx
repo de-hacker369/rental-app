@@ -14,6 +14,7 @@ import { firstName, lowerFirst, money } from "@/lib/words";
 import { ButtonLink } from "./button";
 import { Card } from "./cards";
 import { Icon } from "./icons";
+import { keepLastTwoTogether } from "./page-title";
 import { heading } from "./visit-pieces";
 
 // The owner's first page: who leaves, who stays after all, who should have left, and with whom it is time to talk.
@@ -34,7 +35,7 @@ function NewsCard({ home, title, words, children }: { home: Home; title: string;
           </span>
         )}
         <div className="min-w-0">
-          <h2 className="text-[21px] leading-7 font-semibold text-pretty wrap-anywhere">{title}</h2>
+          <h2 className="text-[21px] leading-7 font-semibold text-pretty wrap-anywhere">{keepLastTwoTogether(title)}</h2>
           <p className="text-pretty text-base leading-[22px] text-soft wrap-anywhere">{words}</p>
         </div>
       </div>

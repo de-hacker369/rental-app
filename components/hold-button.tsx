@@ -48,7 +48,7 @@ export function HoldButton({ question, busy, onConfirm }: HoldButtonProps) {
   return (
     <>
       <Button
-        className={`hold relative min-w-0 flex-1 overflow-hidden ${busy ? "cursor-default" : ""}`}
+        className={`hold relative min-w-[100px] flex-1 overflow-hidden ${busy ? "cursor-default" : ""}`}
         aria-disabled={busy}
         aria-haspopup="dialog"
         data-holding={holding}

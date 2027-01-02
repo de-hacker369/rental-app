@@ -147,15 +147,16 @@ async function accounts(browser) {
   ok("tenant: no errors in the browser", !tenant.page.errors.length, tenant.page.errors);
   await tenant.context.close();
 
-  // Round 1: the owner's own pages are still English, whatever the phone says. Only the account page changes.
   const owner = await open(browser, { locale: "sw-TZ" });
   await logIn(owner.page, "owner");
-  ok("the owner's pages are English for now", (await owner.page.locator("[lang=en]").count()) > 0 && /Good|Welcome|rent/i.test(await owner.page.locator("main").innerText()) && !/Karibu|kodi/i.test(await owner.page.locator("main").innerText()));
+  ok("the owner's first page is in Swahili on a phone in Swahili", (await title(owner.page)) === "Nyumba zako leo" && (await spoken(owner.page)) === "sw" && (await owner.page.locator("[lang=en]").count()) === 0, await title(owner.page));
   await owner.page.goto(`${U}/owner/account`, { waitUntil: "networkidle" });
   ok("the owner's account page is in Swahili", /Akaunti/.test(await title(owner.page)), await title(owner.page));
   await owner.page.getByRole("button", { name: /^Lugha/ }).click();
   await speaks(owner.page, "en");
   ok("the owner's account page is in English after a tap", /account/i.test(await title(owner.page)), await title(owner.page));
+  await owner.page.goto(`${U}/owner`, { waitUntil: "networkidle" });
+  ok("the owner's first page is in English after that tap", (await title(owner.page)) === "Your homes today", await title(owner.page));
   ok("owner: no errors in the browser", !owner.page.errors.length, owner.page.errors);
   await owner.context.close();
 }

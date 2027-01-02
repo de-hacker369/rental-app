@@ -43,9 +43,9 @@ export function AnswerButtons({ id, tenant, amount, stays }: Asked) {
     <div className="flex flex-col gap-3">
       {problem && <ErrorMessage>{say.problems[problem]}</ErrorMessage>}
       {stays && <p className="text-pretty text-[17px] leading-[23px]" data-stays>{say.leaves(name, fullDate(stays))}</p>}
-      <div className="flex gap-2.5">
+      <div className="flex flex-wrap gap-2.5">
         <HoldButton busy={busy} onConfirm={confirm} question={stays ? say.sureStays(money(amount), name, fullDate(stays)) : say.sure(money(amount), name)} />
-        <ButtonLink look="second" className="min-w-0 flex-1 px-2" href={`/owner/payments/${id}/not-received`}>
+        <ButtonLink look="second" className="min-w-max flex-1 px-2" href={`/owner/payments/${id}/not-received`}>
           {say.notReceived}
         </ButtonLink>
       </div>

@@ -6,6 +6,7 @@ import { firstName } from "@/lib/words";
 import { ButtonLink } from "./button";
 import { Card } from "./cards";
 import { StillLivingButton } from "./moved-out-forms";
+import { keepLastTwoTogether } from "./page-title";
 
 /** The contract and the paid time have both ended. Nothing closes by itself: the owner says what is true. */
 export function MovedOutQuestions({ homes, words }: { homes: Home[]; words: Words }) {
@@ -26,7 +27,7 @@ export function MovedOutQuestions({ homes, words }: { homes: Home[]; words: Word
                 </span>
               )}
               <div className="min-w-0">
-                <h2 className="text-[21px] leading-7 font-semibold wrap-anywhere">{say.question(name)}</h2>
+                <h2 className="text-[21px] leading-7 font-semibold wrap-anywhere">{keepLastTwoTogether(say.question(name))}</h2>
                 <p className="text-pretty text-base leading-[22px] text-soft wrap-anywhere">{say.ended(placeWords(home.name, unit.name, words), fullDate(tenant.contractEnds))}</p>
               </div>
             </div>

@@ -3,7 +3,7 @@ import { readdirSync } from "node:fs";
 import { expect, test } from "vitest";
 import { languageOf } from "../lib/language";
 import { datesIn } from "../lib/words";
-import { roomName } from "../lib/visits";
+import { roomName, savedRoomName } from "../lib/visits";
 import { reasons, reasonWords } from "../lib/payment";
 import { outReasons, outReasonWords } from "../lib/moved-out";
 import { speak } from "../lib/speak";
@@ -64,6 +64,7 @@ test("dates, months and the time of a visit in Swahili", () => {
 
 test("English words that the database keeps are shown in Swahili, and what someone typed stays", () => {
   expect(["Whole house", "Whole apartment", "Room 2", "Mama Zawadi"].map((room) => roomName(room, sw))).toEqual(["Nyumba nzima", "Apartimenti nzima", "Chumba 2", "Mama Zawadi"]);
+  expect(["Chumba 2", "Room 2", "Mama Zawadi", "Chumba cha juu"].map((room) => savedRoomName(room, sw))).toEqual(["Room 2", "Room 2", "Mama Zawadi", "Chumba cha juu"]);
   for (const reason of reasons) expect(reasonWords(reason, sw)).not.toBe(reason);
   expect(reasonWords("The amount is wrong. I got 100,000 only", sw)).toBe("Kiasi si sahihi. I got 100,000 only");
   expect(reasonWords("Something else", sw)).toBe("Something else");

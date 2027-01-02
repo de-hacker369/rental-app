@@ -16,8 +16,9 @@ export function Rows({ rows }: { rows: RowList }) {
     <dl className="divide-y divide-line text-[17px] leading-[23px]">
       {rows.map(([label, value]) => (
         <div key={label} className="flex items-baseline justify-between gap-4 py-3">
-          <dt className="shrink-0 text-soft">{label}</dt>
-          <dd className="text-right font-semibold wrap-anywhere">{value}</dd>
+          {/* The value becomes narrower first. An amount stays whole, and then a long label takes two lines. */}
+          <dt className="text-soft">{label}</dt>
+          <dd className={`shrink-[999] text-right font-semibold wrap-break-word ${typeof value === "string" && value.startsWith("TZS ") ? "whitespace-nowrap" : ""}`}>{value}</dd>
         </div>
       ))}
     </dl>

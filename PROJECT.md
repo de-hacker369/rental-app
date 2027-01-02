@@ -173,7 +173,7 @@ Show Belmont a picture of each moved out screen and each Money screen, and wait 
 - Each owner sees only his own properties and tenants. Each tenant sees only their own tenancy.
 - A unit can have only one current tenancy. When the owner accepts an application, the home leaves the public list and the other applications are declined.
 - A signed contract cannot be edited. New terms mean a new contract.
-- The app is in Swahili and English. The contract keeps its own text, Swahili with English next to it. The guest, log in and tenant pages are built (round 1). The owner's pages follow in round 2, and both go to main together.
+- The app is in Swahili and English. The contract keeps its own text, Swahili with English next to it. The guest, log in and tenant pages (round 1) are approved. The owner's pages (round 2) are built, and both go to main together after Belmont's yes.
 
 Moved out:
 
@@ -444,7 +444,6 @@ The plan of part 2, approved by Belmont on 1 January 2027:
 How round 1 was built (2 January 2027):
 
 - The choice is a cookie with only "sw" or "en", for one year. The server reads it, so the first page is already in the right language. Without a choice the phone's own language decides, and a phone in any other language gets English.
-- In round 1 an owner sees Swahili only on Account, Your details and Help. All other owner's pages stay English until round 2.
 - A tenant has no small button next to the moon. The Language row on the account page does it.
 - The five words that the database keeps with sample photos, such as "Living room", are translated too.
 - The page also stays readable with a bad connection: when the language cannot change, a message says so and nothing typed is lost.

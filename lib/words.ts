@@ -52,14 +52,8 @@ export function datesIn(language: Language) {
   };
 }
 
-/** In English, for the owner's pages (round 2 of "Swahili and English") and the tests. */
-export const { shortDate, fullDate, visitDate, shortDay, wholeDay, longDate, monthName, shortMonth } = datesIn("en");
-
 /** 1,050,000 */
 export const money = (shillings: number) => shillings.toLocaleString("en-US");
-
-/** 1 room, 3 rooms */
-export const count = (number: number, one: string, many = `${one}s`) => `${number} ${number === 1 ? one : many}`;
 
 /** In sentences the first name is enough. Lists show the whole name. */
 export const firstName = (name: string) => name.trim().split(/\s+/)[0];

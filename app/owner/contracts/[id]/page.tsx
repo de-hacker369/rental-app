@@ -4,7 +4,7 @@ import { ButtonLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { ContractPage, Versions } from "@/components/contract";
 import { SignButton } from "@/components/contract-forms";
-import { PageTitle } from "@/components/page-title";
+import { PageTitle, keepLastTwoTogether } from "@/components/page-title";
 import { TopRow } from "@/components/top-row";
 import { UndoneNews } from "@/components/undone-news";
 import { heading } from "@/components/visit-pieces";
@@ -61,7 +61,7 @@ export default async function OwnerContract(props: Props) {
     </Card>
   ) : cancelledOn && contract.reason ? (
     <Card className="flex flex-col gap-2 pb-5">
-      <h2 className={heading}>{contract.cancelledBy === "tenant" ? say.tenantCancelled(name) : say.youCancelled}</h2>
+      <h2 className={heading}>{keepLastTwoTogether(contract.cancelledBy === "tenant" ? say.tenantCancelled(name) : say.youCancelled)}</h2>
       <p className="text-pretty text-[17px] leading-[23px] wrap-anywhere">{`"${contract.reason}"`}</p>
       <p className="text-[15px] leading-5 text-soft">{t.papers.on(fullDate(cancelledOn))}</p>
     </Card>
@@ -74,7 +74,7 @@ export default async function OwnerContract(props: Props) {
     </Card>
   ) : (
     <Card className="flex flex-col gap-3 pb-5">
-      <h2 className={heading}>{state === "late" ? t.signs.late : t.signs.tenant(name)}</h2>
+      <h2 className={heading}>{keepLastTwoTogether(state === "late" ? t.signs.late : t.signs.tenant(name))}</h2>
       <p className="text-pretty text-[15px] leading-5 text-soft">{state === "late" ? say.late : t.oneAsk.changeUntil(name)}</p>
       {change}
       {applicationId && (
