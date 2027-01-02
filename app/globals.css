@@ -467,3 +467,128 @@ dialog::backdrop {
 .hero-photo {
   mask-image: linear-gradient(to right, transparent, black 90px);
 }
+
+/* Movement on the guest pages, and only there. components/movement.ts starts it.
+   Everything that moves stands inside "no-preference", so with "reduce motion" the pages are simply still.
+   Only transform and opacity move, because a cheap phone can do those without drawing the page again. */
+:root {
+  --move-soft: cubic-bezier(0.22, 0.7, 0.25, 1);
+}
+
+.move-card {
+  position: relative;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* "clip", because with "hidden" the browser takes this box for the one that scrolls, and the photo would not move slower. */
+.photo-box {
+  overflow: hidden;
+  overflow: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .move-card:active {
+    filter: brightness(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A house photo grows into the house page. */
+  [data-growing]::view-transition-group(house) {
+    animation-duration: 350ms;
+    animation-timing-function: var(--move-soft);
+  }
+
+  [data-growing]::view-transition-old(house),
+  [data-growing]::view-transition-new(house) {
+    height: 100%;
+    object-fit: cover;
+    overflow: clip; /* without this, the small photo sticks out while it grows */
+    animation-duration: 220ms;
+  }
+
+  [data-growing]::view-transition-old(root),
+  [data-growing]::view-transition-new(root) {
+    animation-duration: 220ms;
+  }
+
+  /* A card lifts under the mouse. On a tap it presses in. */
+  .move-card {
+    transition: transform 150ms var(--move-soft);
+  }
+
+  .move-card img {
+    transition: transform 250ms var(--move-soft);
+  }
+
+  /* The shadow is always there, and only its opacity changes. That is much lighter than a shadow that grows. */
+  .move-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    box-shadow: 0 16px 30px rgb(8 36 44 / 28%);
+    opacity: 0;
+    transition: opacity 250ms var(--move-soft);
+  }
+
+  .move-card:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .move-card {
+      transition-duration: 250ms;
+    }
+
+    .move-card:hover:not(:active) {
+      transform: translateY(-6px);
+    }
+
+    .move-card:hover img {
+      transform: scale(1.05);
+    }
+
+    .move-card:hover::after {
+      opacity: 1;
+    }
+  }
+
+  /* The big photo moves slower than the page: 70 steps when the page moves 100. The browser does it, without a script.
+     It starts when the top of the photo reaches the top of the screen, so no empty edge ever shows.
+     A browser that does not know this keeps the photo still in its place. */
+  @supports (animation-range: exit-crossing 0% exit-crossing 100%) {
+    .move-slower {
+      animation: move-slower linear both;
+      animation-timeline: view(block);
+      animation-range: exit-crossing 0% exit-crossing 100%;
+    }
+  }
+}
+
+/* Cards appear softly while scrolling. The script marks only cards that are still below the screen. On paper every card shows. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-move="wait"] {
+    opacity: 0;
+  }
+
+  [data-move="show"] {
+    animation: move-in 350ms var(--move-soft) backwards;
+    animation-delay: var(--move-delay, 0ms);
+  }
+}
+
+@keyframes move-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+
+@keyframes move-slower {
+  to {
+    transform: translateY(30%);
+  }
+}

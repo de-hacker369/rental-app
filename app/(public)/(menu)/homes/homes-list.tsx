@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AreaField } from "@/components/area-field";
 import { Button, ButtonLink, IconButton } from "@/components/button";
 import { Card } from "@/components/cards";
@@ -17,7 +17,7 @@ import { TickChips } from "@/components/tick-chips";
 import { TopLine, TopRow } from "@/components/top-row";
 import { areas as allAreas, meantArea } from "@/lib/areas";
 import { areasNear, areasNow, countHomes, type Filters, filterHomes, type Listing, lowestRent, noFilters, onlyRooms, readFilters, writeFilters } from "@/lib/find-homes";
-import { rememberList } from "@/lib/last-list";
+import { rememberList, takeSpot } from "@/lib/last-list";
 import type { Words } from "@/lib/speak";
 import { money } from "@/lib/words";
 import { RememberedVisits } from "./remembered-visits";
@@ -195,6 +195,12 @@ export function HomesList({ homes }: { homes: Listing[] }) {
   };
   const set = (news: Partial<Filters>) => write(address({ ...filters, ...news }, open));
   const clear = () => write(address({ ...noFilters, sort: filters.sort }, open));
+
+  // After "Back" the list stands where it was, before anyone sees it.
+  useLayoutEffect(() => {
+    const y = takeSpot();
+    if (y !== null) window.scrollTo(0, y);
+  }, []);
 
   const top = useRef<HTMLDivElement>(null);
   const shown = useRef(open);

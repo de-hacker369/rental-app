@@ -110,7 +110,7 @@ From step 4:
 
 ## Button animations
 
-Use only these five, the icons and loading below, the theme change, the log in button and, once its step is built, the movement on the guest pages. Each one tells the user something, except that last group, which is only for a warm first look.
+Use only these five, the icons and loading below, the theme change, the log in button and the movement on the guest pages. Each one tells the user something, except that last group, which is only for a warm first look.
 
 - Press down: every main button moves down slightly when tapped.
 - Load to check: "Send to the owner", "Send request" and "Save property" show a spinner, then a tick. Show the tick only after the server says it saved. Block a second tap while it loads.
@@ -135,12 +135,13 @@ Log in button (step 4), only on log in, with CSS and View Transitions and no pac
 - If it fails, the ball turns back into the button, with our error shake and message.
 - With reduce motion on, the button says "Logging in" and the page opens at once. If the browser does not support it, the page opens normally.
 
-Movement on the guest pages (a step of its own in PLAN.md, after "Swahili and English" and before step 11. Do not build it before that, and show Belmont a preview first):
+Movement on the guest pages (approved by Belmont on 2 January 2027, with these times and strengths. Do not change them without a yes). The script is components/movement.ts, the rules are at the end of app/globals.css:
 
-- A house photo grows into the house page.
-- Cards appear softly while scrolling.
-- A card lifts and its photo zooms slightly under the mouse. On a phone or tablet, where there is no mouse, the card presses in softly on a tap.
-- The big welcome photo moves a little slower than the page. Leave it off phones if it stutters on a cheap one.
+- A house photo grows into the house page in 350 ms, and "Back" shrinks it again. It never makes anyone wait: when the house page is not ready, the grey shapes open at once without the movement.
+- Cards appear softly while scrolling, 350 ms each. Only cards below the screen wait, and each card does it once. After "Back" the list stands at the same place, and no card appears again.
+- A card lifts 6 px and its photo zooms 5% under the mouse, in 250 ms. On a phone or tablet, where there is no mouse, the card presses in softly on a tap, in 150 ms.
+- The big photo of the first page and of each house page moves 70 steps when the page moves 100. Never an empty edge, and the words on it stay in their place.
+- Every card shows when the script fails, in an old browser and on paper.
 - Only on the guest pages, on phones, tablets and computers (Belmont's decision of 2 January 2027, before it was only a computer). Never on the owner's or tenant's pages.
 - Smooth comes first. Measure each effect with a slowed-down processor, like a cheap Android phone.
 - Short and soft: under half a second. Pages must not open slower.

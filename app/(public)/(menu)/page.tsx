@@ -31,9 +31,9 @@ export default async function Welcome() {
 
   return (
     <>
-    <div className="relative flex min-h-dvh flex-col justify-between gap-10 overflow-hidden bg-bar p-4 sm:justify-end sm:p-8 tall:min-h-[min(100dvh,110vw)] lg:justify-center lg:pt-[108px]">
-      <Image src="/photos/tegeta-house.jpg" alt="" fill loading="eager" fetchPriority="high" sizes="(min-width: 600px) 1px, 100vw" className="object-cover object-[50%_60%] sm:hidden" />
-      <Image src="/photos/tegeta-house-wide.jpg" alt="" fill loading="eager" quality={90} sizes="(min-width: 600px) max(100vw, 178vh), 1px" className="hidden object-cover object-[70%_50%] sm:block" />
+    <div className="photo-box relative flex min-h-dvh flex-col justify-between gap-10 bg-bar p-4 sm:justify-end sm:p-8 tall:min-h-[min(100dvh,110vw)] lg:justify-center lg:pt-[108px]">
+      <Image src="/photos/tegeta-house.jpg" alt="" fill loading="eager" fetchPriority="high" sizes="(min-width: 600px) 1px, 100vw" className="move-slower object-cover object-[50%_60%] sm:hidden" />
+      <Image src="/photos/tegeta-house-wide.jpg" alt="" fill loading="eager" quality={90} sizes="(min-width: 600px) max(100vw, 178vh), 1px" className="move-slower hidden object-cover object-[70%_50%] sm:block" />
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[300px] bg-linear-to-b from-[#082e3a]/90 to-transparent sm:hidden" />
       <div className="absolute top-4 right-4 z-10 flex gap-3 sm:top-8 sm:right-8 lg:hidden">
         <LanguageButton look="photo" />
