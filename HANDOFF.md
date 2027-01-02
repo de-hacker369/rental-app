@@ -1,6 +1,6 @@
 # Handoff
 
-Updated 2 January 2027. Steps 1 to 8, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved and on main.** The small security step and the lock on the testers' log ins are on main too, see "Security step". The plan of step 9 (contracts and moving out) is approved. **Part 1, reading contracts, is approved and on main.** **Part 2, sign first, then pay, is approved and on main.** Belmont tested it on an Android phone on 31 December 2026, also with an invite link. **Part 3, moved out, is approved and on main** (1 January 2027). **Part 4, staying or leaving, is approved and on main** (1 January 2027). **Step 9 is done.** **Part 1 of "Swahili and English", the new account page with privacy and help, is approved and on main** (2 January 2027). **Part 2, round 1 (the two languages on the guest, log in and tenant pages) is built on the branch claude/swahili and not merged.** It waits for Belmont's corrections.
+Updated 2 January 2027. Steps 1 to 8, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved and on main.** The small security step and the lock on the testers' log ins are on main too, see "Security step". The plan of step 9 (contracts and moving out) is approved. **Part 1, reading contracts, is approved and on main.** **Part 2, sign first, then pay, is approved and on main.** Belmont tested it on an Android phone on 31 December 2026, also with an invite link. **Part 3, moved out, is approved and on main** (1 January 2027). **Part 4, staying or leaving, is approved and on main** (1 January 2027). **Step 9 is done.** **Part 1 of "Swahili and English", the new account page with privacy and help, is approved and on main** (2 January 2027). **Part 2, the whole app in Swahili and English, is approved and on main** (2 January 2027). **"Swahili and English" is done.** Next is "Movement on the guest pages". Wait for Belmont's message before starting it.
 
 ## Done
 
@@ -137,17 +137,20 @@ Updated 2 January 2027. Steps 1 to 8, 10, "Edit property" and "Computer design" 
    - **The plan of part 3 is docs/last-reply.md** (commit "Plan step 9, part 3"), with 8 pictures, 17 database changes and 7 questions. When building the sample data for question 1: give Salma's payments their own insert, because the SAMPLE numbers of the others are counted in order.
    - Belmont tests on a phone only, and wants as few Supabase commands as possible in each test.
    - On the real project all 6 active and all 6 moved out tenancies have one contract, signed by both (checked on 31 December 2026, after "Put sample data back"). Checked again just before the merge of part 2.
-2. **Swahili and English. Part 1, the new account page with privacy and safety, is approved and on main (2 January 2027).** See "Account page, privacy and safety". **Part 2 is built on claude/swahili and not merged. Round 1 (guests, log in, tenants) is approved without corrections (2 January 2027). Round 2 (the owner's pages) waits for the phone test and the corrections from number 879 on in docs/swahili-words.md. One merge after Belmont's yes.** See "Swahili and English, part 2". After it: "Movement on the guest pages", 11, 12.
+2. **Swahili and English. Part 1, the new account page with privacy and safety, is approved and on main (2 January 2027).** See "Account page, privacy and safety". **Part 2, the two languages, is approved and on main too (2 January 2027).** See "Swahili and English, part 2". **Next: "Movement on the guest pages", with a preview for Belmont first. Wait for Belmont's message.** Then 11 and 12.
 3. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 4. The first testers are Belmont's family. Before anyone outside the family gets the link, remind Belmont of the list "Before sharing outside the family" in PLAN.md.
 
-## Swahili and English, part 2 (branch claude/swahili, not merged)
+## Swahili and English, part 2 (on main)
+
+- Belmont did both phone tests and approved both rounds on 2 January 2027. Merge commit af6fd52. Round 1 had no corrections, round 2 had 11, and they are all in.
+- After the merge the live address was checked as a guest, with a phone in Swahili and a phone in English: 11 pages open in the right language, all photos show, the language button is remembered, the browser blocks nothing of ours, and /owner and /tenant ask for a log in. The pages behind the log in were not opened on the live address, because Claude has no passwords for it. Belmont tested them on the preview.
 
 - Round 1 is built and approved: the switch, and every guest, log in and tenant page, Account, Your details, Help, the Privacy policy, the Terms of use and the error pages.
-- Round 2 is built: every page of the owner. Its sentences are in the files that begin with "owner" in lib/sentences.
+- Round 2 is built and approved: every page of the owner. Its sentences are in the files that begin with "owner" in lib/sentences.
 - The sentences are in lib/sentences/en and lib/sentences/sw, in the same files. lib/speak.ts puts a list and the dates of that language together. A page on the server uses getWords() (lib/get-words.ts), a component in the browser uses useWords() (components/language.tsx). Functions in lib take the words as their last parameter, and use English without it.
 - The choice is the cookie "language" (app/choose-language.ts). Only the server reads it. Without it the phone's Accept-Language decides (lib/language.ts).
-- app/owner/account/layout.tsx does nothing any more. It can go when Belmont says yes to deleting it.
+- Rooms in Swahili have one form for one room and another for more: "hakijalipiwa" and "havijalipiwa" (moneyWhy in lib/sentences/sw/ownermoney.ts). A test in tests/sentences.test.ts watches Belmont's words.
 - Bold words inside a sentence are written **like this** in the lists, and components/bold.tsx shows them.
 - An owner can type "Chumba 2". It is saved as "Room 2" (savedRoomName in lib/visits.ts), so each person reads it in their own language.
 - Lists for the owner (reasons, types of cost, ways of paying) keep their English value in the database. Only the words on the page change.

@@ -173,7 +173,7 @@ Show Belmont a picture of each moved out screen and each Money screen, and wait 
 - Each owner sees only his own properties and tenants. Each tenant sees only their own tenancy.
 - A unit can have only one current tenancy. When the owner accepts an application, the home leaves the public list and the other applications are declined.
 - A signed contract cannot be edited. New terms mean a new contract.
-- The app is in Swahili and English. The contract keeps its own text, Swahili with English next to it. The guest, log in and tenant pages (round 1) are approved. The owner's pages (round 2) are built, and both go to main together after Belmont's yes.
+- The app is in Swahili and English. The contract keeps its own text, Swahili with English next to it. Belmont approved all pages on 2 January 2027, and they are on main.
 
 Moved out:
 
