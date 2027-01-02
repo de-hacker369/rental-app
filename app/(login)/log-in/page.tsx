@@ -5,6 +5,7 @@ import { BackLink, ButtonLink } from "@/components/button";
 import { Logo } from "@/components/logo";
 import { PageTitle } from "@/components/page-title";
 import { WithLinks } from "@/components/with-links";
+import { appName } from "@/lib/app-name";
 import { getWords } from "@/lib/get-words";
 import { getPersonOrVisitor } from "@/lib/person";
 import { Corner } from "../corner";
@@ -33,7 +34,7 @@ export default async function LogInPage() {
       <div className="relative flex flex-col gap-4 px-5 pb-6 short:gap-2.5 short:pb-3 tiny:pb-0 sm:static sm:gap-5 sm:p-0 sm:[&_h1]:text-[32px] sm:[&_h1]:leading-10 sm:[&_header]:px-0">
         <p className="-mb-2 flex items-center gap-2.5 px-1 font-title sm:px-0 text-[17px] leading-[22px] font-bold sm:mb-0 sm:text-[22px]">
           <Logo part="mark" width={40} alt="" />
-          Prime Rentals
+          {appName}
         </p>
         <PageTitle title={t.login.title}>{t.login.about}</PageTitle>
         <LogInForm />

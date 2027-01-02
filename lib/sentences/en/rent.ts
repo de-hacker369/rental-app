@@ -1,3 +1,5 @@
+import { appName } from "../../app-name";
+
 // Words about rent, payments, staying and contracts that several pages share.
 
 const months = (number: number) => (number === 1 ? "1 month" : `${number} months`);
@@ -14,7 +16,7 @@ export const rent = {
 
   /** The receipt as plain words, to share. */
   receiptText: {
-    title: "Prime Rentals receipt",
+    title: `${appName} receipt`,
     received: (amount: string) => `Amount received: TZS ${amount}`,
     from: (name: string) => `From: ${name}`,
     home: (home: string) => `Home: ${home}`,

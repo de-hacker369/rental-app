@@ -1,4 +1,4 @@
-# Prime Rentals
+# Prime Haven
 
 Slogan: "Where Comfort Meets Home". Plan dated 29 December 2026. Version 1 is a demo that runs on fake data.
 
@@ -100,7 +100,9 @@ Electronic doors must never lock a tenant out automatically over late rent. Sour
 
 ## Name and logo
 
-The name is Prime Rentals and the slogan is "Where Comfort Meets Home". The files are in public/brand, taken from "Library / Logo" in Figma. Do not redraw or stretch them. "logo" has the name and the slogan, "mark" is the picture only. Use the light one in the light theme and the dark one in the dark theme.
+The name is **Prime Haven** (two words, no s) and the slogan is "Where Comfort Meets Home". Belmont decided it on 2 January 2027, because a car rental in Dar es Salaam already uses the old name, Prime Rentals. The slogan, colours, fonts and app icon stay the same. The name may change once more if the business register refuses it, so in the code it stands only in lib/app-name.ts. To change it: that file, the two logo files from Figma, and npm run words. Not changed: the GitHub name, the Vercel address, the Supabase project, the database and the email addresses. Old notes may keep the old name.
+
+The files are in public/brand. logo-light and logo-dark come from the page "Prime Haven logo" in Figma, the mark and the icons from "Library / Logo". Do not redraw or stretch them. "logo" has the name and the slogan, "mark" is the picture only. Use the light one in the light theme and the dark one in the dark theme.
 
 ## Screens
 
@@ -125,7 +127,7 @@ The welcome page (step 7), on a phone and a computer:
 
 - One plain line says what the app offers.
 - One small card shows a real listed home from the database: name, price, bedrooms and the date it is free. It is hidden if no home is listed.
-- It uses the Prime Rentals logo from public/brand: the light one in the light theme and the dark one in the dark theme. This replaces the older rule "no icon".
+- It uses the Prime Haven logo from public/brand: the light one in the light theme and the dark one in the dark theme. This replaces the older rule "no icon".
 - No "spots left" messages. "1 home free now" is allowed only if the number is real.
 - Belmont may send a picture with the title partly behind the house. Do not try that without the picture.
 

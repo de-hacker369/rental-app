@@ -47,11 +47,11 @@ export const account: typeof english = {
       { question: "\"Inasubiri kuthibitishwa\" maana yake nini?", answer: "Umetuma malipo, na mwenye nyumba bado hajajibu. Akithibitisha, utapata risiti." },
       { question: "Kodi yangu inachelewa lini?", answer: "Siku ya nne baada ya muda uliolipia kuisha. Siku 3 za kwanza hazihesabiwi kama kuchelewa." },
       { question: "Je, kama mwenye nyumba hakupata malipo yangu?", answer: "Utaona \"Haijapokelewa\" na sababu ya mwenye nyumba. Rekebisha kosa, kisha bonyeza \"Tuma malipo tena\"." },
-      { question: "Ninamwambiaje mwenye nyumba kuwa nahama?", answer: "Fungua Mkataba kisha bonyeza \"Nataka kuhama\". Chagua siku yako ya mwisho." },
+      { question: "Ninamwambiaje mwenye nyumba kuwa ninahama?", answer: "Fungua Mkataba kisha bonyeza \"Nataka kuhama\". Chagua siku yako ya mwisho." },
     ],
     owner: [
       { question: "Ninathibitishaje malipo?", answer: "Kwanza hakikisha umepata pesa. Kisha fungua malipo na ushikilie \"Thibitisha\" kwa sekunde 1, au ubonyeze mara moja." },
-      { question: "Ninasahihishaje kosa?", answer: "Fungua malipo kisha bonyeza \"Sahihisha malipo haya\". Unaweza kufanya hivyo mara moja tu, na lazima uandike sababu. Mpangaji wako ataona yote mawili." },
+      { question: "Ninasahihishaje kosa?", answer: "Fungua malipo kisha bonyeza \"Sahihisha malipo haya\". Lazima uandike sababu. Kumbukumbu ya zamani inabaki, na mpangaji wako ataona zote mbili." },
       { question: "Nifanye nini mpangaji akihama?", answer: "Fungua Kodi, kisha mpangaji. Bonyeza kitufe chenye neno \"amehama\" na uchague siku. Unaweza kutengua ndani ya siku 7." },
       { question: "Ninamwalikaje mpangaji?", answer: "Fungua nyumba iliyo wazi kisha bonyeza \"Tengeneza kiungo cha mwaliko\". Mtumie mtu mmoja tu kiungo hicho." },
     ],

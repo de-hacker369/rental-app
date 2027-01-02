@@ -128,11 +128,11 @@ export const visit: typeof english = {
     photos: "Ona picha na maelezo",
     until: (day) => `Kiungo hiki kinafanya kazi mara moja tu, hadi ${day}.`,
     usedTitle: "Mwaliko huu umeshatumika",
-    used: "Kama ulitumia wewe, ingia uone jibu. Kama si wewe, muombe mwenye nyumba mwaliko mpya",
+    used: "Kama ulitumia wewe, ingia uone jibu. Kama si wewe, mwombe mwenye nyumba mwaliko mpya",
     endedTitle: "Mwaliko huu umeisha",
-    ended: "Ulifanya kazi kwa siku 7. Muombe mwenye nyumba mwaliko mpya",
+    ended: "Ulifanya kazi kwa siku 7. Mwombe mwenye nyumba mwaliko mpya",
     stoppedTitle: "Mwaliko huu umebadilishwa",
-    stopped: "Mwenye nyumba ametengeneza kiungo kipya. Muombe akutumie",
+    stopped: "Mwenye nyumba ametengeneza kiungo kipya. Mwombe akutumie",
   },
 
   apply: {

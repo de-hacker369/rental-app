@@ -1,3 +1,4 @@
+import { appName } from "../../app-name";
 import type { rent as english } from "../en/rent";
 
 const months = (number: number) => (number === 1 ? "mwezi 1" : `miezi ${number}`);
@@ -12,7 +13,7 @@ export const rent: typeof english = {
   },
 
   receiptText: {
-    title: "Risiti ya Prime Rentals",
+    title: `Risiti ya ${appName}`,
     received: (amount) => `Kiasi kilichopokelewa: TZS ${amount}`,
     from: (name) => `Kutoka kwa: ${name}`,
     home: (home) => `Nyumba: ${home}`,
@@ -51,14 +52,14 @@ export const rent: typeof english = {
   },
 
   lastDay: {
-    tooLate: (number) => `Kodi inalipwa ya ${months(number)} kila mara. Ili ukae zaidi, kwanza lipa ya ${number === 1 ? "mwezi ujao" : `${months(number)} ijayo`}.`,
+    tooLate: (number) => `Kodi inalipwa kwa ${months(number)} kila mara. Ili ukae zaidi, kwanza lipa kodi ya ${number === 1 ? "mwezi ujao" : `${months(number)} ijayo`}.`,
     untilPaid: (day) => `Hadi ${day}, mwisho wa muda uliolipia`,
-    untilChosen: (day) => `Hadi ${day}, siku uliyochagua. Unaweza tu kuirudisha mapema zaidi.`,
+    untilChosen: (day) => `Hadi ${day}, siku uliyochagua. Unaweza tu kuchagua siku ya mapema zaidi.`,
     untilMonthPaid: (day) => `Hadi ${day}, mwisho wa mwezi wa mwisho uliolipia`,
     untilMonth: (day) => `Hadi ${day}, mwisho wa mwezi huu wa kodi`,
     choose: "Chagua siku yako ya mwisho",
     passed: "Siku hii imepita",
-    onlyEarlier: (day) => `Ulichagua ${day}. Unaweza tu kuirudisha mapema zaidi.`,
+    onlyEarlier: (day) => `Ulichagua ${day}. Unaweza tu kuchagua siku ya mapema zaidi.`,
   },
 
   lostStay: {
