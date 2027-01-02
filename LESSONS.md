@@ -129,3 +129,6 @@ Short notes on what went wrong and how it was fixed. Newest first.
 - 2 January 2027: one of the two logos came from Figma as an empty file, without an error. Look at the size of every downloaded file before it replaces another one.
 - 2 January 2027: Help said "You can do it once" about correcting a payment, but PROJECT.md and the database allow a correction of a correction. Belmont found it. Check every sentence in Help against the rules, like the Privacy policy.
 - 2 January 2027: the old name stood in 2 lines in the side menu, so a search for the whole name did not find it. Search for the words one by one too.
+- 2 January 2027: the first measurement of scrolling looked fine, but the robot's finger had never moved the box. Measure the same thing without the effect too, and check that what should move did move.
+- 2 January 2027: when a photo grew into the house page, a blown-up ghost of the small photo stuck out around it. Each photo in a View Transition needs "overflow: clip". Only single pictures of the movement showed it.
+- 2 January 2027: an effect was planned for a page that does not scroll on a phone. Look first if the page can do what the effect needs.

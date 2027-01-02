@@ -2,6 +2,13 @@
 
 Updated 2 January 2027. Steps 1 to 8, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved and on main.** The small security step and the lock on the testers' log ins are on main too, see "Security step". The plan of step 9 (contracts and moving out) is approved. **Part 1, reading contracts, is approved and on main.** **Part 2, sign first, then pay, is approved and on main.** Belmont tested it on an Android phone on 31 December 2026, also with an invite link. **Part 3, moved out, is approved and on main** (1 January 2027). **Part 4, staying or leaving, is approved and on main** (1 January 2027). **Step 9 is done.** **Part 1 of "Swahili and English", the new account page with privacy and help, is approved and on main** (2 January 2027). **Part 2, the whole app in Swahili and English, is approved and on main** (2 January 2027). **"Swahili and English" is done.** **"Prime Haven" (the last Swahili corrections and the new name) is approved and on main** (2 January 2027). Next is "Movement on the guest pages". Wait for Belmont's message before starting it.
 
+**Now: "Movement on the guest pages", only the preview, on the branch claude/movement.** Nothing is built in the app, and it waits for Belmont's yes.
+- The page is app/movement (address /movement). No page links to it, and on the live address it does not exist (VERCEL_ENV). Its homes are written in the code, it never asks the database. It is in English only. Remove app/movement, public/movement and tests/browser/movement.mjs, or move the useful parts, when the movement is built.
+- The rules for the movement are in app/movement/movement.css, ready to move to app/globals.css. The 4 videos are in public/movement, made on the real guest pages of the practice copy.
+- tests/browser/movement.mjs checks the page and measures (needs the practice copy on a server). ONLY=smooth measures, SLOWER=4 or 6 is how much slower the processor is, EFFECT=4 takes one effect.
+- Found: the first page does not scroll on a phone, and only 92 px on a computer. So the slow welcome photo does something only on a tablet and a little on a computer.
+- Not done yet: how fast the guest pages open with the movement. It can only be measured once it is built there.
+
 ## Done
 
 - The plan and the Figma design (36 screens) are agreed.

@@ -139,9 +139,10 @@ Movement on the guest pages (a step of its own in PLAN.md, after "Swahili and En
 
 - A house photo grows into the house page.
 - Cards appear softly while scrolling.
-- A card lifts and its photo zooms slightly under the mouse.
-- The big welcome photo moves a little slower than the page.
-- Only on the guest pages, on a computer. Never on the owner's or tenant's pages.
+- A card lifts and its photo zooms slightly under the mouse. On a phone or tablet, where there is no mouse, the card presses in softly on a tap.
+- The big welcome photo moves a little slower than the page. Leave it off phones if it stutters on a cheap one.
+- Only on the guest pages, on phones, tablets and computers (Belmont's decision of 2 January 2027, before it was only a computer). Never on the owner's or tenant's pages.
+- Smooth comes first. Measure each effect with a slowed-down processor, like a cheap Android phone.
 - Short and soft: under half a second. Pages must not open slower.
 - No extra packages.
 - Nothing important is hidden behind the mouse.
