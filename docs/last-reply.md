@@ -1,59 +1,53 @@
-# Round 1 is ready: Swahili for guests, log in and tenants
+# Round 2 is ready: the owner's pages in Swahili and English
 
 Nothing is merged. I did not touch your real database. No new package, and nothing that costs money.
 
 - **[Open the preview](https://rental-app-git-claude-swahili-noob-f6e0.vercel.app)** (log in to Vercel first)
-- **[The Swahili words, with a number](https://github.com/de-hacker369/rental-app/blob/claude/swahili/docs/swahili-words.md)**
-- [Pictures](https://github.com/de-hacker369/rental-app/tree/claude/swahili/docs/pictures), phone and computer, light and dark
-
-## How to correct the words
-
-Write only the number and your words, such as: **12. Maneno mapya**. Skip what is good. Start with numbers 1 to 30, where I am least sure. Each of them has my question below it. The whole list has 878 sentences, so you can send your corrections in parts.
+- **[The Swahili words](https://github.com/de-hacker369/rental-app/blob/claude/swahili/docs/swahili-words.md)**. Round 2 starts at number 879, at the end of the list
+- [Pictures](https://github.com/de-hacker369/rental-app/tree/claude/swahili/docs/pictures) of 12 owner's pages, phone and computer, light and dark
 
 ## Your phone test, about 10 minutes
 
-You need no private tab and no Supabase command. You send and save nothing, so the sample data stays as it is. First log out, if you are logged in on the preview.
+You need no private tab and no Supabase command. You confirm, send and save nothing, so the sample data stays as it is.
 
 | | Do this | You see |
 |---|---|---|
-| 1 | Open the preview. If it is in English, tap "Kiswahili" next to the moon | "Pata nyumba ya ndoto zako" |
-| 2 | Tap "Tafuta nyumba", then Tegeta House, then "Omba kuona nyumba" | "Njoo uone Tegeta" |
-| 3 | Type a made-up name, choose "saa 8 mchana (14:00)", then tap "English". Do not send | The page is in English. The name and the time are still there |
-| 4 | Tap "Kiswahili". Close the tab and open the preview again | It is still in Swahili |
-| 5 | Open a home from the list, tap "Akaunti" in the menu, then "Sera ya faragha" | The Privacy policy in Swahili, in a new tab |
-| 6 | Go back, tap "Ingia", leave both fields empty and tap "Ingia" | "Andika barua pepe yako" and "Andika nenosiri lako" |
-| 7 | Log in as Baraka | "Karibu nyumbani, Baraka" and "Imechelewa siku 28" |
-| 8 | Tap "Ongeza malipo", look, and go back. Do not send | "Andika malipo yako" |
-| 9 | Tap "Mkataba", then "Soma mkataba wote" | The contract with its own text, as before |
-| 10 | Tap "Akaunti", then the row "Lugha". Tap the same row again | First everything is in English, then in Swahili again |
-| 11 | Tap "Toka" and log in as Amina | Her pages are still in English. That is right in round 1 |
+| 1 | Log in as Amina. If the app is in English, tap "Account", then the row "Language" | Everything is in Swahili |
+| 2 | Tap "Nyumba" | "Nyumba zako leo" and "Baraka anadaiwa 450,000, na watu 3 wanasubiri jibu lako." |
+| 3 | Tap "Ona ujumbe" | The ready message to Baraka in Swahili. Do not send it |
+| 4 | Tap "Kodi" | "Nani bado anadaiwa kodi" |
+| 5 | Tap Rehema, then tap "Thibitisha" once. In the box, tap "Ghairi" | "Una uhakika?" After "Ghairi" nothing is confirmed |
+| 6 | Tap "Nyumba", then the card "Faida ya Desemba". Tap "Miezi 3" | "Hali ya nyumba zako" and "Oktoba hadi Desemba 2026" |
+| 7 | Tap "Nyumba", then "Maombi yote", then Grace | "Grace anataka kuona nyumba" and "saa 4 asubuhi (10:00)". Do not answer |
+| 8 | Tap "Nyumba", then the plus. Leave everything empty and tap "Endelea: picha na maelezo" | "Andika jina, kwa mfano Sinza Rooms" |
+| 9 | Tap "Mikataba", then Juma | "Mkataba wa Juma", with the contract's own text |
+| 10 | Tap "Akaunti", then the row "Lugha" | Everything is in English again |
 
-I did these steps myself on the practice copy, on a phone size.
+I did these steps myself on the practice copy, on a phone size. I cannot open the preview, because it asks for your Vercel log in.
+
+## How to correct the words
+
+Write only the number and your words, such as: **879. Maneno mapya**. Start with 879 to 905, where I am least sure. Each has my question below it. Numbers 1 to 878 are the same as in round 1.
 
 ## Good to know
 
-- **The owner's pages are English until round 2.** Only Account, Your details and Help change for an owner now. Help already names some owner's buttons in Swahili that come in round 2.
-- **Tenants have no small button next to the moon.** For them it is the row "Lugha" on the account page, as in your picture.
-- **The password email stays in English**, because Supabase sends it.
-- **The calendar of a date field follows the phone**, not our app.
-- **"DAWASA and a tank" stays in English**, because an owner typed it.
-- **The Privacy policy** has one new sentence under "On your phone": "Your language, if you chose it."
+- **Sentence 538 is right now:** "The 1 month is owed again", and "The 2 months are owed again". I checked every other sentence that counts, and a test now watches them.
+- **The security skill** is in step 11 of PLAN.md, for the practice copy only. I have not used it.
+- **Room names:** when an owner types "Chumba 2", the app saves "Room 2". So each person reads it in their own language.
+- **WhatsApp messages** are in the language that the owner uses in the app.
+- **Still in English:** what an owner typed, such as "Night guard", and the password email that Supabase sends. The calendar of a date field follows the phone.
 
 ## Tests
 
-All tests are green now. A new test fails when a sentence is missing in one language. Another looks for English words on every Swahili page and for words that are cut off, at all 8 widths, in light and dark.
+Every owner's page passed in Swahili and in English at all 8 widths, in light and dark. Every check is green in the end, but not at the first try:
 
-The tests found these things, and I fixed them:
-- On very small phones the Swahili log in page did not fit without scrolling.
-- At tablet size, some buttons and days were too narrow for the longer words.
-- The names of the photos, such as "Living room", were still in English.
-- One old check could pass while it looked at the wrong page. Now it cannot.
-
-Not everything was green on the first try. Three parts failed later, because the log in check left Rehema with another password, and because I ran two heavy tests at the same moment. Both were faults in the tests, not in the app. The parts passed when they ran again on a fresh build.
+- The checks found real mistakes of mine, and I fixed them. The biggest one: the contracts list had lost the year of each end date. Also, the button "Haijapokelewa" did not fit at 600 px, and the tenant's contract page was too wide at 900 px.
+- The log in check and a few others stopped while the computer was very busy, or because a test itself was wrong. I ran those parts again alone, and they passed.
 
 ## What I need from you
 
-1. Your corrections by number.
+1. Your corrections by number, or "no corrections".
 2. What you see in each step of the phone test.
+3. One file does nothing any more: app/owner/account/layout.tsx. May I delete it?
 
-I start round 2, the owner's pages, only after your yes. The merge comes once, at the very end.
+I merge only after your yes.
