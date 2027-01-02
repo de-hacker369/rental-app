@@ -72,8 +72,8 @@ export const ownermoney: typeof english = {
     isNotPaid: "haijalipwa",
     isPartPaid: "sehemu imelipwa",
     areEmpty: (rooms, number) => `${rooms} ${number === 1 ? "kiko wazi" : "viko wazi"}`,
-    areNotPaid: (rooms) => `${rooms} bado kodi`,
-    arePartPaid: (rooms) => `${rooms} sehemu imelipwa`,
+    areNotPaid: (rooms, number) => `${rooms} ${number === 1 ? "hakijalipiwa kodi" : "havijalipiwa kodi"}`,
+    arePartPaid: (rooms, number) => `${rooms} ${number === 1 ? "kimelipiwa sehemu" : "vimelipiwa sehemu"}`,
   },
 
   costType: { repairs: "Matengenezo", water: "Maji", electricity: "Umeme", security: "Ulinzi", cleaning: "Usafi", tax: "Kodi ya serikali", other: "Nyingine" },

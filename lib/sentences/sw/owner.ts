@@ -17,7 +17,7 @@ export const owner: typeof english = {
     owing: (number) => (number === 1 ? "Mpangaji 1 anadaiwa kodi" : `Wapangaji ${number} wanadaiwa kodi`),
     waiting: (number) => (number === 1 ? "Mtu 1 anasubiri jibu lako" : `Watu ${number} wanasubiri jibu lako`),
     rented: (rented, units) => `Zimepangwa ${rented} kati ya ${units}`,
-    noHomes: "Bado huna nyumba",
+    noHomes: "Bado hujaongeza nyumba",
     addFirst: "Ongeza ya kwanza ili uanze",
     signing: (waiting) => upper(contracts(waiting)),
     emptySigning: (empty, waiting) => `Wazi ${empty}, ${contracts(waiting)}`,

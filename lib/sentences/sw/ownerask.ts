@@ -71,7 +71,7 @@ export const ownerask: typeof english = {
     otherHome: (name) => `${name} amepata nyumba nyingine`,
     notThisTime: (name) => `Si safari hii kwa ${name}`,
     declined: (name) => `Ombi la kupanga limekataliwa. Sasa mwambie ${name}.`,
-    visit: "Aliona nyumba",
+    visit: "Kuona nyumba",
     appliedWith: "Aliomba kwa",
     yourLink: "Kiungo chako cha mwaliko",
     moveIn: "Siku ya kuhamia",
@@ -167,7 +167,7 @@ export const ownerask: typeof english = {
     askToShow: (name, home, day, time) => `Habari ${name}, kuna mtu anataka kuona ${home} ${day}, ${time}. Je, inakufaa?`,
     waitFor: (name, home, day) => `Habari ${name}, asante kwa kuomba kupanga ${home}. Mpangaji anaishi hapo hadi ${day}. Nitakujibu baada ya siku hiyo.`,
     freeLater: (name, home, day) => `Habari ${name}, asante kwa kuomba kupanga ${home}. Mpangaji atakaa kidogo zaidi, kwa hiyo sasa itakuwa wazi kuanzia ${day}. Je, bado inakufaa?`,
-    cancelled: (name, home, day) => `Habari ${name}, nimeghairi wewe kuhamia ${home} ${day}. Hudaiwi chochote. Ingia kwenye akaunti yako usome sababu.`,
+    cancelled: (name, home, day) => `Habari ${name}, nimeghairi mpango wako wa kuhamia ${home}, ${day}. Hudaiwi chochote. Ingia kwenye akaunti yako usome sababu.`,
     invite: (home, amount, day, link) => `Habari, unaweza kuomba kupanga ${home} hapa, TZS ${amount} kwa mwezi. Kiungo hiki kinafanya kazi mara moja tu, hadi ${day}: ${link}`,
   },
 };

@@ -10,7 +10,7 @@ Each number has the Swahili sentence first, and the English one below it. Write 
 
 Numbers 1 to 878 are round 1: the pages for guests and tenants. Belmont approved them on 2 January 2027, without corrections.
 
-**Numbers 879 to 1753 are round 2: the owner's pages.** They are at the end, under "Round 2". Start there with the first 27.
+Numbers 879 to 1755 are round 2: the owner's pages. They are at the end, under "Round 2". Belmont approved them on 2 January 2027, with 11 corrections, which are in this list.
 
 In round 2, a sentence that was already in round 1 is not here again.
 
@@ -1828,7 +1828,7 @@ In round 2, a sentence that was already in round 1 is not here again.
 
 **883.** Imeshuka zaidi<br>Slowed down most<br>_"Imeshuka" for a home that earned less than before._
 
-**884.** ‹rooms› bado kodi<br>‹rooms› not paid<br>_Such as "Chumba 2 bado kodi". Or "Chumba 2 hajalipa"?_
+**884.** ‹rooms› havijalipiwa kodi<br>‹rooms› not paid<br>_Such as "Chumba 2 hakijalipiwa kodi". Belmont's words._
 
 **885.** Kodi ya serikali<br>Tax<br>_"Kodi" alone is the rent here, so we wrote "Kodi ya serikali". Or "Ushuru"?_
 
@@ -1894,7 +1894,7 @@ In round 2, a sentence that was already in round 1 is not here again.
 
 **915.** Zimepangwa ‹rented› kati ya ‹units›<br>‹rented› of ‹units› rented
 
-**916.** Bado huna nyumba<br>No homes yet
+**916.** Bado hujaongeza nyumba<br>No homes yet
 
 **917.** Ongeza ya kwanza ili uanze<br>Add your first one to begin
 
@@ -2232,7 +2232,7 @@ In round 2, a sentence that was already in round 1 is not here again.
 
 **1082.** Mpangaji 1, hakuna deni<br>1 tenant, nothing owed
 
-**1083.** Hakuna anayekuhitaji leo<br>Nobody needs you today
+**1083.** Hakuna kinachokusubiri leo<br>Nobody needs you today
 
 **1084.** Mpangaji 1 anakuhitaji<br>1 tenant needs you
 
@@ -2260,9 +2260,9 @@ In round 2, a sentence that was already in round 1 is not here again.
 
 **1096.** ‹amount› imetumwa<br>‹amount› sent
 
-**1097.** Kijani bahari ni imelipwa. Waridi ni inadaiwa. Kijani hafifu chenye mstari ni inasubiri kuthibitishwa. Kijivu ni bado haijafika.<br>Teal is paid. Pink is owed. Light teal with an outline is to confirm. Grey is not due yet.
+**1097.** Kijani bahari: imelipwa. Waridi: inadaiwa. Kijani hafifu chenye mstari: inasubiri kuthibitishwa. Kijivu: bado haijafika.<br>Teal is paid. Pink is owed. Light teal with an outline is to confirm. Grey is not due yet.
 
-**1098.** Kijani bahari ni imelipwa. Kisanduku kitupu chenye mstari wa kijani ni ilipwe sasa. Kijani hafifu chenye mstari ni inasubiri kuthibitishwa. Kijivu ni bado haijafika.<br>Teal is paid. An empty box with a teal line is due now. Light teal with an outline is to confirm. Grey is not due yet.
+**1098.** Kijani bahari: imelipwa. Kisanduku kitupu chenye mstari wa kijani: ilipwe sasa. Kijani hafifu chenye mstari: inasubiri kuthibitishwa. Kijivu: bado haijafika.<br>Teal is paid. An empty box with a teal line is due now. Light teal with an outline is to confirm. Grey is not due yet.
 
 **1099.** Kodi ya kila mpangaji<br>Rent of each tenant
 
@@ -2296,7 +2296,7 @@ In round 2, a sentence that was already in round 1 is not here again.
 
 **1114.** Hakuna mtu kwenye orodha hii.<br>Nobody in this list.
 
-**1115.** Hakuna anayekuhitaji hapa.<br>Nobody needs you here.
+**1115.** Hakuna kinachokusubiri hapa.<br>Nobody needs you here.
 
 **1116.** Nyumba ipi<br>Which home
 
@@ -2386,7 +2386,7 @@ In round 2, a sentence that was already in round 1 is not here again.
 
 **1158.** ‹name› alighairi kuhamia hapa<br>‹name› cancelled this move-in
 
-**1159.** Ulighairi mpangaji huyu kuhamia<br>You cancelled this move-in
+**1159.** Ulighairi kuhamia kwa mpangaji huyu<br>You cancelled this move-in
 
 **1160.** Muulize ‹name› kwa WhatsApp<br>Ask ‹name› on WhatsApp
 
@@ -2534,7 +2534,7 @@ In round 2, a sentence that was already in round 1 is not here again.
 
 **1232.** Ghairi kuhamia<br>Cancel a move-in
 
-**1233.** Ghairi ‹name› kuhamia<br>Cancel ‹name›'s move-in
+**1233.** Ghairi kuhamia kwa ‹name›<br>Cancel ‹name›'s move-in
 
 **1234.** Ghairi kuhamia<br>Cancel this move-in
 
@@ -2786,7 +2786,7 @@ In round 2, a sentence that was already in round 1 is not here again.
 
 **1356.** Ombi la kupanga limekataliwa. Sasa mwambie ‹name›.<br>Application declined. Now tell ‹name›.
 
-**1357.** Aliona nyumba<br>Visit
+**1357.** Kuona nyumba<br>Visit
 
 **1358.** Aliomba kwa<br>Applied with
 
@@ -2922,7 +2922,7 @@ In round 2, a sentence that was already in round 1 is not here again.
 
 **1423.** Habari ‹name›, asante kwa kuomba kupanga ‹home›. Mpangaji atakaa kidogo zaidi, kwa hiyo sasa itakuwa wazi kuanzia ‹day›. Je, bado inakufaa?<br>Hello ‹name›, thank you for applying for ‹home›. The tenant stays a little longer, so it is free from ‹day› now. Is that still good for you?
 
-**1424.** Habari ‹name›, nimeghairi wewe kuhamia ‹home› ‹day›. Hudaiwi chochote. Ingia kwenye akaunti yako usome sababu.<br>Hello ‹name›, I cancelled your move-in to ‹home› on ‹day›. You owe nothing. Log in to read why.
+**1424.** Habari ‹name›, nimeghairi mpango wako wa kuhamia ‹home›, ‹day›. Hudaiwi chochote. Ingia kwenye akaunti yako usome sababu.<br>Hello ‹name›, I cancelled your move-in to ‹home› on ‹day›. You owe nothing. Log in to read why.
 
 **1425.** Habari, unaweza kuomba kupanga ‹home› hapa, TZS ‹amount› kwa mwezi. Kiungo hiki kinafanya kazi mara moja tu, hadi ‹day›: ‹link›<br>Hello, you can apply for ‹home› here, TZS ‹amount› a month. The link works once, until ‹day›: ‹link›
 
@@ -3396,198 +3396,202 @@ In round 2, a sentence that was already in round 1 is not here again.
 
 **1656.** ‹rooms› kiko wazi<br>‹rooms› empty
 
-**1657.** ‹rooms› sehemu imelipwa<br>‹rooms› partly paid
+**1657.** ‹rooms› hakijalipiwa kodi<br>‹rooms› not paid
 
-**1658.** ‹home›, faida na gharama<br>‹home›, profit and costs
+**1658.** ‹rooms› vimelipiwa sehemu<br>‹rooms› partly paid
 
-**1659.** Imehifadhiwa: ‹type›, ‹amount›, ‹day›.<br>Saved: ‹type›, ‹amount›, ‹day›.
+**1659.** ‹rooms› kimelipiwa sehemu<br>‹rooms› partly paid
 
-**1660.** Ni ya kabla ya miezi iliyo hapa chini.<br>It is older than the months below.
+**1660.** ‹home›, faida na gharama<br>‹home›, profit and costs
 
-**1661.** Gharama imefutwa.<br>The cost is deleted.
+**1661.** Imehifadhiwa: ‹type›, ‹amount›, ‹day›.<br>Saved: ‹type›, ‹amount›, ‹day›.
 
-**1662.** Kodi, ‹words›<br>Rent, ‹words›
+**1662.** Ni ya kabla ya miezi iliyo hapa chini.<br>It is older than the months below.
 
-**1663.** Gharama za miezi ‹number›<br>Costs in ‹number› months
+**1663.** Gharama imefutwa.<br>The cost is deleted.
 
-**1664.** vyumba vyote<br>all rooms
+**1664.** Kodi, ‹words›<br>Rent, ‹words›
 
-**1665.** nyumba nzima<br>the whole property
+**1665.** Gharama za miezi ‹number›<br>Costs in ‹number› months
 
-**1666.** Sahihisha au futa<br>Correct or delete
+**1666.** vyumba vyote<br>all rooms
 
-**1667.** Hakuna gharama katika miezi hii.<br>No costs in these months.
+**1667.** nyumba nzima<br>the whole property
 
-**1668.** Hakukuwa na kodi katika miezi hii ya kulipia gharama.<br>There was no rent in these months to cover the costs.
+**1668.** Sahihisha au futa<br>Correct or delete
 
-**1669.** Gharama zilikuwa kubwa kuliko kodi.<br>The costs were higher than the rent.
+**1669.** Hakuna gharama katika miezi hii.<br>No costs in these months.
 
-**1670.** Gharama zilichukua asilimia ‹percent› ya kodi.<br>Costs took ‹percent›% of the rent.
+**1670.** Hakukuwa na kodi katika miezi hii ya kulipia gharama.<br>There was no rent in these months to cover the costs.
 
-**1671.** Gharama zilichukua chini ya asilimia 1 ya kodi.<br>Costs took less than 1% of the rent.
+**1671.** Gharama zilikuwa kubwa kuliko kodi.<br>The costs were higher than the rent.
 
-**1672.** Zote zilikuwa za ‹type›.<br>All of it was ‹type›.
+**1672.** Gharama zilichukua asilimia ‹percent› ya kodi.<br>Costs took ‹percent›% of the rent.
 
-**1673.** Nyingi zilikuwa za ‹type›.<br>Most of it was ‹type›.
+**1673.** Gharama zilichukua chini ya asilimia 1 ya kodi.<br>Costs took less than 1% of the rent.
 
-**1674.** Sehemu kubwa zaidi ilikuwa ya ‹type›.<br>The biggest part was ‹type›.
+**1674.** Zote zilikuwa za ‹type›.<br>All of it was ‹type›.
 
-**1675.** Matengenezo<br>Repairs
+**1675.** Nyingi zilikuwa za ‹type›.<br>Most of it was ‹type›.
 
-**1676.** Usafi<br>Cleaning
+**1676.** Sehemu kubwa zaidi ilikuwa ya ‹type›.<br>The biggest part was ‹type›.
 
-**1677.** Nyingine<br>Other
+**1677.** Matengenezo<br>Repairs
 
-**1678.** matengenezo<br>repairs
+**1678.** Usafi<br>Cleaning
 
-**1679.** maji<br>water
+**1679.** Nyingine<br>Other
 
-**1680.** umeme<br>electricity
+**1680.** matengenezo<br>repairs
 
-**1681.** ulinzi<br>security
+**1681.** maji<br>water
 
-**1682.** usafi<br>cleaning
+**1682.** umeme<br>electricity
 
-**1683.** kodi ya serikali<br>tax
+**1683.** ulinzi<br>security
 
-**1684.** gharama nyingine<br>other costs
+**1684.** usafi<br>cleaning
 
-**1685.** Inahesabiwa kwenye faida yako mara moja<br>It counts in your profit at once
+**1685.** kodi ya serikali<br>tax
 
-**1686.** Sahihisha gharama<br>Correct a cost
+**1686.** gharama nyingine<br>other costs
 
-**1687.** Sahihisha gharama hii<br>Correct this cost
+**1687.** Inahesabiwa kwenye faida yako mara moja<br>It counts in your profit at once
 
-**1688.** Badilisha kilichokosewa, au uifute<br>Change what is wrong, or delete it
+**1688.** Sahihisha gharama<br>Correct a cost
 
-**1689.** Jibu lake lilipotea, kisha ukabadilisha kitu. Hapa chini ni kilichohifadhiwa: ‹amount›. Sahihisha hapa kama si sahihi.<br>Its answer got lost, and then you changed something. Below is what is saved: ‹amount›. Correct it here if it is wrong.
+**1689.** Sahihisha gharama hii<br>Correct this cost
 
-**1690.** Nyumba<br>Property
+**1690.** Badilisha kilichokosewa, au uifute<br>Change what is wrong, or delete it
 
-**1691.** Chagua nyumba<br>Choose the property
+**1691.** Jibu lake lilipotea, kisha ukabadilisha kitu. Hapa chini ni kilichohifadhiwa: ‹amount›. Sahihisha hapa kama si sahihi.<br>Its answer got lost, and then you changed something. Below is what is saved: ‹amount›. Correct it here if it is wrong.
 
-**1692.** Nyumba nzima<br>The whole property
+**1692.** Nyumba<br>Property
 
-**1693.** Kiasi kwa TZS<br>Amount in TZS
+**1693.** Chagua nyumba<br>Choose the property
 
-**1694.** Tarehe<br>Date
+**1694.** Nyumba nzima<br>The whole property
 
-**1695.** Ilikuwa ya nini?<br>What was it for?
+**1695.** Kiasi kwa TZS<br>Amount in TZS
 
-**1696.** Unaweza kuacha wazi<br>You can leave this empty
+**1696.** Tarehe<br>Date
 
-**1697.** Hifadhi gharama<br>Save cost
+**1697.** Ilikuwa ya nini?<br>What was it for?
 
-**1698.** Hifadhi mabadiliko<br>Save the changes
+**1698.** Unaweza kuacha wazi<br>You can leave this empty
 
-**1699.** Futa gharama hii<br>Delete this cost
+**1699.** Hifadhi gharama<br>Save cost
 
-**1700.** Faida yako itabadilika mara moja. Wapangaji wako hawaioni kamwe.<br>Your profit changes at once. Your tenants never see it.
+**1700.** Hifadhi mabadiliko<br>Save the changes
 
-**1701.** Unaweza kusahihisha au kufuta gharama baadaye. Wapangaji wako hawaioni kamwe.<br>You can correct or delete a cost later. Your tenants never see it.
+**1701.** Futa gharama hii<br>Delete this cost
 
-**1702.** Gharama hii itafutwa, na faida yako itaongezeka kwa kiasi chake. Huwezi kutengua hatua hii.<br>This cost will be deleted, and your profit goes up by its amount. You cannot undo this.
+**1702.** Faida yako itabadilika mara moja. Wapangaji wako hawaioni kamwe.<br>Your profit changes at once. Your tenants never see it.
 
-**1703.** Chagua siku ya gharama<br>Choose the day of the cost
+**1703.** Unaweza kusahihisha au kufuta gharama baadaye. Wapangaji wako hawaioni kamwe.<br>You can correct or delete a cost later. Your tenants never see it.
 
-**1704.** Fupisha, herufi 200 tu<br>Make it shorter, 200 letters at most
+**1704.** Gharama hii itafutwa, na faida yako itaongezeka kwa kiasi chake. Huwezi kutengua hatua hii.<br>This cost will be deleted, and your profit goes up by its amount. You cannot undo this.
 
-**1705.** Haijahifadhiwa. Gharama hii imefutwa, labda kwenye simu nyingine.<br>Not saved. This cost was deleted, maybe on another phone.
+**1705.** Chagua siku ya gharama<br>Choose the day of the cost
+
+**1706.** Fupisha, herufi 200 tu<br>Make it shorter, 200 letters at most
+
+**1707.** Haijahifadhiwa. Gharama hii imefutwa, labda kwenye simu nyingine.<br>Not saved. This cost was deleted, maybe on another phone.
 
 ## Owner: contracts
 
-**1706.** Mikataba yako<br>Your contracts
+**1708.** Mikataba yako<br>Your contracts
 
-**1707.** Bado hakuna mikataba<br>No contracts yet
+**1709.** Bado hakuna mikataba<br>No contracts yet
 
-**1708.** Mkataba wa kila mpangaji utaupata hapa.<br>You find the contract of each tenant here.
+**1710.** Mkataba wa kila mpangaji utaupata hapa.<br>You find the contract of each tenant here.
 
-**1709.** Mikataba ‹number› ya zamani<br>‹number› old contracts
+**1711.** Mikataba ‹number› ya zamani<br>‹number› old contracts
 
-**1710.** Mkataba 1 wa zamani<br>1 old contract
+**1712.** Mkataba 1 wa zamani<br>1 old contract
 
-**1711.** Umeghairiwa<br>Cancelled
+**1713.** Umeghairiwa<br>Cancelled
 
-**1712.** Unaisha<br>Ends
+**1714.** Unaisha<br>Ends
 
-**1713.** Tarehe ‹day›<br>On ‹day›
+**1715.** Tarehe ‹day›<br>On ‹day›
 
-**1714.** Mpangaji<br>The tenant
+**1716.** Mpangaji<br>The tenant
 
-**1715.** Mkataba huu umeisha<br>This contract has ended
+**1717.** Mkataba huu umeisha<br>This contract has ended
 
-**1716.** Unaisha leo<br>Ends today
+**1718.** Unaisha leo<br>Ends today
 
-**1717.** Unaisha baada ya siku ‹number›<br>Ends in ‹number› days
+**1719.** Unaisha baada ya siku ‹number›<br>Ends in ‹number› days
 
-**1718.** Unaisha baada ya siku 1<br>Ends in 1 day
+**1720.** Unaisha baada ya siku 1<br>Ends in 1 day
 
-**1719.** 1 umesainiwa na pande zote mbili<br>1 signed by both
+**1721.** 1 umesainiwa na pande zote mbili<br>1 signed by both
 
-**1720.** ‹number› inasubiri saini<br>‹number› wait for a signature
+**1722.** ‹number› inasubiri saini<br>‹number› wait for a signature
 
-**1721.** 1 unasubiri saini<br>1 waits for a signature
+**1723.** 1 unasubiri saini<br>1 waits for a signature
 
-**1722.** Mkataba wa ‹name›, ‹home›<br>Contract ‹name›, ‹home›
+**1724.** Mkataba wa ‹name›, ‹home›<br>Contract ‹name›, ‹home›
 
-**1723.** Mkataba wa ‹name›<br>‹name›'s contract
+**1725.** Mkataba wa ‹name›<br>‹name›'s contract
 
-**1724.** Usome, kisha usaini. ‹name› ataweka saini baada yako<br>Read it, then sign. ‹name› signs after you
+**1726.** Usome, kisha usaini. ‹name› ataweka saini baada yako<br>Read it, then sign. ‹name› signs after you
 
-**1725.** Rudi kwenye mikataba yote<br>Back to all contracts
+**1727.** Rudi kwenye mikataba yote<br>Back to all contracts
 
-**1726.** Ulitengeneza mkataba mpya baada ya huu. Huu hauhesabiki tena.<br>You made a new contract after this one. This one no longer counts.
+**1728.** Ulitengeneza mkataba mpya baada ya huu. Huu hauhesabiki tena.<br>You made a new contract after this one. This one no longer counts.
 
-**1727.** Soma mkataba mpya<br>Read the new one
+**1729.** Soma mkataba mpya<br>Read the new one
 
-**1728.** ‹name› ameghairi mkataba<br>‹name› cancelled
+**1730.** ‹name› ameghairi mkataba<br>‹name› cancelled
 
-**1729.** Umeghairi mkataba<br>You cancelled
+**1731.** Umeghairi mkataba<br>You cancelled
 
-**1730.** Siku ya kuanza imepita, kwa hiyo hakuna anayeweza tena kuweka saini kwenye mkataba huu.<br>The start day has passed, so nobody can sign this contract any more.
+**1732.** Siku ya kuanza imepita, kwa hiyo hakuna anayeweza tena kuweka saini kwenye mkataba huu.<br>The start day has passed, so nobody can sign this contract any more.
 
-**1731.** Ona unachoweza kufanya<br>See all choices
+**1733.** Ona unachoweza kufanya<br>See all choices
 
-**1732.** Ona malipo yote<br>See all payments
+**1734.** Ona malipo yote<br>See all payments
 
-**1733.** Badilisha mkataba<br>Change a contract
+**1735.** Badilisha mkataba<br>Change a contract
 
-**1734.** Mkataba mpya wa ‹name›<br>A new contract for ‹name›
+**1736.** Mkataba mpya wa ‹name›<br>A new contract for ‹name›
 
-**1735.** Badilisha mkataba wa ‹name›<br>Change ‹name›'s contract
+**1737.** Badilisha mkataba wa ‹name›<br>Change ‹name›'s contract
 
-**1736.** Siku ya kuanza imepita, kwa hiyo chagua nyingine<br>The start day has passed, so choose a new one
+**1738.** Siku ya kuanza imepita, kwa hiyo chagua nyingine<br>The start day has passed, so choose a new one
 
-**1737.** ‹name› bado hajaweka saini, kwa hiyo bado unaweza kuubadilisha<br>‹name› has not signed yet, so you can still change it
+**1739.** ‹name› bado hajaweka saini, kwa hiyo bado unaweza kuubadilisha<br>‹name› has not signed yet, so you can still change it
 
-**1738.** Hii inatengeneza mkataba mpya. Wewe unaweka saini kwanza, kisha ‹name›. Wa zamani unabaki kwenye kumbukumbu, na hauwezi tena kusainiwa.<br>This makes a new contract. You sign it first, and then ‹name›. The old one stays on record and cannot be signed any more.
+**1740.** Hii inatengeneza mkataba mpya. Wewe unaweka saini kwanza, kisha ‹name›. Wa zamani unabaki kwenye kumbukumbu, na hauwezi tena kusainiwa.<br>This makes a new contract. You sign it first, and then ‹name›. The old one stays on record and cannot be signed any more.
 
-**1739.** Mkataba wa sasa<br>The contract now
+**1741.** Mkataba wa sasa<br>The contract now
 
-**1740.** Analipa kila<br>Pays every
+**1742.** Analipa kila<br>Pays every
 
-**1741.** Tengeneza mkataba mpya<br>Make the new contract
+**1743.** Tengeneza mkataba mpya<br>Make the new contract
 
-**1742.** Hujasaini. Kuna mkataba mpya zaidi, uliotengenezwa kwenye simu nyingine. Soma huo kwanza.<br>Not signed. There is a newer contract, made on another phone. Read that one first.
+**1744.** Hujasaini. Kuna mkataba mpya zaidi, uliotengenezwa kwenye simu nyingine. Soma huo kwanza.<br>Not signed. There is a newer contract, made on another phone. Read that one first.
 
-**1743.** Hujasaini. Mkataba huu umeghairiwa sasa hivi.<br>Not signed. This was just cancelled.
+**1745.** Hujasaini. Mkataba huu umeghairiwa sasa hivi.<br>Not signed. This was just cancelled.
 
-**1744.** Hujasaini. Mkataba huu hauwezi tena kusainiwa.<br>Not signed. This contract cannot be signed any more.
+**1746.** Hujasaini. Mkataba huu hauwezi tena kusainiwa.<br>Not signed. This contract cannot be signed any more.
 
-**1745.** Haijabadilishwa. Tayari kuna mkataba mpya zaidi, uliotengenezwa kwenye simu nyingine.<br>Not changed. There is already a newer contract, made on another phone.
+**1747.** Haijabadilishwa. Tayari kuna mkataba mpya zaidi, uliotengenezwa kwenye simu nyingine.<br>Not changed. There is already a newer contract, made on another phone.
 
-**1746.** Haijabadilishwa. ‹name› ameweka saini sasa hivi, kwa hiyo mkataba unabaki kama ulivyo.<br>Not changed. ‹name› just signed this contract, so it stays as it is.
+**1748.** Haijabadilishwa. ‹name› ameweka saini sasa hivi, kwa hiyo mkataba unabaki kama ulivyo.<br>Not changed. ‹name› just signed this contract, so it stays as it is.
 
-**1747.** Haijabadilishwa. ‹name› ameghairi mkataba sasa hivi.<br>Not changed. ‹name› just cancelled.
+**1749.** Haijabadilishwa. ‹name› ameghairi mkataba sasa hivi.<br>Not changed. ‹name› just cancelled.
 
-**1748.** Haijabadilishwa. Mkataba huu hauwezi tena kubadilishwa.<br>Not changed. This contract cannot be changed any more.
+**1750.** Haijabadilishwa. Mkataba huu hauwezi tena kubadilishwa.<br>Not changed. This contract cannot be changed any more.
 
-**1749.** Haijaghairiwa. ‹name› ameweka saini sasa hivi, kwa hiyo mkataba unahesabika. Bado unaweza kuughairi hapa chini.<br>Not cancelled. ‹name› just signed, so the contract counts now. You can still cancel it below.
+**1751.** Haijaghairiwa. ‹name› ameweka saini sasa hivi, kwa hiyo mkataba unahesabika. Bado unaweza kuughairi hapa chini.<br>Not cancelled. ‹name› just signed, so the contract counts now. You can still cancel it below.
 
-**1750.** Haijaghairiwa. ‹name› ametuma malipo sasa hivi. Yajibu kwanza.<br>Not cancelled. ‹name› just sent a payment. Answer it first.
+**1752.** Haijaghairiwa. ‹name› ametuma malipo sasa hivi. Yajibu kwanza.<br>Not cancelled. ‹name› just sent a payment. Answer it first.
 
-**1751.** Haijaghairiwa. Kuna malipo ambayo tayari yamethibitishwa.<br>Not cancelled. A payment is already confirmed.
+**1753.** Haijaghairiwa. Kuna malipo ambayo tayari yamethibitishwa.<br>Not cancelled. A payment is already confirmed.
 
-**1752.** ‹name› ameshaghairi hii.<br>‹name› already cancelled this.
+**1754.** ‹name› ameshaghairi hii.<br>‹name› already cancelled this.
 
-**1753.** Haijaghairiwa. Ilikuwa imeshafungwa.<br>Not cancelled. This was already closed.
+**1755.** Haijaghairiwa. Ilikuwa imeshafungwa.<br>Not cancelled. This was already closed.

@@ -73,6 +73,12 @@ test("English words that the database keeps are shown in Swahili, and what someo
   expect(outReasonWords("Amepata kazi Arusha", sw)).toBe("Amepata kazi Arusha");
 });
 
+test("one room and more rooms in Swahili, in Belmont's words", () => {
+  const { moneyWhy } = sw.t;
+  expect([moneyWhy.areNotPaid("Chumba 2", 1), moneyWhy.areNotPaid("Chumba 1 na 2", 2)]).toEqual(["Chumba 2 hakijalipiwa kodi", "Chumba 1 na 2 havijalipiwa kodi"]);
+  expect([moneyWhy.arePartPaid("Chumba 2", 1), moneyWhy.arePartPaid("Chumba 1 na 2", 2)]).toEqual(["Chumba 2 kimelipiwa sehemu", "Chumba 1 na 2 vimelipiwa sehemu"]);
+});
+
 test("sentences that count are right with 1, 2 and 3", () => {
   const { stay, leave } = speak("en").t;
   expect([1, 2, 3].map((number) => stay.owedAgain(number, "TZS 1"))).toEqual(["The 1 month is owed again: TZS 1.", "The 2 months are owed again: TZS 1.", "The 3 months are owed again: TZS 1."]);

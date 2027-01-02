@@ -83,7 +83,7 @@ const ownerUnsure: typeof unsure = [
   ["moneyPage.made", "The first line of the Money page."],
   ["moneyPage.lookNow", '"Iangalie Tegeta" for a home that needs a look.'],
   ["moneyPage.slowed", '"Imeshuka" for a home that earned less than before.'],
-  ["moneyWhy.areNotPaid", 'Such as "Chumba 2 bado kodi". Or "Chumba 2 hajalipa"?'],
+  ["moneyWhy.areNotPaid", "Such as \"Chumba 2 hakijalipiwa kodi\". Belmont's words."],
   ["costType.tax", '"Kodi" alone is the rent here, so we wrote "Kodi ya serikali". Or "Ushuru"?'],
   ["homeNews.empty", '"Wazi" for a home without a tenant. It can also mean "open". Or "Haina mpangaji"?'],
   ["homeNews.toConfirm", '"150,000 ya kuthibitisha" for money that you still confirm.'],
@@ -156,7 +156,6 @@ export function wordList() {
   const roundOne = number;
   text.push("# Round 2: the owner's pages\n", "## New: we are not sure about these\n");
   for (const [path, question] of ownerUnsure) for (const one of list.filter((each) => each.path === path)) add(one, question);
-  const roundTwoUnsure = number - roundOne;
   addPages(ownerPages);
   const intro = `# The Swahili words
 
@@ -170,7 +169,7 @@ Each number has the Swahili sentence first, and the English one below it. Write 
 
 Numbers 1 to ${roundOne} are round 1: the pages for guests and tenants. Belmont approved them on 2 January 2027, without corrections.
 
-**Numbers ${roundOne + 1} to ${number} are round 2: the owner's pages.** They are at the end, under "Round 2". Start there with the first ${roundTwoUnsure}.
+Numbers ${roundOne + 1} to ${number} are round 2: the owner's pages. They are at the end, under "Round 2". Belmont approved them on 2 January 2027, with 11 corrections, which are in this list.
 
 In round 2, a sentence that was already in round 1 is not here again.
 `;

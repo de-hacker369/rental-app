@@ -92,8 +92,8 @@ export const ownertenant: typeof english = {
   },
 
   monthLegend: {
-    owed: "Kijani bahari ni imelipwa. Waridi ni inadaiwa. Kijani hafifu chenye mstari ni inasubiri kuthibitishwa. Kijivu ni bado haijafika.",
-    due: "Kijani bahari ni imelipwa. Kisanduku kitupu chenye mstari wa kijani ni ilipwe sasa. Kijani hafifu chenye mstari ni inasubiri kuthibitishwa. Kijivu ni bado haijafika.",
+    owed: "Kijani bahari: imelipwa. Waridi: inadaiwa. Kijani hafifu chenye mstari: inasubiri kuthibitishwa. Kijivu: bado haijafika.",
+    due: "Kijani bahari: imelipwa. Kisanduku kitupu chenye mstari wa kijani: ilipwe sasa. Kijani hafifu chenye mstari: inasubiri kuthibitishwa. Kijivu: bado haijafika.",
   },
 
   ownerTenant: {
@@ -133,7 +133,7 @@ export const ownertenant: typeof english = {
     savedOld: (amount, name) => `Imehifadhiwa. ${amount} kutoka kwa ${name} inahesabiwa sasa, na ${name} ana risiti.`,
     otherPhone: (amount, way, day) => `Simu nyingine imeandika malipo sasa hivi: ${amount}, ${way}, yalilipwa ${day}. Yako hayakuhifadhiwa. Kama ni pesa nyingine, yaandike tena.`,
     tenantCancelled: (name) => `${name} alighairi kuhamia hapa`,
-    youCancelled: "Ulighairi mpangaji huyu kuhamia",
+    youCancelled: "Ulighairi kuhamia kwa mpangaji huyu",
   },
 
   talk: {
@@ -243,7 +243,7 @@ export const ownertenant: typeof english = {
 
   cancelMove: {
     page: "Ghairi kuhamia",
-    title: (name) => `Ghairi ${name} kuhamia`,
+    title: (name) => `Ghairi kuhamia kwa ${name}`,
     why: "Kwa nini unaghairi?",
     button: "Ghairi kuhamia",
     sure: (name, place) => `${name} ataikosa ${place}, na itakuwa wazi tena. Mkataba utabaki kwenye kumbukumbu kama umeghairiwa.`,
