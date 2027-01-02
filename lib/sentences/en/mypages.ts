@@ -1,6 +1,9 @@
 // The tenant's other pages: the home, paying, a receipt, the contract, cancelling and leaving.
 
 const months = (number: number) => (number === 1 ? "1 month" : `${number} months`);
+/** The 1 month is, the 3 months are */
+const monthsAre = (number: number) => `${months(number)} ${number === 1 ? "is" : "are"}`;
+const monthsStay = (number: number) => `${months(number)} ${number === 1 ? "stays" : "stay"}`;
 const bedrooms = (number: number) => (number === 0 ? "No separate bedroom" : number === 1 ? "1 bedroom" : `${number} bedrooms`);
 const bathrooms = (number: number) => (number === 0 ? "no bathroom of its own" : number === 1 ? "1 bathroom" : `${number} bathrooms`);
 
@@ -234,9 +237,9 @@ export const mypages = {
     unsure: "We could not check if this was saved. Try again. It will not be saved twice.",
     waits: (sent: string, owner: string, lost: string) => `Your payment of ${sent} still waits for an answer. If ${owner} confirms it, ${lost} is not refunded.`,
     notCounted: (sent: string, owner: string) => `Your payment of ${sent} is not counted here, because ${owner} has not answered it yet.`,
-    sureAgain: (day: string, number: number, amount: string) => `Your last day is ${day}. The ${months(number)} stay owed until you have left: ${amount}. You can move this day earlier, but not later.`,
-    surePay: (day: string, amount: string, number: number) => `Your last day is ${day}, and you pay ${amount}. You can move this day earlier, but not later. If you stay after it, the ${months(number)} are owed again.`,
-    surePayFor: (day: string, amount: string, span: string, number: number) => `Your last day is ${day}, and you pay ${amount} for ${span}. You can move this day earlier, but not later. If you stay after it, the ${months(number)} are owed again.`,
+    sureAgain: (day: string, number: number, amount: string) => `Your last day is ${day}. The ${monthsStay(number)} owed until you have left: ${amount}. You can move this day earlier, but not later.`,
+    surePay: (day: string, amount: string, number: number) => `Your last day is ${day}, and you pay ${amount}. You can move this day earlier, but not later. If you stay after it, the ${monthsAre(number)} owed again.`,
+    surePayFor: (day: string, amount: string, span: string, number: number) => `Your last day is ${day}, and you pay ${amount} for ${span}. You can move this day earlier, but not later. If you stay after it, the ${monthsAre(number)} owed again.`,
     sure: (day: string) => `Your last day is ${day}.`,
     lost: (amount: string) => `${amount} is not refunded.`,
     lostFor: (amount: string, span: string) => `${amount} for ${span} is not refunded.`,
@@ -254,8 +257,8 @@ export const mypages = {
     chooseFirst: "Choose the day, and you see here what you still pay or lose.",
     stillPay: "What you still pay",
     forLabel: "For",
-    againRule: (number: number) => `You already chose a last day for this unpaid time, and then you stayed. So all ${months(number)} stay owed while you live here. After you have moved out, only the months that you started count.`,
-    startedRule: (number: number, amount: string) => `You pay only the months that you started. If you stay after your last day, the ${months(number)} are owed again: ${amount}, less what you paid.`,
+    againRule: (number: number) => `You already chose a last day for this unpaid time, and then you stayed. So ${number === 1 ? "the" : "all"} ${monthsStay(number)} owed while you live here. After you have moved out, only the months that you started count.`,
+    startedRule: (number: number, amount: string) => `You pay only the months that you started. If you stay after your last day, the ${monthsAre(number)} owed again: ${amount}, less what you paid.`,
     lose: "What you lose",
     canLose: "What you can lose",
     nothingToPay: "Nothing more to pay",

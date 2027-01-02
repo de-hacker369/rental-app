@@ -71,6 +71,17 @@ test("English words that the database keeps are shown in Swahili, and what someo
   expect(outReasonWords("Amepata kazi Arusha", sw)).toBe("Amepata kazi Arusha");
 });
 
+test("sentences that count are right with 1, 2 and 3", () => {
+  const { stay, leave } = speak("en").t;
+  expect([1, 2, 3].map((number) => stay.owedAgain(number, "TZS 1"))).toEqual(["The 1 month is owed again: TZS 1.", "The 2 months are owed again: TZS 1.", "The 3 months are owed again: TZS 1."]);
+  expect([1, 3].map((number) => stay.sureLate(number).split(". ")[0])).toEqual(["The 1 month is owed again", "All 3 months are owed again"]);
+  expect([1, 3].map((number) => leave.againRule(number).split(". ")[1])).toEqual(["So the 1 month stays owed while you live here", "So all 3 months stay owed while you live here"]);
+  for (const { path, english } of list) {
+    expect(english, path).not.toMatch(/\b1 (months|days|homes|rooms|people|visits|payments|tenants|costs|requests|letters|minutes)\b/);
+    expect(english, path).not.toMatch(/\b1 (month|day|home|room|visit|payment|tenant|cost|request|minute) (are|were|have|stay|owe|need|wait)\b|\b[Aa]ll 1 /);
+  }
+});
+
 // After a change: npm run words
 test("docs/swahili-words.md shows the sentences as they are now", async () => {
   const { text, missing, forgotten } = wordList();

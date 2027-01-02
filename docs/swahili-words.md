@@ -1114,7 +1114,7 @@ There are 878 sentences. Start with the first 30.
 
 **537.** Unadaiwa tena kodi ya miezi ‹number›: ‹amount›.<br>The ‹number› months are owed again: ‹amount›.
 
-**538.** Unadaiwa tena kodi ya mwezi 1: ‹amount›.<br>The 1 month are owed again: ‹amount›.
+**538.** Unadaiwa tena kodi ya mwezi 1: ‹amount›.<br>The 1 month is owed again: ‹amount›.
 
 **539.** Bado unatakiwa kulipa ‹amount›.<br>You still pay ‹amount›.
 

@@ -160,11 +160,14 @@ export const tenant = {
     lostFor: (amount: string, months: string) => `${amount} for ${months} is not refunded.`,
     sentLater: (amount: string, owner: string) => `You sent ${amount} for the time after that day. When ${owner} confirms it, you are staying.`,
     sentBefore: (amount: string, owner: string, lost: string) => `${owner} has not answered your payment of ${amount} yet. If ${owner} confirms it, ${lost} is not refunded.`,
-    owedAgain: (number: number, amount: string) => `The ${months(number)} are owed again: ${amount}.`,
+    owedAgain: (number: number, amount: string) => `The ${months(number)} ${number === 1 ? "is" : "are"} owed again: ${amount}.`,
     stillPay: (amount: string) => `You still pay ${amount}.`,
     stillPayFor: (amount: string, months: string) => `You still pay ${amount} for ${months}.`,
     sure: (home: string) => `You stay in ${home}, and the rent goes on. The home leaves the public list, and people who asked to visit read that it is not free.`,
-    sureLate: (number: number) => `All ${months(number)} are owed again. If you choose to leave again before you paid them, they stay owed while you live here.`,
+    sureLate: (number: number) =>
+      number === 1
+        ? "The 1 month is owed again. If you choose to leave again before you paid it, it stays owed while you live here."
+        : `All ${months(number)} are owed again. If you choose to leave again before you paid them, they stay owed while you live here.`,
     lastDayWas: "Your last day was",
     leaveOn: "You leave on",
     knows: (owner: string) => `${owner} knows.`,
