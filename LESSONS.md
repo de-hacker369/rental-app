@@ -126,3 +126,6 @@ Short notes on what went wrong and how it was fixed. Newest first.
 - 2 January 2027: the check "it survives a reload" looked for the form before the page had drawn it. The same lesson was written on 1 January for the first opening of that page, but the line after the reload was forgotten. When a test is fixed, look for the same mistake in the rest of the file.
 - 2 January 2027: the log in check said "No email" when it ran again within a minute, because Supabase sends a person only one reset email in that time. Wait a minute between two runs.
 - 2 January 2027: Swahili needs its own sentence for one room and for more rooms, also where English has one ("not paid"). Give a sentence with rooms the number too.
+- 2 January 2027: one of the two logos came from Figma as an empty file, without an error. Look at the size of every downloaded file before it replaces another one.
+- 2 January 2027: Help said "You can do it once" about correcting a payment, but PROJECT.md and the database allow a correction of a correction. Belmont found it. Check every sentence in Help against the rules, like the Privacy policy.
+- 2 January 2027: the old name stood in 2 lines in the side menu, so a search for the whole name did not find it. Search for the words one by one too.

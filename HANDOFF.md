@@ -1,6 +1,6 @@
 # Handoff
 
-Updated 2 January 2027. Steps 1 to 8, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved and on main.** The small security step and the lock on the testers' log ins are on main too, see "Security step". The plan of step 9 (contracts and moving out) is approved. **Part 1, reading contracts, is approved and on main.** **Part 2, sign first, then pay, is approved and on main.** Belmont tested it on an Android phone on 31 December 2026, also with an invite link. **Part 3, moved out, is approved and on main** (1 January 2027). **Part 4, staying or leaving, is approved and on main** (1 January 2027). **Step 9 is done.** **Part 1 of "Swahili and English", the new account page with privacy and help, is approved and on main** (2 January 2027). **Part 2, the whole app in Swahili and English, is approved and on main** (2 January 2027). **"Swahili and English" is done.** Next is "Movement on the guest pages". Wait for Belmont's message before starting it.
+Updated 2 January 2027. Steps 1 to 8, 10, "Edit property" and "Computer design" are done and on main. **Step 8 is approved and on main.** The small security step and the lock on the testers' log ins are on main too, see "Security step". The plan of step 9 (contracts and moving out) is approved. **Part 1, reading contracts, is approved and on main.** **Part 2, sign first, then pay, is approved and on main.** Belmont tested it on an Android phone on 31 December 2026, also with an invite link. **Part 3, moved out, is approved and on main** (1 January 2027). **Part 4, staying or leaving, is approved and on main** (1 January 2027). **Step 9 is done.** **Part 1 of "Swahili and English", the new account page with privacy and help, is approved and on main** (2 January 2027). **Part 2, the whole app in Swahili and English, is approved and on main** (2 January 2027). **"Swahili and English" is done.** **"Prime Haven" (the last Swahili corrections and the new name) is built on the branch claude/prime-haven and not merged.** It waits for Belmont's phone test.
 
 ## Done
 
@@ -137,9 +137,19 @@ Updated 2 January 2027. Steps 1 to 8, 10, "Edit property" and "Computer design" 
    - **The plan of part 3 is docs/last-reply.md** (commit "Plan step 9, part 3"), with 8 pictures, 17 database changes and 7 questions. When building the sample data for question 1: give Salma's payments their own insert, because the SAMPLE numbers of the others are counted in order.
    - Belmont tests on a phone only, and wants as few Supabase commands as possible in each test.
    - On the real project all 6 active and all 6 moved out tenancies have one contract, signed by both (checked on 31 December 2026, after "Put sample data back"). Checked again just before the merge of part 2.
-2. **Swahili and English. Part 1, the new account page with privacy and safety, is approved and on main (2 January 2027).** See "Account page, privacy and safety". **Part 2, the two languages, is approved and on main too (2 January 2027).** See "Swahili and English, part 2". **Next: "Movement on the guest pages", with a preview for Belmont first. Wait for Belmont's message.** Then 11 and 12.
+2. **Swahili and English. Part 1, the new account page with privacy and safety, is approved and on main (2 January 2027).** See "Account page, privacy and safety". **Part 2, the two languages, is approved and on main too (2 January 2027).** See "Swahili and English, part 2". **Then "Prime Haven", on claude/prime-haven, waits for the phone test and the yes to the merge.** See "Prime Haven". After it: "Movement on the guest pages", with a preview for Belmont first. Wait for Belmont's message. Then 11 and 12.
 3. Before testing log in on the main address, change the Site URL in Supabase to the main address and add its /new-password page to the redirect URLs.
 4. The first testers are Belmont's family. Before anyone outside the family gets the link, remind Belmont of the list "Before sharing outside the family" in PLAN.md.
+
+## Prime Haven (branch claude/prime-haven, not merged)
+
+- Part 1: 15 Swahili sentences corrected, and number 828 in English too. A correction can be corrected again, so "You can do it once" was not true.
+- Part 2: the name stands only in lib/app-name.ts (appName). Pages, tab titles, the home screen name, the receipt text, the printed contract and the Privacy and Terms pages use it.
+- logo-light.svg and logo-dark.svg are the export from Figma (30:46 and 30:59), not changed. No page shows them now: the pages use the mark with the name as text next to it. The mark and the app icons did not change.
+- Tests: tests/app-name.test.ts (the old name is in no file of the app, the name stands in one place) and every "widths" part (the old name is nowhere on the page, the tab title has the name), in both languages.
+- Not changed: the GitHub name, the Vercel address, the Supabase project, the database, the email addresses.
+- Known: a phone that already has the app on its home screen can keep the old name under the icon. Remove the icon and add it again.
+- Pull request 2 was opened on 2 January 2027 from Belmont's GitHub account, not by Claude. An app called Strix Security Review checks it and found nothing.
 
 ## Swahili and English, part 2 (on main)
 
