@@ -1,0 +1,68 @@
+// The owner's contracts: the list, one contract, and a new version of it.
+
+export const ownerpapers = {
+  papers: {
+    page: "Contracts",
+    title: "Your contracts",
+    none: "No contracts yet",
+    noneWords: "You find the contract of each tenant here.",
+    old: (number: number) => (number === 1 ? "1 old contract" : `${number} old contracts`),
+    cancelled: "Cancelled",
+    movedOut: "Moved out",
+    ends: "Ends",
+    on: (day: string) => `On ${day}`,
+    theTenant: "The tenant",
+    ended: "This contract has ended",
+    endsToday: "Ends today",
+    endsIn: (number: number) => (number === 1 ? "Ends in 1 day" : `Ends in ${number} days`),
+    signed: (number: number) => `${number} signed by both`,
+    wait: (number: number) => (number === 1 ? "1 waits for a signature" : `${number} wait for a signature`),
+  },
+
+  onePaper: {
+    page: (name: string, home: string) => `Contract ${name}, ${home}`,
+    title: (name: string) => `${name}'s contract`,
+    readFirst: (name: string) => `Read it, then sign. ${name} signs after you`,
+    back: "Back to all contracts",
+    newer: "You made a new contract after this one. This one no longer counts.",
+    readNew: "Read the new one",
+    tenantCancelled: (name: string) => `${name} cancelled`,
+    youCancelled: "You cancelled",
+    late: "The start day has passed, so nobody can sign this contract any more.",
+    choices: "See all choices",
+    payments: "See all payments",
+  },
+
+  changePaper: {
+    page: "Change a contract",
+    titleLate: (name: string) => `A new contract for ${name}`,
+    title: (name: string) => `Change ${name}'s contract`,
+    late: "The start day has passed, so choose a new one",
+    notSigned: (name: string) => `${name} has not signed yet, so you can still change it`,
+    about: (name: string) => `This makes a new contract. You sign it first, and then ${name}. The old one stays on record and cannot be signed any more.`,
+    now: "The contract now",
+    start: "Start day",
+    rent: "Rent a month (TZS)",
+    every: "Pays every",
+    months: (number: number) => `${number} months`,
+    make: "Make the new contract",
+  },
+
+  /** Someone else was faster, or the page was old. */
+  lostOwner: {
+    "sign-changed": (_name: string) => "Not signed. There is a newer contract, made on another phone. Read that one first.",
+    "sign-late": (_name: string) => "Not signed. The start day has passed.",
+    "sign-cancelled": (_name: string) => "Not signed. This was just cancelled.",
+    "sign-gone": (_name: string) => "Not signed. This contract cannot be signed any more.",
+    "change-changed": (_name: string) => "Not changed. There is already a newer contract, made on another phone.",
+    "change-signed": (name: string) => `Not changed. ${name} just signed this contract, so it stays as it is.`,
+    "change-cancelled": (name: string) => `Not changed. ${name} just cancelled.`,
+    "change-gone": (_name: string) => "Not changed. This contract cannot be changed any more.",
+    "cancel-signed": (name: string) => `Not cancelled. ${name} just signed, so the contract counts now. You can still cancel it below.`,
+    "cancel-waiting": (name: string) => `Not cancelled. ${name} just sent a payment. Answer it first.`,
+    "cancel-paid": (_name: string) => "Not cancelled. A payment is already confirmed.",
+    "cancel-late": (_name: string) => "Not cancelled. The start day has passed.",
+    "cancel-already": (name: string) => `${name} already cancelled this.`,
+    "cancel-gone": (_name: string) => "Not cancelled. This was already closed.",
+  },
+};

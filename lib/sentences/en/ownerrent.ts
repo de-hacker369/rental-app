@@ -1,0 +1,78 @@
+// The owner's Rent page: who owes, who paid, and one box for each room.
+
+const tenants = (number: number) => (number === 1 ? "1 tenant" : `${number} tenants`);
+const waits = (number: number) => (number === 1 ? "1 payment waits" : `${number} payments wait`);
+
+export const ownerrent = {
+  rentPage: {
+    page: "Rent",
+    owes: "Owes rent",
+    confirm: "To confirm, nothing owed",
+    paid: "Paid, nothing owed",
+    soon: "Moving in soon",
+    toConfirm: (amount: string) => `${amount} to confirm`,
+    payBy: (day: string) => `pay by ${day}`,
+    whoOwes: "Who still owes rent",
+    nobodyOwes: "Nobody owes rent",
+    noTenants: "You have no tenants yet",
+    inAll: (number: number, all: number, amount: string) => `${tenants(number)} of ${all}, **${amount}** in all`,
+    nothingOwed: (all: number) => `${tenants(all)}, nothing owed`,
+    nobodyNeeds: "Nobody needs you today",
+    needs: (number: number) => (number === 1 ? "1 tenant needs you" : `${number} tenants need you`),
+    manyOwe: (number: number, all: number, amount: string) => `${number} of ${all} ${number === 1 ? "owes" : "owe"} **${amount}** in all.`,
+    manyOweWait: (number: number, all: number, amount: string, payments: number) => `${number} of ${all} ${number === 1 ? "owes" : "owe"} **${amount}** in all, and ${waits(payments)} for your answer.`,
+    nothingOwedWait: (all: number, payments: number) => `${tenants(all)}, nothing owed, and ${waits(payments)} for your answer.`,
+  },
+
+  /** One tenant in a list: what is going on with the rent. */
+  rentRow: {
+    checkIt: "Check it",
+    seeTenant: "See tenant",
+    movedOut: "Moved out",
+    sent: "Payment sent",
+    dueNow: "Due now",
+    soon: "Moving in soon",
+    paid: "Paid",
+    notTenant: "not a tenant",
+    daysLeft: (number: number) => (number === 1 ? "1 day left" : `${number} days left`),
+    due: (amount: string) => `${amount} due`,
+    partOwed: (amount: string) => `Part paid, ${amount} owed`,
+    owed: (amount: string) => `${amount} owed`,
+    amountSent: (amount: string) => `${amount} sent`,
+  },
+
+  monthKey: { paid: "Paid", owed: "Owed", confirm: "To confirm", due: "Due now", later: "Not due yet" },
+
+  rentTable: {
+    caption: "Rent of each tenant",
+    tenant: "Tenant",
+    paidUntil: "Paid until",
+    rent: "Rent",
+    open: "Open",
+    show: "Show",
+    all: (number: number) => `All ${number}`,
+    owes: (number: number) => `Owes ${number}`,
+    confirm: (number: number) => `To confirm ${number}`,
+    paid: (number: number) => `Paid ${number}`,
+    soon: (number: number) => `Moving in ${number}`,
+    needsYou: (number: number) => `Needs you ${number}`,
+    toConfirm: "To confirm",
+    justPaid: "Paid",
+    moreOwe: (number: number) => `${number} more ${number === 1 ? "owes" : "owe"} rent`,
+    moreConfirm: (number: number) => `${number} more to confirm`,
+    moreSoon: (number: number) => `${number} more moving in`,
+    paidNothing: (number: number) => `${tenants(number)} paid, nothing to do`,
+    nobody: "Nobody in this list.",
+    nobodyNeeds: "Nobody needs you here.",
+    whichHome: "Which home",
+    allHomes: (number: number) => `All ${number} homes`,
+    allYours: "All your homes",
+    oneBox: "One box is one room, flat or house. Tap a home to open it.",
+    oneBoxTap: "One box is one room, flat or house. Tap it.",
+    single: (number: number) => `${number} single houses`,
+    boxSigning: (place: string, name: string) => `${place}, ${name}, waiting for a signature`,
+    boxEmpty: (place: string) => `${place}, empty`,
+    next: "Coming next",
+    moreNext: (number: number) => `${number} more after these`,
+  },
+};

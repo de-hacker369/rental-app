@@ -1,6 +1,7 @@
 "use client";
 
 import type { Theme } from "@/lib/theme";
+import { useWords } from "./language";
 import { Icon } from "./icons";
 
 let latest: ViewTransition | undefined;
@@ -34,6 +35,7 @@ function changeTheme(next: Theme, button: HTMLElement) {
 
 /** The one button for light and dark, at the top of every page. Without a tap the app follows the phone. */
 export function ThemeButton({ look = "page" }: { look?: "page" | "photo" }) {
+  const { t } = useWords();
   return (
     <button
       type="button"
@@ -42,11 +44,11 @@ export function ThemeButton({ look = "page" }: { look?: "page" | "photo" }) {
     >
       <span className="dark:hidden">
         <Icon name="moon" />
-        <span className="sr-only">Change to dark</span>
+        <span className="sr-only">{t.common.dark}</span>
       </span>
       <span className="hidden dark:inline">
         <Icon name="sun" />
-        <span className="sr-only">Change to light</span>
+        <span className="sr-only">{t.common.light}</span>
       </span>
     </button>
   );

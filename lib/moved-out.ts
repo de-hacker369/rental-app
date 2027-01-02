@@ -2,7 +2,8 @@
 import { readAmount } from "./payment";
 import { checkFreeFrom as checkDate } from "./property";
 import { coverage, rentDetails, type RentDetails } from "./rent";
-import { fullDate, money, monthName } from "./words";
+import { english, type Words } from "./speak";
+import { money } from "./words";
 
 const DAY = 86_400_000;
 const addDays = (day: string, days: number) => new Date(Date.parse(day) + days * DAY).toISOString().slice(0, 10);
@@ -19,14 +20,16 @@ export const askIfMovedOut = ({ signed, end, paidUntil, waiting, stillLivingOn }
 
 export const outReasons = ["The contract ended", "The tenant chose to leave", "Rent was not paid", "Another reason"] as const;
 export const ANOTHER = outReasons[3];
+/** The saved reason. Our own four are translated, and a reason that the owner typed stays as it is. */
+export const outReasonWords = (saved: string, { t }: Words = english) => t.outReasons[outReasons.find((one) => one === saved)!] ?? saved;
 const MOST = 300;
 
-export function checkOutDay(value: string, first: string, today: string) {
-  if (checkDate(value)) return "Choose the day";
-  if (value > today) return "This day has not come yet";
-  if (value < first) return `Choose ${fullDate(first)} or later`;
+export function checkOutDay(value: string, first: string, today: string, { t, fullDate }: Words = english) {
+  if (checkDate(value)) return t.outForm.noDay;
+  if (value > today) return t.paymentChecks.notYet;
+  if (value < first) return t.checks.dayFrom(fullDate(first));
 }
-export const checkOwnReason = (value: string) => (!value.trim() ? "Type the reason" : value.trim().length > MOST ? `Make it shorter, ${MOST} letters at most` : undefined);
+export const checkOwnReason = (value: string, { t }: Words = english) => (!value.trim() ? t.outForm.noReason : value.trim().length > MOST ? t.correctPay.reasonLong : undefined);
 
 /** The words that are saved, or null when the choice is not one of ours. */
 export function readOutReason(reason: unknown, own: unknown) {
@@ -35,21 +38,21 @@ export function readOutReason(reason: unknown, own: unknown) {
 }
 
 /** Old rent can come in parts. Never 0, and never more than what is still owed. */
-export function checkOldRent(value: string, owed: number) {
-  if (!value.trim()) return "Type the amount";
+export function checkOldRent(value: string, owed: number, { t }: Words = english) {
+  if (!value.trim()) return t.paymentChecks.amount;
   const amount = readAmount(value);
-  if (Number.isNaN(amount)) return "Use numbers only";
-  if (amount < 1) return "Type more than 0";
-  if (amount > owed) return `Only ${money(owed)} is still owed`;
+  if (Number.isNaN(amount)) return t.paymentChecks.numbers;
+  if (amount < 1) return t.oldRent.moreThanZero;
+  if (amount > owed) return t.oldRent.only(money(owed));
 }
 
 type Terms = { start: string; rent: number; monthsPerPayment: number };
 const confirmed = (paid: number) => [{ id: "paid", amount: paid, status: "confirmed" as const }];
 
 /** What someone still owes when they left on this day. */
-export function owedAfter(terms: Terms, paid: number, day: string, today: string) {
+export function owedAfter(terms: Terms, paid: number, day: string, today: string, words: Words = english) {
   const { owed } = rentDetails({ ...terms, movedOutOn: day }, confirmed(paid), today);
-  return { owed, months: owed ? owedMonths(terms, paid, owed) : "" };
+  return { owed, months: owed ? owedMonths(terms, paid, owed, words) : "" };
 }
 /** What someone owes when they live there again. */
 export function owedAgain({ start, rent, monthsPerPayment }: Terms, paid: number, today: string) {
@@ -57,25 +60,25 @@ export function owedAgain({ start, rent, monthsPerPayment }: Terms, paid: number
   return { owed, from: next!.dueOn };
 }
 
-export function owedMonths(terms: Terms, paid: number, owed: number) {
+export function owedMonths(terms: Terms, paid: number, owed: number, words: Words = english) {
   const { covers } = coverage(terms, paid, owed);
-  return covers ? monthsWords(covers) : "";
+  return covers ? monthsWords(covers, words) : "";
 }
 
 /** December 2026. October to December 2026. Whole dates when the rent months do not start on the 1st. */
-export function monthsWords({ from, to }: { from: string; to: string }) {
-  if (!from.endsWith("-01") || !addDays(to, 1).endsWith("-01")) return `${fullDate(from)} to ${fullDate(to)}`;
+export function monthsWords({ from, to }: { from: string; to: string }, { t, fullDate, monthName }: Words = english) {
+  if (!from.endsWith("-01") || !addDays(to, 1).endsWith("-01")) return t.rent.span(fullDate(from), fullDate(to));
   const last = `${monthName(to)} ${to.slice(0, 4)}`;
   if (from.slice(0, 7) === to.slice(0, 7)) return last;
-  return `${monthName(from)}${from.slice(0, 4) === to.slice(0, 4) ? "" : ` ${from.slice(0, 4)}`} to ${last}`;
+  return t.rent.span(`${monthName(from)}${from.slice(0, 4) === to.slice(0, 4) ? "" : ` ${from.slice(0, 4)}`}`, last);
 }
 
 /** February, March and April. With more than 3 months: December 2026 to May 2027. */
-export function monthNames(span: { from: string; to: string }) {
+export function monthNames(span: { from: string; to: string }, words: Words = english) {
   const names: string[] = [];
-  for (let month = span.from; month <= span.to && names.length < 4; month = addDays(`${month.slice(0, 8)}01`, 32).slice(0, 8) + "01") names.push(monthName(month));
-  if (!span.from.endsWith("-01") || !addDays(span.to, 1).endsWith("-01") || names.length > 3) return monthsWords(span);
-  return names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+  for (let month = span.from; month <= span.to && names.length < 4; month = addDays(`${month.slice(0, 8)}01`, 32).slice(0, 8) + "01") names.push(words.monthName(month));
+  if (!span.from.endsWith("-01") || !addDays(span.to, 1).endsWith("-01") || names.length > 3) return monthsWords(span, words);
+  return names.length === 1 ? names[0] : words.t.rent.list(names.slice(0, -1).join(", "), names.at(-1)!);
 }
 
 /** Only a part of the newest payment period came in: how much, of how much, and for which days. */
@@ -90,21 +93,7 @@ export function partPaid(terms: Terms, { owed, partPaid, paid }: Pick<RentDetail
 const lost = ["out-already", "out-waiting", "out-gone", "out-staying", "undo-late", "undo-taken", "undo-has home", "undo-gone", "still-early", "still-gone"] as const;
 type Lost = (typeof lost)[number];
 export const isLostOut = (value: unknown): value is Lost => lost.includes(value as Lost);
-export function lostOutWords(what: Lost, name: string, room: string): string {
-  const words: Record<Lost, string> = {
-    "out-already": `Not saved. "Moved out" was already marked, maybe on another phone. This is what is saved.`,
-    "out-waiting": `Not saved. ${name} just sent a payment. Answer it first.`,
-    "out-staying": `Not saved. ${name} just chose to stay.`,
-    "out-gone": "Not saved. This contract was already closed.",
-    "undo-late": "Not undone. The 7 days are over.",
-    "undo-taken": `Not undone. ${room} just went to someone else.`,
-    "undo-has home": `Not undone. ${name} has another home now.`,
-    "undo-gone": "Not undone. This cannot be undone.",
-    "still-early": "Not saved. A payment came in, so the question is not needed now.",
-    "still-gone": "Not saved. This was already answered on another phone.",
-  };
-  return words[what];
-}
+export const lostOutWords = (what: Lost, name: string, room: string, { t }: Words = english) => t.lostOut[what](name, room);
 
 /** The number of the newest "Moved out", also one that was undone. An answer about staying from before it does not count any more. */
 export const newestNumber = (rows: { number: number }[]) => (rows.length ? Math.max(...rows.map(({ number }) => number)) : null);

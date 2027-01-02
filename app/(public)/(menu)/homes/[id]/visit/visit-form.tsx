@@ -6,6 +6,7 @@ import { ButtonLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { Choices } from "@/components/choices";
 import { ErrorMessage } from "@/components/error-message";
+import { useWords } from "@/components/language";
 import { SendButton, type SendState } from "@/components/send-button";
 import { Shape } from "@/components/skeleton";
 import { TextField } from "@/components/text-field";
@@ -17,21 +18,7 @@ import { YourAccount, type Me } from "@/components/your-account";
 import { checkName, checkPhone } from "@/lib/checks";
 import { remember } from "@/lib/remembered";
 import { addDays, checkTick, checkVisitDay, lastVisitDay, newToken, nextDays, visitTimes } from "@/lib/visits";
-import { shortDay } from "@/lib/words";
 import { askVisit, type AskResult } from "./actions";
-
-const problems: Record<Exclude<AskResult, "saved" | "first"> | "unsure", string> = {
-  form: "Not sent. Look at what you typed, then try again.",
-  day: "Not sent. Choose another day, then try again.",
-  gone: "Not sent. This home is no longer available.",
-  unknown: "Not sent. This link does not work any more.",
-  asked: "You already asked to visit this home with this phone number. Wait for the owner's answer.",
-  many: "Too many requests today. Try again tomorrow.",
-  owner: "You are logged in as an owner. Log out first to ask as a guest.",
-  "logged out": "Not sent, because you are logged out. Fill in the form, then try again.",
-  server: "This is not working right now. This is our fault, not yours. Try again in a few minutes.",
-  unsure: "We could not check if this was sent. Check your internet, then try again. It will not be sent twice.",
-};
 
 type VisitFormProps = {
   home: string;
@@ -50,20 +37,22 @@ export function VisitForm(props: VisitFormProps) {
 }
 
 function Form({ home, today, unitId, token, me = null }: VisitFormProps) {
+  const words = useWords();
+  const { ask } = words.t;
   const router = useRouter();
   // The link is made once and kept with the draft, so trying again never makes a second request.
   const { draft, latest, set, clear } = useDraft(`visit-${unitId ?? token}`, () => ({ token: token ?? newToken(), day: addDays(today, 1), otherDay: "", time: visitTimes[0] as string, name: "", phone: "" }));
   const [state, setState] = useState<SendState>("ready");
-  const [problem, setProblem] = useState<keyof typeof problems | null>(null);
+  const [problem, setProblem] = useState<Exclude<AskResult, "saved" | "first"> | "unsure" | null>(null);
   const sending = useRef(false);
   const other = draft.day === "other";
   const asGuest = !token && !me;
   const needsPhone = !token && !me?.phone;
   const { field, checkAll } = useChecks({
-    otherDay: (value, form) => (form.get("day") === "other" ? checkVisitDay(value, today) : undefined),
-    name: (value) => (asGuest ? checkName(value) : undefined),
-    phone: (value) => (needsPhone ? checkPhone(value) : undefined),
-    agree: (value) => (asGuest ? checkTick(value) : undefined),
+    otherDay: (value, form) => (form.get("day") === "other" ? checkVisitDay(value, today, words) : undefined),
+    name: (value) => (asGuest ? checkName(value, words) : undefined),
+    phone: (value) => (needsPhone ? checkPhone(value, words) : undefined),
+    agree: (value) => (asGuest ? checkTick(value, words) : undefined),
   });
 
   function bind(name: "name" | "phone" | "otherDay") {
@@ -114,29 +103,29 @@ function Form({ home, today, unitId, token, me = null }: VisitFormProps) {
   return (
     <form method="post" onSubmit={send} noValidate>
       <Card className="flex flex-col gap-5 pb-5">
-        <Choices label="Day" name="day" three value={draft.day} options={[...nextDays(today).map((value) => ({ value, label: shortDay(value) })), { value: "other", label: "Another day" }]} onChange={(day) => set({ day })} />
-        {other && <TextField label="Choose the day" type="date" min={addDays(today, 1)} max={lastVisitDay(today)} {...bind("otherDay")} />}
-        <Choices label="Time" name="time" value={draft.time} options={visitTimes.map((value) => ({ value: value as string, label: value }))} onChange={(time) => set({ time })} />
+        <Choices label={ask.day} name="day" three value={draft.day} options={[...nextDays(today).map((value) => ({ value, label: words.shortDay(value) })), { value: "other", label: ask.anotherDay }]} onChange={(day) => set({ day })} />
+        {other && <TextField label={ask.chooseDay} type="date" min={addDays(today, 1)} max={lastVisitDay(today)} {...bind("otherDay")} />}
+        <Choices label={ask.time} name="time" value={draft.time} options={visitTimes.map((value) => ({ value: value as string, label: words.clock(value) }))} onChange={(time) => set({ time })} />
         {asGuest && (
           <>
-            <TextField label="Full name" autoComplete="name" maxLength={100} {...bind("name")} />
-            <TextField label="Phone number" type="tel" autoComplete="tel" maxLength={17} {...bind("phone")} />
-            <TickLine {...field("agree")}>The owner can see my name and phone number.</TickLine>
+            <TextField label={ask.name} autoComplete="name" maxLength={100} {...bind("name")} />
+            <TextField label={ask.phone} type="tel" autoComplete="tel" maxLength={17} {...bind("phone")} />
+            <TickLine {...field("agree")}>{ask.agree}</TickLine>
           </>
         )}
         {!token && me && (
           <div className="flex flex-col gap-3 border-t border-line pt-4">
             <YourAccount me={me} busy={state !== "ready"} onLeave={forgetPerson} />
-            {needsPhone && <TextField label="Phone number" type="tel" autoComplete="tel" maxLength={17} hint="We keep it in your account." {...bind("phone")} />}
-            <p className="text-pretty text-[15px] leading-5 text-soft">The owner sees your name and phone number.</p>
+            {needsPhone && <TextField label={ask.phone} type="tel" autoComplete="tel" maxLength={17} hint={ask.weKeep} {...bind("phone")} />}
+            <p className="text-pretty text-[15px] leading-5 text-soft">{ask.ownerSees}</p>
           </div>
         )}
         <div className="flex flex-col gap-3">
-          {problem && <ErrorMessage>{problems[problem]}</ErrorMessage>}
-          <SendButton state={state} label={problem ? "Try again" : "Send request"} sendingLabel="Sending" sentLabel="Sent" />
+          {problem && <ErrorMessage>{ask.problems[problem]}</ErrorMessage>}
+          <SendButton state={state} label={problem ? ask.tryAgain : ask.send} sendingLabel={ask.sending} sentLabel={ask.sent} />
           {problem === "gone" && (
             <ButtonLink look="second" href="/homes">
-              See other homes
+              {ask.otherHomes}
             </ButtonLink>
           )}
           {asGuest && <Demo />}

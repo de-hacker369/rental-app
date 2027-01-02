@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+import { Bold } from "@/components/bold";
 import { Card } from "@/components/cards";
 import { Icon } from "@/components/icons";
 import { ComingNext } from "@/components/coming-next";
@@ -9,27 +9,25 @@ import { RentMany } from "@/components/rent-many";
 import { rowHref } from "@/components/rent-pieces";
 import { RentTable } from "@/components/rent-table";
 import { comingNext } from "@/lib/coming-next";
+import { getWords } from "@/lib/get-words";
 import { allSent, isLate, lateWords, owesWords, paidUntilWords } from "@/lib/home-words";
 import { getHomes, rentRows, totals, type RentRow } from "@/lib/homes";
 import { menuFacts } from "@/lib/menu-news";
 import { only } from "@/lib/person";
+import type { Words } from "@/lib/speak";
 import { today } from "@/lib/today";
-import { count, money, shortDate } from "@/lib/words";
+import { lowerFirst, money } from "@/lib/words";
 
-export const metadata: Metadata = { title: "Rent" };
+export const generateMetadata = async () => ({ title: (await getWords()).t.rentPage.page });
 
 /** With more tenants than this, the page starts with who needs an answer. */
 const MANY = 10;
 
 /** The heading says what is the same for the whole group, so the rows do not repeat it. */
-const groups = [
-  { key: "owes", title: "Owes rent" },
-  { key: "confirm", title: "To confirm, nothing owed" },
-  { key: "paid", title: "Paid, nothing owed" },
-  { key: "soon", title: "Moving in soon" },
-] as const;
+const groups = ["owes", "confirm", "paid", "soon"] as const;
 
-function Row({ row }: { row: RentRow }) {
+function Row({ row, words }: { row: RentRow; words: Words }) {
+  const { t: { rentPage: say, rentRow }, shortDate } = words;
   return (
     <li>
       <Link href={rowHref(row)} className="press flex items-center gap-3 py-3">
@@ -38,16 +36,16 @@ function Row({ row }: { row: RentRow }) {
             <span className="block text-[17px] leading-[23px] font-semibold">{row.name}</span>
             <span className="block text-[15px] leading-5 text-soft">{row.place}</span>
           </span>
-          {row.group === "owes" && <span className={`text-[17px] leading-[23px] font-semibold sm:order-last sm:text-right ${isLate(row) ? "text-late" : ""}`}>{owesWords(row)}</span>}
+          {row.group === "owes" && <span className={`text-[17px] leading-[23px] font-semibold sm:order-last sm:text-right ${isLate(row) ? "text-late" : ""}`}>{owesWords(row, words)}</span>}
           {row.toConfirm > 0 && row.group === "confirm" && (
-            <span className="text-[17px] leading-[23px] font-semibold sm:order-last sm:text-right">{money(row.toConfirm)} to confirm</span>
+            <span className="text-[17px] leading-[23px] font-semibold sm:order-last sm:text-right">{say.toConfirm(money(row.toConfirm))}</span>
           )}
           <span className="w-full text-[15px] leading-5 text-soft sm:w-auto">
-            {paidUntilWords(row)}
+            {paidUntilWords(row, words)}
             {row.group === "owes" && !allSent(row) && (
               <>
-                , <span className="whitespace-nowrap">{row.movedOut ? "moved out" : row.payBy ? `pay by ${shortDate(row.payBy)}` : lateWords(row.daysLate)}</span>
-                {row.toConfirm > 0 && `, ${money(row.toConfirm)} to confirm`}
+                , <span className="whitespace-nowrap">{row.movedOut ? lowerFirst(rentRow.movedOut) : row.payBy ? say.payBy(shortDate(row.payBy)) : lowerFirst(lateWords(row.daysLate, words))}</span>
+                {row.toConfirm > 0 && `, ${say.toConfirm(money(row.toConfirm))}`}
               </>
             )}
           </span>
@@ -63,28 +61,24 @@ function Row({ row }: { row: RentRow }) {
 export default async function Rent() {
   const person = await only("owner");
   const homes = await getHomes(person.id);
-  const rows = rentRows(homes);
+  const words = await getWords();
+  const { rentPage: say } = words.t;
+  const rows = rentRows(homes, words);
   const { owed } = totals(homes);
-  const facts = menuFacts(homes);
+  const facts = menuFacts(homes, words);
   const everyone = [...rows.owes, ...rows.confirm, ...rows.paid, ...rows.soon];
   const all = everyone.length;
-  const amount = <strong className="font-semibold text-ink">TZS {money(owed)}</strong>;
-  const next = <ComingNext items={comingNext(everyone, await today(), { withoutSent: all > MANY })} />;
+  const amount = `TZS ${money(owed)}`;
+  const next = <ComingNext items={comingNext(everyone, await today(), { withoutSent: all > MANY }, words)} words={words} />;
 
   if (all > MANY) {
     const need = rows.owes.length + rows.confirm.length;
-    const waits = rows.confirm.length === 1 ? "1 payment waits" : `${rows.confirm.length} payments wait`;
+    const waits = rows.confirm.length;
     const title = (
-      <PageTitle top title={!need ? "Nobody needs you today" : need === 1 ? "1 tenant needs you" : `${need} tenants need you`}>
-        {rows.owes.length ? (
-          <>
-            {rows.owes.length} of {all} {rows.owes.length === 1 ? "owes" : "owe"} {amount} in all{rows.confirm.length > 0 && `, and ${waits} for your answer`}.
-          </>
-        ) : rows.confirm.length ? (
-          `${count(all, "tenant")}, nothing owed, and ${waits} for your answer.`
-        ) : (
-          `${count(all, "tenant")}, nothing owed`
-        )}
+      <PageTitle top title={need ? say.needs(need) : say.nobodyNeeds}>
+        <Bold>
+          {rows.owes.length ? (waits ? say.manyOweWait(rows.owes.length, all, amount, waits) : say.manyOwe(rows.owes.length, all, amount)) : waits ? say.nothingOwedWait(all, waits) : say.nothingOwed(all)}
+        </Bold>
       </PageTitle>
     );
     return (
@@ -97,12 +91,8 @@ export default async function Rent() {
   }
 
   const title = (
-    <PageTitle top title={rows.owes.length ? "Who still owes rent" : "Nobody owes rent"}>
-      {!all ? "You have no tenants yet" : owed ? (
-        <>
-          {count(rows.owes.length, "tenant")} of {all}, {amount} in all
-        </>
-      ) : `${count(all, "tenant")}, nothing owed`}
+    <PageTitle top title={rows.owes.length ? say.whoOwes : say.nobodyOwes}>
+      <Bold>{!all ? say.noTenants : owed ? say.inAll(rows.owes.length, all, amount) : say.nothingOwed(all)}</Bold>
     </PageTitle>
   );
   return (
@@ -112,13 +102,13 @@ export default async function Rent() {
       <div className={`flex flex-col gap-4 ${all ? "lg:hidden" : ""}`}>
         {title}
         {groups.map(
-          ({ key, title }) =>
+          (key) =>
             rows[key].length > 0 && (
               <Card key={key} className="pb-1">
-                <h2 className="text-[19px] leading-[26px] font-semibold">{title}</h2>
+                <h2 className="text-[19px] leading-[26px] font-semibold">{say[key]}</h2>
                 <ul className="divide-y divide-line">
                   {rows[key].map((row) => (
-                    <Row key={row.id} row={row} />
+                    <Row key={row.id} row={row} words={words} />
                   ))}
                 </ul>
               </Card>

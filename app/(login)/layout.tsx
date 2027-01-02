@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { LanguageButton } from "@/components/language";
 import { ThemeButton } from "@/components/theme-switch";
 
 /**
@@ -17,7 +18,8 @@ export default function LogInLayout({ children }: { children: ReactNode }) {
           <span className="block text-[17px] leading-6">Where Comfort Meets Home</span>
         </p>
       </div>
-      <div className="absolute top-4 right-4 z-10 sm:top-7 sm:right-7">
+      <div className="absolute top-4 right-4 z-10 flex gap-3 sm:top-7 sm:right-7">
+        <LanguageButton />
         <ThemeButton />
       </div>
       <main className="mx-auto flex w-full max-w-[480px] flex-col px-4 pt-4 pb-8 sm:max-w-[640px] sm:rounded-[30px] sm:bg-card sm:px-10 sm:py-9 tall:shadow-xl wide:my-7 flat:my-3! wide:ml-[max(96px,6.6vw)] wide:max-w-[480px]">

@@ -1,33 +1,35 @@
 // The same checks run in the browser, for quick help, and on the server, which has the last word.
 // Each one gives a short message that says how to fix it, or undefined when it is right.
+// The server only asks if something is wrong, so there the language does not matter.
+import { english, type Words } from "./speak";
 
-export function checkEmail(value: string) {
-  if (!value.trim()) return "Type your email";
-  if (value.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim())) return "Write it like name@example.com";
+export function checkEmail(value: string, { t }: Words = english) {
+  if (!value.trim()) return t.checks.email;
+  if (value.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim())) return t.checks.emailForm;
 }
 
-export function checkOldPassword(value: string) {
-  if (!value) return "Type your password";
+export function checkOldPassword(value: string, { t }: Words = english) {
+  if (!value) return t.checks.password;
 }
 
-export function checkNewPassword(value: string) {
-  if (!value) return "Type a new password";
-  if (value.length < 10) return `Add ${10 - value.length} more. Use at least 10 characters`;
+export function checkNewPassword(value: string, { t }: Words = english) {
+  if (!value) return t.checks.newPassword;
+  if (value.length < 10) return t.checks.passwordShort(10 - value.length);
   // Supabase stores at most 72 bytes of a password.
-  if (new TextEncoder().encode(value).length > 72) return "Make it shorter, 72 characters at most";
+  if (new TextEncoder().encode(value).length > 72) return t.checks.passwordLong;
 }
 
-export function checkAgain(value: string, password: string) {
-  if (!value) return "Type the same password again";
-  if (value !== password) return "The two passwords are not the same";
+export function checkAgain(value: string, password: string, { t }: Words = english) {
+  if (!value) return t.checks.again;
+  if (value !== password) return t.checks.notSame;
 }
 
-export function checkName(value: string) {
-  if (!value.trim()) return "Type your name";
-  if (value.trim().length > 100) return "Make it shorter, 100 letters at most";
+export function checkName(value: string, { t }: Words = english) {
+  if (!value.trim()) return t.checks.name;
+  if (value.trim().length > 100) return t.checks.nameLong;
 }
 
-export function checkPhone(value: string) {
-  if (!value.trim()) return "Type your phone number";
-  if (!/^\+?[0-9 ]{9,16}$/.test(value.trim()) || value.replace(/\D/g, "").length < 9) return "Write it like 0700 000 000";
+export function checkPhone(value: string, { t }: Words = english) {
+  if (!value.trim()) return t.checks.phone;
+  if (!/^\+?[0-9 ]{9,16}$/.test(value.trim()) || value.replace(/\D/g, "").length < 9) return t.checks.phoneForm;
 }

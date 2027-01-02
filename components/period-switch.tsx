@@ -2,16 +2,19 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { periods, type Period } from "@/lib/money";
+import { useWords } from "./language";
 
 function Words({ months }: { months: Period }) {
   const { pending } = useLinkStatus();
-  return <span className={`flex size-full items-center justify-center rounded-[13px] pt-1 ${pending ? "bg-line/60" : ""}`}>{months} months</span>;
+  const { moneyPage: say } = useWords().t;
+  return <span className={`flex size-full items-center justify-center rounded-[13px] pt-1 ${pending ? "bg-line/60" : ""}`}>{say.months(months)}</span>;
 }
 
 /** 3, 6 or 12 months. The choice is in the address, so going back keeps it. */
 export function PeriodSwitch({ path, period }: { path: string; period: Period }) {
+  const { moneyPage: say } = useWords().t;
   return (
-    <nav aria-label="Months to show" className="flex h-14 rounded-[18px] bg-card p-1">
+    <nav aria-label={say.toShow} className="flex h-14 rounded-[18px] bg-card p-1">
       {periods.map((months) => (
         <Link
           key={months}

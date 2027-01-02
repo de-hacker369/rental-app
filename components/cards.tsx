@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { homeLabel, homeWords, rentShort, rentWords, whoWords } from "@/lib/home-words";
 import type { Home } from "@/lib/homes";
+import type { Words } from "@/lib/speak";
 import { widePhoto } from "@/lib/wide-photo";
 import { PageTheme } from "./top-row";
 
@@ -85,10 +86,10 @@ export function PhotoTop({ photo, photoPosition, back, more, children, className
 const dots = { paid: "bg-aqua", owes: "bg-[#ff85ab]", confirm: "border border-white bg-aqua", empty: "bg-white" };
 
 /** A small house card for the owner. The whole card opens the home. On a phone the words are on the photo, on a computer under it. */
-export function HomeCard({ home }: { home: Home }) {
+export function HomeCard({ home, words }: { home: Home; words: Words }) {
   const { id, name, photos: [photo] } = home;
-  const label = homeLabel(home);
-  const rent = rentShort(home);
+  const label = homeLabel(home, words);
+  const rent = rentShort(home, words);
   return (
     <Link href={`/owner/homes/${id}`} className="press relative flex h-[190px] items-end overflow-hidden rounded-[24px] bg-bar p-2.5 lg:h-full lg:flex-col lg:items-stretch lg:bg-card lg:p-0">
       <span className="absolute inset-0 bg-bar lg:relative lg:inset-auto lg:block lg:h-[230px]">
@@ -101,19 +102,19 @@ export function HomeCard({ home }: { home: Home }) {
       <span className="hidden justify-between gap-3 px-4 pt-3.5 pb-3 lg:flex">
         <span className="min-w-0">
           <span className="block text-[18px] leading-6 font-semibold wrap-anywhere">{name}</span>
-          <span className="block text-[15px] leading-5 text-soft">{whoWords(home)}</span>
+          <span className="block text-[15px] leading-5 text-soft">{whoWords(home, words)}</span>
         </span>
         {rent && (
           <span className="shrink-0 text-right">
             <span className="block text-[18px] leading-6 font-semibold">{rent}</span>
-            <span className="block text-[15px] leading-5 text-soft">a month</span>
+            <span className="block text-[15px] leading-5 text-soft">{words.t.homeNews.aMonth}</span>
           </span>
         )}
       </span>
       <GlassCard className="relative flex w-full flex-col gap-[3px] rounded-[17px] px-3.5 pt-3.5 pb-2.5 lg:hidden">
         <h3 className="font-title text-[17px] leading-5 font-bold">{name}</h3>
-        <p className="text-base leading-[22px] font-semibold">{homeWords(home)}</p>
-        <p className="text-[15px] leading-5">{rentWords(home)}</p>
+        <p className="text-base leading-[22px] font-semibold">{homeWords(home, words)}</p>
+        <p className="text-[15px] leading-5">{rentWords(home, words)}</p>
       </GlassCard>
     </Link>
   );

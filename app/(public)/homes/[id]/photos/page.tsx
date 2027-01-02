@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { getWords } from "@/lib/get-words";
 import { isId } from "@/lib/payment";
 import { getListings } from "@/lib/public-homes";
 import { PhotoViewer } from "./photo-viewer";
 
-export const metadata: Metadata = { title: "Photos" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getWords();
+  return { title: t.photos.page };
+}
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ room?: string; at?: string }> };
 

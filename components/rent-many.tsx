@@ -3,18 +3,22 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import type { Home, RentRow } from "@/lib/homes";
-import { boxState, boxWords, isLate, type BoxState } from "@/lib/home-words";
+import { boxState, isLate, type BoxState } from "@/lib/home-words";
 import type { Findable } from "@/lib/menu-facts";
-import { count, firstName } from "@/lib/words";
+import type { Words } from "@/lib/speak";
+import { roomName } from "@/lib/visits";
+import { firstName, lowerFirst } from "@/lib/words";
 import { ChoiceSwitch } from "./choice-switch";
 import { FindBox } from "./find-box";
 import { Fold } from "./fold";
 import { Icon } from "./icons";
+import { useWords } from "./language";
 import { keepLastTwoTogether } from "./page-title";
 import { amountWords, CountCircle, RowButton, rowHref, stateWords, UnitBox, UnitKey } from "./rent-pieces";
 
 /** One line for each tenant. On a phone the whole line opens the tenant, on a computer there is a button. */
 function Rows({ rows }: { rows: RentRow[] }) {
+  const words = useWords();
   return (
     <ul className="divide-y divide-line">
       {rows.map((row) => {
@@ -28,7 +32,7 @@ function Rows({ rows }: { rows: RentRow[] }) {
               </span>
               <span className="shrink-0 text-right">
                 <span className="block text-[17px] leading-[23px] font-semibold">{amountWords(row)}</span>
-                <span className={`block text-[15px] leading-5 ${late ? "font-medium text-late" : "text-soft"}`}>{stateWords(row)}</span>
+                <span className={`block text-[15px] leading-5 ${late ? "font-medium text-late" : "text-soft"}`}>{stateWords(row, words)}</span>
               </span>
             </Link>
             {/* On a small computer screen the place sits under the name, and the amount under how late. */}
@@ -36,7 +40,7 @@ function Rows({ rows }: { rows: RentRow[] }) {
               <span className="row-span-2 wrap-anywhere xl:row-span-1">
                 <strong className="font-semibold max-xl:block">{row.name}</strong> <span className="text-soft">{keepLastTwoTogether(row.place)}</span>
               </span>
-              <span className={`max-xl:text-right ${late ? "font-medium text-late" : "text-soft"}`}>{stateWords(row)}</span>
+              <span className={`max-xl:text-right ${late ? "font-medium text-late" : "text-soft"}`}>{stateWords(row, words)}</span>
               <span className="text-right font-semibold max-xl:col-start-2 max-xl:row-start-2">{amountWords(row)}</span>
               <span className="max-xl:col-start-3 max-xl:row-span-2 max-xl:row-start-1">
                 <RowButton row={row} />
@@ -79,33 +83,36 @@ function Group({ title, rows, first, more, children }: { title: string; rows: Re
 type Line = { key: string; name: string; href: string; units: { id: string; says: string; state: BoxState; href: string }[] };
 
 /** One line for each property with rooms or flats. All single houses share the last line. */
-function toLines(homes: Home[]): Line[] {
+function toLines(homes: Home[], words: Words): Line[] {
+  const { rentTable: say, boxes } = words.t;
   const units = (home: Home) =>
     home.units.map((unit) => {
-      const place = home.units.length > 1 || home.type === "rooms" ? unit.name : home.name;
+      const place = home.units.length > 1 || home.type === "rooms" ? roomName(unit.name, words) : home.name;
       const state = boxState(unit);
       return {
         id: unit.id,
         state,
-        says: unit.tenant ? `${place}, ${firstName(unit.tenant.name)}, ${boxWords[state].toLowerCase()}` : unit.coming ? `${place}, ${firstName(unit.coming.name)}, waiting for a signature` : `${place}, empty`,
+        says: unit.tenant ? `${place}, ${firstName(unit.tenant.name)}, ${lowerFirst(boxes[state])}` : unit.coming ? say.boxSigning(place, firstName(unit.coming.name)) : say.boxEmpty(place),
         href: unit.tenant ? `/owner/tenants/${unit.tenant.id}` : unit.coming ? unit.coming.href : `/owner/homes/${home.id}`,
       };
     });
   const single = homes.filter((home) => home.type !== "rooms" && home.units.length === 1);
   const lines = homes.filter((home) => !single.includes(home)).map((home) => ({ key: home.id, name: home.name, href: `/owner/homes/${home.id}`, units: units(home) }));
   if (single.length === 1) lines.push({ key: single[0].id, name: single[0].name, href: `/owner/homes/${single[0].id}`, units: units(single[0]) });
-  if (single.length > 1) lines.push({ key: "single", name: `${single.length} single houses`, href: "/owner/homes", units: single.flatMap(units) });
+  if (single.length > 1) lines.push({ key: "single", name: say.single(single.length), href: "/owner/homes", units: single.flatMap(units) });
   return lines;
 }
 
 function Boxes({ homes }: { homes: Home[] }) {
-  const lines = toLines(homes);
+  const words = useWords();
+  const { rentTable: say } = words.t;
+  const lines = toLines(homes, words);
   return (
     <section data-boxes className="rounded-[22px] bg-card px-5 pt-5 pb-4 lg:sticky lg:top-4 lg:self-start">
-      <h2 className="text-[19px] leading-[26px] font-semibold">All your homes</h2>
+      <h2 className="text-[19px] leading-[26px] font-semibold">{say.allYours}</h2>
       <p className="pb-3 text-base leading-[22px] text-soft">
-        <span className="lg:hidden">One box is one room, flat or house. Tap a home to open it.</span>
-        <span className="hidden lg:inline">One box is one room, flat or house. Tap it.</span>
+        <span className="lg:hidden">{say.oneBox}</span>
+        <span className="hidden lg:inline">{say.oneBoxTap}</span>
       </p>
       <ul className="divide-y divide-line border-y border-line">
         {lines.map(({ key, name, href, units }) => (
@@ -152,14 +159,15 @@ type RentManyProps = { homes: Home[]; owes: RentRow[]; confirm: RentRow[]; paid:
 
 /** More than 10 tenants: who needs an answer first, and one box for each room. */
 export function RentMany({ homes, owes, confirm, paid, soon, find, title }: RentManyProps) {
+  const { rentTable: say, rentPage } = useWords().t;
   const need = owes.length + confirm.length;
   const all = need + paid.length + soon.length;
   const [show, setShow] = useState<"need" | "paid" | "all">("need");
   const [homeId, setHomeId] = useState("");
   const of = (rows: RentRow[]) => rows.filter((row) => !homeId || row.homeId === homeId);
   const card = "flex flex-col gap-5 rounded-[22px] bg-card px-5 pt-5 pb-4 lg:px-6";
-  const nothing = <p className="text-[17px] leading-[23px] text-soft">Nobody in this list.</p>;
-  const paidWords = (rows: RentRow[]) => `${count(rows.length, "tenant")} paid, nothing to do`;
+  const nothing = <p className="text-[17px] leading-[23px] text-soft">{say.nobody}</p>;
+  const paidWords = (rows: RentRow[]) => say.paidNothing(rows.length);
   const [o, c, p, s] = [owes, confirm, paid, soon].map(of);
 
   return (
@@ -168,8 +176,8 @@ export function RentMany({ homes, owes, confirm, paid, soon, find, title }: Rent
         {title}
         <div className="hidden flex-wrap gap-3 lg:flex">
           <span className="relative">
-            <select aria-label="Which home" value={homeId} onChange={(event) => setHomeId(event.target.value)} className="h-14 max-w-[230px] cursor-pointer appearance-none truncate rounded-[18px] bg-card pt-1 pr-11 pl-4 text-[17px] font-semibold text-accent">
-              <option value="">All {homes.length} homes</option>
+            <select aria-label={say.whichHome} value={homeId} onChange={(event) => setHomeId(event.target.value)} className="h-14 max-w-[230px] cursor-pointer appearance-none truncate rounded-[18px] bg-card pt-1 pr-11 pl-4 text-[17px] font-semibold text-accent">
+              <option value="">{say.allHomes(homes.length)}</option>
               {homes.map(({ id, name }) => (
                 <option key={id} value={id}>
                   {name}
@@ -181,11 +189,11 @@ export function RentMany({ homes, owes, confirm, paid, soon, find, title }: Rent
             </span>
           </span>
           <ChoiceSwitch
-            label="Show"
+            label={say.show}
             choices={[
-              { key: "need", words: `Needs you ${need}` },
-              { key: "paid", words: `Paid ${paid.length}` },
-              { key: "all", words: `All ${all}` },
+              { key: "need", words: say.needsYou(need) },
+              { key: "paid", words: say.paid(paid.length) },
+              { key: "all", words: say.all(all) },
             ]}
             chosen={show}
             onChoose={setShow}
@@ -200,17 +208,17 @@ export function RentMany({ homes, owes, confirm, paid, soon, find, title }: Rent
           <Boxes homes={homes} />
           {owes.length > 0 && (
             <div className={card}>
-              <Group title="Owes rent" rows={owes} first={3} more={(left) => `${left} more ${left === 1 ? "owes" : "owe"} rent`} />
+              <Group title={rentPage.owes} rows={owes} first={3} more={say.moreOwe} />
             </div>
           )}
           {confirm.length > 0 && (
             <div className={card}>
-              <Group title="To confirm" rows={confirm} first={2} more={(left) => `${left} more to confirm`} />
+              <Group title={say.toConfirm} rows={confirm} first={2} more={say.moreConfirm} />
             </div>
           )}
           {soon.length > 0 && (
             <div className={card}>
-              <Group title="Moving in soon" rows={soon} first={2} more={(left) => `${left} more moving in`} />
+              <Group title={rentPage.soon} rows={soon} first={2} more={say.moreSoon} />
             </div>
           )}
           {paid.length > 0 && (
@@ -225,11 +233,11 @@ export function RentMany({ homes, owes, confirm, paid, soon, find, title }: Rent
         </div>
 
         <div className={`${card} hidden min-w-0 self-start lg:flex`} aria-live="polite">
-          {show !== "paid" && o.length > 0 && <Group title="Owes rent" rows={o} first={o.length} more={String} />}
-          {show !== "paid" && c.length > 0 && <Group title="To confirm" rows={c} first={c.length} more={String} />}
-          {show === "need" && !o.length && !c.length && <p className="text-[17px] leading-[23px] text-soft">Nobody needs you here.</p>}
-          {show === "all" && s.length > 0 && <Group title="Moving in soon" rows={s} first={s.length} more={String} />}
-          {show !== "need" && (p.length ? <Group title="Paid" rows={p} first={p.length} more={String} /> : show === "paid" && nothing)}
+          {show !== "paid" && o.length > 0 && <Group title={rentPage.owes} rows={o} first={o.length} more={String} />}
+          {show !== "paid" && c.length > 0 && <Group title={say.toConfirm} rows={c} first={c.length} more={String} />}
+          {show === "need" && !o.length && !c.length && <p className="text-[17px] leading-[23px] text-soft">{say.nobodyNeeds}</p>}
+          {show === "all" && s.length > 0 && <Group title={rentPage.soon} rows={s} first={s.length} more={String} />}
+          {show !== "need" && (p.length ? <Group title={say.justPaid} rows={p} first={p.length} more={String} /> : show === "paid" && nothing)}
           {show === "need" && p.length > 0 && (
             <Fold words={paidWords(p)} className="-mx-2">
               <Rows rows={p} />

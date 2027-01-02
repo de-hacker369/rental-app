@@ -27,6 +27,8 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (login, Postgres, file 
 - public/photos: sample house photos
 - docs/computer-design: Belmont's pictures of the computer pages and the new phone pages. Their figures are examples
 - docs/last-reply.md and docs/pictures: the last final reply and its pictures. At the end of every step, replace both and push them. Sample data only, no keys, passwords or email addresses, because this repository is public
+- lib/sentences: every sentence, in English (en) and Swahili (sw)
+- docs/swahili-words.md: every Swahili sentence next to the English one, with a number, for Belmont's corrections. Never change it by hand
 - docs/account-page: the 5 pictures of the account page and the two texts, approved by Belmont, with the changes in PROJECT.md ("Account page, privacy and help")
 - docs/step-10: the 4 pictures of the Money page, approved by Belmont
 - docs/step-8: the pictures of visits and applications, approved by Belmont, with the fixes in PROJECT.md
@@ -43,6 +45,8 @@ Create a folder only when a step needs it.
 - npm run test:browser runs the browser checks (after every step). It starts a practice copy of Supabase and never touches the real project
 - npm run test:put-back tries supabase/put-sample-data-back.sql on the practice copy. When seed.sql changes, change that file too: this test compares them
 - npm run build checks that it builds
+- npm run words writes the numbered list of all Swahili words again
+- PARTS="sw-widths" npm run test:browser runs the check "widths" in Swahili. The same works for the other "widths" parts. It finds English words on a Swahili page and words that are cut off
 - PARTS="extra-fields" npm run test:browser sends forbidden fields to every form and table. Add each new form, table and writable column to tests/browser/extra-fields.mjs
 - GitHub looks for unsafe packages on every push (.github/workflows/packages.yml)
 - GitHub runs npm test and npm run build on every push (.github/workflows/check.yml), without any key
@@ -157,7 +161,8 @@ Rules:
 - Do one step of PLAN.md at a time, in the order written at the top of PLAN.md (step 10, "Edit property" and "Computer design" come before 7). Test it and show Belmont before starting the next.
 - Commit to Git before each step.
 - A database change must work with both the old and the new version of the app, because the online app is still the old one when the database changes. Add the new column first. Remove the old one only in a later update.
-- From now on, keep the words of new screens easy to translate into Swahili: whole sentences, each in one place, never glued together from small pieces. The new ones are in lib/sentences.ts.
+- Every sentence of a page stands in both lists: lib/sentences/en and lib/sentences/sw. Whole sentences, each in one place, never glued together from small pieces. After a change run npm run words, which writes docs/swahili-words.md again. npm test fails when a sentence is missing in one language or when that list is old.
+- Use simple Swahili, as people in Dar es Salaam speak it, and the words in PROJECT.md ("Words for part 2"). Belmont corrects them by number. Never change a word that Belmont corrected.
 - Build each step on a separate branch. Merge it into main only after Belmont approves the step.
 - supabase/put-sample-data-back.sql may remove accounts, but only those made by applying for a sample home and with nothing that links them to another home. Never one of the 15 accounts that existed on 31 December 2026. It counts requests, applications and tenants on homes that are not sample homes, and changes nothing there.
 - Belmont has a property of their own on the real project, next to the sample data. Never delete, change or copy it, also not when the sample data is put back, and never write its name, details or photos in this repository. A sample property has an id that starts with a0000000-0000-4000-8000. supabase/seed.sql refuses to run where any other property exists. Never run it on the real project.
@@ -172,7 +177,7 @@ Rules:
 - The app can be added to the home screen, where it has no address bar and no back button. So every page is in the menu or has its own way back, and a private file opens on a page inside the app, not in a new tab. Only the Privacy policy and the Terms of use open in a new tab, without a Back button: the phone's own back button brings people back, and the logo opens the first page. npm run test:browser checks it.
 - This repository is public for now, so everything committed can be read by anyone. Belmont will make it private before production.
 - "Make sure no tracking pixels, analytics or third-party scripts load until the user clicks Accept on my cookie banner." The app has no trackers, so there is no banner. lib/page-rules.ts tells the browser to block every script from another website (a Content-Security-Policy), and npm run test:browser fails when a page asks anything from one.
-- Every sentence about our app in the Privacy policy must be true. When the app keeps or shows something new, change lib/sentences.ts and the list in PROJECT.md ("Privacy policy, sentence by sentence").
+- Every sentence about our app in the Privacy policy must be true. When the app keeps or shows something new, change both files lib/sentences/en/account.ts and lib/sentences/sw/account.ts, and the list in PROJECT.md ("Privacy policy, sentence by sentence").
 - Fake data only. No real names, phone numbers, TINs or ID numbers.
 - Turn on row level security for every table, and test it with the second owner.
 - Row level security hides whole rows, not single columns. Keep private details in their own table, as PROJECT.md shows.
@@ -203,7 +208,10 @@ Rules:
 - "Not received" always needs a reason, and the tenant must see it.
 - Store only hashes of invite links and private viewing links. A private link opens one request and nothing else.
 - Never send the Google Maps link or the owner's phone number to a visitor whose viewing has not been accepted. Leave them out of the data, not only off the screen.
-- The app is in English. Only the contract text is in Swahili.
+- The app is in Swahili and English. The contract keeps its own text. Names, areas, the slogan and what a person typed are never translated. English words of ours that the database keeps, such as "Whole house", are translated on the page, and the database stays as it is.
+- On a first visit the app follows the language of the phone: Swahili or English. A tap wins and is remembered on that phone, in the cookie "language", which the server reads, so no page opens in the wrong language first. The small button next to the moon is only on the guest and log in pages. Everyone has the Language row on the account page. Changing the language never loses what someone typed.
+- A page on the server takes its words from getWords(), a component in the browser from useWords(). A function in lib takes them as its last parameter, and without them it speaks English: never forget them on a page.
+- A room "Room 2" stays "Room 2" in the database, also when an owner types "Chumba 2" (savedRoomName). roomName shows it in the language of the reader.
 - No saved homes, hearts or favourites. They are for version 2.
 - Maps are plain Google Maps links. Do not add a paid maps API.
 - Never build automatic door locking for late rent.

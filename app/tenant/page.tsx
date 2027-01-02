@@ -13,8 +13,9 @@ import { UndoneNews } from "@/components/undone-news";
 import { heading } from "@/components/visit-pieces";
 import { PaymentSteps } from "@/components/payment-steps";
 import { YearStrip } from "@/components/year-strip";
+import { getWords } from "@/lib/get-words";
 import { allSent, isLate, lateWords } from "@/lib/home-words";
-import { isNews, owedMonths, undoUntil } from "@/lib/moved-out";
+import { isNews, outReasonWords, owedMonths, undoUntil } from "@/lib/moved-out";
 import { whatsAppLink } from "@/lib/phone";
 import { getMyApplications } from "@/lib/applicant";
 import { getMySigning } from "@/lib/my-contract";
@@ -25,11 +26,14 @@ import { isLost, lostWords } from "@/lib/signing";
 import { isLostStay, lostStayWords, timeToMeet } from "@/lib/staying";
 import { getAfterMovingOut, getMyTenancies, type TenancyView } from "@/lib/tenancies";
 import { today } from "@/lib/today";
-import { count, firstName, fullDate, money, shortMonth } from "@/lib/words";
+import { firstName, money } from "@/lib/words";
 import { ApplicationList, Applied } from "./applied";
 import { Before } from "./before";
 
-export const metadata: Metadata = { title: "My rent" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getWords();
+  return { title: t.myRent.page };
+}
 
 function Fact({ label, value, pink = false }: { label: string; value: string; pink?: boolean }) {
   return (
@@ -40,61 +44,73 @@ function Fact({ label, value, pink = false }: { label: string; value: string; pi
   );
 }
 
-function MovedOutCard({ tenancy, owner }: { tenancy: TenancyView; owner: string }) {
+async function MovedOutCard({ tenancy, owner }: { tenancy: TenancyView; owner: string }) {
+  const words = await getWords();
+  const { t, fullDate } = words;
+  const { myRent: say } = t;
   const { movedOutOn, moveOutReason, details } = tenancy;
-  const months = details.owed ? owedMonths(tenancy, details.paid, details.owed) : "";
+  const months = details.owed ? owedMonths(tenancy, details.paid, details.owed, words) : "";
   return (
     <Card className="flex flex-col gap-3">
       <div>
-        <h2 className="text-base leading-[22px] text-soft">You moved out on</h2>
+        <h2 className="text-base leading-[22px] text-soft">{say.youMovedOut}</h2>
         <p className="text-[27px] leading-9 font-semibold">{fullDate(movedOutOn!)}</p>
-        {moveOutReason && <p className="text-[15px] leading-5 text-soft wrap-anywhere">{`${owner}: "${moveOutReason}"`}</p>}
+        {moveOutReason && <p className="text-[15px] leading-5 text-soft wrap-anywhere">{say.said(owner, outReasonWords(moveOutReason, words))}</p>}
       </div>
       <dl className="flex flex-wrap justify-between gap-x-6 gap-y-3 border-t border-line pt-3">
-        <Fact label={months ? `Unpaid rent, ${months}` : "Unpaid rent"} value={details.owed ? `TZS ${money(details.owed)}` : "Nothing"} pink={details.owed > 0} />
-        {details.paidUntil && <Fact label="Paid until" value={fullDate(details.paidUntil)} />}
+        <Fact label={months ? say.unpaidFor(months) : say.unpaid} value={details.owed ? `TZS ${money(details.owed)}` : say.nothing} pink={details.owed > 0} />
+        {details.paidUntil && <Fact label={say.paidUntil} value={fullDate(details.paidUntil)} />}
       </dl>
     </Card>
   );
 }
 
 /** The phone number comes from the database only while undo is possible or rent is still owed. */
-function AskOwner({ owner, phone, undoDay }: { owner: string; phone: string; undoDay: string | null }) {
+async function AskOwner({ owner, phone, undoDay }: { owner: string; phone: string; undoDay: string | null }) {
+  const words = await getWords();
+  const { t, fullDate } = words;
+  const { myRent: say } = t;
   return (
     <Card className="flex flex-col gap-3 pb-5">
-      <h2 className={heading}>{undoDay ? "Is this wrong?" : "You still owe rent"}</h2>
-      <p className="text-pretty text-[17px] leading-[23px]">{undoDay ? `Talk to ${owner}. ${owner} can undo it until ${fullDate(undoDay)}.` : `Talk to ${owner} about how to pay it. ${owner} records the payment, and you see it here.`}</p>
+      <h2 className={heading}>{undoDay ? say.wrong : say.stillOwe}</h2>
+      <p className="text-pretty text-[17px] leading-[23px]">{undoDay ? say.askUndo(owner, fullDate(undoDay)) : say.askPay(owner)}</p>
       <ButtonLink href={whatsAppLink(phone)} target="_blank" rel="noopener noreferrer" className="[&>svg]:-mt-1">
-        <Icon name="chat" /> {`Ask ${owner} on WhatsApp`}
+        <Icon name="chat" /> {say.askOnWhatsApp(owner)}
       </ButtonLink>
     </Card>
   );
 }
 
 /** Paid until, first and biggest, and the months of this contract year. */
-function PaidUntilCard({ tenancy, today }: { tenancy: TenancyView; today: string }) {
+async function PaidUntilCard({ tenancy, today }: { tenancy: TenancyView; today: string }) {
+  const words = await getWords();
+  const { t, fullDate } = words;
+  const { myRent: say } = t;
   const { paidUntil, owed, daysLate, daysLeft, payBy, movesIn, paid, year } = tenancy.details;
-  const news = allSent(tenancy.details) ? "To confirm" : daysLate ? lateWords(daysLate) : payBy ? "Due now" : owed ? "Owed now" : paidUntil ? (daysLeft ? `${count(daysLeft, "day")} left` : "Last day today") : "";
+  const news = allSent(tenancy.details) ? say.toConfirm : daysLate ? lateWords(daysLate, words) : payBy ? say.dueNow : owed ? say.owedNow : paidUntil ? (daysLeft ? say.daysLeft(daysLeft) : say.lastDay) : "";
   const month = today.slice(0, 7);
   const pink = isLate(tenancy.details);
   return (
     <Card className="flex flex-col gap-4 sm:col-span-2 lg:col-span-3 lg:gap-6">
       <div>
-        <div className="flex items-center justify-between gap-3 pb-1">
-          <h2 className="text-base leading-[22px] text-soft">{paidUntil ? "Your rent is paid until" : movesIn ? "You move in on" : "Your rent started on"}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pb-1">
+          <h2 className="text-base leading-[22px] text-soft">{paidUntil ? say.rentPaidUntil : movesIn ? say.moveInOn : say.startedOn}</h2>
           {news && <p className={`-mt-1 shrink-0 rounded-[13px] bg-page px-3 pt-2 pb-1 text-[17px] leading-[22px] font-semibold ${pink ? "text-late" : "text-accent"}`}>{news}</p>}
         </div>
         <p className={`text-[27px] leading-9 font-semibold lg:text-[34px] lg:leading-[44px] ${pink ? "text-late" : ""}`}>{fullDate(paidUntil ?? movesIn ?? tenancy.start)}</p>
-        {pink && <p className="pt-1 text-[17px] leading-[23px]">{`You owe TZS\u00a0${money(owed)}`}</p>}
-        {!paidUntil && paid > 0 && <p className="text-[15px] leading-5 text-soft">{money(paid)} paid so far</p>}
+        {pink && <p className="pt-1 text-[17px] leading-[23px]">{say.youOwe(`TZS\u00a0${money(owed)}`)}</p>}
+        {!paidUntil && paid > 0 && <p className="text-[15px] leading-5 text-soft">{say.soFar(money(paid))}</p>}
       </div>
-      <YearStrip months={year.months.map(({ start, status }) => ({ name: shortMonth(start), status, now: start.slice(0, 7) === month }))} />
+      <YearStrip months={year.months.map(({ start, status }) => ({ name: words.shortMonth(start), status, now: start.slice(0, 7) === month }))} />
     </Card>
   );
 }
 
 /** What the tenant can do now: follow the payment that waits, send it again, or add one. */
-function PayCard({ tenancy, owner, today }: { tenancy: TenancyView; owner: string | null; today: string }) {
+async function PayCard({ tenancy, owner, today }: { tenancy: TenancyView; owner: string | null; today: string }) {
+  const words = await getWords();
+  const { t, fullDate } = words;
+  const { myRent: say } = t;
   const { details, payments, start } = tenancy;
   const { next, owed, movesIn } = details;
   const waiting = payments.find(({ status }) => status === "waiting");
@@ -102,7 +118,7 @@ function PayCard({ tenancy, owner, today }: { tenancy: TenancyView; owner: strin
 
   const leave = (
     <ButtonLink look="second" href="/tenant/leave">
-      I want to leave
+      {say.leave}
     </ButtonLink>
   );
   const [newest] = payments;
@@ -113,7 +129,7 @@ function PayCard({ tenancy, owner, today }: { tenancy: TenancyView; owner: strin
         {next && <NextPayment amount={next.amount} dueOn={next.dueOn} owed={owed > 0} />}
         <PartWords tenancy={tenancy} />
         <ButtonLink href={`/tenant/pay?again=${newest.id}`} className="mt-auto">
-          Send the payment again
+          {say.sendAgain}
         </ButtonLink>
         {owed > 0 && leave}
       </Card>
@@ -125,12 +141,13 @@ function PayCard({ tenancy, owner, today }: { tenancy: TenancyView; owner: strin
         <span className="flex size-16 items-center justify-center rounded-[18px] bg-page text-accent">
           <RentIcon />
         </span>
-        <h2 className="text-[21px] leading-7 font-semibold">No payments yet</h2>
+        <h2 className="text-[21px] leading-7 font-semibold">{say.noPayments}</h2>
         <p className="max-w-[300px] pb-1 text-balance text-[17px] leading-[23px] text-soft">
-          {next && `Your first payment is TZS\u00a0${money(next.amount)}. `}
-          {movesIn ? `Pay it before you move in on ${fullDate(movesIn)}.` : `It was due on ${fullDate(start)}.`}
+          {next
+            ? (movesIn ? say.firstBeforeMove : say.firstWasDue)(`TZS\u00a0${money(next.amount)}`, fullDate(movesIn ?? start))
+            : (movesIn ? say.beforeMove : say.wasDue)(fullDate(movesIn ?? start))}
         </p>
-        <ButtonLink href="/tenant/pay">Add a payment</ButtonLink>
+        <ButtonLink href="/tenant/pay">{say.add}</ButtonLink>
       </Card>
     );
   }
@@ -138,21 +155,24 @@ function PayCard({ tenancy, owner, today }: { tenancy: TenancyView; owner: strin
     <Card className="flex flex-col gap-4 pb-5">
       {next && <NextPayment amount={next.amount} dueOn={next.dueOn} owed={owed > 0} />}
       <PartWords tenancy={tenancy} />
-      <p className="text-[15px] leading-5 text-pretty text-soft">Pay the owner first. Then add the payment here, and you get a receipt when the owner confirms it.</p>
+      <p className="text-[15px] leading-5 text-pretty text-soft">{say.payFirst}</p>
       <ButtonLink href="/tenant/pay" className="mt-auto">
-        Add a payment
+        {say.add}
       </ButtonLink>
       {owed > 0 && leave}
     </Card>
   );
 }
 
-function NextPayment({ amount, dueOn, owed }: { amount: number; dueOn: string; owed: boolean }) {
+async function NextPayment({ amount, dueOn, owed }: { amount: number; dueOn: string; owed: boolean }) {
+  const words = await getWords();
+  const { t, fullDate } = words;
+  const { myRent: say } = t;
   return (
     <div>
-      <h2 className="text-base leading-[22px] text-soft">{owed ? "You owe" : "Next payment"}</h2>
+      <h2 className="text-base leading-[22px] text-soft">{owed ? say.owe : say.next}</h2>
       <p className={`text-[27px] leading-9 font-semibold ${owed ? "text-late" : ""}`}>TZS {money(amount)}</p>
-      <p className={`text-[17px] leading-[23px] ${owed ? "font-semibold text-late" : "text-soft"}`}>{owed ? `Due since ${fullDate(dueOn)}` : `Due on ${fullDate(dueOn)}`}</p>
+      <p className={`text-[17px] leading-[23px] ${owed ? "font-semibold text-late" : "text-soft"}`}>{owed ? say.dueSince(fullDate(dueOn)) : say.dueOn(fullDate(dueOn))}</p>
     </div>
   );
 }
@@ -160,26 +180,29 @@ function NextPayment({ amount, dueOn, owed }: { amount: number; dueOn: string; o
 /** More payments than this, and the older ones fold into one line. */
 const SHOWN = 4;
 
-function PaymentsCard({ tenancy, today }: { tenancy: TenancyView; today: string }) {
+async function PaymentsCard({ tenancy, today }: { tenancy: TenancyView; today: string }) {
+  const words = await getWords();
+  const { t, fullDate } = words;
+  const { myRent: say } = t;
   const { payments, movedOutOn, details } = tenancy;
   const { paid, total } = details.year;
   const list = (entries: TenancyView["payments"]) => <PaymentList entries={entries} href="/tenant/payments" today={today} receipts />;
   const older = payments.length - SHOWN;
   return (
     <Card className={`flex flex-col ${movedOutOn ? "lg:col-span-3" : "sm:col-span-2 lg:col-span-3"}`}>
-      <h2 className="pb-2 text-[19px] leading-[26px] font-semibold">Your payments</h2>
+      <h2 className="pb-2 text-[19px] leading-[26px] font-semibold">{say.payments}</h2>
       <div className="border-t border-line">{list(payments.slice(0, SHOWN))}</div>
       {older > 0 && (
-        <Fold words={older === 1 ? "1 older payment" : `${older} older payments`} className="-mx-1 pb-2">
+        <Fold words={say.older(older)} className="-mx-1 pb-2">
           {list(payments.slice(SHOWN))}
         </Fold>
       )}
       {!movedOutOn && (
         <div className="mt-auto flex flex-col gap-2 border-t border-line pt-4 pb-2">
           <p className="flex flex-wrap justify-between gap-x-4 text-base leading-[22px]">
-            <span className="text-soft">Paid for this contract year</span>
+            <span className="text-soft">{say.paidThisYear}</span>
             <span className="font-semibold">
-              {money(paid)} of {money(total)}
+              {say.of(money(paid), money(total))}
             </span>
           </p>
           <div aria-hidden="true" className="h-2 overflow-hidden rounded-[4px] bg-line">
@@ -191,35 +214,41 @@ function PaymentsCard({ tenancy, today }: { tenancy: TenancyView; today: string 
   );
 }
 
-function ContractCard({ tenancy }: { tenancy: TenancyView }) {
+async function ContractCard({ tenancy }: { tenancy: TenancyView }) {
+  const words = await getWords();
+  const { t, fullDate } = words;
+  const { myRent: say } = t;
   const rows = [
-    { icon: "doc", title: `${fullDate(tenancy.start)} to ${fullDate(tenancy.end)}`, words: "The dates in your contract" },
-    { icon: "rent", title: `${money(tenancy.rent)} a month`, words: `Paid every ${tenancy.monthsPerPayment} months` },
+    { icon: "doc", title: t.rent.span(fullDate(tenancy.start), fullDate(tenancy.end)), words: say.dates },
+    { icon: "rent", title: say.aMonth(money(tenancy.rent)), words: say.paidEvery(tenancy.monthsPerPayment) },
   ] as const;
   return (
     <Card className="lg:col-span-2">
-      <h2 className="pb-2 text-[19px] leading-[26px] font-semibold">Your contract</h2>
+      <h2 className="pb-2 text-[19px] leading-[26px] font-semibold">{say.contract}</h2>
       <ul className="divide-y divide-line border-y border-line">
-        {rows.map(({ icon, title, words }) => (
+        {rows.map(({ icon, title, words: about }) => (
           <li key={icon} className="flex items-center gap-3.5 py-3">
             <span className="text-accent">
               <Icon name={icon} />
             </span>
             <span>
               <span className="block text-balance text-[17px] leading-[23px] font-semibold">{title}</span>
-              <span className="block text-[15px] leading-5 text-soft">{words}</span>
+              <span className="block text-[15px] leading-5 text-soft">{about}</span>
             </span>
           </li>
         ))}
       </ul>
       <ButtonLink look="second" href="/tenant/contract" className="mt-4 mb-1">
-        See my contract
+        {say.seeContract}
       </ButtonLink>
     </Card>
   );
 }
 
 export default async function MyRent({ searchParams }: { searchParams: Promise<{ saved?: string; now?: string; not?: string }> }) {
+  const words = await getWords();
+  const { t, fullDate } = words;
+  const { myRent: say } = t;
   const person = await only("tenant");
   const { saved, now, not } = await searchParams;
   const [[tenancy, ...older], home, applications] = await Promise.all([getMyTenancies(person.id), getMyHome(person.id), getMyApplications()]);
@@ -231,7 +260,7 @@ export default async function MyRent({ searchParams }: { searchParams: Promise<{
     return (
       <>
         {news}
-        {isLost(not) && <ErrorMessage>{lostWords(not, "tenant", applications[0]?.owner ?? "The owner")}</ErrorMessage>}
+        {isLost(not) && <ErrorMessage>{lostWords(not, "tenant", applications[0]?.owner ?? say.theOwner, words)}</ErrorMessage>}
         <Applied name={name} applications={applications} />
       </>
     );
@@ -239,13 +268,13 @@ export default async function MyRent({ searchParams }: { searchParams: Promise<{
 
   const { payments, movedOutOn, undone } = tenancy;
   const after = movedOutOn ? await getAfterMovingOut(tenancy.id) : null;
-  const ownerName = firstName(after?.owner ?? home?.owner?.name ?? "Owner");
+  const ownerName = firstName(after?.owner ?? home?.owner?.name ?? say.owner);
   const olderHomes = older
     .filter((old) => old.payments.length)
     .map((old) => (
       <Card key={old.id} className="pb-1 sm:col-span-2 lg:col-span-5">
-        <h2 className="text-[19px] leading-[26px] font-semibold">{homePlace(old)}</h2>
-        <p className="text-[15px] leading-5 text-soft">{[old.movedOutOn && `You moved out on ${fullDate(old.movedOutOn)}`, old.details.owed > 0 && `TZS ${money(old.details.owed)} unpaid`].filter(Boolean).join(", ")}</p>
+        <h2 className="text-[19px] leading-[26px] font-semibold">{homePlace(old, words)}</h2>
+        <p className="text-[15px] leading-5 text-soft">{[old.movedOutOn && say.movedOutOn(fullDate(old.movedOutOn)), old.details.owed > 0 && say.amountUnpaid(money(old.details.owed))].filter(Boolean).join(", ")}</p>
         <PaymentList entries={old.payments} href="/tenant/payments" today={day} receipts />
       </Card>
     ));
@@ -287,24 +316,23 @@ export default async function MyRent({ searchParams }: { searchParams: Promise<{
     <>
       {news}
       <MyTop
-        title={movedOutOn ? `Hello again, ${name}` : `Welcome home, ${name}`}
-        place={homePlace(tenancy)}
+        title={movedOutOn ? say.hello(name) : say.welcome(name)}
+        place={homePlace(tenancy, words)}
         area={home?.area ?? null}
         photo={tenancy.photo}
-        link={{ href: "/tenant/my-home", words: movedOutOn ? "See my old home" : "See my home" }}
+        link={{ href: "/tenant/my-home", words: movedOutOn ? say.seeOldHome : say.seeHome }}
       />
       {first && (
         <ErrorMessage>
-          {`Your first payment was already sent: TZS\u00a0${money(first.sentAmount)}, ${methodWords(first)}, paid on ${fullDate(first.paidOn)}. Your later changes were not sent.`}
-          {first.status === "waiting" && " If something is wrong, ask the owner to tap \"Not received\". Then you can send it again."}
+          {[say.alreadySent(`TZS\u00a0${money(first.sentAmount)}`, methodWords(first, words), fullDate(first.paidOn)), first.status === "waiting" && say.ifWrong].filter(Boolean).join(" ")}
         </ErrorMessage>
       )}
-      {isLost(not) && <ErrorMessage>{lostWords(not, "tenant", home?.owner?.name ?? "The owner")}</ErrorMessage>}
+      {isLost(not) && <ErrorMessage>{lostWords(not, "tenant", home?.owner?.name ?? say.theOwner, words)}</ErrorMessage>}
       {undone && !movedOutOn && isNews(undone.undoneOn, day) && <UndoneNews undone={undone} owner={ownerName} livesHere />}
-      {isLostStay(not) && <ErrorMessage>{lostStayWords(not, ownerName)}</ErrorMessage>}
-      {now === "staying" && !stay.on && !movedOutOn && <SavedNote>{`Saved. ${ownerName} can see that you are staying.`}</SavedNote>}
-      {now === "leaving" && stay.on && !movedOutOn && <SavedNote>{`Saved. ${ownerName} can see your last day.`}</SavedNote>}
-      <ApplicationList title="Your applications" applications={looking} />
+      {isLostStay(not) && <ErrorMessage>{lostStayWords(not, ownerName, words)}</ErrorMessage>}
+      {now === "staying" && !stay.on && !movedOutOn && <SavedNote>{say.savedStaying(ownerName)}</SavedNote>}
+      {now === "leaving" && stay.on && !movedOutOn && <SavedNote>{say.savedLeaving(ownerName)}</SavedNote>}
+      <ApplicationList title={say.applications} applications={looking} />
       <div className={`grid gap-4 sm:grid-flow-dense sm:grid-cols-2 lg:grid-cols-5 ${movedOutOn ? "items-start" : ""}`}>
         {movedOutOn ? (
           <div className="flex flex-col gap-4 lg:col-span-2">
@@ -312,7 +340,7 @@ export default async function MyRent({ searchParams }: { searchParams: Promise<{
             {after?.phone && <AskOwner owner={ownerName} phone={after.phone} undoDay={after.undo === "yes" && tenancy.markedOn ? undoUntil(tenancy.markedOn) : null} />}
             {tenancy.signedOn && (
               <ButtonLink look="second" href="/tenant/contract">
-                Read your contract
+                {say.readContract}
               </ButtonLink>
             )}
           </div>

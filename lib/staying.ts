@@ -3,7 +3,7 @@
 import { dayAdded } from "./clock";
 import { checkFreeFrom as checkDate } from "./property";
 import { countedPayments, monthsStarted, monthStart, paidTime, rentDetails, toDate, toDayNumber, type CalendarDate, type Payment, type Tenancy } from "./rent";
-import { fullDate } from "./words";
+import { english, type Words } from "./speak";
 
 /** One answer, as the database keeps it. No last_on: staying. "sent_before" has the payments that were already sent: only the others came after it. */
 export type AnswerRow = { number: number; last_on: string | null; paid_until: string | null; full_rent: boolean; after_move_out: number | null; answered_at: string; sent_before: string[] };
@@ -105,24 +105,25 @@ export const timeToMeet = ({ daysLate }: { daysLate: number }, { on }: Pick<Stay
 export const meetBy = (latest: CalendarDate, today: CalendarDate) => (toDayNumber(latest) - toDayNumber(today) < TOO_SOON ? null : latest);
 
 /** Rent is paid 3 months each time. To stay longer, pay the next 3 months first. */
-export const tooLateWords = (months: number) => `Rent is paid ${months} months each time. To stay longer, pay the next ${months} months first.`;
+export const tooLateWords = (months: number, { t }: Words = english) => t.lastDay.tooLate(months);
 
 /** Until which day someone can choose, and why. */
-export function latestWords({ latest, on, paidUntil }: Pick<Stay, "latest" | "on" | "paidUntil">, realUntil: CalendarDate | null) {
-  const until = `Until ${fullDate(latest)}`;
-  if (latest === paidUntil) return `${until}, the end of your paid time`;
-  if (latest === on) return `${until}, the day you chose. You can only move it earlier.`;
-  return latest === realUntil ? `${until}, the end of the last month that you paid` : `${until}, the end of this rent month`;
+export function latestWords({ latest, on, paidUntil }: Pick<Stay, "latest" | "on" | "paidUntil">, realUntil: CalendarDate | null, { t, fullDate }: Words = english) {
+  const day = fullDate(latest);
+  if (latest === paidUntil) return t.lastDay.untilPaid(day);
+  if (latest === on) return t.lastDay.untilChosen(day);
+  return latest === realUntil ? t.lastDay.untilMonthPaid(day) : t.lastDay.untilMonth(day);
 }
 
 type DayRules = { today: CalendarDate; latest: CalendarDate; paidUntil: CalendarDate | null; on: CalendarDate | null; monthsPerPayment: number };
 /** The same checks as the database, in words. */
-export function checkLastDay(value: string, { today, latest, paidUntil, on, monthsPerPayment }: DayRules) {
-  if (checkDate(value)) return "Choose your last day";
-  if (value < today) return "This day has passed";
+export function checkLastDay(value: string, { today, latest, paidUntil, on, monthsPerPayment }: DayRules, words: Words = english) {
+  const { t, fullDate } = words;
+  if (checkDate(value)) return t.lastDay.choose;
+  if (value < today) return t.lastDay.passed;
   // The day that someone already chose after the paid time moves only earlier.
-  if (value > latest && on === latest && latest > (paidUntil ?? "")) return `You chose ${fullDate(on)}. You can only move it earlier. ${tooLateWords(monthsPerPayment)}`;
-  if (value > latest) return tooLateWords(monthsPerPayment);
+  if (value > latest && on === latest && latest > (paidUntil ?? "")) return `${t.lastDay.onlyEarlier(fullDate(on))} ${tooLateWords(monthsPerPayment, words)}`;
+  if (value > latest) return tooLateWords(monthsPerPayment, words);
 }
 
 /** What more is not refunded if the owner confirms this payment too, for someone who leaves on this day. */
@@ -147,11 +148,4 @@ export function costOfLeaving({ start, rent, monthsPerPayment }: Terms, paid: nu
 const lost = ["stay-gone", "stay-out", "stay-early"] as const;
 type Lost = (typeof lost)[number];
 export const isLostStay = (value: unknown): value is Lost => lost.includes(value as Lost);
-export function lostStayWords(what: Lost, owner: string) {
-  const words: Record<Lost, string> = {
-    "stay-gone": "Not saved. This contract was already closed.",
-    "stay-out": `Not saved. ${owner} just marked "Moved out".`,
-    "stay-early": "Not saved. Your contract has not started yet.",
-  };
-  return words[what];
-}
+export const lostStayWords = (what: Lost, owner: string, { t }: Words = english) => t.lostStay[what](owner);

@@ -4,31 +4,22 @@ import { useRef, useState } from "react";
 import { Send, useAnswer } from "@/components/answer";
 import { Card } from "@/components/cards";
 import { Choices } from "@/components/choices";
+import { useWords } from "@/components/language";
 import { SureBox } from "@/components/sure-box";
-import { acceptApplication, answerVisit, declineApplication, type Problem } from "./actions";
-
-const problems: Record<Problem, string> = {
-  answered: "This already has another answer. Open the page again to see it.",
-  late: "Not saved. The day has already passed.",
-  gone: "This is no longer here. Go back to all requests.",
-  taken: "Not accepted. Someone else already has this home or room.",
-  day: "Not accepted. This room is not free yet on the move-in day. Choose another room.",
-  "has home": "Not accepted. This person already has a home with another owner or in another place.",
-  "lives there": "Not accepted. The tenant still lives there. Mark \"Moved out\" first.",
-  loggedOut: "You are logged out. Log in, then try again.",
-  unsure: "We could not check if this was saved. Try again. It will not be saved twice.",
-};
+import { acceptApplication, answerVisit, declineApplication } from "./actions";
+import { roomName } from "@/lib/visits";
 
 const buttons = "grid gap-3 lg:grid-cols-2";
 
 export function AnswerVisit({ id, late }: { id: string; late: boolean }) {
-  const { answer, busy, message } = useAnswer(problems);
+  const { t: { answerAsk: say, details } } = useWords();
+  const { answer, busy, message } = useAnswer(say.problems);
   return (
     <>
       {message}
       <div className={buttons}>
-        {!late && <Send label="Accept the visit" busyLabel="Saving" busy={busy("yes")} onClick={() => answer("yes", () => answerVisit(id, true))} />}
-        <Send look="second" label="Decline" busyLabel="Saving" busy={busy("no")} onClick={() => answer("no", () => answerVisit(id, false))} />
+        {!late && <Send label={say.acceptVisit} busyLabel={details.saving} busy={busy("yes")} onClick={() => answer("yes", () => answerVisit(id, true))} />}
+        <Send look="second" label={say.decline} busyLabel={details.saving} busy={busy("no")} onClick={() => answer("no", () => answerVisit(id, false))} />
       </div>
     </>
   );
@@ -46,7 +37,9 @@ type AnswerApplicationProps = {
 };
 
 export function AnswerApplication({ id, name, rooms, canAccept, sure }: AnswerApplicationProps) {
-  const { answer, busy, message } = useAnswer(problems);
+  const words = useWords();
+  const { answerAsk: say, details } = words.t;
+  const { answer, busy, message } = useAnswer(say.problems);
   const yes = useRef<HTMLDialogElement>(null);
   const no = useRef<HTMLDialogElement>(null);
   const [chosen, setRoom] = useState((rooms.find(({ in_time }) => in_time) ?? rooms[0])?.id ?? "");
@@ -57,17 +50,17 @@ export function AnswerApplication({ id, name, rooms, canAccept, sure }: AnswerAp
     <>
       {accept && rooms.length > 1 && (
         <Card className="flex flex-col gap-3 pb-5">
-          <Choices label="Which room do they get?" name="room" wrap value={room.id} options={rooms.map(({ id: value, name: label }) => ({ value, label }))} onChange={setRoom} />
-          <p className="text-pretty text-[15px] leading-5 text-soft">{`These ${rooms.length} rooms are free and cost the same. Others who applied can still get the rooms that are left.`}</p>
+          <Choices label={say.whichRoom} name="room" wrap value={room.id} options={rooms.map(({ id: value, name: label }) => ({ value, label: roomName(label, words) }))} onChange={setRoom} />
+          <p className="text-pretty text-[15px] leading-5 text-soft">{say.sameRooms(rooms.length)}</p>
         </Card>
       )}
       {message}
       <div className={buttons}>
-        {accept && <Send label={`Accept ${name}`} busyLabel="Saving" busy={busy("yes")} onClick={() => yes.current?.showModal()} />}
-        <Send look="second" label="Decline" busyLabel="Saving" busy={busy("no")} onClick={() => no.current?.showModal()} />
+        {accept && <Send label={say.acceptName(name)} busyLabel={details.saving} busy={busy("yes")} onClick={() => yes.current?.showModal()} />}
+        <Send look="second" label={say.decline} busyLabel={details.saving} busy={busy("no")} onClick={() => no.current?.showModal()} />
       </div>
-      {accept && <SureBox ref={yes} question={sure[room.id]} yes="Accept" onYes={() => answer("yes", () => acceptApplication(id, room.id))} />}
-      <SureBox careful ref={no} question={`You cannot change this answer later. ${name} can see it.`} yes="Decline" onYes={() => answer("no", () => declineApplication(id))} />
+      {accept && <SureBox ref={yes} question={sure[room.id]} yes={say.accept} onYes={() => answer("yes", () => acceptApplication(id, room.id))} />}
+      <SureBox careful ref={no} question={say.sureNo(name)} yes={say.decline} onYes={() => answer("no", () => declineApplication(id))} />
     </>
   );
 }

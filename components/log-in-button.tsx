@@ -1,4 +1,5 @@
 import { ViewTransition } from "react";
+import { useWords } from "./language";
 
 const pair = { name: "log-in-ball", default: "none", share: { "log-in": "log-in-ball", default: "none" } } as const;
 
@@ -16,6 +17,7 @@ export function BallLandsHere() {
  * When the next page is ready, the ball grows and opens it. See "Log in" in app/globals.css.
  */
 export function LogInButton({ busy }: { busy: boolean }) {
+  const { t } = useWords();
   return (
     <>
       <button
@@ -28,7 +30,7 @@ export function LogInButton({ busy }: { busy: boolean }) {
       >
         <ViewTransition {...pair}>
           <span className="log-in-ball flex min-h-[54px] w-full items-center justify-center bg-teal">
-            <span className="log-in-words pt-1">{busy ? "Logging in" : "Log in"}</span>
+            <span className="log-in-words pt-1">{busy ? t.login.busy : t.login.button}</span>
             <svg className="log-in-spinner absolute" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
               <circle cx="11" cy="11" r="8" opacity="0.35" />
               <path d="M11 3A8 8 0 0 1 19 11" />
@@ -37,7 +39,7 @@ export function LogInButton({ busy }: { busy: boolean }) {
         </ViewTransition>
       </button>
       <span role="status" className="sr-only">
-        {busy ? "Logging in" : ""}
+        {busy ? t.login.busy : ""}
       </span>
     </>
   );

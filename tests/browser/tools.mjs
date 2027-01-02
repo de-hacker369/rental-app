@@ -135,7 +135,7 @@ export async function look(page, name) {
   const wide = await page.evaluate((width) => Math.max(document.documentElement.scrollWidth, innerWidth) - width, page.viewportSize().width);
   ok(`${name}: no sideways scroll`, wide <= 0, wide);
   const hidden = await page.evaluate(() => {
-    const [menu, main] = [document.querySelector("nav[aria-label='Main menu']")?.getBoundingClientRect(), document.querySelector("main")];
+    const [menu, main] = [document.querySelector("nav:is([aria-label='Main menu'],[aria-label='Menyu kuu'])")?.getBoundingClientRect(), document.querySelector("main")];
     if (!menu || !main || menu.height > 300 || menu.top < 100) return "";
     // Where the last part of the page ends when it is scrolled to the end.
     const below = document.documentElement.scrollHeight - scrollY - innerHeight;

@@ -1,6 +1,7 @@
 // Visits, invites and applications: the checks and the words. Works in the browser and on the server.
 import { toDayNumber } from "./rent";
-import { firstName, fullDate, money, shortDate, visitDate } from "./words";
+import { english, type Words } from "./speak";
+import { firstName, money } from "./words";
 
 /** What a private link and an application may show of a home. Never the map, the phone number or who lives there. */
 export type HomeFacts = {
@@ -71,46 +72,62 @@ export const lastMoveIn = (first: string) => addDays(first, 90);
 
 const isDay = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().startsWith(value);
 
-export function checkDay(value: string, first: string, last: string) {
-  if (!isDay(value)) return "Choose a day";
-  if (value < first) return `Choose ${shortDate(first)} or later`;
-  if (value > last) return `Choose ${shortDate(last)} or earlier`;
+export function checkDay(value: string, first: string, last: string, { t, shortDate }: Words = english) {
+  if (!isDay(value)) return t.checks.day;
+  if (value < first) return t.checks.dayFrom(shortDate(first));
+  if (value > last) return t.checks.dayUntil(shortDate(last));
 }
-export const checkVisitDay = (value: string, today: string) => checkDay(value, addDays(today, 1), lastVisitDay(today));
+export const checkVisitDay = (value: string, today: string, words: Words = english) => checkDay(value, addDays(today, 1), lastVisitDay(today), words);
 
-export function checkPeople(value: string) {
-  if (!value.trim()) return "How many people?";
-  if (!/^\d{1,2}$/.test(value.trim()) || Number(value) < 1 || Number(value) > 50) return "Type a number from 1 to 50";
+export function checkPeople(value: string, { t }: Words = english) {
+  if (!value.trim()) return t.checks.people;
+  if (!/^\d{1,2}$/.test(value.trim()) || Number(value) < 1 || Number(value) > 50) return t.checks.peopleNumber;
 }
-export const checkTick = (value: string) => (value ? undefined : "Tick this first");
+export const checkTick = (value: string, { t }: Words = english) => (value ? undefined : t.checks.tick);
 
 /** "Tegeta House", or "Room 2, Temeke Rooms". */
-export const placeWords = (home: string, room: string) => (/^Whole /.test(room) ? home : `${room}, ${home}`);
+export const placeWords = (home: string, room: string, words: Words = english) => (/^Whole /.test(room) ? home : `${roomName(room, words)}, ${home}`);
 
-// The ready WhatsApp messages. Each one is a whole sentence in one place, so it is easy to translate.
-export const messages = {
-  visitAccepted: (name: string, home: string, day: string, time: string) => `Hello ${firstName(name)}, you can visit ${home} on ${visitDate(day)} at ${time}. Open your private link to see where it is.`,
-  visitDeclined: (name: string, home: string, day: string, time: string) => `Hello ${firstName(name)}, I cannot show you ${home} on ${visitDate(day)} at ${time}. Open your private link to choose another time.`,
-  visitTaken: (name: string, home: string) => `Hello ${firstName(name)}, ${home} went to someone else. Thank you for asking. Other homes are on the same website.`,
-  visitStaying: (name: string, home: string) => `Hello ${firstName(name)}, the tenant of ${home} is staying after all, so I cannot show it to you. Thank you for asking. Other homes are on the same website.`,
-  visitClosed: (name: string, home: string) => `Hello ${firstName(name)}, ${home} is no longer available. Thank you for asking. Other homes are on the same website.`,
-  accepted: (name: string, home: string, day: string) => `Hello ${firstName(name)}, ${home} is yours from ${fullDate(day)}. Log in to read and sign the contract. After that you can pay the first rent.`,
-  newContract: (name: string, home: string, day: string) => `Hello ${firstName(name)}, I made a new contract for ${home}. It starts on ${fullDate(day)}. Log in to see what is different, and to sign it.`,
-  notInTime: (name: string, home: string) => `Hello ${firstName(name)}, the contract for ${home} was not signed in time. Do you still want the home? Then I make a new one with a later start day.`,
-  bothSigned: (name: string, home: string, payment: number) => `Hello ${firstName(name)}, the contract for ${home} is signed by both of us. Now you can pay the first rent, TZS ${money(payment)}.`,
-  declined: (name: string, home: string) => `Hello ${firstName(name)}, thank you for applying for ${home}. This time I cannot say yes. I wish you luck with your next home.`,
-  tenantStays: (name: string, home: string) => `Hello ${firstName(name)}, thank you for applying for ${home}. The tenant is staying after all, so it is not free. I wish you luck with your next home.`,
-  taken: (name: string, home: string) => `Hello ${firstName(name)}, thank you for applying for ${home}. It went to someone else. I wish you luck with your next home.`,
-  rentNow: (name: string, place: string, owed: number, months: string, payBy: string) => `Hello ${firstName(name)}, the rent for ${place} is due now. It is TZS ${money(owed)} for ${months}. Please pay by ${fullDate(payBy)}. Thank you.`,
-  rentLate: (name: string, place: string, day: string, owed: number) => `Hello ${firstName(name)}, the rent for ${place} was due on ${fullDate(day)}. TZS ${money(owed)} is still owed. Please pay it, or tell me in the app if you want to leave.`,
-  rentLeaving: (name: string, place: string, owed: number, day: string) => `Hello ${firstName(name)}, TZS ${money(owed)} is still owed for ${place}, until your last day on ${fullDate(day)}. When can you pay it?`,
-  staying: (name: string, place: string, until: string) => `Hello ${firstName(name)}, your rent for ${place} is paid until ${fullDate(until)}. Are you staying or leaving? Log in and tap your answer.`,
-  movedOut: (name: string, place: string, day: string) => `Hello ${firstName(name)}, ${fullDate(day)} was your last day in ${place}. Have you moved out? If you still live there, log in and choose a new day, or tap "I am staying".`,
-  meet: (name: string, place: string, late: string) => `Hello ${firstName(name)}, I hope you are well. The rent for ${place} is ${late}. Can we meet this week to talk about it? Which day is good for you?`,
-  meetOrLeave: (name: string, place: string, late: string, by: string) => `Hello ${firstName(name)}, I hope you are well. The rent for ${place} is ${late}. Can we meet this week to talk about it? You can leave by ${fullDate(by)}, or stay and agree with me on dates to pay. Which day is good for you?`,
-  askToShow: (name: string, home: string, day: string, time: string) => `Hello ${firstName(name)}, someone wants to see ${home} on ${visitDate(day)} at ${time}. Is that good for you?`,
-  waitFor: (name: string, home: string, day: string) => `Hello ${firstName(name)}, thank you for applying for ${home}. The tenant lives there until ${fullDate(day)}. I will answer you after that day.`,
-  freeLater: (name: string, home: string, day: string) => `Hello ${firstName(name)}, thank you for applying for ${home}. The tenant stays a little longer, so it is free from ${fullDate(day)} now. Is that still good for you?`,
-  cancelled: (name: string, home: string, day: string) => `Hello ${firstName(name)}, I cancelled your move-in to ${home} on ${fullDate(day)}. You owe nothing. Log in to read why.`,
-  invite: (home: string, rent: number, link: string, until: string) => `Hello, you can apply for ${home} here, TZS ${money(rent)} a month. The link works once, until ${fullDate(until)}: ${link}`,
-};
+/** The database keeps "Whole house", "Whole apartment" and "Room 2" in English. Another name was typed by the owner, so it stays. */
+export function roomName(room: string, { t }: Words = english) {
+  if (room === "Whole house") return t.guestHome.house;
+  if (room === "Whole apartment") return t.guestHome.apartment;
+  return room.replace(/^Room (?=\d+$)/, `${t.guestHome.room} `);
+}
+
+/** The other way: "Chumba 2" that an owner types in Swahili is saved as "Room 2", so each person reads it in their own language. */
+export const savedRoomName = (room: string, { t }: Words) => room.trim().replace(new RegExp(`^${t.guestHome.room} (?=\\d+$)`, "i"), "Room ");
+
+/** The ready WhatsApp messages. They are in the language that the owner uses in the app, and the owner can still change them in WhatsApp. */
+export function messagesIn({ t: { messages: say }, fullDate, visitDate, clock }: Words = english) {
+  /** Only a name and a home. */
+  const simple = (words: (name: string, home: string) => string) => (name: string, home: string) => words(firstName(name), home);
+  const withDay = (words: (name: string, home: string, day: string) => string) => (name: string, home: string, day: string) => words(firstName(name), home, fullDate(day));
+  const withTime = (words: (name: string, home: string, day: string, time: string) => string) => (name: string, home: string, day: string, time: string) => words(firstName(name), home, visitDate(day), clock(time));
+  return {
+    visitAccepted: withTime(say.visitAccepted),
+    visitDeclined: withTime(say.visitDeclined),
+    visitTaken: simple(say.visitTaken),
+    visitStaying: simple(say.visitStaying),
+    visitClosed: simple(say.visitClosed),
+    accepted: withDay(say.accepted),
+    newContract: withDay(say.newContract),
+    notInTime: simple(say.notInTime),
+    bothSigned: (name: string, home: string, payment: number) => say.bothSigned(firstName(name), home, money(payment)),
+    declined: simple(say.declined),
+    tenantStays: simple(say.tenantStays),
+    taken: simple(say.taken),
+    rentNow: (name: string, place: string, owed: number, months: string, payBy: string) => say.rentNow(firstName(name), place, money(owed), months, fullDate(payBy)),
+    rentLate: (name: string, place: string, day: string, owed: number) => say.rentLate(firstName(name), place, fullDate(day), money(owed)),
+    rentLeaving: (name: string, place: string, owed: number, day: string) => say.rentLeaving(firstName(name), place, money(owed), fullDate(day)),
+    staying: withDay(say.staying),
+    movedOut: withDay(say.movedOut),
+    meet: (name: string, place: string, daysLate: number) => say.meet(firstName(name), place, daysLate),
+    meetOrLeave: (name: string, place: string, daysLate: number, by: string) => say.meetOrLeave(firstName(name), place, daysLate, fullDate(by)),
+    askToShow: withTime(say.askToShow),
+    waitFor: withDay(say.waitFor),
+    freeLater: withDay(say.freeLater),
+    cancelled: withDay(say.cancelled),
+    invite: (home: string, rent: number, link: string, until: string) => say.invite(home, money(rent), fullDate(until), link),
+  };
+}

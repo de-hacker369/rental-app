@@ -1,7 +1,11 @@
 // What visitors see of the free homes: grouping, filters, sorting and areas. Works in the browser too, so filters need no internet.
 import { areaName, nearTo, sameArea } from "./areas";
 import type { NearThing } from "./property";
-import { count, fullDate, money, shortDate } from "./words";
+import { english, type Words } from "./speak";
+import { money } from "./words";
+
+/** What a photo shows, or "Photo 2". Words that are not ours stay as they are. */
+export const photoWords = (caption: string | null, number: number, { t }: Words) => (caption ? ((t.guestHome.captions as Record<string, string>)[caption] ?? caption) : t.guestHome.photo(number));
 
 /** One card on the public list: a home, or the free rooms of one property that have the same price and size. */
 export type Listing = {
@@ -97,54 +101,60 @@ export function filterHomes(homes: Listing[], filters: Filters) {
 /** Each room counts as one, so the numbers are the same on every page. */
 export const countHomes = (homes: Listing[]) => homes.reduce((total, { freeFrom }) => total + freeFrom.length, 0);
 /** 8 rooms. 1 home. "home" when there is anything else than rooms. */
-export const homesWords = (homes: Listing[]) => count(countHomes(homes), homes.length && homes.every(({ type }) => type === "rooms") ? "room" : "home");
+export const homesWords = (homes: Listing[], { t }: Words = english) => t.home.many(countHomes(homes), onlyRooms(homes));
+export const onlyRooms = (homes: Listing[]) => homes.length > 0 && homes.every(({ type }) => type === "rooms");
 export const lowestRent = (homes: Listing[]) => Math.min(...homes.map(({ rent }) => rent));
 
 export type AreaNow = { name: string; words: string; photo: string | null };
 
 /** Every area with a free home, with the real number and the lowest rent. The most homes first. */
-export function areasNow(homes: Listing[]): AreaNow[] {
+export function areasNow(homes: Listing[], { t }: Words = english): AreaNow[] {
   const byArea = new Map<string, Listing[]>();
   for (const home of homes) byArea.set(home.area, [...(byArea.get(home.area) ?? []), home]);
   return [...byArea]
     .sort(([a, one], [b, other]) => countHomes(other) - countHomes(one) || a.localeCompare(b, "en"))
     .map(([name, here]) => {
-      const from = here.length > 1 ? `from ${money(lowestRent(here))}` : `${money(here[0].rent)}${here[0].freeFrom.length > 1 ? " each" : ""}`;
-      return { name, words: `${homesWords(here)}, ${from}`, photo: here.find(({ photos }) => photos.length)?.photos[0].url ?? null };
+      const say = here.length > 1 ? t.home.areaFrom : here[0].freeFrom.length > 1 ? t.home.areaEach : t.home.areaAt;
+      return { name, words: say(countHomes(here), onlyRooms(here), money(lowestRent(here))), photo: here.find(({ photos }) => photos.length)?.photos[0].url ?? null };
     });
 }
 
 /** Areas with a free home around this one, the closest first. */
-export function areasNear(area: string, homes: Listing[]) {
-  const now = areasNow(homes);
+export function areasNear(area: string, homes: Listing[], words: Words = english) {
+  const now = areasNow(homes, words);
   return nearTo(area)
     .flatMap((name) => now.find((one) => sameArea(one.name, name)) ?? [])
     .slice(0, 4);
 }
 
 /** Free now. 2 free now. Free from 1 January. */
-export function freeWords({ freeFrom }: Listing) {
+export function freeWords({ freeFrom, type }: Listing, { t, shortDate }: Words = english) {
   const now = freeFrom.filter((day) => !day).length;
-  if (now === freeFrom.length) return "Free now";
-  return now ? `${now} free now` : `Free from ${shortDate(freeFrom.toSorted()[0]!)}`;
+  if (now === freeFrom.length) return t.home.freeNow(now, type === "rooms");
+  return now ? t.home.someFreeNow(now) : t.home.freeFrom(shortDate(freeFrom.toSorted()[0]!));
 }
 
 /** 3 bedrooms, 2 bathrooms, parking. */
-export function sizeWords({ bedrooms, bathrooms, parking }: Pick<Listing, "bedrooms" | "bathrooms" | "parking">) {
-  const words = [bedrooms && count(bedrooms, "bedroom"), bathrooms && count(bathrooms, "bathroom"), parking && "parking"].filter(Boolean).join(", ");
+export function sizeWords({ bedrooms, bathrooms, parking }: Pick<Listing, "bedrooms" | "bathrooms" | "parking">, { t }: Words = english) {
+  const words = [bedrooms && t.home.bedrooms(bedrooms), bathrooms && t.home.bathrooms(bathrooms), parking && t.home.parking].filter(Boolean).join(", ");
   return words && words[0].toUpperCase() + words.slice(1);
 }
 
 /** Every free day in words, for one home or a few rooms. */
-export function whenFree({ freeFrom }: Listing) {
+export function whenFree({ freeFrom }: Listing, { t, fullDate, shortDate }: Words = english) {
   const days = [...new Set(freeFrom)].sort((a, b) => (a ?? "").localeCompare(b ?? ""));
-  if (days.length === 1) return days[0] ? fullDate(days[0]) : "Now";
-  return days.map((day) => `${freeFrom.filter((other) => other === day).length} ${day ? `from ${shortDate(day)}` : "now"}`).join(", ");
+  if (days.length === 1) return days[0] ? fullDate(days[0]) : t.home.now;
+  return days
+    .map((day) => {
+      const homes = freeFrom.filter((other) => other === day).length;
+      return day ? t.home.countFrom(homes, shortDate(day)) : t.home.countNow(homes);
+    })
+    .join(", ");
 }
 
 export const each = ({ freeFrom }: Listing) => freeFrom.length > 1;
 /** 9 rooms free. */
-export const roomsFree = (home: Listing) => `${count(home.freeFrom.length, "room")}${home.freeFrom.every((day) => !day) ? " free" : ""}`;
+export const roomsFree = ({ freeFrom }: Listing, { t }: Words = english) => (freeFrom.every((day) => !day) ? t.home.roomsFree(freeFrom.length) : t.home.many(freeFrom.length, true));
 
 /** The home on the welcome page: the biggest one with a photo. */
 export const showHome = (homes: Listing[]) => homes.filter(({ photos }) => photos.length).sort((a, b) => b.bedrooms - a.bedrooms || b.rent - a.rent)[0] ?? null;

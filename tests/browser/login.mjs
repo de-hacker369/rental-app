@@ -232,7 +232,9 @@ async function resetLink(browser) {
     !asked.some((parts) => parts.some((part) => part.includes(tokens.access_token) || part.includes(tokens.refresh_token))),
   );
   await gmail.page.reload();
-  ok("it survives a reload", await gmail.page.getByLabel("New password", { exact: true }).isVisible());
+  // The form comes a moment after the page, as above.
+  const back = await gmail.page.getByLabel("New password", { exact: true }).waitFor({ timeout: 5000 }).then(() => true, () => false);
+  ok("it survives a reload", back);
 
   const first = gmail.page.getByLabel("New password", { exact: true });
   const again = gmail.page.getByLabel("Type it again", { exact: true });
@@ -487,7 +489,10 @@ async function account(browser) {
   await page.getByRole("button", { name: "Save changes" }).click();
   await page.getByRole("button", { name: "Saved" }).waitFor();
 
-  sql("delete from auth.sessions where user_id = (select id from auth.users where email = 'neema@example.com')");
+  // Only the log in of this browser: another check uses Neema at the same time.
+  const kept = (await context.cookies()).filter(({ name }) => /auth-token/.test(name)).sort((a, b) => a.name.localeCompare(b.name)).map(({ value }) => value).join("");
+  const { access_token: token } = JSON.parse(Buffer.from(kept.replace(/^base64-/, ""), "base64url").toString());
+  sql(`delete from auth.sessions where id = '${JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString()).session_id}'`);
   await phone.fill("0700 000 099");
   await page.getByRole("button", { name: "Save changes" }).click();
   await page.waitForURL("**/log-in");
@@ -527,3 +532,5 @@ function secrets() {
 }
 
 await run([areas, wrongPassword, limits, resetLink, resetProblems, forms, account], secrets);
+// The reset link gave Rehema another password. The parts after this one need the normal one again.
+sql(`update auth.users set encrypted_password = extensions.crypt('${password}', extensions.gen_salt('bf', 10)) where email = 'rehema@example.com'`);

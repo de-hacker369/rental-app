@@ -8,29 +8,24 @@ import { money } from "@/lib/words";
 import { Send, useAnswer } from "./answer";
 import { Card } from "./cards";
 import { Choices } from "./choices";
+import { useWords } from "./language";
 import { SendButton } from "./send-button";
 import { SureBox } from "./sure-box";
 import { TextArea } from "./text-area";
 import { TextField } from "./text-field";
 import { useChecks } from "./use-checks";
 
-const problems: Record<ContractProblem, string> = {
-  form: "Not saved. Look at the fields, then try again.",
-  same: "Nothing is different yet. Change the start day, the rent or the months first.",
-  day: "Not changed. The home is not free on this day. Choose a later one.",
-  loggedOut: "You are logged out. Log in, then try again.",
-  unsure: "We could not check if this was saved. Try again. It will not be saved twice.",
-};
-
 /** A signature: this button, and a yes to "Are you sure?". */
-export function SignButton({ contractId, label = "Sign" }: { contractId: string; label?: string }) {
-  const { answer, busy, message } = useAnswer(problems);
+export function SignButton({ contractId, label }: { contractId: string; label?: string }) {
+  const { t } = useWords();
+  const { contract: say } = t;
+  const { answer, busy, message } = useAnswer<ContractProblem>(t.contractProblems);
   const box = useRef<HTMLDialogElement>(null);
   return (
     <div className="flex flex-col gap-3">
       {message}
-      <Send label={label} busyLabel="Signing" busy={busy("sign")} onClick={() => box.current?.showModal()} />
-      <SureBox ref={box} question="This is your signature. You cannot take it back." yes="Sign" onYes={() => answer("sign", () => signContract(contractId))} />
+      <Send label={label ?? say.sign} busyLabel={say.signing} busy={busy("sign")} onClick={() => box.current?.showModal()} />
+      <SureBox ref={box} question={say.sure} yes={say.sign} onYes={() => answer("sign", () => signContract(contractId))} />
     </div>
   );
 }
@@ -39,8 +34,10 @@ type CancelFormProps = { tenancyId: string; signed: boolean; title: string; hint
 
 /** The reason, and a careful "Are you sure?". */
 export function CancelForm({ tenancyId, signed, title, hint, label, question }: CancelFormProps) {
-  const { answer, busy, message } = useAnswer(problems);
-  const { field, checkAll } = useChecks({ reason: checkCancelReason });
+  const words = useWords();
+  const { t } = words;
+  const { answer, busy, message } = useAnswer<ContractProblem>(t.contractProblems);
+  const { field, checkAll } = useChecks({ reason: (value) => checkCancelReason(value, words) });
   const box = useRef<HTMLDialogElement>(null);
   const [reason, setReason] = useState("");
   const { onChange, ...rest } = field("reason");
@@ -62,18 +59,20 @@ export function CancelForm({ tenancyId, signed, title, hint, label, question }: 
             onChange(event);
           }}
         />
-        <Send type="submit" look="second" label={label} busyLabel="Saving" busy={busy("cancel")} />
+        <Send type="submit" look="second" label={label} busyLabel={t.cancel.saving} busy={busy("cancel")} />
       </form>
       {/* "Cancel" next to "Cancel this move-in" would confuse, so this box says Yes and No. */}
-      <SureBox careful ref={box} question={question} yes="Yes, cancel it" no="No, keep it" onYes={() => answer("cancel", () => cancelTenancy(tenancyId, reason, signed))} />
+      <SureBox careful ref={box} question={question} yes={t.cancel.yes} no={t.cancel.no} onYes={() => answer("cancel", () => cancelTenancy(tenancyId, reason, signed))} />
     </Card>
   );
 }
 
 /** The owner can change these three until the tenant signs. */
 export function ChangeForm({ contractId, start, first }: { contractId: string; start: ContractForm; first: string }) {
-  const { answer, busy, message } = useAnswer(problems);
-  const { field, checkAll } = useChecks({ start: (value) => checkStart(value, first), rent: checkRent });
+  const words = useWords();
+  const { changePaper: say, details } = words.t;
+  const { answer, busy, message } = useAnswer<ContractProblem>(words.t.contractProblems);
+  const { field, checkAll } = useChecks({ start: (value) => checkStart(value, first, words), rent: (value) => checkRent(value, words) });
   const [form, setForm] = useState(start);
   const set = (news: Partial<ContractForm>) => setForm((old) => ({ ...old, ...news }));
   function bind(name: "start" | "rent") {
@@ -101,10 +100,10 @@ export function ChangeForm({ contractId, start, first }: { contractId: string; s
     <Card className="pb-5">
       <form method="post" onSubmit={send} noValidate className="flex flex-col gap-5">
         {message}
-        <TextField label="Start day" type="date" min={first} {...bind("start")} />
-        <TextField label="Rent a month (TZS)" inputMode="numeric" autoComplete="off" {...bind("rent")} />
-        <Choices label="Pays every" name="months" value={form.months} options={["3", "6", "12"].map((value) => ({ value, label: `${value} months` }))} onChange={(months) => set({ months })} />
-        <SendButton state={busy("change") ? "sending" : "ready"} label="Make the new contract" sendingLabel="Saving" sentLabel="Saved" />
+        <TextField label={say.start} type="date" min={first} {...bind("start")} />
+        <TextField label={say.rent} inputMode="numeric" autoComplete="off" {...bind("rent")} />
+        <Choices label={say.every} name="months" value={form.months} options={[3, 6, 12].map((number) => ({ value: String(number), label: say.months(number) }))} onChange={(months) => set({ months })} />
+        <SendButton state={busy("change") ? "sending" : "ready"} label={say.make} sendingLabel={details.saving} sentLabel={details.saved} />
       </form>
     </Card>
   );

@@ -7,6 +7,7 @@ import { AreaField } from "@/components/area-field";
 import { Button, IconButton } from "@/components/button";
 import { Card } from "@/components/cards";
 import { Choices } from "@/components/choices";
+import { useWords } from "@/components/language";
 import { ErrorMessage } from "@/components/error-message";
 import { Switch } from "@/components/list-switch";
 import { PageTitle } from "@/components/page-title";
@@ -23,17 +24,11 @@ import {
   checkArea, checkFact, checkFreeFrom, checkMapLink, checkPropertyName, checkRent, checkRoomCount, checkRoomName,
   findMapLink, nearLabel, nearThings, newDraft, readRent, roomsOf, stepOneIsRight, type PropertyDraft,
 } from "@/lib/property";
+import type { Words } from "@/lib/speak";
+import { roomName, savedRoomName } from "@/lib/visits";
 import { money } from "@/lib/words";
 
-const problems = {
-  unsure: "We could not check if this was saved. Try again. It will not be saved twice. Everything you typed is still here.",
-  server: "Not saved. This is our fault, not yours. Everything you typed is still here, so try again in a few minutes.",
-  loggedOut: "You are logged out, so we could not check if this was saved. Log in again in this tab, then save. It will not be saved twice.",
-  form: "Not saved. Something on this page or the page before is not right. Check both, then try again.",
-  photos: "Not saved. The photos were kept for 2 days only. Remove them and add them again.",
-  wait: "The photos are still on their way. Wait until they finish, then save.",
-  failed: "A photo was not sent. Try it again or remove it, then save.",
-};
+type Problem = keyof Words["t"]["propertyForm"]["problems"];
 
 /** What was typed stays in this tab, also when the phone closes the page while the owner is in Google Maps. */
 function readKept(place: string, today: string): PropertyDraft {
@@ -106,18 +101,20 @@ function Form({ personId, today }: { personId: string; today: string }) {
 type StepProps = { draft: PropertyDraft; set: (news: Partial<PropertyDraft>) => void };
 
 function StepOne({ draft, set }: StepProps) {
+  const words = useWords();
+  const { propertyForm: say } = words.t;
   const { type, rooms } = draft;
   const shownRooms = type === "rooms" ? rooms : rooms.slice(0, 1);
   const { field, checkAll } = useChecks<string>({
-    name: checkPropertyName,
-    area: checkArea,
-    mapLink: checkMapLink,
+    name: (value) => checkPropertyName(value, words),
+    area: (value) => checkArea(value, words),
+    mapLink: (value) => checkMapLink(value, words),
     ...Object.fromEntries(
       shownRooms.flatMap(({ key }) => [
         ...(type === "rooms"
-          ? [[`room-${key}`, (value: string, form: FormData) => checkRoomName(value, shownRooms.filter((other) => other.key !== key).map((other) => String(form.get(`room-${other.key}`) ?? "")))]]
+          ? [[`room-${key}`, (value: string, form: FormData) => checkRoomName(value, shownRooms.filter((other) => other.key !== key).map((other) => String(form.get(`room-${other.key}`) ?? "")), words)]]
           : []),
-        [`rent-${key}`, checkRent],
+        [`rent-${key}`, (value: string) => checkRent(value, words)],
       ]),
     ),
   });
@@ -148,66 +145,66 @@ function StepOne({ draft, set }: StepProps) {
   function addRoom() {
     const key = Math.max(...rooms.map((room) => room.key)) + 1;
     let number = rooms.length + 1;
-    while (rooms.some((room) => room.name.trim().toLowerCase() === `room ${number}`)) number++;
+    while (rooms.some((room) => savedRoomName(room.name, words).toLowerCase() === `room ${number}`)) number++;
     set({ rooms: [...rooms, { key, name: `Room ${number}`, rent: rooms.at(-1)?.rent ?? "" }] });
   }
 
   return (
     <>
       <TopRow href="/owner" />
-      <PageTitle title="Add your property">{`Step 1 of 2. The property and its ${type === "rooms" ? "rooms" : "rent"}`}</PageTitle>
+      <PageTitle title={say.title}>{type === "rooms" ? say.stepOneRooms : say.stepOne}</PageTitle>
       <form method="post" onSubmit={next} noValidate className="grid items-start gap-4 sm:grid-cols-2">
         <Card className="flex flex-col gap-3.5">
-          <TextField label="Property name" autoComplete="off" maxLength={100} {...bind("name", draft.name, (name) => set({ name }))} />
+          <TextField label={say.name} autoComplete="off" maxLength={100} {...bind("name", draft.name, (name) => set({ name }))} />
           <Choices
-            label="Type"
+            label={say.type}
             name="type"
             value={type}
             options={[
-              { value: "house", label: "House" },
-              { value: "apartment", label: "Apartment" },
-              { value: "rooms", label: "Rooms" },
+              { value: "house", label: say.house },
+              { value: "apartment", label: say.apartment },
+              { value: "rooms", label: say.rooms },
             ]}
             onChange={(value) => set({ type: value })}
           />
-          <AreaField label="Area" list={areas} write={fullArea} openAtOnce maxLength={100} placeholder="Choose or type" {...bind("area", draft.area, (area) => set({ area }), tidyArea)} />
+          <AreaField label={say.area} list={areas} write={fullArea} openAtOnce maxLength={100} placeholder={say.areaHint} {...bind("area", draft.area, (area) => set({ area }), tidyArea)} />
           <TextField
-            label="Google Maps link"
+            label={say.map}
             autoComplete="off"
             autoCapitalize="none"
             inputMode="url"
-            placeholder="Paste the link"
-            hint="In Google Maps, find the place, tap Share and copy the link."
+            placeholder={say.mapHint}
+            hint={say.mapHow}
             {...bind("mapLink", draft.mapLink, (mapLink) => set({ mapLink }), findMapLink)}
           />
-          <p className="text-[15px] leading-5 text-soft">Visitors see only the area. The exact location shows after you accept a viewing.</p>
+          <p className="text-[15px] leading-5 text-soft">{say.mapHidden}</p>
         </Card>
 
         <Card className="flex flex-col gap-3.5">
-          <h2 className="text-[19px] leading-[26px] font-semibold">{type === "rooms" ? "Rooms and rent in TZS" : "Rent"}</h2>
+          <h2 className="text-[19px] leading-[26px] font-semibold">{type === "rooms" ? say.roomsAndRent : say.rent}</h2>
           {shownRooms.map((room) => (
             <div key={room.key}>
               <div className={type === "rooms" ? "grid grid-cols-2 gap-3" : ""}>
-                {type === "rooms" && <TextField label="Name" autoComplete="off" maxLength={100} {...bind(`room-${room.key}`, room.name, (name) => setRoom(room.key, { name }))} />}
-                <TextField label={type === "rooms" ? "Rent a month" : "Rent a month (TZS)"} inputMode="numeric" autoComplete="off" placeholder="150,000" {...bind(`rent-${room.key}`, room.rent, (rent) => setRoom(room.key, { rent }), tidyRent)} />
+                {type === "rooms" && <TextField label={say.roomName} autoComplete="off" maxLength={100} {...bind(`room-${room.key}`, roomName(room.name, words), (name) => setRoom(room.key, { name }))} />}
+                <TextField label={type === "rooms" ? say.rentMonth : say.rentMonthTzs} inputMode="numeric" autoComplete="off" placeholder="150,000" {...bind(`rent-${room.key}`, room.rent, (rent) => setRoom(room.key, { rent }), tidyRent)} />
               </div>
               {type === "rooms" && rooms.length > 1 && (
                 <button type="button" onClick={() => set({ rooms: rooms.filter(({ key }) => key !== room.key) })} className="press min-h-11 cursor-pointer text-[15px] font-semibold text-accent">
-                  Remove<span className="sr-only"> {room.name || "this room"}</span>
+                  {say.remove}<span className="sr-only"> {roomName(room.name, words) || say.thisRoom}</span>
                 </button>
               )}
             </div>
           ))}
           {type === "rooms" && rooms.length < 50 && (
             <Button look="second" onClick={addRoom}>
-              Add another room
+              {say.another}
             </Button>
           )}
-          <Choices label="Rent is paid every (months)" name="months" value={draft.months} options={(["3", "6", "12"] as const).map((value) => ({ value, label: value }))} onChange={(months) => set({ months })} />
-          <p className="text-[15px] leading-5 text-soft">You can change this for each tenant.</p>
+          <Choices label={say.every} name="months" value={draft.months} options={(["3", "6", "12"] as const).map((value) => ({ value, label: value }))} onChange={(months) => set({ months })} />
+          <p className="text-[15px] leading-5 text-soft">{say.canChange}</p>
         </Card>
         <Button type="submit" className="sm:col-start-2">
-          Next: photos and facts
+          {say.next}
         </Button>
       </form>
     </>
@@ -215,9 +212,13 @@ function StepOne({ draft, set }: StepProps) {
 }
 
 function StepTwo({ draft, set, photos, done }: StepProps & { photos: ReturnType<typeof usePhotos>; done: (id: string, first: boolean) => void }) {
-  const { field, checkAll } = useChecks({ bedrooms: checkRoomCount, bathrooms: checkRoomCount, water: checkFact, security: checkFact, freeFrom: checkFreeFrom });
+  const words = useWords();
+  const { propertyForm: say, ownerHome, guestHome, details } = words.t;
+  const count = (value: string) => checkRoomCount(value, words);
+  const fact = (value: string) => checkFact(value, words);
+  const { field, checkAll } = useChecks({ bedrooms: count, bathrooms: count, water: fact, security: fact, freeFrom: (value) => checkFreeFrom(value, words) });
   const [state, setState] = useState<SendState>("ready");
-  const [problem, setProblem] = useState<keyof typeof problems | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
   const sending = useRef(false);
   const each = roomsOf(draft).length > 1;
 
@@ -246,7 +247,7 @@ function StepTwo({ draft, set, photos, done }: StepProps & { photos: ReturnType<
     sending.current = true;
     setState("sending");
     try {
-      const result = await saveProperty(draft);
+      const result = await saveProperty({ ...draft, rooms: draft.rooms.map((room) => ({ ...room, name: savedRoomName(room.name, words) })) });
       if (result.saved) {
         if (result.saved === "now") setState("sent");
         return done(result.id, result.saved === "first"); // "sending" stays true, so nothing is sent again
@@ -261,35 +262,35 @@ function StepTwo({ draft, set, photos, done }: StepProps & { photos: ReturnType<
 
   return (
     <>
-      <TopLine back={<IconButton icon="back" label="Back to step 1" onClick={() => window.history.pushState(null, "", window.location.pathname)} />} />
-      <PageTitle title="Show it at its best">Step 2 of 2. Photos and facts</PageTitle>
+      <TopLine back={<IconButton icon="back" label={say.backToOne} onClick={() => window.history.pushState(null, "", window.location.pathname)} />} />
+      <PageTitle title={say.titleTwo}>{say.stepTwo}</PageTitle>
       <form method="post" onSubmit={save} noValidate className="grid items-start gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-4">
           <Card className="flex flex-col gap-3.5">
-            <h2 className="text-[19px] leading-[26px] font-semibold">Photos</h2>
+            <h2 className="text-[19px] leading-[26px] font-semibold">{say.photos}</h2>
             <PhotoTiles {...photos} />
-            <p className="text-[15px] leading-5 text-soft">The first photo is the one people see on the list. We remove the place and time that a phone hides inside a photo.</p>
+            <p className="text-[15px] leading-5 text-soft">{say.photosHow}</p>
           </Card>
           <Card>
-            <Switch label="Show on the public list" hint="You can switch this off any time" on={draft.listed} onChange={(listed) => set({ listed })} />
+            <Switch label={words.t.listed.label} hint={say.listHint} on={draft.listed} onChange={(listed) => set({ listed })} />
           </Card>
         </div>
         <Card className="flex flex-col gap-3.5">
-          <h2 className="text-[19px] leading-[26px] font-semibold">{each ? "About each room" : "About this home"}</h2>
+          <h2 className="text-[19px] leading-[26px] font-semibold">{each ? say.aboutRoom : say.aboutHome}</h2>
           <div className="grid grid-cols-2 gap-3">
-            <TextField label="Bedrooms" inputMode="numeric" autoComplete="off" maxLength={2} {...bind("bedrooms")} />
-            <TextField label="Bathrooms" inputMode="numeric" autoComplete="off" maxLength={2} {...bind("bathrooms")} />
+            <TextField label={ownerHome.bedrooms} inputMode="numeric" autoComplete="off" maxLength={2} {...bind("bedrooms")} />
+            <TextField label={ownerHome.bathrooms} inputMode="numeric" autoComplete="off" maxLength={2} {...bind("bathrooms")} />
           </div>
-          <Choices label="Parking" name="parking" value={draft.parking} options={[{ value: "yes", label: "Yes" }, { value: "no", label: "No" }]} onChange={(parking) => set({ parking })} />
-          <TextField label="Water (optional)" autoComplete="off" maxLength={200} placeholder="DAWASA and a tank" {...bind("water")} />
-          <Choices label="Electricity meter" name="meter" value={draft.meter} options={[{ value: "own", label: "Its own LUKU" }, { value: "shared", label: "Shared" }]} onChange={(meter) => set({ meter })} />
-          <TextField label="Security (optional)" autoComplete="off" maxLength={200} placeholder="Wall, gate and guard" {...bind("security")} />
-          <TickChips label="Near this home" options={nearThings.map((value) => ({ value, label: nearLabel(value) }))} chosen={draft.near} onChange={(near) => set({ near })} />
-          <TextField label="Free from" type="date" {...bind("freeFrom")} />
+          <Choices label={ownerHome.parking} name="parking" value={draft.parking} options={[{ value: "yes", label: ownerHome.yes }, { value: "no", label: ownerHome.no }]} onChange={(parking) => set({ parking })} />
+          <TextField label={say.water} autoComplete="off" maxLength={200} placeholder={say.waterHint} {...bind("water")} />
+          <Choices label={say.meter} name="meter" value={draft.meter} options={[{ value: "own", label: guestHome.ownMeter }, { value: "shared", label: say.shared }]} onChange={(meter) => set({ meter })} />
+          <TextField label={say.security} autoComplete="off" maxLength={200} placeholder={say.securityHint} {...bind("security")} />
+          <TickChips label={guestHome.near} options={nearThings.map((value) => ({ value, label: nearLabel(value, words) }))} chosen={draft.near} onChange={(near) => set({ near })} />
+          <TextField label={guestHome.freeFrom} type="date" {...bind("freeFrom")} />
         </Card>
         <div className="flex flex-col gap-4 sm:col-start-2">
-          {problem && <ErrorMessage>{problems[problem]}</ErrorMessage>}
-          <SendButton state={state} label="Save property" sendingLabel="Saving" sentLabel="Saved" />
+          {problem && <ErrorMessage>{say.problems[problem]}</ErrorMessage>}
+          <SendButton state={state} label={say.save} sendingLabel={details.saving} sentLabel={details.saved} />
         </div>
       </form>
     </>

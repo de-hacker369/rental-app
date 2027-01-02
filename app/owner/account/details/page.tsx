@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { YourDetails } from "@/components/account";
+import { getWords } from "@/lib/get-words";
 import { getPhone, only } from "@/lib/person";
-import { sentences } from "@/lib/sentences";
 
-export const metadata: Metadata = { title: sentences.account.details };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getWords();
+  return { title: t.account.details };
+}
 
 export default async function OwnerDetails() {
   const person = await only("owner");

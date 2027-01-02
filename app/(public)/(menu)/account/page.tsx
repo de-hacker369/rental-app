@@ -4,14 +4,17 @@ import { AccountLists } from "@/components/account";
 import { ButtonLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { PageTitle } from "@/components/page-title";
+import { getWords } from "@/lib/get-words";
 import { getPersonOrVisitor } from "@/lib/person";
-import { sentences } from "@/lib/sentences";
 
-const words = sentences.account;
-export const metadata: Metadata = { title: words.guest };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getWords();
+  return { title: t.account.guest };
+}
 
 export default async function VisitorAccount() {
-  const person = await getPersonOrVisitor();
+  const [person, { t }] = await Promise.all([getPersonOrVisitor(), getWords()]);
+  const words = t.account;
   if (person) redirect(`/${person.role}/account`);
 
   return (

@@ -1,17 +1,18 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Card } from "@/components/cards";
 import { PageTitle } from "@/components/page-title";
 import { TopRow } from "@/components/top-row";
 import { getEditHome } from "@/lib/edit-home";
 import { removeQuestion, unitWords, whyItStays } from "@/lib/edit-words";
+import { getWords } from "@/lib/get-words";
 import { only } from "@/lib/person";
 import { today } from "@/lib/today";
+import { roomName } from "@/lib/visits";
 import { money } from "@/lib/words";
 import { DeleteCard } from "../../delete-card";
 import { UnitForm } from "../unit-form";
 
-export const metadata: Metadata = { title: "Edit a room" };
+export const generateMetadata = async () => ({ title: (await getWords()).t.editHome.roomPage });
 
 type Props = { params: Promise<{ id: string; unitId: string }>; searchParams: Promise<{ first?: string }> };
 
@@ -22,16 +23,19 @@ export default async function EditRoom({ params, searchParams }: Props) {
   const unit = home?.units.find((one) => one.id === unitId);
   if (!home || !unit) notFound();
   const isRoom = home.type === "rooms";
-  const state = unit.tenant ? unitWords(unit) : "Empty, so you can change the rent";
+  const all = await getWords();
+  const { editHome: say, ownerHome } = all.t;
+  const room = roomName(unit.name, all);
+  const state = unit.tenant ? unitWords(unit, all) : say.canChangeRent;
 
   return (
     <>
       <TopRow href={`/owner/homes/${id}/edit`} />
-      <PageTitle title={`Edit ${isRoom ? unit.name : home.name}`}>{isRoom ? `${home.name}. ${state}` : state}</PageTitle>
+      <PageTitle title={say.title(isRoom ? room : home.name)}>{isRoom ? `${home.name}. ${state}` : state}</PageTitle>
       {first && (
         <Card className="pb-5!">
-          <h2 className="text-[19px] leading-[26px] font-semibold">Your first try was already saved</h2>
-          <p className="text-[17px] leading-[23px] text-soft">Its answer got lost, and then you changed something. Your later changes are not saved. This page shows what is saved, and you can change it here.</p>
+          <h2 className="text-[19px] leading-[26px] font-semibold">{ownerHome.firstTitle}</h2>
+          <p className="text-[17px] leading-[23px] text-soft">{ownerHome.firstRoom}</p>
         </Card>
       )}
       <UnitForm
@@ -58,11 +62,11 @@ export default async function EditRoom({ params, searchParams }: Props) {
       {isRoom && (
         <Card className="flex flex-col gap-3 pb-5! sm:w-[calc(50%-8px)]">
           <DeleteCard
-            title="Remove this room"
-            stays={whyItStays(unit.name, unit, home.units.length === 1)}
-            words="It has no tenant, payment, contract or cost, so you can remove it."
-            label={`Remove ${unit.name}`}
-            question={removeQuestion(unit.name, unit.viewings)}
+            title={say.removeTitle}
+            stays={whyItStays(room, unit, home.units.length === 1, all)}
+            words={say.canRemove}
+            label={say.removeRoom(room)}
+            question={removeQuestion(room, unit.viewings, all)}
             homeId={id}
             unitId={unit.id}
           />

@@ -266,9 +266,9 @@ async function fits(browser) {
     [1920, 1080],
   ];
   await Promise.all(
-    [...phones, ...computers].map(async ([width, height]) => {
-      const { context, page } = await open(browser, { viewport: { width, height } });
-      const T = `${width} x ${height}`;
+    [...phones, ...computers].flatMap((size) => [[...size, "en-GB"], [...size, "sw-TZ"]]).map(async ([width, height, locale]) => {
+      const { context, page } = await open(browser, { locale, viewport: { width, height } });
+      const T = `${width} x ${height}, ${locale}`;
       const found = await page.evaluate(async () => {
         const photo = [...document.querySelectorAll("img:not([src*=\"/brand/\"])")].find((img) => img.getBoundingClientRect().width > 0);
         await photo.decode();
@@ -290,7 +290,7 @@ async function fits(browser) {
       });
       ok(`${T}: everything fits without scrolling`, found.scroll <= 0 && found.button, found);
       ok(`${T}: the photo is never enlarged or stretched`, (found.zoom <= 1.001 || found.real === 1536) && found.fit === "cover" && found.box[1] >= (height < 620 ? 60 : 100), found); // the wide photo is 1536 px, so a big screen gets all of it
-      await page.screenshot({ path: `${OUT}/fit-${width}x${height}.png` });
+      await page.screenshot({ path: `${OUT}/fit-${width}x${height}-${locale}.png` });
       await context.close();
     }),
   );

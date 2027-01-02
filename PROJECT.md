@@ -173,7 +173,7 @@ Show Belmont a picture of each moved out screen and each Money screen, and wait 
 - Each owner sees only his own properties and tenants. Each tenant sees only their own tenancy.
 - A unit can have only one current tenancy. When the owner accepts an application, the home leaves the public list and the other applications are declined.
 - A signed contract cannot be edited. New terms mean a new contract.
-- The app is in English. Only the contract itself is in Swahili. Part 2 of "Swahili and English" changes this: then every page is in both languages, and the contract keeps its own text.
+- The app is in Swahili and English. The contract keeps its own text, Swahili with English next to it. The guest, log in and tenant pages (round 1) are approved. The owner's pages (round 2) are built, and both go to main together after Belmont's yes.
 
 Moved out:
 
@@ -420,6 +420,7 @@ Privacy policy, sentence by sentence. Each one was checked on 1 January 2027. Wh
 | Nobody sees your password. | Supabase keeps it scrambled (bcrypt), checked for every log in on the real project. No page or log shows it |
 | Your log in, until you log out. | The cookies of lib/supabase.ts |
 | Light or dark, if you chose it. | lib/theme.ts |
+| Your language, if you chose it. | The cookie of app/choose-language.ts. It holds only "sw" or "en", for one year |
 | The private links of your last 5 visits. | lib/remembered.ts |
 | Until you close the tab: what you typed in a form (but never your password), the page to go back to, and a link to set a new password. | components/use-draft.ts, pay-form.tsx, add-property.tsx, lib/last-list.ts, lib/apply-place.ts and lib/reset-link.ts |
 | Your browser also keeps copies of pictures, as it does for every website. | The normal memory of a browser |
@@ -439,6 +440,13 @@ The plan of part 2, approved by Belmont on 1 January 2027:
 - The ready WhatsApp messages are in the language that the owner uses in the app.
 - The password email of Supabase stays English until there is an email service of our own.
 - Guest and tenant pages first, with a preview. Then the owner's pages. One merge, when everything is ready.
+
+How round 1 was built (2 January 2027):
+
+- The choice is a cookie with only "sw" or "en", for one year. The server reads it, so the first page is already in the right language. Without a choice the phone's own language decides, and a phone in any other language gets English.
+- A tenant has no small button next to the moon. The Language row on the account page does it.
+- The five words that the database keeps with sample photos, such as "Living room", are translated too.
+- The page also stays readable with a bad connection: when the language cannot change, a message says so and nothing typed is lost.
 
 ## Data
 

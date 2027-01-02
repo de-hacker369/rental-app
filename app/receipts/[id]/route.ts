@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { getWords } from "@/lib/get-words";
 import { isId } from "@/lib/payment";
 import { getPerson } from "@/lib/person";
 import { supabaseForVisitor } from "@/lib/supabase";
@@ -13,7 +14,8 @@ const SECONDS = 60;
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
-  const nothing = () => new Response("This photo cannot be opened.", { status: 404, headers });
+  const { t } = await getWords();
+  const nothing = () => new Response(t.receiptPhoto.refused, { status: 404, headers });
   if (!isId(id) || !(await getPerson())) return nothing();
 
   const supabase = await supabaseForVisitor();

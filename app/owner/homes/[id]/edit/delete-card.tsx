@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { Button } from "@/components/button";
 import { ErrorMessage } from "@/components/error-message";
+import { useWords } from "@/components/language";
 import { SureBox } from "@/components/sure-box";
 import { deleteProperty, removeRoom } from "./actions";
 import { useSave } from "./use-save";
@@ -22,6 +23,7 @@ type DeleteCardProps = {
 
 /** The last card on an edit page. The words say why it can go or must stay, and the server and the database check it again. */
 export function DeleteCard({ title, stays, words, label, question, homeId, unitId }: DeleteCardProps) {
+  const { editHome: say } = useWords().t;
   const sure = useRef<HTMLDialogElement>(null);
   const { busy, problem, save } = useSave({ deletes: true });
   return (
@@ -32,9 +34,9 @@ export function DeleteCard({ title, stays, words, label, question, homeId, unitI
       {!stays && (
         <>
           <Button look="second" aria-haspopup="dialog" aria-disabled={busy} onClick={() => !busy && sure.current?.showModal()}>
-            {busy ? "Deleting" : label}
+            {busy ? say.deleting : label}
           </Button>
-          <SureBox careful ref={sure} question={question} yes={unitId ? "Remove" : "Delete"} onYes={() => save(() => (unitId ? removeRoom(homeId, unitId) : deleteProperty(homeId)))} />
+          <SureBox careful ref={sure} question={question} yes={unitId ? say.remove : say.delete} onYes={() => save(() => (unitId ? removeRoom(homeId, unitId) : deleteProperty(homeId)))} />
         </>
       )}
     </>

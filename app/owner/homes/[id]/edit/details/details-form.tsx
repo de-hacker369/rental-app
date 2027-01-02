@@ -5,6 +5,7 @@ import { AreaField } from "@/components/area-field";
 import { Card } from "@/components/cards";
 import { Choices } from "@/components/choices";
 import { ErrorMessage } from "@/components/error-message";
+import { useWords } from "@/components/language";
 import { SendButton } from "@/components/send-button";
 import { TextField } from "@/components/text-field";
 import { TickChips } from "@/components/tick-chips";
@@ -15,9 +16,12 @@ import { saveDetails } from "../actions";
 import { useSave } from "../use-save";
 
 export function DetailsForm({ start }: { start: DetailsDraft }) {
+  const words = useWords();
+  const { propertyForm: say, guestHome, costForm, details } = words.t;
+  const fact = (value: string) => checkFact(value, words);
   const [draft, setDraft] = useState(start);
   const { busy, problem, save } = useSave();
-  const { field, checkAll } = useChecks({ name: checkPropertyName, area: checkArea, mapLink: checkMapLink, water: checkFact, security: checkFact });
+  const { field, checkAll } = useChecks({ name: (value) => checkPropertyName(value, words), area: (value) => checkArea(value, words), mapLink: (value) => checkMapLink(value, words), water: fact, security: fact });
   const set = (news: Partial<DetailsDraft>) => setDraft((old) => ({ ...old, ...news }));
 
   function bind(name: "name" | "area" | "mapLink" | "water" | "security") {
@@ -47,41 +51,41 @@ export function DetailsForm({ start }: { start: DetailsDraft }) {
   return (
     <form method="post" onSubmit={send} noValidate className="grid items-start gap-4 sm:grid-cols-2">
       <Card className="flex flex-col gap-3.5 pb-5!">
-        <TextField label="Property name" autoComplete="off" maxLength={100} {...bind("name")} />
+        <TextField label={say.name} autoComplete="off" maxLength={100} {...bind("name")} />
         {/* Rooms are rented one by one and a house is rented whole, so one can never become the other. */}
         {draft.type !== "rooms" && (
           <Choices
-            label="Type"
+            label={say.type}
             name="type"
             value={draft.type}
             options={[
-              { value: "house", label: "House" },
-              { value: "apartment", label: "Apartment" },
+              { value: "house", label: say.house },
+              { value: "apartment", label: say.apartment },
             ]}
             onChange={(type) => set({ type })}
           />
         )}
-        <AreaField label="Area" list={areas} write={fullArea} openAtOnce maxLength={100} {...bind("area")} />
-        <TextField label="Google Maps link" autoComplete="off" autoCapitalize="none" inputMode="url" hint="Visitors see only the area until you accept a viewing." {...bind("mapLink")} />
+        <AreaField label={say.area} list={areas} write={fullArea} openAtOnce maxLength={100} {...bind("area")} />
+        <TextField label={say.map} autoComplete="off" autoCapitalize="none" inputMode="url" hint={say.mapHiddenShort} {...bind("mapLink")} />
       </Card>
       <Card className="flex flex-col gap-3.5 pb-5!">
-        <TextField label="Water (optional)" autoComplete="off" maxLength={200} {...bind("water")} />
+        <TextField label={say.water} autoComplete="off" maxLength={200} {...bind("water")} />
         <Choices
-          label="Electricity meter"
+          label={say.meter}
           name="meter"
           value={draft.meter}
           options={[
-            { value: "own", label: "Its own LUKU" },
-            { value: "shared", label: "Shared" },
+            { value: "own", label: guestHome.ownMeter },
+            { value: "shared", label: say.shared },
           ]}
           onChange={(meter) => set({ meter })}
         />
-        <TextField label="Security (optional)" autoComplete="off" maxLength={200} {...bind("security")} />
-        <TickChips label="Near this home" options={nearThings.map((value) => ({ value, label: nearLabel(value) }))} chosen={draft.near} onChange={(near) => set({ near })} />
+        <TextField label={say.security} autoComplete="off" maxLength={200} {...bind("security")} />
+        <TickChips label={guestHome.near} options={nearThings.map((value) => ({ value, label: nearLabel(value, words) }))} chosen={draft.near} onChange={(near) => set({ near })} />
       </Card>
       <div className="flex flex-col gap-4 sm:col-start-2">
         {problem && <ErrorMessage>{problem}</ErrorMessage>}
-        <SendButton state={busy ? "sending" : "ready"} label="Save the changes" sendingLabel="Saving" sentLabel="Saved" />
+        <SendButton state={busy ? "sending" : "ready"} label={costForm.saveChanges} sendingLabel={details.saving} sentLabel={details.saved} />
       </div>
     </form>
   );

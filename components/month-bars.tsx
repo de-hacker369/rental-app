@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { scale } from "@/lib/graph";
 import { signed } from "@/lib/money-words";
-import { monthName, shortMonth } from "@/lib/words";
+import type { Words } from "@/lib/speak";
 
 type MonthBarsProps = {
   /** What the bars show, for a screen reader. */
@@ -11,11 +11,12 @@ type MonthBarsProps = {
   chosen: number;
   /** With this, each month can be chosen: the months are radio buttons, so the arrow keys work too. */
   onChoose?: (month: number) => void;
+  words: Words;
   className?: string;
 };
 
 /** One bar for each month: teal above zero, amber below it. Our own shapes, without a chart package. */
-export function MonthBars({ label, points, chosen, onChoose, className = "min-h-[180px]" }: MonthBarsProps) {
+export function MonthBars({ label, points, chosen, onChoose, words: { t, monthName, shortMonth }, className = "min-h-[180px]" }: MonthBarsProps) {
   const y = scale(points.map(({ amount }) => amount));
   const zero = y(0);
   const many = points.length > 6;
@@ -58,7 +59,7 @@ export function MonthBars({ label, points, chosen, onChoose, className = "min-h-
   if (onChoose)
     return (
       <fieldset data-month-bars className="flex min-w-0 grow">
-        <legend className="sr-only">{label}. Choose a month</legend>
+        <legend className="sr-only">{t.moneyPage.chooseMonth(label)}</legend>
         {columns}
       </fieldset>
     );

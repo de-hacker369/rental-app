@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import { RulesPage } from "@/components/rules-page";
-import { sentences } from "@/lib/sentences";
+import { getWords } from "@/lib/get-words";
 
-export const metadata: Metadata = { title: sentences.terms.title };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getWords();
+  return { title: t.terms.title };
+}
 
-export default function Terms() {
-  return <RulesPage {...sentences.terms} />;
+export default async function Terms() {
+  const { t } = await getWords();
+  return <RulesPage {...t.terms} sample={t.sample} />;
 }

@@ -1,10 +1,17 @@
 "use client";
 
 import { useState, type ChangeEvent, type FocusEvent } from "react";
+import type { Words } from "@/lib/speak";
+import { useWords } from "./language";
 
 /** Gives a message that says how to fix the field, or nothing when it is right. */
 type Check = (value: string, form: FormData) => string | undefined;
-type FieldState = { error?: string; valid?: boolean; shakes: number };
+/**
+ * What is wrong: the form as it was then, or a message of our own. The words are made while drawing,
+ * so they change along when someone changes the language.
+ */
+type Problem = FormData | string | ((words: Words) => string);
+type FieldState = { problem?: Problem; valid?: boolean; shakes: number };
 
 const none: FieldState = { shakes: 0 };
 const read = (form: FormData, name: string) => String(form.get(name) ?? "");
@@ -16,20 +23,25 @@ const read = (form: FormData, name: string) => String(form.get(name) ?? "");
 export function useChecks<Name extends string>(checks: Record<Name, Check>) {
   const [fields, setFields] = useState<Partial<Record<Name, FieldState>>>({});
   const names = Object.keys(checks) as Name[];
+  const words = useWords();
+
+  const messageFor = (name: Name, problem?: Problem) =>
+    problem instanceof FormData ? checks[name](read(problem, name), problem) : typeof problem === "function" ? problem(words) : problem;
 
   function field(name: Name) {
     const now = fields[name] ?? none;
     return {
       name,
-      error: now.error,
+      error: messageFor(name, now.problem),
       valid: now.valid,
       shakeCount: now.shakes,
       onBlur(event: FocusEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
         const { value, form } = event.currentTarget;
         // An empty field waits for the main button. A tap on a button or link must not move the page under the finger.
         if (!value || !form || event.relatedTarget?.closest("button, a")) return;
-        const error = checks[name](value, new FormData(form));
-        setFields((all) => ({ ...all, [name]: { ...(all[name] ?? none), error, valid: !error } }));
+        const values = new FormData(form);
+        const error = checks[name](value, values);
+        setFields((all) => ({ ...all, [name]: { ...(all[name] ?? none), problem: error && values, valid: !error } }));
       },
       onChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
         const { form } = event.currentTarget;
@@ -39,10 +51,10 @@ export function useChecks<Name extends string>(checks: Record<Name, Check>) {
           const next = { ...all };
           for (const other of names) {
             const old = all[other];
-            if (!old || (!old.error && !old.valid)) continue;
+            if (!old || (!old.problem && !old.valid)) continue;
             const error = checks[other](read(values, other), values);
             // While typing, an error can go away or stay, but a new one never appears.
-            next[other] = { ...old, error: old.error && error, valid: !error };
+            next[other] = { ...old, problem: old.problem && error ? values : undefined, valid: !error };
           }
           return next;
         });
@@ -50,8 +62,8 @@ export function useChecks<Name extends string>(checks: Record<Name, Check>) {
     };
   }
 
-  function show(name: Name, error: string, form: HTMLFormElement) {
-    setFields((all) => ({ ...all, [name]: { error, valid: false, shakes: (all[name]?.shakes ?? 0) + 1 } }));
+  function show(name: Name, problem: Problem, form: HTMLFormElement) {
+    setFields((all) => ({ ...all, [name]: { problem, valid: false, shakes: (all[name]?.shakes ?? 0) + 1 } }));
     form.querySelector<HTMLInputElement>(`[name="${name}"]`)?.focus();
   }
 
@@ -63,7 +75,7 @@ export function useChecks<Name extends string>(checks: Record<Name, Check>) {
       const next = { ...all };
       for (const name of names) {
         const error = checks[name](read(values, name), values);
-        next[name] = { error, valid: !error, shakes: (all[name]?.shakes ?? 0) + (error ? 1 : 0) };
+        next[name] = { problem: error && values, valid: !error, shakes: (all[name]?.shakes ?? 0) + (error ? 1 : 0) };
       }
       return next;
     });

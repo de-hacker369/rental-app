@@ -3,21 +3,20 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { saveDetails } from "@/app/save-details";
 import { checkName, checkPhone } from "@/lib/checks";
+import { useWords } from "./language";
 import { ErrorMessage } from "./error-message";
 import { SendButton, type SendState } from "./send-button";
 import { TextField } from "./text-field";
 import { useChecks } from "./use-checks";
 
-const problems = {
-  internet: "Not saved. Check your internet, then try again.",
-  server: "Not saved. This is our fault, not yours. Try again in a few minutes.",
-  loggedOut: "Not saved, because you are logged out. Open this page again to log in.",
-};
+type Problem = "internet" | "server" | "loggedOut";
 
 export function DetailsForm({ name, phone }: { name: string; phone: string }) {
-  const { field, checkAll } = useChecks({ name: checkName, phone: checkPhone });
+  const words = useWords();
+  const { details } = words.t;
+  const { field, checkAll } = useChecks({ name: (value) => checkName(value, words), phone: (value) => checkPhone(value, words) });
   const [state, setState] = useState<SendState>("ready");
-  const [problem, setProblem] = useState<keyof typeof problems | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
   const sending = useRef(false);
 
   // The tick stays for 2 seconds, then the button is ready again.
@@ -50,10 +49,10 @@ export function DetailsForm({ name, phone }: { name: string; phone: string }) {
 
   return (
     <form method="post" onSubmit={save} noValidate className="flex flex-col gap-3.5">
-      {problem && <ErrorMessage>{problems[problem]}</ErrorMessage>}
-      <TextField label="Name" autoComplete="name" defaultValue={name} {...field("name")} />
-      <TextField label="Phone number" type="tel" inputMode="tel" autoComplete="tel" defaultValue={phone} {...field("phone")} />
-      <SendButton state={state} label="Save changes" sendingLabel="Saving" sentLabel="Saved" />
+      {problem && <ErrorMessage>{details[problem]}</ErrorMessage>}
+      <TextField label={details.name} autoComplete="name" defaultValue={name} {...field("name")} />
+      <TextField label={details.phone} type="tel" inputMode="tel" autoComplete="tel" defaultValue={phone} {...field("phone")} />
+      <SendButton state={state} label={details.save} sendingLabel={details.saving} sentLabel={details.saved} />
     </form>
   );
 }

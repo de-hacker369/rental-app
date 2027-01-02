@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { Icon } from "@/components/icons";
+import { useWords } from "@/components/language";
 import { forget, nothing, remembered, watch } from "@/lib/remembered";
-import { visitDate } from "@/lib/words";
 
 /** The visits that were asked for on this phone, with the way back to the private link. */
 export function RememberedVisits() {
+  const { t, visitDate } = useWords();
   const visits = useSyncExternalStore(watch, remembered, nothing);
   if (!visits.length) return null;
   return (
@@ -19,15 +20,15 @@ export function RememberedVisits() {
               <Icon name="calendar" />
             </span>
             <span className="min-w-0 grow">
-              <span className="block text-[17px] leading-[23px] font-semibold wrap-anywhere">Your visit to {home}</span>
-              <span className="block text-[15px] leading-5 text-soft">{visitDate(day)}. See the answer</span>
+              <span className="block text-[17px] leading-[23px] font-semibold wrap-anywhere">{t.remembered.title(home)}</span>
+              <span className="block text-[15px] leading-5 text-soft">{t.remembered.answer(visitDate(day))}</span>
             </span>
             <span className="text-accent">
               <Icon name="next" />
             </span>
           </Link>
           <button type="button" onClick={() => forget(token)} className="press ml-[62px] flex min-h-11 cursor-pointer items-center pt-1 text-[15px] font-medium text-accent">
-            Remove from this phone<span className="sr-only">: your visit to {home}</span>
+            {t.remembered.remove}<span className="sr-only">: {t.remembered.removeWhich(home)}</span>
           </button>
         </li>
       ))}

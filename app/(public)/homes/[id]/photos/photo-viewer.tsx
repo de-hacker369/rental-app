@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
+import { useWords } from "@/components/language";
+import { photoWords } from "@/lib/find-homes";
 
 type PhotoViewerProps = { name: string; photos: { url: string; caption: string | null }[]; first: number; back: string };
 
@@ -11,6 +13,8 @@ const square = "press flex size-12 shrink-0 cursor-pointer items-center justify-
 
 /** Swipe on a phone. The buttons and the arrow keys work too, and Escape goes back. */
 export function PhotoViewer({ name, photos, first, back }: PhotoViewerProps) {
+  const words = useWords();
+  const { t } = words;
   const row = useRef<HTMLUListElement>(null);
   const close = useRef<HTMLAnchorElement>(null);
   const [at, setAt] = useState(first);
@@ -43,7 +47,7 @@ export function PhotoViewer({ name, photos, first, back }: PhotoViewerProps) {
   return (
     <main className="on-dark fixed inset-0 flex flex-col bg-[#08242c] text-white">
       <div className="flex items-center gap-4 p-4">
-        <Link ref={close} href={back} replace aria-label="Close" className={square}>
+        <Link ref={close} href={back} replace aria-label={t.photos.close} className={square}>
           <Icon name="close" />
         </Link>
         <h1 className="min-w-0 truncate pt-1 font-title text-[19px] leading-[26px] font-bold">{name}</h1>
@@ -55,19 +59,19 @@ export function PhotoViewer({ name, photos, first, back }: PhotoViewerProps) {
       >
         {photos.map(({ url, caption }, i) => (
           <li key={url} className="relative h-full w-full shrink-0 snap-center snap-always">
-            <Image src={url} alt={caption ?? `Photo ${i + 1}`} fill quality={90} loading={Math.abs(i - first) < 2 ? "eager" : "lazy"} sizes="100vw" className="object-contain" />
+            <Image src={url} alt={photoWords(caption, i + 1, words)} fill quality={90} loading={Math.abs(i - first) < 2 ? "eager" : "lazy"} sizes="100vw" className="object-contain" />
           </li>
         ))}
       </ul>
       <div className="flex items-center justify-center gap-5 p-4">
-        <button type="button" aria-label="Photo before" aria-disabled={at === 0} onClick={() => go(at - 1)} className={square}>
+        <button type="button" aria-label={t.photos.before} aria-disabled={at === 0} onClick={() => go(at - 1)} className={square}>
           <Icon name="back" />
         </button>
         <p role="status" className="min-w-[150px] pt-1 text-center text-[17px] leading-[23px]">
-          {`${at + 1} of ${photos.length}`}
-          {caption && <span className="block text-[15px] leading-5 text-white/85">{caption}</span>}
+          {t.photos.at(at + 1, photos.length)}
+          {caption && <span className="block text-[15px] leading-5 text-white/85">{photoWords(caption, at + 1, words)}</span>}
         </p>
-        <button type="button" aria-label="Next photo" aria-disabled={at === photos.length - 1} onClick={() => go(at + 1)} className={square}>
+        <button type="button" aria-label={t.photos.next} aria-disabled={at === photos.length - 1} onClick={() => go(at + 1)} className={square}>
           <Icon name="next" />
         </button>
       </div>

@@ -2,19 +2,14 @@
 
 import { useRef, useState } from "react";
 import { Icon, UploadIcon } from "@/components/icons";
+import { useWords } from "@/components/language";
 import { sendPhoto } from "@/lib/send-photo";
 import { shrinkPhoto } from "@/lib/shrink-photo";
 
-const problems: Record<string, string> = {
-  internet: "The photo was not sent. Check your internet",
-  loggedOut: "The photo was not sent, because you are logged out",
-  photo: "This photo cannot be used. Choose another one",
-  big: "This photo is too big. Choose another one",
-  server: "The photo was not sent. This is our fault",
-};
-const cannotOpen = "Cannot open this file. Use a JPG or PNG photo";
+const problems = ["internet", "loggedOut", "photo", "big", "server"] as const;
+type Problem = (typeof problems)[number] | "cannotOpen";
 
-type State = { now: "none" | "sending" | "saved" | "failed"; percent: number; preview?: string; problem?: string; canTry?: boolean };
+type State = { now: "none" | "sending" | "saved" | "failed"; percent: number; preview?: string; problem?: Problem; canTry?: boolean };
 
 /** One photo: it is made smaller, sent at once, and kept private. */
 export function useReceiptPhoto(tenancyId: string, saved: string | null, onChange: (path: string | null) => void) {
@@ -47,7 +42,7 @@ export function useReceiptPhoto(tenancyId: string, saved: string | null, onChang
       path.current = result.path;
       onChange(result.path);
       setState({ now: "saved", percent: 100, preview });
-    } else setState({ now: "failed", percent: 0, preview, problem: problems[result.problem] ?? problems.server, canTry: !["photo", "big"].includes(result.problem) });
+    } else setState({ now: "failed", percent: 0, preview, problem: problems.find((one) => one === result.problem) ?? "server", canTry: !["photo", "big"].includes(result.problem) });
   }
 
   return {
@@ -61,7 +56,7 @@ export function useReceiptPhoto(tenancyId: string, saved: string | null, onChang
         if (mine !== turn.current) return;
         small.current = made;
       } catch {
-        if (mine === turn.current) setState({ now: "failed", percent: 0, problem: cannotOpen });
+        if (mine === turn.current) setState({ now: "failed", percent: 0, problem: "cannotOpen" });
         return;
       }
       await upload(URL.createObjectURL(small.current));
@@ -75,13 +70,14 @@ export function useReceiptPhoto(tenancyId: string, saved: string | null, onChang
 }
 
 export function ReceiptPhoto({ now, percent, preview, problem, canTry, choose, again, remove }: ReturnType<typeof useReceiptPhoto>) {
+  const { receiptPhoto: say } = useWords().t;
   if (now === "none") {
     return (
       <label className="press relative flex min-h-[52px] cursor-pointer items-center justify-center gap-2.5 rounded-[15px] border-[1.5px] border-dashed border-accent px-3 text-[15px] leading-5 font-medium has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-accent">
         <span className="text-accent">
           <Icon name="camera" />
         </span>
-        <span className="pt-1">Add a photo of your receipt (optional)</span>
+        <span className="pt-1">{say.add}</span>
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"
@@ -95,11 +91,11 @@ export function ReceiptPhoto({ now, percent, preview, problem, canTry, choose, a
     );
   }
 
-  const words = now === "sending" ? (!preview ? "Preparing the photo" : percent < 100 ? `Sending the photo, ${percent}%` : "Saving the photo") : now === "saved" ? "Photo added" : problem;
+  const words = now === "sending" ? (!preview ? say.preparing : percent < 100 ? say.sending(percent) : say.saving) : now === "saved" ? say.added : problem && say[problem];
   return (
     <div className={`flex items-center gap-3 rounded-[15px] border-[1.5px] p-3 ${now === "failed" ? "border-late" : "border-edge"}`}>
       {/* The photo is already small, and it only lives in this browser until the payment is sent. */}
-      {preview && <img src={preview} alt="Your receipt" className="size-14 shrink-0 rounded-[10px] object-cover" />}
+      {preview && <img src={preview} alt={say.yours} className="size-14 shrink-0 rounded-[10px] object-cover" />}
       <div className="min-w-0 grow">
         <p className={`flex items-center gap-2 text-[15px] leading-5 font-medium ${now === "failed" ? "text-late" : ""}`}>
           {now !== "failed" && (
@@ -110,11 +106,11 @@ export function ReceiptPhoto({ now, percent, preview, problem, canTry, choose, a
         <div className="flex flex-wrap gap-x-5">
           {canTry && (
             <button type="button" onClick={again} className="press min-h-11 min-w-11 cursor-pointer text-[15px] font-semibold text-accent">
-              Try again
+              {say.again}
             </button>
           )}
-          <button type="button" onClick={remove} className="press min-h-11 min-w-11 cursor-pointer text-left text-[15px] font-semibold text-accent">
-            Remove<span className="sr-only"> the photo</span>
+          <button type="button" onClick={remove} aria-label={say.removePhoto} className="press min-h-11 min-w-11 cursor-pointer text-left text-[15px] font-semibold text-accent">
+            {say.remove}
           </button>
         </div>
       </div>

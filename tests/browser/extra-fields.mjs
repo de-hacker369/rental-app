@@ -224,7 +224,7 @@ for (const [route, who, wrong, start] of [["owner/photos", "owner", ["visitor", 
 }
 
 async function everyForm() {
-  const tested = [...forms.map(({ name }) => name), "(login) sendResetLink", "(login) saveNewPassword"];
+  const tested = [...forms.map(({ name }) => name), "(login) sendResetLink", "(login) saveNewPassword", "choose-language chooseLanguage"];
   const missing = Object.keys(actions).filter((name) => !tested.includes(name));
   ok("every form of the app is in this test", !missing.length && Object.keys(actions).length > 25, missing);
   const writing = globSync("app/**/route.ts").filter((file) => /export (async function|const) (POST|PUT|PATCH|DELETE)/.test(readFileSync(file, "utf8")));
@@ -237,6 +237,15 @@ async function everyForm() {
     await twice({ ...file, values: () => clearFiles().then(values) });
   }
   await clearFiles();
+
+  // The language only makes a cookie on this phone. Nothing reaches the database, and only the two languages count.
+  fresh();
+  const calm = snapshot();
+  const chosen = await act("baraka", "choose-language chooseLanguage", "/tenant/account", ["sw", "owner", forbidden(idOf.owner)]);
+  const strange = [];
+  for (const value of ["xx", "sw; role=owner", null, { language: "sw", role: "owner" }, ["sw"]]) strange.push(...(await act("baraka", "choose-language chooseLanguage", "/tenant/account", [value, "owner"])).set);
+  ok("the language with extra fields: one cookie with the language, and nothing else changes", chosen.set.length === 1 && chosen.set[0].startsWith("language=sw;") && !changes(calm, snapshot()), [chosen.set, changes(calm, snapshot())]);
+  ok("a language that we do not have is refused", !strange.length, strange);
 
   // A new password, with the link from the email. The role comes from the database, whatever is sent.
   fresh();

@@ -1,6 +1,7 @@
 import "server-only";
 import { getContracts, type Contract } from "./contracts";
 import { differences } from "./signing";
+import { english, type Words } from "./speak";
 import type { TenancyView } from "./tenancies";
 import { today } from "./today";
 import type { MyApplication } from "./visits";
@@ -17,10 +18,10 @@ export type MySigning = {
 };
 
 /** What is different from the contract that the tenant could read before, or from what they applied for. */
-export function compare(contract: Contract | null, old: Contract | undefined, applications: MyApplication[]): Pick<MySigning, "changes" | "comparedWith"> {
+export function compare(contract: Contract | null, old: Contract | undefined, applications: MyApplication[], words: Words = english): Pick<MySigning, "changes" | "comparedWith"> {
   const applied = applications.find(({ tenancyId }) => tenancyId === contract?.tenancyId);
   const before = old ?? (applied && { start: applied.moveIn, rent: applied.rent, monthsPerPayment: applied.months });
-  const changes = contract && before ? differences(before, contract) : [];
+  const changes = contract && before ? differences(before, contract, words) : [];
   return { changes, comparedWith: !changes.length ? null : old ? "contract" : "application" };
 }
 

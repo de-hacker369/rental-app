@@ -1,7 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import type { MenuFacts } from "@/lib/menu-facts";
 import { callLink, whatsAppLink } from "@/lib/phone";
 import { firstName } from "@/lib/words";
+import { useWords } from "./language";
 import { Icon } from "./icons";
 import { LetterCircle } from "./letter-circle";
 
@@ -21,12 +24,13 @@ export function MenuLogo() {
 
 /** How many homes are rented. One piece for each home, or one long bar when there are many. */
 export function RentedCard({ units, rented, waiting, empty }: MenuFacts) {
+  const { ownerMenu: say } = useWords().t;
   const left = units - rented - waiting;
   const piece = "h-2 rounded-[4px]";
   return (
     <div className="rounded-[15px] bg-white/8 px-3.5 pt-3 pb-2.5 text-white">
       <p className="flex items-baseline justify-between gap-2 text-base leading-[22px]">
-        <span className="font-medium">{units ? `${rented} of ${units} rented` : "No homes yet"}</span>
+        <span className="font-medium">{units ? say.rented(rented, units) : say.noHomes}</span>
         {units > 0 && <span className="text-[15px] text-white/75">{Math.floor((rented / units) * 100)}%</span>}
       </p>
       {units > 0 && (
@@ -42,7 +46,7 @@ export function RentedCard({ units, rented, waiting, empty }: MenuFacts) {
           )}
         </div>
       )}
-      <p className="text-balance text-[15px] leading-5 text-white/75">{!units ? "Add your first one to begin" : waiting ? `${left ? `${left} empty, ` : ""}${waiting} waiting for a signature` : !left ? "None is empty" : empty ? `${empty} is empty` : `${left} are empty`}</p>
+      <p className="text-balance text-[15px] leading-5 text-white/75">{!units ? say.addFirst : waiting ? (left ? say.emptySigning(left, waiting) : say.signing(waiting)) : !left ? say.noneEmpty : empty ? say.oneEmpty(empty) : say.manyEmpty(left)}</p>
     </div>
   );
 }
@@ -62,16 +66,17 @@ export function AccountLink({ name, on, href, words }: { name: string; on: boole
 
 /** The tenant's owner, with Call and WhatsApp. After moving out there is no phone number, so no buttons. */
 export function OwnerCard({ owner }: { owner: { name: string; phone: string | null } }) {
+  const { t } = useWords();
   const button = "press flex min-h-11 grow items-center justify-center gap-1.5 rounded-[13px] bg-white/12 px-1.5 text-[15px] font-medium";
   return (
     <div className="rounded-[15px] bg-white/8 px-3.5 pt-3 pb-3.5 text-white">
-      <p className="text-[15px] leading-5 text-white/75">Your owner</p>
+      <p className="text-[15px] leading-5 text-white/75">{t.menu.yourOwner}</p>
       <p className="truncate text-[17px] leading-6 font-medium">{firstName(owner.name)}</p>
       {owner.phone && (
-        <div className="flex flex-col gap-2 pt-2.5 xl:flex-row">
+        <div className="flex flex-col gap-2 pt-2.5 xl:flex-row xl:flex-wrap">
           <a href={callLink(owner.phone)} className={button}>
             <Icon name="call" />
-            <span className="pt-1">Call</span>
+            <span className="pt-1 whitespace-nowrap">{t.common.call}</span>
           </a>
           <a href={whatsAppLink(owner.phone)} target="_blank" rel="noopener noreferrer" className={button}>
             <Icon name="chat" />

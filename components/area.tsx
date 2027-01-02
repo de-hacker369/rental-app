@@ -4,8 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, use, useState, type ReactNode } from "react";
 import type { MenuFacts } from "@/lib/menu-facts";
-import { sentences } from "@/lib/sentences";
+import type { Words } from "@/lib/speak";
 import { useBallLanded } from "./ball-waits";
+import { LanguageButton, useWords } from "./language";
 import { BallLandsHere } from "./log-in-button";
 import { Logo } from "./logo";
 import { LateNumber, Menu, WaitingNumber, type MenuItem } from "./menu";
@@ -15,13 +16,13 @@ import { ThemeButton } from "./theme-switch";
 import { TopBar } from "./top-bar";
 
 type Looker = "owner" | "tenant" | null;
-const homes: MenuItem = { label: "Homes", icon: "home", href: "/homes" };
 /** Someone who is logged in gets a way back to their own pages. On a computer, a guest has "Log in" and the theme button instead of Account. */
-const visitorItems: Record<NonNullable<Looker> | "guest", MenuItem[]> = {
-  guest: [homes, { label: "My rent", icon: "rent", href: "/log-in", only: "bottom" }, { label: "Account", icon: "user", href: "/account", only: "bottom" }],
-  owner: [homes, { label: "My homes", icon: "key", href: "/owner" }, { label: "Account", icon: "user", href: "/owner/account" }],
-  tenant: [homes, { label: "My rent", icon: "rent", href: "/tenant" }, { label: "Account", icon: "user", href: "/tenant/account" }],
-};
+function visitorItems(who: Looker, { menu }: Words["t"]): MenuItem[] {
+  const homes: MenuItem = { label: menu.homes, icon: "home", href: "/homes" };
+  if (who === "owner") return [homes, { label: menu.myHomes, icon: "key", href: "/owner" }, { label: menu.account, icon: "user", href: "/owner/account" }];
+  if (who === "tenant") return [homes, { label: menu.myRent, icon: "rent", href: "/tenant" }, { label: menu.account, icon: "user", href: "/tenant/account" }];
+  return [homes, { label: menu.myRent, icon: "rent", href: "/log-in", only: "bottom" }, { label: menu.account, icon: "user", href: "/account", only: "bottom" }];
+}
 
 const page = "mx-auto flex max-w-[560px] flex-col gap-4 px-4 pt-8 pb-28 sm:max-w-[820px] sm:px-6 lg:pb-12 print:has-[.print-page]:max-w-none print:has-[.print-page]:p-0";
 
@@ -29,6 +30,7 @@ const bottomLink = "press flex min-h-11 min-w-11 items-center justify-center pt-
 
 /** The menu and the space around a page. It hides nothing: each page checks the person itself. */
 export function VisitorArea({ who, children }: { who: Looker; children: ReactNode }) {
+  const { t } = useWords();
   const path = usePathname();
   useBallLanded();
   const isWelcome = path === "/";
@@ -38,8 +40,8 @@ export function VisitorArea({ who, children }: { who: Looker; children: ReactNod
       <div className={isWelcome ? "hidden lg:block" : "[&>nav]:lg:border-line [&>nav]:lg:bg-card/92"}>
         <Menu
           look="top"
-          items={visitorItems[who ?? "guest"]}
-          active={isWelcome ? "" : path.startsWith("/account") ? "Account" : "Homes"}
+          items={visitorItems(who, t)}
+          active={isWelcome ? "" : path.startsWith("/account") ? t.menu.account : t.menu.homes}
           top={
             <Link href="/" className="press flex h-14 items-center gap-2.5 rounded-[13px] px-2 font-title text-[20px] leading-6 font-bold">
               <Logo part="mark" width={44} alt="" />
@@ -50,9 +52,10 @@ export function VisitorArea({ who, children }: { who: Looker; children: ReactNod
             <>
               {!who && (
                 <Link href="/log-in" className="press flex h-12 items-center rounded-[15px] bg-teal px-6 pt-1 text-[17px] font-semibold text-white">
-                  Log in
+                  {t.menu.logIn}
                 </Link>
               )}
+              <LanguageButton />
               <ThemeButton />
             </>
           }
@@ -60,27 +63,27 @@ export function VisitorArea({ who, children }: { who: Looker; children: ReactNod
       </div>
       <main className={isWelcome ? "" : `${page} lg:max-w-[1232px] lg:px-4 lg:pt-6`}>{children}</main>
       {/* On a computer a guest has no Account in the menu, so Help and the two texts are here. */}
-      <nav aria-label={sentences.bottom.label} className={`mx-auto hidden max-w-[1232px] gap-6 px-5 pb-8 text-[17px] text-soft lg:flex print:hidden ${isWelcome ? "pt-4" : ""}`}>
+      <nav aria-label={t.bottom.label} className={`mx-auto hidden max-w-[1232px] gap-6 px-5 pb-8 text-[17px] text-soft lg:flex print:hidden ${isWelcome ? "pt-4" : ""}`}>
         <Link href={who ? `/${who}/account/help` : "/account/help"} className={bottomLink}>
-          {sentences.account.help}
+          {t.account.help}
         </Link>
         <Link href="/privacy" target="_blank" rel="noopener" className={bottomLink}>
-          {sentences.account.privacy}
+          {t.account.privacy}
         </Link>
         <Link href="/terms" target="_blank" rel="noopener" className={bottomLink}>
-          {sentences.account.terms}
+          {t.account.terms}
         </Link>
       </nav>
     </div>
   );
 }
 
-const tenantItems: MenuItem[] = [
-  { label: "My rent", icon: "rent", href: "/tenant", group: "Your home" },
-  { label: "My home", icon: "key", href: "/tenant/my-home", only: "side" },
-  { label: "Contract", icon: "doc", href: "/tenant/contract" },
-  { label: "Homes", icon: "home", href: "/homes", group: "Look around" },
-  { label: "Account", icon: "user", href: "/tenant/account", only: "bottom" },
+const tenantItems = ({ menu }: Words["t"]): MenuItem[] => [
+  { label: menu.myRent, icon: "rent", href: "/tenant", group: menu.yourHome },
+  { label: menu.myHome, icon: "key", href: "/tenant/my-home", only: "side" },
+  { label: menu.contract, icon: "doc", href: "/tenant/contract" },
+  { label: menu.homes, icon: "home", href: "/homes", group: menu.lookAround },
+  { label: menu.account, icon: "user", href: "/tenant/account", only: "bottom" },
 ];
 
 type Owner = { name: string; phone: string | null } | null;
@@ -91,13 +94,15 @@ const ReadOwner = ({ owner }: { owner: Promise<Owner> }) => {
 
 /** Someone who only applied has no home yet, so "My home" and "Contract" are not in the menu. */
 export function TenantArea({ name, owner, hasHome, children }: { name: string; owner: Promise<Owner>; hasHome: boolean; children: ReactNode }) {
+  const { t } = useWords();
   const path = usePathname();
   useBallLanded();
   // The owner can say yes while this menu is open. The page that shows the new home then tells it.
   const [newest, setNewest] = useState<boolean | null>(null);
-  const items = (newest ?? hasHome) ? tenantItems : tenantItems.filter(({ href }) => href !== "/tenant/my-home" && href !== "/tenant/contract");
+  const all = tenantItems(t);
+  const items = (newest ?? hasHome) ? all : all.filter(({ href }) => href !== "/tenant/my-home" && href !== "/tenant/contract");
   // Payments and receipts belong to My rent. On a phone, My home opens from there too.
-  const active = path.startsWith("/tenant/contract") ? "Contract" : path.startsWith("/tenant/account") ? "Account" : (tenantItems.find((item) => item.href === path)?.label ?? "My rent");
+  const active = path.startsWith("/tenant/contract") ? t.menu.contract : path.startsWith("/tenant/account") ? t.menu.account : (all.find((item) => item.href === path)?.label ?? t.menu.myRent);
   return (
     <NewestHome value={setNewest}>
       <div className="lg:pl-[228px] xl:pl-[264px] print:pl-0">
@@ -106,14 +111,14 @@ export function TenantArea({ name, owner, hasHome, children }: { name: string; o
           look="side"
           items={items}
           active={active}
-          activeAtBottom={active === "My home" ? "My rent" : active}
+          activeAtBottom={active === t.menu.myHome ? t.menu.myRent : active}
           top={<MenuLogo />}
           end={
             <>
               <Suspense fallback={null}>
                 <ReadOwner owner={owner} />
               </Suspense>
-              <AccountLink name={name} on={active === "Account"} href="/tenant/account" words="Tenant account" />
+              <AccountLink name={name} on={active === t.menu.account} href="/tenant/account" words={t.menu.tenantAccount} />
             </>
           }
         />
@@ -123,14 +128,14 @@ export function TenantArea({ name, owner, hasHome, children }: { name: string; o
   );
 }
 
-/** Which button lights up. Tenants and payments belong to Rent. On a phone, Money and Requests open from Homes. */
-function ownerSection(path: string) {
+/** Which button lights up, by its name in the menu words. Tenants and payments belong to Rent. On a phone, Money and Requests open from Homes. */
+function ownerSection(path: string, { menu, ownerMenu }: Words["t"]) {
   const [, , part] = path.split("/");
-  if (part === "rent" || part === "tenants" || part === "payments") return "Rent";
-  if (part === "money") return "Money";
-  if (part === "requests") return "Requests";
-  if (part === "contracts") return "Contracts";
-  return part === "account" ? "Account" : "Homes";
+  if (part === "rent" || part === "tenants" || part === "payments") return ownerMenu.rent;
+  if (part === "money") return ownerMenu.money;
+  if (part === "requests") return ownerMenu.requests;
+  if (part === "contracts") return ownerMenu.contracts;
+  return part === "account" ? menu.account : menu.homes;
 }
 
 type FactsProps = { facts: Promise<MenuFacts | null>; newest: MenuFacts | null; children: (facts: MenuFacts | null) => ReactNode };
@@ -143,7 +148,9 @@ const WithFacts = ({ children, ...both }: FactsProps) => (
 );
 
 export function OwnerArea({ name, facts, children }: { name: string; facts: Promise<MenuFacts | null>; children: ReactNode }) {
-  const active = ownerSection(usePathname());
+  const { t } = useWords();
+  const say = t.ownerMenu;
+  const active = ownerSection(usePathname(), t);
   useBallLanded();
   // The page gives newer numbers than the menu had. After a change on the server, the menu gets new ones itself.
   const [newest, setNewest] = useState<{ after: typeof facts; facts: MenuFacts } | null>(null);
@@ -157,12 +164,12 @@ export function OwnerArea({ name, facts, children }: { name: string; facts: Prom
   );
 
   const items: MenuItem[] = [
-    { label: "Homes", icon: "home", href: "/owner", group: "Every day" },
-    { label: "Rent", icon: "rent", href: "/owner/rent", badge: show((facts) => facts && <LateNumber count={facts.owing} />) },
-    { label: "Requests", icon: "calendar", href: "/owner/requests", only: "side", badge: show((facts) => facts && <WaitingNumber count={facts.asks} />) },
-    { label: "Money", icon: "money", href: "/owner/money", group: "Records", only: "side" },
-    { label: "Contracts", icon: "doc", href: "/owner/contracts" },
-    { label: "Account", icon: "user", href: "/owner/account", only: "bottom" },
+    { label: t.menu.homes, icon: "home", href: "/owner", group: say.everyDay },
+    { label: say.rent, icon: "rent", href: "/owner/rent", badge: show((facts) => facts && <LateNumber count={facts.owing} />) },
+    { label: say.requests, icon: "calendar", href: "/owner/requests", only: "side", badge: show((facts) => facts && <WaitingNumber count={facts.asks} />) },
+    { label: say.money, icon: "money", href: "/owner/money", group: say.records, only: "side" },
+    { label: say.contracts, icon: "doc", href: "/owner/contracts" },
+    { label: t.menu.account, icon: "user", href: "/owner/account", only: "bottom" },
   ];
 
   return (
@@ -173,12 +180,12 @@ export function OwnerArea({ name, facts, children }: { name: string; facts: Prom
           look="side"
           items={items}
           active={active}
-          activeAtBottom={active === "Money" || active === "Requests" ? "Homes" : active}
+          activeAtBottom={active === say.money || active === say.requests ? t.menu.homes : active}
           top={<MenuLogo />}
           end={
             <>
               {show((facts) => facts && <RentedCard {...facts} />)}
-              <AccountLink name={name} on={active === "Account"} href="/owner/account" words="Owner account" />
+              <AccountLink name={name} on={active === t.menu.account} href="/owner/account" words={say.ownerAccount} />
             </>
           }
         />

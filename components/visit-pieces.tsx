@@ -1,13 +1,10 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
-import { sizeWords } from "@/lib/find-homes";
-import { photoUrl } from "@/lib/photo-url";
-import { callLink, whatsAppLink } from "@/lib/phone";
+import { english, type Words } from "@/lib/speak";
 import type { HomeFacts } from "@/lib/visits";
-import { count, fullDate, money } from "@/lib/words";
-import { ButtonLink } from "./button";
+import { money } from "@/lib/words";
 import { Card } from "./cards";
 import { Icon, type IconName } from "./icons";
+import { keepLastTwoTogether } from "./page-title";
 
 export const heading = "text-[19px] leading-[26px] font-semibold";
 /** A form or an answer, with the home next to it. */
@@ -19,8 +16,9 @@ export function Rows({ rows }: { rows: RowList }) {
     <dl className="divide-y divide-line text-[17px] leading-[23px]">
       {rows.map(([label, value]) => (
         <div key={label} className="flex items-baseline justify-between gap-4 py-3">
-          <dt className="shrink-0 text-soft">{label}</dt>
-          <dd className="text-right font-semibold wrap-anywhere">{value}</dd>
+          {/* The value becomes narrower first. An amount stays whole, and then a long label takes two lines. */}
+          <dt className="text-soft">{label}</dt>
+          <dd className={`shrink-[999] text-right font-semibold wrap-break-word ${typeof value === "string" && /^TZS [\d,]+$/.test(value) ? "whitespace-nowrap" : ""}`}>{value}</dd>
         </div>
       ))}
     </dl>
@@ -39,49 +37,16 @@ export function Hint({ icon, children }: { icon: IconName; children: ReactNode }
 }
 
 /** Tegeta House, or "A room in Temeke Rooms". */
-export const homeWords = ({ type, name }: Pick<HomeFacts, "type" | "name">) => (type === "rooms" ? `A room in ${name}` : name);
+export const homeWords = ({ type, name }: Pick<HomeFacts, "type" | "name">, { t }: Words = english) => (type === "rooms" ? t.guestHome.roomIn(name) : name);
 
 /** What it costs, for the person who may rent it. */
-export const costRows = ({ rent, months, freeFrom }: Pick<HomeFacts, "rent" | "months" | "freeFrom">, today: string): RowList => [
-  ["Rent a month", `TZS ${money(rent)}`],
-  [`To move in, ${count(months, "month")}`, `TZS ${money(rent * months)}`],
-  ["Free from", freeFrom > today ? fullDate(freeFrom) : "Now"],
+export const costRows = ({ rent, months, freeFrom }: Pick<HomeFacts, "rent" | "months" | "freeFrom">, today: string, { t, fullDate }: Words = english): RowList => [
+  [t.guestHome.rent, `TZS ${money(rent)}`],
+  [t.guestHome.toMoveIn(months), `TZS ${money(rent * months)}`],
+  [t.guestHome.freeFrom, freeFrom > today ? fullDate(freeFrom) : t.guestHome.now],
 ];
 
-/** The home that the page is about. */
-export function HomeBox({ home, photo = home.photos[0] && photoUrl(home.photos[0]), rows, children }: { home: Pick<HomeFacts, "name" | "bedrooms" | "bathrooms" | "parking" | "photos">; photo?: string; rows: RowList; children?: ReactNode }) {
-  const size = sizeWords(home);
-  return (
-    <div className="overflow-hidden rounded-[22px] bg-card">
-      {photo && (
-        <span className="relative block h-[150px] bg-bar lg:h-[210px]">
-          <Image src={photo} alt="" fill sizes="(min-width: 900px) 420px, 100vw" className="object-cover object-[50%_60%]" />
-        </span>
-      )}
-      <div className="px-5 pt-4 pb-2">
-        <h2 className="font-title text-[19px] leading-[25px] font-bold wrap-anywhere">{home.name}</h2>
-        {size && <p className="pb-1 text-base leading-[22px] text-soft">{size}</p>}
-        <Rows rows={rows} />
-        {children}
-      </div>
-    </div>
-  );
-}
-
-export function CallAndChat({ phone, text, main = false }: { phone: string; text?: string; main?: boolean }) {
-  return (
-    <div className="grid grid-cols-2 gap-3">
-      <ButtonLink look="second" href={callLink(phone)} className="gap-2 [&>svg]:-mt-1">
-        <Icon name="call" /> Call
-      </ButtonLink>
-      <ButtonLink look={main ? "main" : "second"} href={whatsAppLink(phone, text)} target="_blank" rel="noopener noreferrer" className="gap-2 [&>svg]:-mt-1">
-        <Icon name="chat" /> WhatsApp
-      </ButtonLink>
-    </div>
-  );
-}
-
-export const Demo = ({ children = "This is a demo. Use a made-up name and phone number." }: { children?: ReactNode }) => <p className="text-pretty text-[15px] leading-5 text-soft">{children}</p>;
+export { CallAndChat, Demo, HomeBox } from "./home-box";
 
 /** An empty state: an icon, one sentence and what to do. */
 export function Message({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) {
@@ -90,7 +55,7 @@ export function Message({ icon, title, children }: { icon: IconName; title: stri
       <span className="flex size-16 items-center justify-center rounded-[18px] bg-page text-accent">
         <Icon name={icon} />
       </span>
-      <h2 className="max-w-[320px] text-balance text-[21px] leading-7 font-semibold">{title}</h2>
+      <h2 className="max-w-[320px] text-balance text-[21px] leading-7 font-semibold">{keepLastTwoTogether(title)}</h2>
       {children}
     </Card>
   );

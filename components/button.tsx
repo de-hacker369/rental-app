@@ -1,6 +1,9 @@
+"use client";
+
 import type { ComponentProps } from "react";
 import Link from "next/link";
 import { Icon, type IconName } from "./icons";
+import { useWords } from "./language";
 
 const looks = {
   main: "bg-teal text-white",
@@ -45,9 +48,10 @@ export function IconButton({ icon, label, className = "", ...props }: IconButton
   );
 }
 
-export function BackLink({ href, label = "Back" }: { href: string; label?: string }) {
+export function BackLink({ href, label }: { href: string; label?: string }) {
+  const { t } = useWords();
   return (
-    <Link href={href} aria-label={label} className={square}>
+    <Link href={href} aria-label={label ?? t.common.back} className={square}>
       <Icon name="back" />
     </Link>
   );

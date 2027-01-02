@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type ChangeEvent, type ComponentProps, type FocusEvent } from "react";
 import { findAreas } from "@/lib/areas";
+import { useWords } from "./language";
 import { TextField } from "./text-field";
 
 type AreaFieldProps = Omit<ComponentProps<typeof TextField>, "value" | "list" | "onChange" | "onBlur" | "children" | "type"> & {
@@ -24,6 +25,7 @@ type AreaFieldProps = Omit<ComponentProps<typeof TextField>, "value" | "list" | 
 /** A field with our own list of areas. The arrow keys and Enter work too. */
 export function AreaField({ value, list, words, write = (area) => area, openAtOnce = false, up = false, onChange, onBlur, onChoose, ...props }: AreaFieldProps) {
   const id = useId();
+  const { t } = useWords();
   const input = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(-1);
@@ -78,7 +80,7 @@ export function AreaField({ value, list, words, write = (area) => area, openAtOn
         }
       }}
     >
-      <ul id={`${id}-list`} role="listbox" aria-label="Areas" hidden={!shows} className={`absolute inset-x-0 ${up ? "bottom-[58px] sm:top-[58px] sm:bottom-auto" : "top-[58px]"} z-20 max-h-[290px] overflow-y-auto rounded-[18px] border border-edge bg-card p-1.5 text-ink shadow-lg`}>
+      <ul id={`${id}-list`} role="listbox" aria-label={t.where.areas} hidden={!shows} className={`absolute inset-x-0 ${up ? "bottom-[58px] sm:top-[58px] sm:bottom-auto" : "top-[58px]"} z-20 max-h-[290px] overflow-y-auto rounded-[18px] border border-edge bg-card p-1.5 text-ink shadow-lg`}>
         {shows &&
           found.map((area, i) => (
             <li

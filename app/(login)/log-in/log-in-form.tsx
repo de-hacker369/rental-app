@@ -5,28 +5,28 @@ import Link from "next/link";
 import { addTransitionType, startTransition, useRef, useState, type FormEvent } from "react";
 import { startBall } from "@/components/ball-waits";
 import { ErrorMessage } from "@/components/error-message";
+import { useWords } from "@/components/language";
 import { aimBall, LogInButton } from "@/components/log-in-button";
 import { PasswordField } from "@/components/password-field";
 import { TextField } from "@/components/text-field";
 import { useChecks } from "@/components/use-checks";
 import { checkEmail, checkOldPassword } from "@/lib/checks";
 import { placeToApply } from "@/lib/apply-place";
+import type { Words } from "@/lib/speak";
 import { logIn, type LogInResult } from "../actions";
 
 type Problem = Exclude<LogInResult, { role: string }> | "internet";
 
-function words(result: Problem) {
-  if (result === "internet") return "Not logged in. Check your internet, then try again.";
-  if (result.problem === "wrong") return "The email or the password is not right. Check both, then try again.";
-  if (result.problem === "wait") {
-    return `Too many tries. Wait ${result.minutes} ${result.minutes === 1 ? "minute" : "minutes"}, or tap "Forgot password?" to set a new one.`;
-  }
-  return "Log in is not working right now. This is our fault, not yours. Try again in a few minutes.";
+function messageFor(problem: Problem, { login }: Words["t"]) {
+  if (problem === "internet") return login.internet;
+  return problem.problem === "wait" ? login.wait(problem.minutes) : problem.problem === "wrong" ? login.wrong : login.server;
 }
 
 export function LogInForm() {
   const router = useRouter();
-  const { field, checkAll } = useChecks({ email: checkEmail, password: checkOldPassword });
+  const words = useWords();
+  const { t } = words;
+  const { field, checkAll } = useChecks({ email: (value) => checkEmail(value, words), password: (value) => checkOldPassword(value, words) });
   const [problem, setProblem] = useState<Problem | null>(null);
   const [wrongTries, setWrongTries] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -72,11 +72,11 @@ export function LogInForm() {
 
   return (
     <form method="post" onSubmit={send} noValidate className="flex flex-col gap-3 short:gap-2">
-      {problem && <ErrorMessage>{words(problem)}</ErrorMessage>}
-      <TextField start="mail" startFrom="sm" label="Email" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" placeholder="name@example.com" {...field("email")} />
-      <PasswordField start="lock" startFrom="sm" label="Password" autoComplete="current-password" {...password} shakeCount={shakeCount + wrongTries} />
+      {problem && <ErrorMessage>{messageFor(problem, t)}</ErrorMessage>}
+      <TextField start="mail" startFrom="sm" label={t.login.email} type="email" inputMode="email" autoComplete="username" autoCapitalize="none" placeholder="name@example.com" {...field("email")} />
+      <PasswordField start="lock" startFrom="sm" label={t.login.password} autoComplete="current-password" {...password} shakeCount={shakeCount + wrongTries} />
       <Link href="/forgot-password" className="press -my-1 tiny:-my-2 flex min-h-11 w-fit items-center pt-1 text-[17px] leading-[23px] font-semibold text-accent">
-        Forgot password?
+        {t.login.forgot}
       </Link>
       <LogInButton busy={busy} />
     </form>

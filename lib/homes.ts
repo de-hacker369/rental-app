@@ -9,6 +9,8 @@ import { supabaseForVisitor } from "./supabase";
 import { dayAdded } from "./clock";
 import { leavingOf, stayOf, staysAfter, type AnswerRow, type Stay } from "./staying";
 import { today } from "./today";
+import { english, type Words } from "./speak";
+import { roomName } from "./visits";
 
 type PaymentRow = {
   id: string;
@@ -221,14 +223,14 @@ export function totals(homes: Home[]) {
 export type RentRow = Tenant & { homeId: string; homeName: string; place: string };
 
 /** The Rent list: who is late longest first, then to confirm, then paid (who runs out first), then who moves in later. */
-export function rentRows(homes: Home[]): Record<RentGroup, RentRow[]> {
+export function rentRows(homes: Home[], words: Words = english): Record<RentGroup, RentRow[]> {
   const rows = homes.flatMap((home) =>
     home.units.flatMap(({ name, tenant, past }) =>
       [...(tenant ? [tenant] : []), ...past].map((person) => ({
         ...person,
         homeId: home.id,
         homeName: home.name,
-        place: home.type === "rooms" || home.units.length > 1 ? `${home.name}, ${name}` : home.name,
+        place: home.type === "rooms" || home.units.length > 1 ? `${home.name}, ${roomName(name, words)}` : home.name,
       })),
     ),
   );

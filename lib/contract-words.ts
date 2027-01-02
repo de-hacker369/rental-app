@@ -1,7 +1,8 @@
 // What a contract says, and how the list of contracts is sorted. The contract itself is in Swahili.
 import { SOON } from "./coming-next";
 import { toDayNumber } from "./rent";
-import { count, fullDate, money } from "./words";
+import { english, type Words } from "./speak";
+import { money } from "./words";
 
 /** One rule: the Swahili text, which counts, and the same in English. */
 export type Rule = [swahili: string, english: string];
@@ -69,23 +70,23 @@ export const swahiliFacts = (terms: Terms): [label: string, value: string][] => 
 ];
 
 /** When the contract ends. It always starts with "Contract", because My rent says "2 days left" about the paid time. Also how much of it has passed (0 to 1). */
-export function timeLeft({ start, end }: Pick<Terms, "start" | "end">, today: string) {
+export function timeLeft({ start, end }: Pick<Terms, "start" | "end">, today: string, { t, fullDate }: Words = english) {
   const days = toDayNumber(end) - toDayNumber(today);
   const passed = Math.min(1, Math.max(0, (toDayNumber(today) - toDayNumber(start)) / (toDayNumber(end) - toDayNumber(start) + 1)));
-  if (start > today) return { words: `Contract starts on ${fullDate(start)}`, passed: 0, ended: false };
-  if (days < 0) return { words: "Contract has ended", passed: 1, ended: true };
-  if (days === 0) return { words: "Contract ends today", passed, ended: false };
-  if (days <= SOON) return { words: `Contract ends in ${count(days, "day")}`, passed, ended: false };
+  if (start > today) return { words: t.contractTime.starts(fullDate(start)), passed: 0, ended: false };
+  if (days < 0) return { words: t.contractTime.ended, passed: 1, ended: true };
+  if (days === 0) return { words: t.contractTime.today, passed, ended: false };
+  if (days <= SOON) return { words: t.contractTime.days(days), passed, ended: false };
   // Whole months until the day after the last day.
   const after = new Date((toDayNumber(end) + 1) * 86_400_000).toISOString().slice(0, 10);
   const months = (Number(after.slice(0, 4)) - Number(today.slice(0, 4))) * 12 + Number(after.slice(5, 7)) - Number(today.slice(5, 7)) - (after.slice(8) < today.slice(8) ? 1 : 0);
-  return { words: `Contract ends in ${count(months, "month")}`, passed, ended: false };
+  return { words: t.contractTime.months(months), passed, ended: false };
 }
 
 /** Ends in 33 days. The day itself stands next to it. */
-export function endWords(end: string, today: string) {
+export function endWords(end: string, today: string, { t: { papers: say } }: Words = english) {
   const days = toDayNumber(end) - toDayNumber(today);
-  return days < 0 ? "This contract has ended" : days === 0 ? "Ends today" : `Ends in ${count(days, "day")}`;
+  return days < 0 ? say.ended : days === 0 ? say.endsToday : say.endsIn(days);
 }
 
 type Sortable = Pick<Terms, "end"> & { signed: boolean; movedOutOn: string | null; cancelledOn: string | null };
@@ -104,8 +105,7 @@ export function sortContracts<T extends Sortable>(contracts: T[], today: string)
 }
 
 /** 5 signed by both, 1 waits for a signature */
-export function listWords(signed: number, waiting: number) {
+export function listWords(signed: number, waiting: number, { t: { papers: say } }: Words = english) {
   if (!signed && !waiting) return "";
-  const waits = waiting === 1 ? "1 waits for a signature" : `${waiting} wait for a signature`;
-  return [signed || !waiting ? `${signed} signed by both` : "", waiting ? waits : ""].filter(Boolean).join(", ");
+  return [signed || !waiting ? say.signed(signed) : "", waiting ? say.wait(waiting) : ""].filter(Boolean).join(", ");
 }

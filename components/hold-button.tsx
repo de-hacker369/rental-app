@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "./button";
+import { useWords } from "./language";
 import { SureBox } from "./sure-box";
 
 const HOLD = 1000;
@@ -20,6 +21,7 @@ type HoldButtonProps = {
  * opens an "Are you sure?" box, because those cannot hold.
  */
 export function HoldButton({ question, busy, onConfirm }: HoldButtonProps) {
+  const { answerPay: say } = useWords().t;
   const [holding, setHolding] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const hold = useRef({ from: 0, long: false });
@@ -46,7 +48,7 @@ export function HoldButton({ question, busy, onConfirm }: HoldButtonProps) {
   return (
     <>
       <Button
-        className={`hold relative min-w-0 flex-1 overflow-hidden ${busy ? "cursor-default" : ""}`}
+        className={`hold relative min-w-[100px] flex-1 overflow-hidden ${busy ? "cursor-default" : ""}`}
         aria-disabled={busy}
         aria-haspopup="dialog"
         data-holding={holding}
@@ -68,12 +70,12 @@ export function HoldButton({ question, busy, onConfirm }: HoldButtonProps) {
             <path d="M11 3A8 8 0 0 1 19 11" />
           </svg>
         )}
-        <span className="relative">{busy ? "Confirming" : holding ? "Keep holding" : "Confirm"}</span>
+        <span className="relative">{busy ? say.confirming : holding ? say.keepHolding : say.confirm}</span>
       </Button>
       <span role="status" className="sr-only">
-        {busy ? "Confirming" : ""}
+        {busy ? say.confirming : ""}
       </span>
-      <SureBox ref={box} question={question} yes="Confirm" onYes={onConfirm} />
+      <SureBox ref={box} question={question} yes={say.confirm} onYes={onConfirm} />
     </>
   );
 }

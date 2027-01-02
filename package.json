@@ -10,6 +10,7 @@
     "build": "next build",
     "start": "next start",
     "test": "vitest run",
+    "words": "vitest run tests/sentences.test.ts -u",
     "test:browser": "bash tests/browser/run.sh",
     "test:put-back": "bash tests/put-back.sh",
     "test:visits": "bash tests/visits.sh"
