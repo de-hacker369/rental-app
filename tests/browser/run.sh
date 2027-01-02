@@ -7,6 +7,11 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 out=${1:-test-results}
 mkdir -p "$out"
+for port in 3100 3101; do
+  if curl -s -o /dev/null -m 2 "http://localhost:$port"; then echo "Port $port is in use. Stop the old server first. Nothing ran, and the results in $out are old."; exit 1; fi
+done
+# Old results go away, so nobody reads them as the results of this run.
+rm -f "$out"/*.log
 export DO_NOT_TRACK=1 SUPABASE_INTERNAL_IMAGE_REGISTRY=${SUPABASE_INTERNAL_IMAGE_REGISTRY:-docker.io}
 supabase="${SUPABASE_CLI:-npx --yes supabase@3.8.0}"
 
@@ -35,9 +40,6 @@ curl -s -X DELETE http://127.0.0.1:24324/api/v1/messages >/dev/null
 # Pictures or a stopped run can leave their own requests behind, so every run starts with fresh sample data.
 node -e 'import("./tests/browser/tools.mjs").then(({ freshData }) => freshData())' "$out"
 
-for port in 3100 3101; do
-  if curl -s -o /dev/null -m 2 "http://localhost:$port"; then echo "Port $port is in use. Stop the old server first."; exit 1; fi
-done
 npm run build >"$out/build.log" 2>&1 || { tail -40 "$out/build.log"; exit 1; }
 # TEST_PAGES opens /pieces, the page with every shared piece. The second server shows that it is closed without it.
 TEST_PAGES=yes node node_modules/next/dist/bin/next start -p 3100 >"$SERVER_LOG" 2>&1 &

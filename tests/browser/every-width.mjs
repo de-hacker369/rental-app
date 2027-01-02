@@ -23,7 +23,9 @@ export async function every(browser, who, paths, theme, address, names = {}, pre
     await page.locator("input[name=email]").fill(`${who}@example.com`);
     await page.locator("input[name=password]").fill(process.env.TEST_PASSWORD);
     await page.locator("form button[type=submit]").click();
-    await page.waitForURL(/\/(owner|tenant)$/);
+    await page.waitForURL(/\/(owner|tenant)$/).catch(async () => {
+      throw new Error(`${who} could not log in: ${await page.locator("main").innerText()}`);
+    });
   }
   for (const path of paths) {
     await page.setViewportSize({ width: 390, height: 844 });
