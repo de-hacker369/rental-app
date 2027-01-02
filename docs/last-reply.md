@@ -41,13 +41,15 @@ I did these steps myself on the practice copy, on a phone size.
 
 ## Tests
 
-All tests are green. A new test fails when a sentence is missing in one language. Another looks for English words on every Swahili page and for words that are cut off, at all 8 widths, in light and dark.
+All tests are green now. A new test fails when a sentence is missing in one language. Another looks for English words on every Swahili page and for words that are cut off, at all 8 widths, in light and dark.
 
 The tests found these things, and I fixed them:
 - On very small phones the Swahili log in page did not fit without scrolling.
 - At tablet size, some buttons and days were too narrow for the longer words.
 - The names of the photos, such as "Living room", were still in English.
 - One old check could pass while it looked at the wrong page. Now it cannot.
+
+Not everything was green on the first try. Three parts failed later, because the log in check left Rehema with another password, and because I ran two heavy tests at the same moment. Both were faults in the tests, not in the app. The parts passed when they ran again on a fresh build.
 
 ## What I need from you
 
