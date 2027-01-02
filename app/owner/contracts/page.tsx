@@ -73,7 +73,7 @@ export default async function Contracts({ searchParams }: { searchParams: Promis
   const contracts = (await getContracts()).filter(({ newest }) => newest);
   const now = await today();
   const words = await getWords();
-  const { t, shortDay } = words;
+  const { t, shortYear } = words;
   const say = t.papers;
   const { waiting, soon, signed, old } = sortContracts(contracts, now);
 
@@ -81,7 +81,7 @@ export default async function Contracts({ searchParams }: { searchParams: Promis
     <Fold words={say.old(old.length)} className="-mx-1 pb-2">
       <ul className="divide-y divide-line">
         {old.map((contract) => (
-          <Line key={contract.id} words={words} contract={contract} label={contract.cancelledOn ? say.cancelled : say.movedOut} day={shortDay(contract.cancelledOn ?? contract.movedOutOn!)} />
+          <Line key={contract.id} words={words} contract={contract} label={contract.cancelledOn ? say.cancelled : say.movedOut} day={shortYear(contract.cancelledOn ?? contract.movedOutOn!)} />
         ))}
       </ul>
     </Fold>
@@ -103,7 +103,7 @@ export default async function Contracts({ searchParams }: { searchParams: Promis
             {signed.length > 0 && (
               <ul className={list}>
                 {signed.map((contract) => (
-                  <Line key={contract.id} words={words} contract={contract} label={say.ends} day={shortDay(contract.end)} />
+                  <Line key={contract.id} words={words} contract={contract} label={say.ends} day={shortYear(contract.end)} />
                 ))}
               </ul>
             )}

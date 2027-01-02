@@ -55,7 +55,8 @@ test("Swahili when the phone is in Swahili, and a tap wins", () => {
 });
 
 test("dates, months and the time of a visit in Swahili", () => {
-  const { fullDate, visitDate, clock } = datesIn("sw");
+  const { fullDate, visitDate, shortYear, clock } = datesIn("sw");
+  expect([shortYear("2027-08-31"), datesIn("en").shortYear("2027-09-30")]).toEqual(["31 Ago 2027", "30 Sep 2027"]);
   expect(fullDate("2027-05-31")).toBe("31 Mei 2027");
   expect(visitDate("2027-01-09")).toBe("Jumamosi 9 Januari");
   expect(["08:00", "10:00", "12:00", "14:00", "16:00", "18:00"].map(clock)).toEqual(["saa 2 asubuhi (08:00)", "saa 4 asubuhi (10:00)", "saa 6 mchana (12:00)", "saa 8 mchana (14:00)", "saa 10 jioni (16:00)", "saa 12 jioni (18:00)"]);

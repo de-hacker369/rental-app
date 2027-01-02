@@ -13,7 +13,8 @@ async function open(browser, options = {}) {
   page.on("pageerror", (error) => page.errors.push(String(error)));
   return { context, page, outside: fromOutside(context) };
 }
-const title = (page) => page.locator("h1:visible").first().innerText();
+// PageTitle keeps the last two words together with a special space.
+const title = async (page) => (await page.locator("h1:visible").first().innerText()).replaceAll("\u00a0", " ");
 const spoken = (page) => page.locator("html").getAttribute("lang");
 const cookie = async (context) => (await context.cookies()).find(({ name }) => name === "language");
 /** Waits until the whole page speaks this language. */

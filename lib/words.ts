@@ -34,6 +34,8 @@ export function datesIn(language: Language) {
     visitDate: (value: string) => `${(language === "sw" ? days : shortDays)[read(value).week]} ${shortDate(value)}`,
     /** Sat 9 Jan */
     shortDay: (value: string) => `${shortDays[read(value).week]} ${read(value).date} ${shortMonths[read(value).month]}`,
+    /** 9 Jan 2027 */
+    shortYear: (value: string) => `${read(value).date} ${shortMonths[read(value).month].slice(0, 3)} ${read(value).year}`,
     /** Saturday 9 January 2027 */
     wholeDay: (value: string) => `${days[read(value).week]} ${fullDate(value)}`,
     /** Tuesday, 29 December 2026 */

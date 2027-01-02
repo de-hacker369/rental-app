@@ -338,7 +338,7 @@ async function invite(browser) {
   await applyForm(guest.page, { name: "Neema Two (sample)", number: "0700 000 024", email: "neematwo@example.com", secret: "a-long-sample", day: "2027-01-02" });
   await button(guest.page, "Send application").dblclick();
   await guest.page.waitForURL("**/tenant");
-  await guest.page.getByText("Application sent").waitFor();
+  await guest.page.getByRole("heading", { name: "Application sent" }).waitFor();
   await go(other.page, now);
   has("invite: it works once", await text(other.page), ["This invite was already used"]);
   await go(owner.page, now);
@@ -484,7 +484,7 @@ async function halfway(browser) {
   await applyForm(again.page, { name: "Half (sample)", number: "0700 000 026", email: "half@example.com", secret: "another-sample", day: "2027-01-05" });
   await button(again.page, "Send application").click();
   await again.page.waitForURL("**/tenant");
-  await again.page.getByText("Application sent").waitFor();
+  await again.page.getByRole("heading", { name: "Application sent" }).waitFor();
   ok("halfway: trying again works, with one account and one application", counts() === "1|1|1" && sql("select email from auth.users where email like 'half%'") === "half@example.com", counts());
   await Promise.all([context, again.context].map((one) => one.close()));
 }
