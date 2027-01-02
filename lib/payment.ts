@@ -42,19 +42,19 @@ export function checkPaidOn(value: string, today: string, { t }: Words = english
 }
 
 /** A correction can be 0: the money never came at all. */
-export function checkCorrectAmount(value: string, now: number) {
-  if (!value.trim()) return "Type the right amount";
+export function checkCorrectAmount(value: string, now: number, { t }: Words = english) {
+  if (!value.trim()) return t.correctPay.noAmount;
   const amount = readAmount(value);
-  if (Number.isNaN(amount)) return "Use numbers only";
-  if (amount > 1_000_000_000) return "This is too much";
-  if (amount === now) return "This amount is already recorded";
+  if (Number.isNaN(amount)) return t.paymentChecks.numbers;
+  if (amount > 1_000_000_000) return t.paymentChecks.most;
+  if (amount === now) return t.correctPay.sameAmount;
 }
 
-export function checkReason(value: string) {
-  if (!value.trim()) return "Write what was wrong";
-  if (value.trim().length > 300) return "Make it shorter, 300 letters at most";
+export function checkReason(value: string, { t }: Words = english) {
+  if (!value.trim()) return t.correctPay.noReason;
+  if (value.trim().length > 300) return t.correctPay.reasonLong;
 }
-export const checkNote = (value: string) => (value.trim().length > 300 ? "Make it shorter, 300 letters at most" : undefined);
+export const checkNote = (value: string, { t }: Words = english) => (value.trim().length > 300 ? t.correctPay.reasonLong : undefined);
 
 export const isId = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(value);
 

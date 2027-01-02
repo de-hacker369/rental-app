@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+import { Bold } from "@/components/bold";
 import { ButtonLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { EarnBar } from "@/components/earn-bar";
@@ -10,27 +10,26 @@ import { MonthBoard } from "@/components/month-board";
 import { PageTitle } from "@/components/page-title";
 import { PeriodSwitch } from "@/components/period-switch";
 import { TopRow } from "@/components/top-row";
+import { getWords } from "@/lib/get-words";
 import { moneyFigures, type HomeFigures, type Money } from "@/lib/money";
 import { getMoneyHomes } from "@/lib/money-data";
-import { aheadWords, homeReason, moneyNews, monthWords, periodName, shortNames, signed, typeName } from "@/lib/money-words";
+import { aheadWords, homeReason, moneyNews, monthWords, periodName, shortNames, signed, } from "@/lib/money-words";
 import { only } from "@/lib/person";
+import type { Words } from "@/lib/speak";
 import { today } from "@/lib/today";
-import { monthName } from "@/lib/words";
 import { readPeriod } from "./period";
 
-export const metadata: Metadata = { title: "Money" };
-
-const inWords = (month: string) => monthName(`${month}-01`);
+export const generateMetadata = async () => ({ title: (await getWords()).t.moneyPage.page });
 
 const label = "text-[17px] leading-[23px] text-soft";
 
-function RecordACost({ look, className = "" }: { look?: "second"; className?: string }) {
+function RecordACost({ look, className = "", words }: { look?: "second"; className?: string; words: Words }) {
   return (
     <ButtonLink look={look} href="/owner/money/cost" className={className}>
       <span className="-mt-1">
         <Icon name="plus" />
       </span>
-      Record a cost
+      {words.t.ownerMenu.recordCost}
     </ButtonLink>
   );
 }
@@ -39,10 +38,11 @@ function RecordACost({ look, className = "" }: { look?: "second"; className?: st
 const MANY = 6;
 
 /** One month: every home, the best first, with what happened there. */
-function Month({ money, names, at }: { money: Money; names: string[]; at: number }) {
+function Month({ money, names, at, all }: { money: Money; names: string[]; at: number; all: Words }) {
+  const { t: { moneyPage: say, costType }, monthName } = all;
   const { month, profit } = money.byMonth[at];
   const homes = money.homes
-    .map((home, i) => ({ id: home.id, name: names[i], figures: home.months[at], words: monthWords(home.months[at], home.type === "rooms") }))
+    .map((home, i) => ({ id: home.id, name: names[i], figures: home.months[at], words: monthWords(home.months[at], home.type === "rooms", all) }))
     .sort((a, b) => b.figures.profit - a.figures.profit);
   const isPlain = ({ words, figures }: (typeof homes)[number]) => homes.length > MANY && !words && !figures.biggestCost;
   const plain = homes.filter(isPlain);
@@ -56,7 +56,7 @@ function Month({ money, names, at }: { money: Money; names: string[]; at: number
           </span>
           {biggestCost && (
             <span className="block text-[15px] leading-5 text-soft wrap-anywhere">
-              {typeName[biggestCost.type]} {signed(biggestCost.amount)}
+              {costType[biggestCost.type]} {signed(biggestCost.amount)}
               {biggestCost.note && `: ${biggestCost.note}`}
             </span>
           )}
@@ -67,12 +67,12 @@ function Month({ money, names, at }: { money: Money; names: string[]; at: number
   return (
     <>
       <h3 className="flex justify-between gap-3 py-1 text-[18px] leading-6 font-semibold">
-        <span>{inWords(month)}</span>
+        <span>{monthName(`${month}-01`)}</span>
         <span className={Math.round(profit) < 0 ? "text-drop-ink" : ""}>{signed(profit)}</span>
       </h3>
       {list(homes.filter((home) => !isPlain(home)))}
       {plain.length > 0 && (
-        <Fold words={plain.length === 1 ? "1 more home, nothing special" : `${plain.length} more homes, nothing special`} className="-mx-2 py-1.5">
+        <Fold words={say.moreHomes(plain.length)} className="-mx-2 py-1.5">
           {list(plain)}
         </Fold>
       )}
@@ -80,16 +80,17 @@ function Month({ money, names, at }: { money: Money; names: string[]; at: number
   );
 }
 
-function Summary({ money }: { money: Money }) {
+function Summary({ money, words }: { money: Money; words: Words }) {
+  const { t: { moneyPage: say }, monthName } = words;
   const { rent, costs, average, best, received } = money;
   const rows = [
-    { name: "Rent for these months", value: signed(rent) },
-    { name: "Costs", value: signed(-costs) },
-    { name: "Monthly average", value: signed(average) },
-    { name: "Best month", value: `${inWords(best.month)}, ${signed(best.profit)}` },
-    { name: "Money received", value: signed(received) },
+    { name: say.rentForMonths, value: signed(rent) },
+    { name: say.costs, value: signed(-costs) },
+    { name: say.average, value: signed(average) },
+    { name: say.bestMonth, value: `${monthName(`${best.month}-01`)}, ${signed(best.profit)}` },
+    { name: say.received, value: signed(received) },
   ];
-  const ahead = aheadWords(money);
+  const ahead = aheadWords(money, words);
   return (
     <div className="border-t border-line pt-2 lg:grow lg:rounded-[22px] lg:border-0 lg:bg-card lg:px-5 lg:py-4">
       <dl>
@@ -105,7 +106,8 @@ function Summary({ money }: { money: Money }) {
   );
 }
 
-function HomeRow({ home, money, highest, lowest }: { home: HomeFigures; money: Money; highest: number; lowest: number }) {
+function HomeRow({ home, money, highest, lowest, words }: { home: HomeFigures; money: Money; highest: number; lowest: number; words: Words }) {
+  const { moneyPage: say } = words.t;
   const { period, bestHome, slowestHome } = money;
   const before = home.change === null ? null : home.profit - home.change;
   return (
@@ -118,21 +120,21 @@ function HomeRow({ home, money, highest, lowest }: { home: HomeFigures; money: M
         <span className="text-[18px] leading-6 font-semibold wrap-anywhere xl:col-start-1 xl:row-start-1 xl:-mb-3">{home.name}</span>
         <span className={`text-right text-[18px] leading-6 font-semibold xl:col-start-3 xl:row-span-2 xl:row-start-1 ${Math.round(home.profit) < 0 ? "text-drop-ink" : ""}`}>{signed(home.profit)}</span>
         <span className="col-span-2 xl:col-span-1 xl:col-start-2 xl:row-span-2 xl:row-start-1">
-          <EarnBar profit={home.profit} before={before} highest={highest} lowest={lowest} period={period} />
+          <EarnBar profit={home.profit} before={before} highest={highest} lowest={lowest} period={period} words={words} />
         </span>
         <span className="col-span-2 flex flex-wrap items-center gap-2 xl:contents">
           <span className="xl:col-start-4 xl:row-span-2 xl:row-start-1">
-            <ChangePill change={home.change} />
+            <ChangePill change={home.change} words={words} />
           </span>
           <span className="xl:col-start-5 xl:row-span-2 xl:row-start-1">
-            {home.id === bestHome && <Tag>Best</Tag>}
-            {home.id === slowestHome && <Tag>Slowed down most</Tag>}
+            {home.id === bestHome && <Tag>{say.best}</Tag>}
+            {home.id === slowestHome && <Tag>{say.slowed}</Tag>}
           </span>
         </span>
         <span className="col-span-2 flex items-center justify-between gap-3 xl:contents">
-          <span className="text-pretty text-base leading-[22px] text-soft xl:col-start-1 xl:row-start-2">{homeReason(home, period)}</span>
+          <span className="text-pretty text-base leading-[22px] text-soft xl:col-start-1 xl:row-start-2">{homeReason(home, period, words)}</span>
           <span className="text-accent xl:col-start-6 xl:row-span-2 xl:row-start-1">
-            <span className="sr-only">See its months and costs</span>
+            <span className="sr-only">{say.seeHome}</span>
             <Icon name="next" />
           </span>
         </span>
@@ -145,6 +147,8 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
   const person = await only("owner");
   const [homes, { months: asked }] = await Promise.all([getMoneyHomes(person.id), searchParams]);
   const period = readPeriod(asked);
+  const words = await getWords();
+  const { moneyPage: say, ownerMenu } = words.t;
   const money = moneyFigures(homes, period, await today());
 
   if (!money.anything) {
@@ -153,21 +157,20 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
         <div className="lg:hidden">
           <TopRow href="/owner" />
         </div>
-        <PageTitle title="How your homes are doing">Your profit will show here</PageTitle>
+        <PageTitle title={say.title}>{say.soon}</PageTitle>
         <Card className="flex flex-col gap-4 pb-5 sm:max-w-[480px]">
           <div className="flex flex-col gap-1">
-            <h2 className="text-[19px] leading-[26px] font-semibold">Nothing to count yet</h2>
+            <h2 className="text-[19px] leading-[26px] font-semibold">{say.nothing}</h2>
             <p className="text-[17px] leading-[23px] text-soft">
-              {homes.length ? "It starts with the first payment you confirm, or the first cost you record." : "Add your first property. Then your rent and costs are counted here."}
+              {homes.length ? say.nothingHomes : say.nothingNoHomes}
             </p>
           </div>
-          {homes.length ? <RecordACost /> : <ButtonLink href="/owner/homes/new">Add a property</ButtonLink>}
+          {homes.length ? <RecordACost words={words} /> : <ButtonLink href="/owner/homes/new">{ownerMenu.addProperty}</ButtonLink>}
         </Card>
       </>
     );
   }
 
-  const news = moneyNews(money);
   const names = shortNames(money.homes.map(({ name }) => name));
   const one = money.homes.length === 1;
   const compared = money.homes.some(({ change }) => change !== null);
@@ -181,53 +184,53 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
           <div className="lg:hidden">
             <TopRow href="/owner" />
           </div>
-          <PageTitle title="How your homes are doing">
-            {news.month} {news.verb} <strong className="font-semibold text-ink">{news.amount}</strong>.{news.look}
+          <PageTitle title={say.title}>
+            <Bold>{moneyNews(money, words)}</Bold>
           </PageTitle>
         </div>
         <div className="flex flex-col gap-4 lg:flex-row">
           <div className="sm:max-w-[420px] lg:w-[330px]">
             <PeriodSwitch path="/owner/money" period={period} />
           </div>
-          <RecordACost look="second" className="hidden whitespace-nowrap lg:flex lg:w-auto" />
+          <RecordACost words={words} look="second" className="hidden whitespace-nowrap lg:flex lg:w-auto" />
         </div>
       </div>
 
       <MonthBoard
         key={period}
-        label="Net profit"
+        label={say.netProfit}
         points={money.byMonth.map(({ month, profit }) => ({ month, amount: profit }))}
         panels={money.byMonth.map(({ month }, at) => (
-          <Month key={month} money={money} names={names} at={at} />
+          <Month key={month} all={words} money={money} names={names} at={at} />
         ))}
-        end={<Summary money={money} />}
+        end={<Summary money={money} words={words} />}
       >
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <div>
-            <h2 className={label}>Net profit, {periodName(money.months)}</h2>
+            <h2 className={label}>{say.netProfitIn(periodName(money.months, words))}</h2>
             <p className={`text-[31px] leading-10 font-semibold ${Math.round(money.profit) < 0 ? "text-drop-ink" : ""}`}>TZS {signed(money.profit)}</p>
           </div>
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base leading-[22px] text-soft xl:flex-col xl:items-end">
-            <ChangePill change={money.change} />
-            {money.change !== null && <span className="pt-0.5">against the {period} months before</span>}
+            <ChangePill change={money.change} words={words} />
+            {money.change !== null && <span className="pt-0.5">{say.against(period)}</span>}
           </p>
         </div>
       </MonthBoard>
 
       <Card className="pb-1 lg:px-6">
         <div className="border-b border-line pb-3 xl:flex xl:items-baseline xl:justify-between">
-          <h2 className="text-[19px] leading-[26px] font-semibold">{one ? "Your home" : "Which home earns most"}</h2>
+          <h2 className="text-[19px] leading-[26px] font-semibold">{one ? say.yourHome : say.earnsMost}</h2>
           <p className="text-pretty text-base leading-[22px] text-soft">
-            <span className="lg:hidden">Tap a home to see its months.</span> {compared && `The small line shows the ${period} months before.`}
+            <span className="lg:hidden">{say.tapHome}</span> {compared && say.smallLine(period)}
           </p>
         </div>
         <ul className="divide-y divide-line">
           {homesByProfit.map((home) => (
-            <HomeRow key={home.id} home={home} money={money} highest={Math.max(0, ...earned)} lowest={Math.min(0, ...earned)} />
+            <HomeRow key={home.id} words={words} home={home} money={money} highest={Math.max(0, ...earned)} lowest={Math.min(0, ...earned)} />
           ))}
         </ul>
       </Card>
-      <RecordACost className="lg:hidden" />
+      <RecordACost words={words} className="lg:hidden" />
     </>
   );
 }

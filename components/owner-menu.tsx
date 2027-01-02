@@ -24,12 +24,13 @@ export function MenuLogo() {
 
 /** How many homes are rented. One piece for each home, or one long bar when there are many. */
 export function RentedCard({ units, rented, waiting, empty }: MenuFacts) {
+  const { ownerMenu: say } = useWords().t;
   const left = units - rented - waiting;
   const piece = "h-2 rounded-[4px]";
   return (
     <div className="rounded-[15px] bg-white/8 px-3.5 pt-3 pb-2.5 text-white">
       <p className="flex items-baseline justify-between gap-2 text-base leading-[22px]">
-        <span className="font-medium">{units ? `${rented} of ${units} rented` : "No homes yet"}</span>
+        <span className="font-medium">{units ? say.rented(rented, units) : say.noHomes}</span>
         {units > 0 && <span className="text-[15px] text-white/75">{Math.floor((rented / units) * 100)}%</span>}
       </p>
       {units > 0 && (
@@ -45,7 +46,7 @@ export function RentedCard({ units, rented, waiting, empty }: MenuFacts) {
           )}
         </div>
       )}
-      <p className="text-balance text-[15px] leading-5 text-white/75">{!units ? "Add your first one to begin" : waiting ? `${left ? `${left} empty, ` : ""}${waiting} waiting for a signature` : !left ? "None is empty" : empty ? `${empty} is empty` : `${left} are empty`}</p>
+      <p className="text-balance text-[15px] leading-5 text-white/75">{!units ? say.addFirst : waiting ? (left ? say.emptySigning(left, waiting) : say.signing(waiting)) : !left ? say.noneEmpty : empty ? say.oneEmpty(empty) : say.manyEmpty(left)}</p>
     </div>
   );
 }

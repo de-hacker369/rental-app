@@ -31,9 +31,10 @@ export function MonthStrip({ months }: { months: { name: string; status: MonthSt
 }
 
 export function MonthLegend({ due = false }: { due?: boolean }) {
+  const { monthLegend: say } = useWords().t;
   return (
     <p className="text-[15px] leading-5 text-soft">
-      {due ? "Teal is paid. An empty box with a teal line is due now. Light teal with an outline is to confirm. Grey is not due yet." : "Teal is paid. Pink is owed. Light teal with an outline is to confirm. Grey is not due yet."}
+      {due ? say.due : say.owed}
     </p>
   );
 }

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { rentDetails } from "../lib/rent";
-import { addDays, checkDay, checkPeople, checkVisitDay, isToken, messages, newToken, nextDays, placeWords } from "../lib/visits";
+import { addDays, checkDay, checkPeople, checkVisitDay, isToken, messagesIn, newToken, nextDays, placeWords } from "../lib/visits";
 
 const today = "2026-12-29";
 
@@ -36,6 +36,7 @@ describe("private links", () => {
 });
 
 describe("the messages", () => {
+  const messages = messagesIn();
   test("a room has its name, a whole house does not", () => {
     expect(placeWords("Temeke Rooms", "Room 2")).toBe("Room 2, Temeke Rooms");
     expect(placeWords("Tegeta House", "Whole house")).toBe("Tegeta House");

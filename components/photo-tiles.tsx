@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Icon } from "@/components/icons";
+import { useWords } from "@/components/language";
 import { MAX_PHOTOS } from "@/lib/photo";
 import { photoUrl } from "@/lib/photo-url";
 import { sendPhoto } from "@/lib/send-photo";
@@ -20,21 +21,13 @@ type Photo = {
   final?: boolean;
 };
 
-const problems: Record<string, string> = {
-  internet: "Not sent. Check your internet",
-  loggedOut: "Not sent. You are logged out",
-  photo: "This photo cannot be used",
-  big: "This photo is too big",
-  many: `${MAX_PHOTOS} photos at most`,
-  server: "Not sent. Our fault, try again",
-};
-const cannotOpen = "Cannot open this file. Use a JPG or PNG";
-
 /**
  * The photos of the form: it makes them smaller and sends them one by one, so slow internet has less to do at once.
  * "kept" are photos that visitors can already see. Removing one takes effect only when the form is saved.
  */
 export function usePhotos(property: string, saved: string[], onChange: (paths: string[]) => void, kept: string[] = []) {
+  const { photoTiles: say } = useWords().t;
+  const problems: Record<string, string> = { ...say.problems, many: say.many(MAX_PHOTOS) };
   const [photos, setPhotos] = useState<Photo[]>(() => saved.map((path) => ({ key: path, path, percent: 100, preview: photoUrl(path) })));
   const list = useRef(photos);
   const queue = useRef<Promise<void>>(Promise.resolve());
@@ -61,7 +54,7 @@ export function usePhotos(property: string, saved: string[], onChange: (paths: s
           file = await shrinkPhoto(original);
           update(key, { file, preview: URL.createObjectURL(file) });
         } catch {
-          update(key, { problem: cannotOpen, final: true });
+          update(key, { problem: say.cannotOpen, final: true });
           return;
         }
       }
@@ -107,6 +100,7 @@ type PhotoTilesProps = ReturnType<typeof usePhotos> & {
 };
 
 export function PhotoTiles({ photos, add, again, makeFirst, remove, order = false }: PhotoTilesProps) {
+  const { photoTiles: say, guestHome } = useWords().t;
   const [tooMany, setTooMany] = useState(0);
   const sent = photos.filter(({ path }) => path).length;
   const sending = photos.find(({ path, problem }) => !path && !problem);
@@ -118,16 +112,16 @@ export function PhotoTiles({ photos, add, again, makeFirst, remove, order = fals
           <li key={key} className="flex flex-col gap-1">
             <div className={`relative aspect-square overflow-hidden rounded-[14px] bg-line ${problem ? "outline-2 -outline-offset-2 outline-late" : ""}`}>
               {/* The photo is already small, so it needs no more work from the server. */}
-              {preview && <img src={preview} alt={`Photo ${i + 1}`} className="size-full object-cover" />}
+              {preview && <img src={preview} alt={guestHome.photo(i + 1)} className="size-full object-cover" />}
               {!path && !problem && (
                 <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-bar px-2 py-1.5 text-sm leading-4 text-white">
                   <span className="flex h-1.5 overflow-hidden rounded-full bg-white/30">
                     <span className="bg-aqua" style={{ width: `${percent}%` }} />
                   </span>
-                  <span>{!preview ? "Preparing" : percent === 0 ? "Waiting" : percent < 100 ? `${percent}%` : "Saving"}</span>
+                  <span>{!preview ? say.preparing : percent === 0 ? say.waiting : percent < 100 ? `${percent}%` : say.saving}</span>
                 </div>
               )}
-              {i === 0 && path && <span className="absolute inset-x-0 bottom-0 bg-bar px-2 pt-1 pb-0.5 text-sm leading-5 text-white">First photo</span>}
+              {i === 0 && path && <span className="absolute inset-x-0 bottom-0 bg-bar px-2 pt-1 pb-0.5 text-sm leading-5 text-white">{say.first}</span>}
             </div>
             {problem && (
               <p role="alert" className="text-sm leading-[17px] font-medium text-late">
@@ -136,17 +130,17 @@ export function PhotoTiles({ photos, add, again, makeFirst, remove, order = fals
             )}
             {problem && !final && (
               <button type="button" onClick={() => again(key)} className="press min-h-11 cursor-pointer text-[15px] font-semibold text-accent">
-                Try again
+                {say.again}
               </button>
             )}
             <div className={order ? "flex flex-wrap justify-between" : "contents"}>
               {order && path && i > 0 && (
                 <button type="button" onClick={() => makeFirst(key)} className="press min-h-11 cursor-pointer text-[15px] font-semibold text-accent">
-                  Make first<span className="sr-only"> photo {i + 1}</span>
+                  {say.makeFirst}<span className="sr-only"> {say.photo(i + 1)}</span>
                 </button>
               )}
               <button type="button" onClick={() => remove(key)} className={`press min-h-11 cursor-pointer text-[15px] font-semibold text-accent ${order ? "ml-auto" : ""}`}>
-                Remove<span className="sr-only"> photo {i + 1}</span>
+                {say.remove}<span className="sr-only"> {say.photo(i + 1)}</span>
               </button>
             </div>
           </li>
@@ -155,7 +149,7 @@ export function PhotoTiles({ photos, add, again, makeFirst, remove, order = fals
           <li>
             <label className="press relative flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-[14px] border-[1.5px] border-dashed border-accent text-center text-[15px] leading-[18px] font-semibold text-accent has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3">
               <Icon name="plus" />
-              Add photos
+              {say.add}
               <input
                 type="file"
                 multiple
@@ -171,9 +165,9 @@ export function PhotoTiles({ photos, add, again, makeFirst, remove, order = fals
         )}
       </ul>
       <p role="status" className="sr-only">
-        {sending ? "Sending photos" : sent ? `${sent} photos saved` : ""}
+        {sending ? say.sending : sent ? say.sent(sent) : ""}
       </p>
-      {tooMany > 0 && <p className="text-[15px] leading-5 font-medium text-late">{`${MAX_PHOTOS} photos at most, so ${tooMany} not added`}</p>}
+      {tooMany > 0 && <p className="text-[15px] leading-5 font-medium text-late">{say.tooMany(MAX_PHOTOS, tooMany)}</p>}
     </>
   );
 }

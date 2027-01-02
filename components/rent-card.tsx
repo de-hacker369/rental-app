@@ -1,25 +1,26 @@
 import Link from "next/link";
 import type { NextItem } from "@/lib/coming-next";
-import { money, shortDate } from "@/lib/words";
+import type { Words } from "@/lib/speak";
+import { money } from "@/lib/words";
 import { Card } from "./cards";
 
-type RentCardProps = { month: string; collected: number; toConfirm: number; owed: number; next: NextItem[] };
+type RentCardProps = { month: string; collected: number; toConfirm: number; owed: number; next: NextItem[]; words: Words };
 
 /** Rent collected this month, first and biggest, then what is to confirm and still owed. */
-export function RentCard({ month, collected, toConfirm, owed, next }: RentCardProps) {
+export function RentCard({ month, collected, toConfirm, owed, next, words: { t: { dashboard: say }, shortDate } }: RentCardProps) {
   const parts = [
     { key: "collected", amount: collected, colour: "bg-paid" },
     { key: "confirm", amount: toConfirm, colour: "border-[1.5px] border-confirm-edge bg-confirm" },
     { key: "owed", amount: owed, colour: "bg-late" },
   ].filter(({ amount }) => amount > 0);
   const key = [
-    { label: "To confirm", amount: toConfirm, dot: "border border-confirm-edge bg-confirm" },
-    { label: "Still owed", amount: owed, dot: "bg-late" },
+    { label: say.toConfirm, amount: toConfirm, dot: "border border-confirm-edge bg-confirm" },
+    { label: say.stillOwed, amount: owed, dot: "bg-late" },
   ];
 
   return (
     <Card className="flex flex-col gap-2">
-      <h2 className="text-base leading-[22px] text-soft">Collected in {month}</h2>
+      <h2 className="text-base leading-[22px] text-soft">{say.collected(month)}</h2>
       <p className="text-[31px] leading-9 font-semibold">TZS {money(collected)}</p>
       <div aria-hidden="true" className="flex h-2.5 gap-1">
         {parts.length ? (
@@ -41,7 +42,7 @@ export function RentCard({ month, collected, toConfirm, owed, next }: RentCardPr
       </dl>
       {next.length > 0 && (
         <div className="hidden grow flex-col pt-3 lg:flex">
-          <h3 className="pb-1 text-[17px] leading-6 font-semibold">Coming next</h3>
+          <h3 className="pb-1 text-[17px] leading-6 font-semibold">{say.comingNext}</h3>
           <ul className="flex grow flex-col divide-y divide-line border-t border-line">
             {next.map(({ id, on, title, who, href }) => (
               <li key={id} className="flex grow">

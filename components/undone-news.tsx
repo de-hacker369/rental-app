@@ -14,7 +14,7 @@ export function UndoneNews(props: Props) {
   const undone = fullDate(undoneOn);
   const words =
     "tenant" in props
-      ? `On ${marked} you marked that ${props.tenant} moved out. ${sameDay ? "You undid it on the same day." : `You undid it on ${undone}.`} ${props.tenant} can read this too.`
+      ? (sameDay ? t.youUndid.sameDay(marked, props.tenant) : t.youUndid.later(marked, props.tenant, undone))
       : [sameDay ? t.undone.sameDay(marked, props.owner) : t.undone.later(marked, props.owner, undone), props.livesHere && t.undone.asBefore].filter(Boolean).join(" ");
   return <Hint icon="key">{words}</Hint>;
 }

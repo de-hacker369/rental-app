@@ -15,7 +15,7 @@ const sw = speak("sw");
 
 test("no sentence is missing in one language", () => {
   expect(missing).toEqual([]);
-  expect(list.length).toBeGreaterThan(800);
+  expect(list.length).toBeGreaterThan(1500);
   for (const { path, english, swahili } of list) {
     expect(english.trim(), path).not.toBe("");
     expect(swahili.trim(), path).not.toBe("");
@@ -30,7 +30,7 @@ test("both sentences use the same names, days and amounts", () => {
 
 test("no English words in the Swahili list", () => {
   // These are names, or the same in both languages.
-  const same = ["methods.M-Pesa", "methods.Airtel", "myRent.said"];
+  const same = ["methods.M-Pesa", "methods.Airtel", "myRent.said", "moneyWhy.cost"];
   const english = /\b(the|and|your|you|is|are|was|not|to|of|for|with|this|that|it|its|in|on|at|can|a|an|home|homes|rent|owner|tenant|day|days|month|months|see|by|from|until|after|before|when|what|who|no|yes|log|sent|saved|paid|pay|open|look)\b/i;
   for (const { path, english: original, swahili } of list) {
     if (!same.includes(path)) expect(swahili, path).not.toBe(original);

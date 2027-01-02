@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/button";
@@ -10,25 +9,27 @@ import { PageTitle } from "@/components/page-title";
 import { PeriodSwitch } from "@/components/period-switch";
 import { SavedNote } from "@/components/saved-note";
 import { TopRow } from "@/components/top-row";
+import { getWords } from "@/lib/get-words";
 import { moneyFigures, type Cost } from "@/lib/money";
 import { getMoneyHomes } from "@/lib/money-data";
-import { monthWords, periodName, shareWords, signed, typeName } from "@/lib/money-words";
+import { monthWords, periodName, shareWords, signed, } from "@/lib/money-words";
 import { only } from "@/lib/person";
 import { today } from "@/lib/today";
-import { fullDate, lowerFirst, monthName, shortDate } from "@/lib/words";
+import { roomName } from "@/lib/visits";
+import { lowerFirst } from "@/lib/words";
 import { readPeriod } from "../period";
 
-export const metadata: Metadata = { title: "Costs" };
+export const generateMetadata = async () => ({ title: (await getWords()).t.homeCosts.page });
 
 type Props = { params: Promise<{ homeId: string }>; searchParams: Promise<{ months?: string | string[]; saved?: string | string[]; deleted?: string }> };
 
-function RecordACost({ homeId, look, className }: { homeId: string; look?: "second"; className: string }) {
+function RecordACost({ homeId, look, className, label }: { homeId: string; look?: "second"; className: string; label: string }) {
   return (
     <ButtonLink look={look} href={`/owner/money/cost?home=${homeId}`} className={className}>
       <span className="-mt-1">
         <Icon name="plus" />
       </span>
-      Record a cost
+      {label}
     </ButtonLink>
   );
 }
@@ -39,6 +40,8 @@ export default async function HomeCosts({ params, searchParams }: Props) {
   const data = homes.find(({ id }) => id === homeId);
   if (!data) notFound();
   const period = readPeriod(asked);
+  const all = await getWords();
+  const { t: { homeCosts: say, moneyPage, costType, ownerMenu }, fullDate, monthName, shortDate } = all;
   const { months, homes: figures } = moneyFigures(homes, period, await today());
   const home = figures.find(({ id }) => id === homeId)!;
   const saved = data.costs.find(({ id }) => id === savedId);
@@ -48,31 +51,31 @@ export default async function HomeCosts({ params, searchParams }: Props) {
     return costs.length ? [{ month, costs }] : [];
   });
 
-  const where = ({ unitId }: Cost) => (data.units.length > 1 ? `, ${unitId ? data.units.find(({ id }) => id === unitId)?.name : data.type === "rooms" ? "all rooms" : "the whole property"}` : "");
+  const where = ({ unitId }: Cost) => (data.units.length > 1 ? `, ${unitId ? roomName(data.units.find(({ id }) => id === unitId)?.name ?? "", all) : data.type === "rooms" ? say.allRooms : say.whole}` : "");
 
   return (
     <>
       <TopRow href={`/owner/money?months=${period}`} />
-      <PageTitle title={`${data.name}, profit and costs`}>{periodName(months)}</PageTitle>
+      <PageTitle title={say.title(data.name)}>{periodName(months, all)}</PageTitle>
       {(saved || deleted) && (
         <SavedNote>
           {saved
-            ? `Saved: ${lowerFirst(typeName[saved.type])}, TZS ${signed(saved.amount)}, ${fullDate(saved.on)}.${saved.on.slice(0, 7) < months[0] ? " It is older than the months below." : ""}`
-            : "The cost is deleted."}
+            ? `${say.saved(lowerFirst(costType[saved.type]), `TZS ${signed(saved.amount)}`, fullDate(saved.on))}${saved.on.slice(0, 7) < months[0] ? ` ${say.older}` : ""}`
+            : say.deleted}
         </SavedNote>
       )}
       <div className="flex justify-between gap-4">
         <div className="grow sm:max-w-[420px]">
           <PeriodSwitch path={`/owner/money/${homeId}`} period={period} />
         </div>
-        <RecordACost homeId={homeId} look="second" className="hidden lg:flex lg:w-auto" />
+        <RecordACost label={ownerMenu.recordCost} homeId={homeId} look="second" className="hidden lg:flex lg:w-auto" />
       </div>
       <MonthBoard
         key={period}
-        label={`Net profit of ${data.name}`}
+        label={moneyPage.netProfitOf(data.name)}
         points={home.months.map(({ month, profit }) => ({ month, amount: profit }))}
         panels={home.months.map((figures) => {
-          const words = monthWords(figures, data.type === "rooms");
+          const words = monthWords(figures, data.type === "rooms", all);
           return (
             <div key={figures.month}>
               <h3 className="flex justify-between gap-3 py-1 text-[18px] leading-6 font-semibold">
@@ -81,11 +84,11 @@ export default async function HomeCosts({ params, searchParams }: Props) {
               </h3>
               <dl className="text-[17px] leading-[23px]">
                 <div className="flex justify-between gap-3 py-1.5">
-                  <dt>{words ? `Rent, ${words}` : "Rent"}</dt>
+                  <dt>{words ? say.rentWith(words) : say.rent}</dt>
                   <dd>{signed(figures.rent)}</dd>
                 </div>
                 <div className="flex justify-between gap-3 py-1.5">
-                  <dt>Costs</dt>
+                  <dt>{say.costs}</dt>
                   <dd>{signed(-figures.costs)}</dd>
                 </div>
               </dl>
@@ -94,10 +97,10 @@ export default async function HomeCosts({ params, searchParams }: Props) {
         })}
         end={
           <div className="border-t border-line pt-3 lg:grow lg:rounded-[22px] lg:border-0 lg:bg-card lg:px-5 lg:pt-5 lg:pb-5">
-            <h2 className="text-base leading-[22px] text-soft">Costs in {period} months</h2>
+            <h2 className="text-base leading-[22px] text-soft">{say.costsIn(period)}</h2>
             <p className="text-[31px] leading-10 font-semibold">TZS {signed(home.costs)}</p>
             <p className="pt-2 text-[17px] leading-[24px]">
-              {shareWords(home).map((words) => (
+              {shareWords(home, all).map((words) => (
                 <span key={words} className="block">
                   {words}
                 </span>
@@ -108,7 +111,7 @@ export default async function HomeCosts({ params, searchParams }: Props) {
                 {home.costsByType.map(({ type, amount }) => (
                   <div key={type}>
                     <div className="flex justify-between gap-3 text-[17px] leading-[23px]">
-                      <dt>{typeName[type]}</dt>
+                      <dt>{costType[type]}</dt>
                       <dd className="font-semibold">{signed(amount)}</dd>
                     </div>
                     <div aria-hidden="true" className="mt-1.5 h-2.5 rounded-[5px] bg-line">
@@ -122,15 +125,15 @@ export default async function HomeCosts({ params, searchParams }: Props) {
         }
       >
         <div>
-          <h2 className="text-[17px] leading-[23px] text-soft">Net profit</h2>
+          <h2 className="text-[17px] leading-[23px] text-soft">{moneyPage.netProfit}</h2>
           <p className={`text-[31px] leading-10 font-semibold ${Math.round(home.profit) < 0 ? "text-drop-ink" : ""}`}>TZS {signed(home.profit)}</p>
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-base leading-[22px] text-soft">
-            <ChangePill change={home.change} />
-            {home.change !== null && <span className="pt-0.5">against the {period} months before</span>}
+            <ChangePill change={home.change} words={all} />
+            {home.change !== null && <span className="pt-0.5">{moneyPage.against(period)}</span>}
           </p>
         </div>
       </MonthBoard>
-      <RecordACost homeId={homeId} className="lg:hidden" />
+      <RecordACost label={ownerMenu.recordCost} homeId={homeId} className="lg:hidden" />
         {byMonth.length > 0 && (
           <Card className="flex flex-col gap-4 pb-2">
             {byMonth.map(({ month, costs }) => (
@@ -144,15 +147,15 @@ export default async function HomeCosts({ params, searchParams }: Props) {
                     <li key={cost.id}>
                       <Link href={`/owner/money/cost/${cost.id}`} className="press flex items-center gap-2 py-3">
                         <span className="min-w-0 grow">
-                          <span className="block text-[17px] leading-[23px] font-semibold wrap-anywhere">{cost.note || typeName[cost.type]}</span>
+                          <span className="block text-[17px] leading-[23px] font-semibold wrap-anywhere">{cost.note || costType[cost.type]}</span>
                           <span className="block text-[15px] leading-5 text-soft">
-                            {typeName[cost.type]}
+                            {costType[cost.type]}
                             {where(cost)}, {shortDate(cost.on)}
                           </span>
                         </span>
                         <span className="text-[17px] leading-[23px] font-semibold">{signed(cost.amount)}</span>
                         <span className="-mr-1.5 text-accent">
-                          <span className="sr-only">Correct or delete</span>
+                          <span className="sr-only">{say.correct}</span>
                           <Icon name="next" />
                         </span>
                       </Link>

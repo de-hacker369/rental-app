@@ -3,20 +3,23 @@
 import { useState, type ReactNode } from "react";
 import type { RentRow } from "@/lib/homes";
 import { allSent, isLate, lateWords, paidUntilWords } from "@/lib/home-words";
-import { count, fullDate, money, shortMonth } from "@/lib/words";
+import { money } from "@/lib/words";
 import { ChoiceSwitch } from "./choice-switch";
+import { useWords } from "./language";
 import { keepLastTwoTogether } from "./page-title";
 import { LetterCircle } from "./letter-circle";
 import { MonthBox, MonthKey, RowButton } from "./rent-pieces";
 
-const names = { all: "All", owes: "Owes", confirm: "To confirm", paid: "Paid", soon: "Moving in" };
-type Show = keyof typeof names;
+const shown = ["all", "owes", "confirm", "paid", "soon"] as const;
+type Show = (typeof shown)[number];
 
 /** A computer, up to 10 tenants: one line for each, with the months side by side. */
 export function RentTable({ rows, title }: { rows: RentRow[]; title: ReactNode }) {
+  const words = useWords();
+  const { t: { rentTable: say, rentRow }, fullDate, shortMonth } = words;
   const [show, setShow] = useState<Show>("all");
   const of = (key: Show) => (key === "all" ? rows : rows.filter(({ group }) => group === key));
-  const choices = (Object.keys(names) as Show[]).filter((key) => key === "all" || of(key).length).map((key) => ({ key, words: `${names[key]} ${of(key).length}` }));
+  const choices = shown.filter((key) => key === "all" || of(key).length).map((key) => ({ key, words: say[key](of(key).length) }));
   const chosen = choices.some(({ key }) => key === show) ? show : "all";
   const head = "pb-2.5 text-left font-normal";
 
@@ -24,23 +27,23 @@ export function RentTable({ rows, title }: { rows: RentRow[]; title: ReactNode }
     <div className="hidden flex-col gap-4 lg:flex">
       <div className="flex flex-wrap items-end justify-between gap-4">
         {title}
-        {choices.length > 2 && <ChoiceSwitch label="Show" choices={choices} chosen={chosen} onChoose={setShow} />}
+        {choices.length > 2 && <ChoiceSwitch label={say.show} choices={choices} chosen={chosen} onChoose={setShow} />}
       </div>
       <div className="rounded-[22px] bg-card px-5 pt-5 pb-4 xl:px-6">
         <table className="w-full table-auto border-collapse">
-          <caption className="sr-only">Rent of each tenant</caption>
+          <caption className="sr-only">{say.caption}</caption>
           <thead>
             <tr className="border-b border-line text-base leading-[22px] text-soft">
-              <th className={head}>Tenant</th>
-              <th className={`${head} pl-3`}>Paid until</th>
+              <th className={head}>{say.tenant}</th>
+              <th className={`${head} pl-3`}>{say.paidUntil}</th>
               {rows[0]?.calendar.map(({ month }) => (
                 <th key={month} className="hidden w-7 pb-2.5 text-center text-[15px] font-normal min-[68.75rem]:table-cell xl:w-12">
                   {shortMonth(`${month}-01`)}
                 </th>
               ))}
-              <th className={`${head} pl-3 xl:pl-4`}>Rent</th>
+              <th className={`${head} pl-3 xl:pl-4`}>{say.rent}</th>
               <th>
-                <span className="sr-only">Open</span>
+                <span className="sr-only">{say.open}</span>
               </th>
             </tr>
           </thead>
@@ -63,11 +66,11 @@ export function RentTable({ rows, title }: { rows: RentRow[]; title: ReactNode }
                     <>
                       <span className="block text-base leading-[22px] font-medium whitespace-nowrap xl:text-[17px]">{fullDate(row.paidUntil)}</span>
                       <span className={`block text-base leading-[22px] ${row.daysLate ? "font-medium text-late" : "text-soft"}`}>
-                        {row.movedOut ? "Moved out" : row.daysLate ? lateWords(row.daysLate) : row.payBy ? "Due now" : allSent(row) ? "Payment sent" : `${count(row.daysLeft, "day")} left`}
+                        {row.movedOut ? rentRow.movedOut : row.daysLate ? lateWords(row.daysLate, words) : row.payBy ? rentRow.dueNow : allSent(row) ? rentRow.sent : rentRow.daysLeft(row.daysLeft)}
                       </span>
                     </>
                   ) : (
-                    <span className="block text-base leading-[22px]">{paidUntilWords(row)}</span>
+                    <span className="block text-base leading-[22px]">{paidUntilWords(row, words)}</span>
                   )}
                 </td>
                 {row.calendar.map(({ month, status }) => (
@@ -76,10 +79,10 @@ export function RentTable({ rows, title }: { rows: RentRow[]; title: ReactNode }
                   </td>
                 ))}
                 <td className="pl-3 xl:pl-4">
-                  {row.owed > 0 && !allSent(row) && <span className={`block font-semibold ${isLate(row) ? "text-late" : ""}`}>{row.payBy ? `${money(row.owed)} due` : row.partPaid ? `Part paid, ${money(row.owed)} owed` : `${money(row.owed)} owed`}</span>}
-                  {row.toConfirm > 0 && <span className="block font-semibold">{money(row.toConfirm)} sent</span>}
-                  {row.group === "paid" && <span className="text-soft">Paid</span>}
-                  {row.group === "soon" && <span className="text-soft">Moving in soon</span>}
+                  {row.owed > 0 && !allSent(row) && <span className={`block font-semibold ${isLate(row) ? "text-late" : ""}`}>{(row.payBy ? rentRow.due : row.partPaid ? rentRow.partOwed : rentRow.owed)(money(row.owed))}</span>}
+                  {row.toConfirm > 0 && <span className="block font-semibold">{rentRow.amountSent(money(row.toConfirm))}</span>}
+                  {row.group === "paid" && <span className="text-soft">{rentRow.paid}</span>}
+                  {row.group === "soon" && <span className="text-soft">{rentRow.soon}</span>}
                 </td>
                 <td className="py-3 pl-3">
                   <RowButton row={row} />

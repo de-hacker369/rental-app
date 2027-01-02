@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { setListed } from "@/app/owner/actions";
+import { useWords } from "./language";
 
 type SwitchProps = { label: string; hint: string; error?: string; on: boolean; busy?: boolean; onChange: (on: boolean) => void };
 
@@ -37,19 +38,21 @@ export function Switch({ label, hint, error, on, busy = false, onChange }: Switc
 
 /** Puts an empty home on the public list. It moves only after the server says it saved. */
 export function ListSwitch({ unitId, listed }: { unitId: string; listed: boolean }) {
+  const { t } = useWords();
+  const say = t.listed;
   const [on, setOn] = useState(listed);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string>();
+  const [failed, setFailed] = useState(false);
 
   async function change(next: boolean) {
     setBusy(true);
-    setError(undefined);
+    setFailed(false);
     const { saved } = await setListed(unitId, next).catch(() => ({ saved: false }));
     if (saved) setOn(next);
-    else setError("Not changed. Check your internet, then try again.");
+    else setFailed(true);
     setBusy(false);
   }
 
-  const hint = busy ? "Saving" : on ? "On. Anyone can see it" : "Off. Only you can see it";
-  return <Switch label="Show on the public list" hint={hint} error={error} on={on} busy={busy} onChange={change} />;
+  const hint = busy ? t.details.saving : on ? say.on : say.off;
+  return <Switch label={say.label} hint={hint} error={failed ? t.talk.notChanged : undefined} on={on} busy={busy} onChange={change} />;
 }

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,90 +8,98 @@ import { InviteCard } from "@/components/invite-card";
 import { ListSwitch } from "@/components/list-switch";
 import { MonthLegend, MonthStrip } from "@/components/month-strip";
 import { keepLastTwoTogether } from "@/components/page-title";
+import { getWords } from "@/lib/get-words";
 import { allSent, isLate, lateWords, owesWords, paidToWords, rentWords, roomsWords } from "@/lib/home-words";
 import { getHomes, type Coming, type Home, type Tenant, type Unit } from "@/lib/homes";
 import { isId } from "@/lib/payment";
 import { only } from "@/lib/person";
 import { nearLabel } from "@/lib/property";
 import { isEmpty, signWords } from "@/lib/signing";
-import { count, fullDate, money, shortDate, shortMonth, visitDate } from "@/lib/words";
+import type { Words } from "@/lib/speak";
+import { roomName } from "@/lib/visits";
+import { lowerFirst, money } from "@/lib/words";
 
-export const metadata: Metadata = { title: "Your home" };
+export const generateMetadata = async () => ({ title: (await getWords()).t.ownerHome.page });
 
-const lowerFirst = (words: string) => words[0].toLowerCase() + words.slice(1);
-
-function rentNews(tenant: Tenant) {
+function rentNews(tenant: Tenant, all: Words) {
+  const { t: { ownerHome: say, homeNews }, shortDate } = all;
   if (tenant.group === "owes") {
-    const more = [tenant.movedOut ? "moved out" : tenant.payBy ? `pay by ${shortDate(tenant.payBy)}` : tenant.daysLate > 0 && lateWords(tenant.daysLate), !allSent(tenant) && tenant.toConfirm > 0 && `${money(tenant.toConfirm)} to confirm`];
-    return { colour: isLate(tenant) ? "text-late" : "", words: owesWords(tenant), more: more.filter(Boolean).join(", ") };
+    const more = [tenant.movedOut ? say.movedOut : tenant.payBy ? say.payBy(shortDate(tenant.payBy)) : tenant.daysLate > 0 && lowerFirst(lateWords(tenant.daysLate, all)), !allSent(tenant) && tenant.toConfirm > 0 && say.toConfirm(money(tenant.toConfirm))];
+    return { colour: isLate(tenant) ? "text-late" : "", words: owesWords(tenant, all), more: more.filter(Boolean).join(", ") };
   }
-  if (tenant.group === "confirm") return { colour: "", words: `${money(tenant.toConfirm)} to confirm`, more: lowerFirst(tenant.toConfirm && !tenant.paid && tenant.movesIn ? `Moves in ${shortDate(tenant.movesIn)}` : paidToWords(tenant)) };
-  if (tenant.group === "soon") return { colour: "", words: paidToWords(tenant), more: "" };
-  return { colour: "text-accent", words: paidToWords(tenant), more: "" };
+  if (tenant.group === "confirm") return { colour: "", words: say.toConfirm(money(tenant.toConfirm)), more: lowerFirst(tenant.toConfirm && !tenant.paid && tenant.movesIn ? homeNews.movesInOn(shortDate(tenant.movesIn)) : paidToWords(tenant, all)) };
+  if (tenant.group === "soon") return { colour: "", words: paidToWords(tenant, all), more: "" };
+  return { colour: "text-accent", words: paidToWords(tenant, all), more: "" };
 }
 
-function TenantCard({ tenant, unit }: { tenant: Tenant; unit: Unit }) {
-  const { colour, words, more } = rentNews(tenant);
+function TenantCard({ tenant, unit, all }: { tenant: Tenant; unit: Unit; all: Words }) {
+  const { t: { ownerHome: say }, fullDate, shortMonth } = all;
+  const { colour, words, more } = rentNews(tenant, all);
   return (
     <Card className="flex flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-x-4">
         <div>
           <h2 className="text-[19px] leading-[26px] font-semibold">{tenant.name}</h2>
-          <p className="text-[15px] leading-5 text-soft">{[unit.name, more].filter(Boolean).join(", ")}</p>
+          <p className="text-[15px] leading-5 text-soft">{[roomName(unit.name, all), more].filter(Boolean).join(", ")}</p>
         </div>
         <p className={`text-base leading-[26px] font-semibold ${colour}`}>{words}</p>
       </div>
       {!tenant.movedOut && <MonthStrip months={tenant.months.map(({ start, status }) => ({ name: shortMonth(start), status }))} />}
       {tenant.stay.on && !tenant.movedOut && (
         <p className="text-pretty border-t border-line pt-3 text-base leading-[22px]" data-leaves>
-          <span className="font-semibold">{`${tenant.stay.over ? "Last day was" : "Leaves on"} ${fullDate(tenant.stay.on)}.`}</span> {unit.on_public_list ? "On the public list." : "Not on the public list yet."}
+          <span className="font-semibold">{(tenant.stay.over ? say.lastDayWas : say.leavesOn)(fullDate(tenant.stay.on))}</span> {unit.on_public_list ? say.onList : say.notOnList}
         </p>
       )}
       <Link href={`/owner/tenants/${tenant.id}`} className="press flex min-h-11 w-fit items-center pt-1 text-[17px] font-semibold text-accent">
-        {tenant.stay.on && !tenant.movedOut ? "See tenant" : "See payments"}<span className="sr-only"> of {tenant.name}</span>
+        {tenant.stay.on && !tenant.movedOut ? say.seeTenant : say.seePayments}<span className="sr-only">{tenant.stay.on && !tenant.movedOut ? `, ${tenant.name}` : ` ${say.of(tenant.name)}`}</span>
       </Link>
     </Card>
   );
 }
 
 /** Accepted, but not signed by both. Not rented, not empty, and off the public list. */
-function ComingCard({ coming, unit }: { coming: Coming; unit: Unit }) {
+function ComingCard({ coming, unit, words }: { coming: Coming; unit: Unit; words: Words }) {
+  const { t, shortDate } = words;
+  const say = t.ownerHome;
   return (
     <Card className="flex flex-col gap-2">
       <div className="flex flex-wrap items-start justify-between gap-x-4">
         <div>
           <h2 className="text-[19px] leading-[26px] font-semibold">{coming.name}</h2>
-          <p className="text-[15px] leading-5 text-soft">{`${unit.name}, from ${shortDate(coming.start)}`}</p>
+          <p className="text-[15px] leading-5 text-soft">{t.cancel.from(roomName(unit.name, words), shortDate(coming.start))}</p>
         </div>
-        <p className="text-base leading-[26px] font-semibold">Waiting for a signature</p>
+        <p className="text-base leading-[26px] font-semibold">{say.signing}</p>
       </div>
-      <p className="text-pretty text-[15px] leading-5 text-soft">{`${signWords(coming.state, coming.name)}. No rent is counted yet.`}</p>
+      <p className="text-pretty text-[15px] leading-5 text-soft">{`${signWords(coming.state, coming.name, words)}. ${say.noRentYet}`}</p>
       <Link href={coming.href} className="press flex min-h-11 w-fit items-center pt-1 text-[17px] font-semibold text-accent">
-        {coming.state === "owner" ? "Read and sign" : "See the contract"}
+        {coming.state === "owner" ? say.readAndSign : say.seeContract}
         <span className="sr-only">, {coming.name}</span>
       </Link>
     </Card>
   );
 }
 
-function EmptyCard({ unit, homeId }: { unit: Unit; homeId: string }) {
+function EmptyCard({ unit, homeId, words: all }: { unit: Unit; homeId: string; words: Words }) {
+  const { t, fullDate, shortDate, visitDate } = all;
+  const say = t.ownerHome;
+  const room = roomName(unit.name, all);
   const { viewings, applications } = unit;
   const waiting = [
-    viewings.length && { title: count(viewings.length, "visit request"), rows: viewings.map(({ id, name, visitOn }) => ({ href: `/owner/requests/visits/${id}`, words: `${name}, ${visitDate(visitOn)}` })) },
-    applications.length && { title: count(applications.length, "application"), rows: applications.map(({ id, name, moveInOn }) => ({ href: `/owner/requests/applications/${id}`, words: `${name}, moving in ${shortDate(moveInOn)}` })) },
+    viewings.length && { title: say.visits(viewings.length), rows: viewings.map(({ id, name, visitOn }) => ({ href: `/owner/requests/visits/${id}`, words: `${name}, ${visitDate(visitOn)}` })) },
+    applications.length && { title: say.applications(applications.length), rows: applications.map(({ id, name, moveInOn }) => ({ href: `/owner/requests/applications/${id}`, words: t.waitingCard.movingIn(name, shortDate(moveInOn)) })) },
   ].filter((item) => item !== 0);
 
   return (
     <Card className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-x-4">
-        <h2 className="text-[19px] leading-[26px] font-semibold">{unit.name}</h2>
-        <p className="text-base leading-[26px] font-semibold">{unit.free_from ? `Empty, free from ${fullDate(unit.free_from)}` : "Empty"}</p>
+        <h2 className="text-[19px] leading-[26px] font-semibold">{room}</h2>
+        <p className="text-base leading-[26px] font-semibold">{unit.free_from ? t.homeNews.emptyFrom(fullDate(unit.free_from)) : t.homeNews.empty}</p>
       </div>
-      {unit.addedOn && <p className="-mt-3 text-[15px] leading-5 text-soft">Added {fullDate(unit.addedOn)}</p>}
+      {unit.addedOn && <p className="-mt-3 text-[15px] leading-5 text-soft">{say.added(fullDate(unit.addedOn))}</p>}
       <ListSwitch unitId={unit.id} listed={unit.on_public_list} />
       {unit.on_public_list && (
         <Link href={`/homes/${homeId}?room=${unit.id}`} className="press -my-2 flex min-h-11 w-fit items-center pt-1 text-[17px] font-semibold text-accent">
-          See it as a guest<span className="sr-only">: {unit.name}</span>
+          {say.asGuest}<span className="sr-only">: {room}</span>
         </Link>
       )}
       {waiting.map(({ title, rows }) => (
@@ -112,29 +119,30 @@ function EmptyCard({ unit, homeId }: { unit: Unit; homeId: string }) {
   );
 }
 
-const range = (numbers: number[]) => {
+const range = (numbers: number[], say: Words["t"]["ownerHome"]) => {
   const [least, most] = [Math.min(...numbers), Math.max(...numbers)];
-  return least === most ? String(least) : `${least} to ${most}`;
+  return least === most ? String(least) : say.range(String(least), String(most));
 };
 
-function Facts({ home }: { home: Home }) {
+function Facts({ home, words }: { home: Home; words: Words }) {
+  const { ownerHome: say, guestHome } = words.t;
   const { units } = home;
-  const each = units.length > 1 ? " in each" : "";
+  const each = (numbers: number[]) => (units.length > 1 ? say.inEach(range(numbers, say)) : range(numbers, say));
   const parking = units.filter((unit) => unit.parking).length;
   const facts: [string, string | null][] = [
-    ["Area", home.area],
-    ["Bedrooms", units.length ? range(units.map((unit) => unit.bedrooms)) + each : null],
-    ["Bathrooms", units.length ? range(units.map((unit) => unit.bathrooms)) + each : null],
-    ["Parking", parking === 0 ? "No" : parking === units.length ? "Yes" : `For ${parking} of ${units.length}`],
-    ["Water", home.water],
-    ["Electricity", home.electricity_meter && (home.electricity_meter === "own" ? "Its own LUKU" : "Shared meter")],
-    ["Security", home.security],
-    ["Near", home.near.map((thing, i) => (i ? thing : nearLabel(thing))).join(", ")],
+    [say.area, home.area],
+    [say.bedrooms, units.length ? each(units.map((unit) => unit.bedrooms)) : null],
+    [say.bathrooms, units.length ? each(units.map((unit) => unit.bathrooms)) : null],
+    [say.parking, parking === 0 ? say.no : parking === units.length ? say.yes : say.parkingFor(parking, units.length)],
+    [say.water, home.water],
+    [say.electricity, home.electricity_meter && (home.electricity_meter === "own" ? guestHome.ownMeter : guestHome.sharedMeter)],
+    [say.security, home.security],
+    [say.near, home.near.map((thing, i) => (i ? lowerFirst(nearLabel(thing, words)) : nearLabel(thing, words))).join(", ")],
   ];
 
   return (
     <Card className="flex flex-col gap-3">
-      <h2 className="text-[19px] leading-[26px] font-semibold">About this home</h2>
+      <h2 className="text-[19px] leading-[26px] font-semibold">{say.about}</h2>
       <dl className="flex flex-col gap-2 text-base leading-[22px]">
         {facts.map(
           ([label, value]) =>
@@ -148,7 +156,7 @@ function Facts({ home }: { home: Home }) {
       </dl>
       {home.mapLink && (
         <a href={home.mapLink} target="_blank" rel="noopener noreferrer" className="press flex min-h-11 w-fit items-center text-[17px] font-semibold text-accent">
-          Open in Google Maps
+          {say.openMap}
         </a>
       )}
     </Card>
@@ -156,9 +164,9 @@ function Facts({ home }: { home: Home }) {
 }
 
 /** On a photo, so it is a white button and not a teal one. */
-const EditLink = ({ id }: { id: string }) => (
+const EditLink = ({ id, label }: { id: string; label: string }) => (
   <Link href={`/owner/homes/${id}/edit`} className="press flex h-12 items-center rounded-[15px] bg-card px-5 pt-1 text-[17px] font-semibold text-accent">
-    Edit
+    {label}
   </Link>
 );
 
@@ -174,15 +182,19 @@ export default async function HomePage({ params, searchParams }: Props) {
   const { units, photos } = home;
   const empty = units.filter(isEmpty);
   const allEmpty = units.length === empty.length;
-  const title = allEmpty ? "Find the right tenant" : `Welcome to ${home.name}`;
-  const words = units.length === 1 ? rentWords(home) : `${roomsWords(home)}, ${rentWords(home).replace("From", "from")}${units.length ? " a month" : ""}`;
+  const all = await getWords();
+  const say = all.t.ownerHome;
+  const title = allEmpty ? say.findTenant : say.welcome(home.name);
+  // "From TZS 120,000" goes on in small letters, and "TZS 120,000 each" stays.
+  const rent = rentWords(home, all).replace(/^(?!TZS)./, (letter) => letter.toLowerCase());
+  const words = units.length === 1 ? rentWords(home, all) : `${roomsWords(home, all)}, ${units.length ? say.aMonth(rent) : rentWords(home, all)}`;
 
   return (
     <>
       <PhotoTop
         photo={photos[0]}
         back={<BackLink href="/owner" />}
-        more={<EditLink id={id} />}
+        more={<EditLink id={id} label={say.edit} />}
       >
         <div className="flex flex-col gap-1.5 pt-4 pb-3">
           <h1 className="font-title text-[21px] leading-[26px] font-bold break-words">{keepLastTwoTogether(title)}</h1>
@@ -191,25 +203,25 @@ export default async function HomePage({ params, searchParams }: Props) {
       </PhotoTop>
       {first && (
         <Card className="flex flex-col gap-3 pb-5!">
-          <h2 className="text-[19px] leading-[26px] font-semibold">Your first try was already saved</h2>
-          <p className="text-[17px] leading-[23px] text-soft">Its answer got lost, and then you changed something. Your later changes are not saved. This page shows what is saved.</p>
+          <h2 className="text-[19px] leading-[26px] font-semibold">{say.firstTitle}</h2>
+          <p className="text-[17px] leading-[23px] text-soft">{say.firstWords}</p>
           <ButtonLink href={`/owner/homes/${id}/edit`} className="sm:max-w-[320px]">
-            Edit this property
+            {say.editThis}
           </ButtonLink>
         </Card>
       )}
       <div className="grid items-start gap-4 *:min-w-0 sm:grid-cols-2">
-        {units.map((unit) => (unit.tenant ? <TenantCard key={unit.id} tenant={unit.tenant} unit={unit} /> : unit.coming ? <ComingCard key={unit.id} coming={unit.coming} unit={unit} /> : <EmptyCard key={unit.id} unit={unit} homeId={id} />))}
+        {units.map((unit) => (unit.tenant ? <TenantCard key={unit.id} all={all} tenant={unit.tenant} unit={unit} /> : unit.coming ? <ComingCard key={unit.id} words={all} coming={unit.coming} unit={unit} /> : <EmptyCard key={unit.id} words={all} unit={unit} homeId={id} />))}
         {empty.length > 0 && <InviteCard home={home.name} units={empty.map(({ id: unitId, name, rent }) => ({ id: unitId, name, rent }))} />}
-        {units.flatMap((unit) => unit.past.map((tenant) => <TenantCard key={tenant.id} tenant={tenant} unit={unit} />))}
-        <Facts home={home} />
+        {units.flatMap((unit) => unit.past.map((tenant) => <TenantCard key={tenant.id} all={all} tenant={tenant} unit={unit} />))}
+        <Facts home={home} words={all} />
         {photos.length > 1 && (
           <Card className="flex flex-col gap-3">
-            <h2 className="text-[19px] leading-[26px] font-semibold">{count(photos.length, "photo")}</h2>
+            <h2 className="text-[19px] leading-[26px] font-semibold">{say.photos(photos.length)}</h2>
             <ul className="grid grid-cols-3 gap-2">
               {photos.map((photo, i) => (
                 <li key={photo} className="relative aspect-square overflow-hidden rounded-[14px] bg-line">
-                  <Image src={photo} alt={`Photo ${i + 1} of ${home.name}`} fill sizes="160px" className="object-cover" />
+                  <Image src={photo} alt={say.photoOf(i + 1, home.name)} fill sizes="160px" className="object-cover" />
                 </li>
               ))}
             </ul>

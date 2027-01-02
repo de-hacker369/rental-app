@@ -69,8 +69,10 @@ export function CancelForm({ tenancyId, signed, title, hint, label, question }: 
 
 /** The owner can change these three until the tenant signs. */
 export function ChangeForm({ contractId, start, first }: { contractId: string; start: ContractForm; first: string }) {
-  const { answer, busy, message } = useAnswer<ContractProblem>(useWords().t.contractProblems);
-  const { field, checkAll } = useChecks({ start: (value) => checkStart(value, first), rent: checkRent });
+  const words = useWords();
+  const { changePaper: say, details } = words.t;
+  const { answer, busy, message } = useAnswer<ContractProblem>(words.t.contractProblems);
+  const { field, checkAll } = useChecks({ start: (value) => checkStart(value, first, words), rent: (value) => checkRent(value, words) });
   const [form, setForm] = useState(start);
   const set = (news: Partial<ContractForm>) => setForm((old) => ({ ...old, ...news }));
   function bind(name: "start" | "rent") {
@@ -98,10 +100,10 @@ export function ChangeForm({ contractId, start, first }: { contractId: string; s
     <Card className="pb-5">
       <form method="post" onSubmit={send} noValidate className="flex flex-col gap-5">
         {message}
-        <TextField label="Start day" type="date" min={first} {...bind("start")} />
-        <TextField label="Rent a month (TZS)" inputMode="numeric" autoComplete="off" {...bind("rent")} />
-        <Choices label="Pays every" name="months" value={form.months} options={["3", "6", "12"].map((value) => ({ value, label: `${value} months` }))} onChange={(months) => set({ months })} />
-        <SendButton state={busy("change") ? "sending" : "ready"} label="Make the new contract" sendingLabel="Saving" sentLabel="Saved" />
+        <TextField label={say.start} type="date" min={first} {...bind("start")} />
+        <TextField label={say.rent} inputMode="numeric" autoComplete="off" {...bind("rent")} />
+        <Choices label={say.every} name="months" value={form.months} options={[3, 6, 12].map((number) => ({ value: String(number), label: say.months(number) }))} onChange={(months) => set({ months })} />
+        <SendButton state={busy("change") ? "sending" : "ready"} label={say.make} sendingLabel={details.saving} sentLabel={details.saved} />
       </form>
     </Card>
   );

@@ -2,7 +2,7 @@
 import { SOON } from "./coming-next";
 import { toDayNumber } from "./rent";
 import { english, type Words } from "./speak";
-import { count, money } from "./words";
+import { money } from "./words";
 
 /** One rule: the Swahili text, which counts, and the same in English. */
 export type Rule = [swahili: string, english: string];
@@ -84,9 +84,9 @@ export function timeLeft({ start, end }: Pick<Terms, "start" | "end">, today: st
 }
 
 /** Ends in 33 days. The day itself stands next to it. */
-export function endWords(end: string, today: string) {
+export function endWords(end: string, today: string, { t: { papers: say } }: Words = english) {
   const days = toDayNumber(end) - toDayNumber(today);
-  return days < 0 ? "This contract has ended" : days === 0 ? "Ends today" : `Ends in ${count(days, "day")}`;
+  return days < 0 ? say.ended : days === 0 ? say.endsToday : say.endsIn(days);
 }
 
 type Sortable = Pick<Terms, "end"> & { signed: boolean; movedOutOn: string | null; cancelledOn: string | null };
@@ -105,8 +105,7 @@ export function sortContracts<T extends Sortable>(contracts: T[], today: string)
 }
 
 /** 5 signed by both, 1 waits for a signature */
-export function listWords(signed: number, waiting: number) {
+export function listWords(signed: number, waiting: number, { t: { papers: say } }: Words = english) {
   if (!signed && !waiting) return "";
-  const waits = waiting === 1 ? "1 waits for a signature" : `${waiting} wait for a signature`;
-  return [signed || !waiting ? `${signed} signed by both` : "", waiting ? waits : ""].filter(Boolean).join(", ");
+  return [signed || !waiting ? say.signed(signed) : "", waiting ? say.wait(waiting) : ""].filter(Boolean).join(", ");
 }

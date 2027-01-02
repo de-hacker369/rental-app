@@ -57,38 +57,38 @@ export const newDraft = (id: string, today: string): PropertyDraft => ({
 export const findMapLink = (text: string) => text.match(/https:\/\/\S+/)?.[0] ?? text.trim();
 export const readRent = (text: string) => (/^\d[\d, ]*$/.test(text.trim()) ? Number(text.replace(/[, ]/g, "")) : NaN);
 
-const tooLong = (value: string, most: number) => (value.trim().length > most ? `Make it shorter, ${most} letters at most` : undefined);
+const tooLong = (value: string, most: number, { t }: Words) => (value.trim().length > most ? t.propertyChecks.long(most) : undefined);
 
-export function checkPropertyName(value: string) {
-  return value.trim() ? tooLong(value, 100) : "Type a name, such as Sinza Rooms";
+export function checkPropertyName(value: string, words: Words = english) {
+  return value.trim() ? tooLong(value, 100, words) : words.t.propertyChecks.name;
 }
-export function checkArea(value: string) {
-  return value.trim() ? tooLong(value, 100) : "Choose or type the area";
+export function checkArea(value: string, words: Words = english) {
+  return value.trim() ? tooLong(value, 100, words) : words.t.propertyChecks.area;
 }
-export function checkMapLink(value: string) {
-  if (!value.trim()) return "Paste the link from Google Maps";
+export function checkMapLink(value: string, { t: { propertyChecks: say } }: Words = english) {
+  if (!value.trim()) return say.map;
   if (!/^https:\/\/(www\.google\.com\/maps|maps\.google\.com|maps\.app\.goo\.gl|goo\.gl\/maps)[/?]/.test(findMapLink(value))) {
-    return "In Google Maps, tap Share, copy the link, then paste it here";
+    return say.mapForm;
   }
 }
-export function checkRoomName(value: string, others: string[] = []) {
-  if (!value.trim()) return "Type a name";
-  if (others.some((other) => other.trim().toLowerCase() === value.trim().toLowerCase())) return "Two rooms have this name";
-  return tooLong(value, 100);
+export function checkRoomName(value: string, others: string[] = [], words: Words = english) {
+  if (!value.trim()) return words.t.propertyChecks.roomName;
+  if (others.some((other) => other.trim().toLowerCase() === value.trim().toLowerCase())) return words.t.propertyChecks.sameName;
+  return tooLong(value, 100, words);
 }
-export function checkRent(value: string) {
-  if (!value.trim()) return "Type the rent";
+export function checkRent(value: string, { t }: Words = english) {
+  if (!value.trim()) return t.propertyChecks.rent;
   const rent = readRent(value);
-  if (Number.isNaN(rent)) return "Use numbers only";
-  if (rent < 1000) return "At least 1,000";
-  if (rent > 1_000_000_000) return "This is too much";
+  if (Number.isNaN(rent)) return t.paymentChecks.numbers;
+  if (rent < 1000) return t.paymentChecks.least;
+  if (rent > 1_000_000_000) return t.paymentChecks.most;
 }
-export function checkRoomCount(value: string) {
-  if (!/^\d{1,2}$/.test(value.trim()) || Number(value) > 50) return "Type 0 to 50";
+export function checkRoomCount(value: string, { t }: Words = english) {
+  if (!/^\d{1,2}$/.test(value.trim()) || Number(value) > 50) return t.propertyChecks.count;
 }
-export const checkFact = (value: string) => tooLong(value, 200);
-export function checkFreeFrom(value: string) {
-  if (!/^20\d{2}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value)) || new Date(value).toISOString().slice(0, 10) !== value) return "Choose a date";
+export const checkFact = (value: string, words: Words = english) => tooLong(value, 200, words);
+export function checkFreeFrom(value: string, { t }: Words = english) {
+  if (!/^20\d{2}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value)) || new Date(value).toISOString().slice(0, 10) !== value) return t.propertyChecks.date;
 }
 
 export const stepOneIsRight = (draft: PropertyDraft) =>

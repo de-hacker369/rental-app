@@ -90,22 +90,24 @@ export function Menu({ look, items, active, activeAtBottom = active, top, end, k
 
 /** How many tenants owe rent. On a phone it sits on the corner of the icon, on a computer at the end of the line. */
 export function LateNumber({ count }: { count: number }) {
+  const { t } = useWords();
   if (!count) return null;
   return (
     <span className="absolute top-0.5 left-1/2 ml-1 flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-[#ff85ab] px-1.5 pt-0.5 text-sm leading-none font-semibold text-[#12363c] sm:static sm:ml-0 lg:ml-auto">
       <span aria-hidden="true">{count > 99 ? "99+" : count}</span>
-      <span className="sr-only"> {count === 1 ? "1 tenant owes rent" : `${count} tenants owe rent`}</span>
+      <span className="sr-only"> {t.ownerMenu.owing(count)}</span>
     </span>
   );
 }
 
 /** People who wait for an answer. Aqua, because pink is only for rent that is owed. */
 export function WaitingNumber({ count }: { count: number }) {
+  const { t } = useWords();
   if (!count) return null;
   return (
     <span className="ml-auto flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-aqua px-1.5 pt-0.5 text-sm leading-none font-semibold text-[#12363c]">
       <span aria-hidden="true">{count > 99 ? "99+" : count}</span>
-      <span className="sr-only"> {count === 1 ? "1 person is waiting for your answer" : `${count} people are waiting for your answer`}</span>
+      <span className="sr-only"> {t.ownerMenu.waiting(count)}</span>
     </span>
   );
 }

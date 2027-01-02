@@ -3,7 +3,7 @@ import { readAmount } from "./payment";
 import { checkFreeFrom as checkDate } from "./property";
 import { coverage, rentDetails, type RentDetails } from "./rent";
 import { english, type Words } from "./speak";
-import { fullDate, money } from "./words";
+import { money } from "./words";
 
 const DAY = 86_400_000;
 const addDays = (day: string, days: number) => new Date(Date.parse(day) + days * DAY).toISOString().slice(0, 10);
@@ -24,12 +24,12 @@ export const ANOTHER = outReasons[3];
 export const outReasonWords = (saved: string, { t }: Words = english) => t.outReasons[outReasons.find((one) => one === saved)!] ?? saved;
 const MOST = 300;
 
-export function checkOutDay(value: string, first: string, today: string) {
-  if (checkDate(value)) return "Choose the day";
-  if (value > today) return "This day has not come yet";
-  if (value < first) return `Choose ${fullDate(first)} or later`;
+export function checkOutDay(value: string, first: string, today: string, { t, fullDate }: Words = english) {
+  if (checkDate(value)) return t.outForm.noDay;
+  if (value > today) return t.paymentChecks.notYet;
+  if (value < first) return t.checks.dayFrom(fullDate(first));
 }
-export const checkOwnReason = (value: string) => (!value.trim() ? "Type the reason" : value.trim().length > MOST ? `Make it shorter, ${MOST} letters at most` : undefined);
+export const checkOwnReason = (value: string, { t }: Words = english) => (!value.trim() ? t.outForm.noReason : value.trim().length > MOST ? t.correctPay.reasonLong : undefined);
 
 /** The words that are saved, or null when the choice is not one of ours. */
 export function readOutReason(reason: unknown, own: unknown) {
@@ -38,12 +38,12 @@ export function readOutReason(reason: unknown, own: unknown) {
 }
 
 /** Old rent can come in parts. Never 0, and never more than what is still owed. */
-export function checkOldRent(value: string, owed: number) {
-  if (!value.trim()) return "Type the amount";
+export function checkOldRent(value: string, owed: number, { t }: Words = english) {
+  if (!value.trim()) return t.paymentChecks.amount;
   const amount = readAmount(value);
-  if (Number.isNaN(amount)) return "Use numbers only";
-  if (amount < 1) return "Type more than 0";
-  if (amount > owed) return `Only ${money(owed)} is still owed`;
+  if (Number.isNaN(amount)) return t.paymentChecks.numbers;
+  if (amount < 1) return t.oldRent.moreThanZero;
+  if (amount > owed) return t.oldRent.only(money(owed));
 }
 
 type Terms = { start: string; rent: number; monthsPerPayment: number };
@@ -93,21 +93,7 @@ export function partPaid(terms: Terms, { owed, partPaid, paid }: Pick<RentDetail
 const lost = ["out-already", "out-waiting", "out-gone", "out-staying", "undo-late", "undo-taken", "undo-has home", "undo-gone", "still-early", "still-gone"] as const;
 type Lost = (typeof lost)[number];
 export const isLostOut = (value: unknown): value is Lost => lost.includes(value as Lost);
-export function lostOutWords(what: Lost, name: string, room: string): string {
-  const words: Record<Lost, string> = {
-    "out-already": `Not saved. "Moved out" was already marked, maybe on another phone. This is what is saved.`,
-    "out-waiting": `Not saved. ${name} just sent a payment. Answer it first.`,
-    "out-staying": `Not saved. ${name} just chose to stay.`,
-    "out-gone": "Not saved. This contract was already closed.",
-    "undo-late": "Not undone. The 7 days are over.",
-    "undo-taken": `Not undone. ${room} just went to someone else.`,
-    "undo-has home": `Not undone. ${name} has another home now.`,
-    "undo-gone": "Not undone. This cannot be undone.",
-    "still-early": "Not saved. A payment came in, so the question is not needed now.",
-    "still-gone": "Not saved. This was already answered on another phone.",
-  };
-  return words[what];
-}
+export const lostOutWords = (what: Lost, name: string, room: string, { t }: Words = english) => t.lostOut[what](name, room);
 
 /** The number of the newest "Moved out", also one that was undone. An answer about staying from before it does not count any more. */
 export const newestNumber = (rows: { number: number }[]) => (rows.length ? Math.max(...rows.map(({ number }) => number)) : null);

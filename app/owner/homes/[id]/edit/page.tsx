@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/button";
@@ -9,11 +8,12 @@ import { SavedNote } from "@/components/saved-note";
 import { TopRow } from "@/components/top-row";
 import { getEditHome } from "@/lib/edit-home";
 import { deleteQuestion, unitWords, whyItStays } from "@/lib/edit-words";
+import { getWords } from "@/lib/get-words";
 import { only } from "@/lib/person";
-import { count } from "@/lib/words";
 import { DeleteCard } from "./delete-card";
+import { roomName } from "@/lib/visits";
 
-export const metadata: Metadata = { title: "Edit your home" };
+export const generateMetadata = async () => ({ title: (await getWords()).t.editHome.page });
 
 function Row({ href, title, words }: { href: string; title: string; words: string }) {
   return (
@@ -36,44 +36,46 @@ export default async function EditHome({ params, searchParams }: Props) {
   const [{ id }, { saved }] = await Promise.all([params, searchParams]);
   const home = await getEditHome(person.id, id);
   if (!home) notFound();
+  const all = await getWords();
+  const { editHome: say, ownerHome } = all.t;
   const { name, units, photos } = home;
   const isRooms = home.type === "rooms";
   const here = `/owner/homes/${id}/edit`;
   const savedUnit = units.find((unit) => unit.id === saved);
-  const note = { details: "The details are saved.", photos: "The photos are saved.", removed: "The room is removed." }[saved ?? ""] ?? (savedUnit && `${savedUnit.name} is saved.`);
+  const note = { details: say.detailsSaved, photos: say.photosSaved, removed: say.roomRemoved }[saved ?? ""] ?? (savedUnit && say.isSaved(roomName(savedUnit.name, all)));
 
   return (
     <>
       <TopRow href={`/owner/homes/${id}`} />
-      <PageTitle title={`Edit ${name}`}>Choose what you want to change</PageTitle>
+      <PageTitle title={say.title(name)}>{say.about}</PageTitle>
       {note && <SavedNote>{note}</SavedNote>}
       {/* On a computer the rooms are on the right, and the last row takes the space that is left, so the cards on the left stay together. */}
       <div className="grid gap-4 sm:grid-cols-2 sm:grid-rows-[auto_1fr] sm:items-start">
         <Card className="flex flex-col divide-y divide-line py-2.5!">
-          <Row href={`${here}/details`} title="Details" words="Name, area, map link, water, electricity, security" />
-          <Row href={`${here}/photos`} title="Photos" words={photos.length ? count(photos.length, "photo") : "No photos yet"} />
+          <Row href={`${here}/details`} title={say.details} words={say.detailsWords} />
+          <Row href={`${here}/photos`} title={say.photos} words={photos.length ? ownerHome.photos(photos.length) : say.noPhotos} />
         </Card>
         <Card className="flex flex-col gap-3 pb-5! sm:row-span-2">
-          <h2 className="text-[19px] leading-[26px] font-semibold">{isRooms ? "Rooms" : "Rent and facts"}</h2>
+          <h2 className="text-[19px] leading-[26px] font-semibold">{isRooms ? say.rooms : say.rentAndFacts}</h2>
           <div className="flex flex-col divide-y divide-line">
             {units.map((unit) => (
-              <Row key={unit.id} href={`${here}/rooms/${unit.id}`} title={unit.name} words={unitWords(unit)} />
+              <Row key={unit.id} href={`${here}/rooms/${unit.id}`} title={roomName(unit.name, all)} words={unitWords(unit, all)} />
             ))}
           </div>
           {isRooms && units.length < 50 && (
             <ButtonLink look="second" href={`${here}/rooms/new`}>
               <Icon name="plus" />
-              Add a room
+              {say.addRoom}
             </ButtonLink>
           )}
         </Card>
         <Card className="flex flex-col gap-3 pb-5!">
           <DeleteCard
-            title="Delete this property"
-            stays={whyItStays(name, home)}
-            words="It has no tenant, payment, contract or cost, so you can delete it."
-            label={`Delete ${name}`}
-            question={deleteQuestion(name, home.viewings)}
+            title={say.deleteTitle}
+            stays={whyItStays(name, home, false, all)}
+            words={say.canDelete}
+            label={say.deleteHome(name)}
+            question={deleteQuestion(name, home.viewings, all)}
             homeId={id}
           />
         </Card>

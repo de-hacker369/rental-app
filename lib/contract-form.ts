@@ -1,13 +1,12 @@
 // The forms for a new version of a contract, and for cancelling. The same checks run in the browser and on the server. The database has the last word.
 import { checkFreeFrom, checkRent, readRent } from "./property";
 import { english, type Words } from "./speak";
-import { shortDate } from "./words";
 
 export type ContractForm = { start: string; rent: string; months: string };
 
-export function checkStart(value: string, first: string) {
-  if (checkFreeFrom(value)) return "Choose a day";
-  if (value < first) return `Choose ${shortDate(first)} or later`;
+export function checkStart(value: string, first: string, { t, shortDate }: Words = english) {
+  if (checkFreeFrom(value)) return t.checks.day;
+  if (value < first) return t.checks.dayFrom(shortDate(first));
 }
 
 export function readContractForm(sent: unknown) {

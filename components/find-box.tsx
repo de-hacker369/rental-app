@@ -4,9 +4,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { findIn, type Findable } from "@/lib/menu-facts";
 import { Icon } from "./icons";
+import { useWords } from "./language";
 
 /** Finds a home or a tenant while you type. The arrow keys and Enter work too. */
 export function FindBox({ list, shortcut = false, className = "" }: { list: Findable[]; shortcut?: boolean; className?: string }) {
+  const { ownerMenu: say } = useWords().t;
   const id = useId();
   const router = useRouter();
   const field = useRef<HTMLInputElement>(null);
@@ -44,12 +46,12 @@ export function FindBox({ list, shortcut = false, className = "" }: { list: Find
         ref={field}
         type="search"
         role="combobox"
-        aria-label="Find a home or a tenant"
+        aria-label={say.find}
         aria-expanded={shows}
         aria-controls={`${id}-list`}
         aria-autocomplete="list"
         aria-activedescendant={shows && found[at] ? `${id}-${at}` : undefined}
-        placeholder="Find a home or a tenant"
+        placeholder={say.find}
         autoComplete="off"
         value={typed}
         onFocus={() => setOpen(true)}
@@ -78,9 +80,9 @@ export function FindBox({ list, shortcut = false, className = "" }: { list: Find
         </kbd>
       )}
       <span role="status" className="sr-only">
-        {shows ? (found.length ? `${found.length} found` : "Nothing found") : ""}
+        {shows ? (found.length ? say.found(found.length) : say.nothingFound) : ""}
       </span>
-      <ul id={`${id}-list`} role="listbox" aria-label="Homes and tenants" hidden={!shows} className="absolute inset-x-0 top-[54px] z-20 max-h-[60vh] overflow-y-auto rounded-[18px] border border-edge bg-card p-1.5 shadow-lg">
+      <ul id={`${id}-list`} role="listbox" aria-label={say.findList} hidden={!shows} className="absolute inset-x-0 top-[54px] z-20 max-h-[60vh] overflow-y-auto rounded-[18px] border border-edge bg-card p-1.5 shadow-lg">
         {found.map((item, i) => (
           <li
             key={item.href}
@@ -95,7 +97,7 @@ export function FindBox({ list, shortcut = false, className = "" }: { list: Find
             <span className="block text-[15px] leading-5 text-soft">{item.words}</span>
           </li>
         ))}
-        {!found.length && <li className="px-3.5 pt-3 pb-2 text-base leading-[22px] text-soft">No home or tenant with this name</li>}
+        {!found.length && <li className="px-3.5 pt-3 pb-2 text-base leading-[22px] text-soft">{say.noName}</li>}
       </ul>
     </div>
   );

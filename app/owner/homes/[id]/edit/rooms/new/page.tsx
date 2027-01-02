@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageTitle } from "@/components/page-title";
 import { TopRow } from "@/components/top-row";
 import { getEditHome } from "@/lib/edit-home";
+import { getWords } from "@/lib/get-words";
 import { only } from "@/lib/person";
 import { today } from "@/lib/today";
-import { count, money } from "@/lib/words";
+import { money } from "@/lib/words";
 import { UnitForm } from "../unit-form";
 
-export const metadata: Metadata = { title: "Add a room" };
+export const generateMetadata = async () => ({ title: (await getWords()).t.editHome.addRoom });
 
 export default async function NewRoom({ params }: { params: Promise<{ id: string }> }) {
   const person = await only("owner");
@@ -16,6 +16,7 @@ export default async function NewRoom({ params }: { params: Promise<{ id: string
   const home = await getEditHome(person.id, id);
   if (!home || home.type !== "rooms") notFound();
 
+  const { editHome: say } = (await getWords()).t;
   const taken = home.units.map(({ name }) => name);
   let number = taken.length + 1;
   while (taken.some((name) => name.toLowerCase() === `room ${number}`)) number++;
@@ -24,7 +25,7 @@ export default async function NewRoom({ params }: { params: Promise<{ id: string
   return (
     <>
       <TopRow href={`/owner/homes/${id}/edit`} />
-      <PageTitle title="Add a room">{`${home.name} has ${count(taken.length, "room")} now`}</PageTitle>
+      <PageTitle title={say.addRoom}>{say.roomsNow(home.name, taken.length)}</PageTitle>
       <UnitForm
         kind="new"
         today={await today()}

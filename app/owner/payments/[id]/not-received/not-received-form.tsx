@@ -7,6 +7,7 @@ import { ButtonLink } from "@/components/button";
 import { Card } from "@/components/cards";
 import { ChoiceList } from "@/components/choices";
 import { ErrorMessage } from "@/components/error-message";
+import { useWords } from "@/components/language";
 import { SendButton } from "@/components/send-button";
 import { Shake } from "@/components/shake";
 import { TextField } from "@/components/text-field";
@@ -15,22 +16,17 @@ import { whyNoAnswer } from "@/lib/no-answer";
 import { checkNote, reasons } from "@/lib/payment";
 import { money } from "@/lib/words";
 
-const problems = {
-  unsure: "We could not check if this was sent. Try again. It will not be sent twice.",
-  loggedOut: "You are logged out, so we could not check if this was sent. Log in, then try again. It will not be sent twice.",
-  answered: "Not sent. This payment is already confirmed.",
-  corrected: "Not sent. This payment is already confirmed.",
-  form: "Not sent. Choose what is wrong, then try again.",
-};
-
 export function NotReceivedForm({ id, name, amount, words }: { id: string; name: string; amount: number; words: string }) {
+  const all = useWords();
+  const { t } = all;
+  const say = t.refusePay;
   const [reason, setReason] = useState<(typeof reasons)[number] | null>(null);
   const [missing, setMissing] = useState(0);
   const [note, setNote] = useState("");
   const [busy, startSending] = useTransition();
-  const [problem, setProblem] = useState<keyof typeof problems | null>(null);
+  const [problem, setProblem] = useState<keyof typeof say.problems | null>(null);
   const sending = useRef(false);
-  const { field, checkAll } = useChecks({ note: checkNote });
+  const { field, checkAll } = useChecks({ note: (value) => checkNote(value, all) });
   const { onChange, valid, ...noteField } = field("note");
 
   function send(event: FormEvent<HTMLFormElement>) {
@@ -63,10 +59,10 @@ export function NotReceivedForm({ id, name, amount, words }: { id: string; name:
       </Card>
       <Card className="flex flex-col gap-4 pb-5 sm:col-start-2 sm:row-span-3 sm:row-start-1">
         <Shake count={missing}>
-          <ChoiceList label="What is wrong?" name="reason" value={reason} options={reasons.map((value) => ({ value, label: value }))} error={missing && !reason ? "Choose one" : undefined} onChange={setReason} />
+          <ChoiceList label={say.wrong} name="reason" value={reason} options={reasons.map((value) => ({ value, label: t.reasons[value] }))} error={missing && !reason ? say.choose : undefined} onChange={setReason} />
         </Shake>
         <TextField
-          label="Add a note (optional)"
+          label={say.note}
           autoComplete="off"
           maxLength={300}
           {...noteField}
@@ -79,10 +75,10 @@ export function NotReceivedForm({ id, name, amount, words }: { id: string; name:
         />
       </Card>
       <div className="flex flex-col gap-3">
-        {problem && <ErrorMessage>{problems[problem]}</ErrorMessage>}
-        <SendButton state={busy ? "sending" : "ready"} label={`Send to ${name}`} sendingLabel="Sending" sentLabel="Sent" />
+        {problem && <ErrorMessage>{say.problems[problem]}</ErrorMessage>}
+        <SendButton state={busy ? "sending" : "ready"} label={say.send(name)} sendingLabel={say.sending} sentLabel={say.sent} />
         <ButtonLink look="second" href="/owner">
-          Go back
+          {say.back}
         </ButtonLink>
       </div>
     </form>

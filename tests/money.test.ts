@@ -236,8 +236,8 @@ describe("the words", () => {
   });
 
   test("the news under the title and on the dashboard", () => {
-    expect(moneyNews(six)).toEqual({ month: "December", verb: "made", amount: "1,220,000", look: " Tegeta needs a look: it has been empty for 3 months." });
-    expect(moneyNews(moneyFigures(homes, 3, "2026-11-30"))).toMatchObject({ month: "November", verb: "lost", amount: "480,000" });
+    expect(moneyNews(six)).toBe("December made **1,220,000**. Tegeta needs a look: it has been empty for 3 months.");
+    expect(moneyNews(moneyFigures(homes, 3, "2026-11-30"))).toMatch(/^November lost \*\*480,000\*\*\./);
     expect(dropReason(named(six, "Tegeta House"), -2_250_000, 6)).toBe("Empty for 3 months, and 750,000 in repairs");
   });
 

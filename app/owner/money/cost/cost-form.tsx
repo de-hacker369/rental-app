@@ -6,6 +6,7 @@ import { Button } from "@/components/button";
 import { Card } from "@/components/cards";
 import { Choices } from "@/components/choices";
 import { ErrorMessage } from "@/components/error-message";
+import { useWords } from "@/components/language";
 import { SelectField } from "@/components/select-field";
 import { SendButton } from "@/components/send-button";
 import { SureBox } from "@/components/sure-box";
@@ -14,19 +15,14 @@ import { useChecks } from "@/components/use-checks";
 import { checkCostAmount, checkCostDate, checkCostNote, checkHome, type CostDraft } from "@/lib/cost";
 import { costTypes } from "@/lib/money";
 import type { HomeChoice } from "@/lib/money-data";
-import { typeName } from "@/lib/money-words";
 import { whyNoAnswer } from "@/lib/no-answer";
 import { readAmount } from "@/lib/payment";
+import type { Words } from "@/lib/speak";
+import { roomName } from "@/lib/visits";
 import { money } from "@/lib/words";
 import { addCost, correctCost, deleteCost, type CostProblem } from "../actions";
 
-const problems = {
-  form: "Not saved. Look at the fields, then try again.",
-  gone: "Not saved. This cost was deleted, maybe on another phone.",
-  loggedOut: "You are logged out, so we could not check if this was saved. Log in, then try again. It will not be saved twice.",
-  unsure: "We could not check if this was saved. Try again. It will not be saved twice.",
-  unsureDeleted: "We could not check if this was deleted. Try again.",
-};
+type Problem = keyof Words["t"]["costForm"]["problems"];
 
 type CostFormProps = {
   homes: HomeChoice[];
@@ -38,14 +34,16 @@ type CostFormProps = {
 
 /** Records a cost, or corrects one that is already saved. */
 export function CostForm({ homes, today, start, id }: CostFormProps) {
+  const words = useWords();
+  const { costForm: say, costType, details } = words.t;
   const [newId] = useState(() => crypto.randomUUID());
   const [draft, setDraft] = useState(start);
   const [busy, startSaving] = useTransition();
   const [doing, setDoing] = useState<"saving" | "deleting">("saving");
-  const [problem, setProblem] = useState<keyof typeof problems | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
   const sending = useRef(false);
   const sure = useRef<HTMLDialogElement>(null);
-  const { field, checkAll } = useChecks({ homeId: checkHome, amount: checkCostAmount, on: (value) => checkCostDate(value, today), note: checkCostNote });
+  const { field, checkAll } = useChecks({ homeId: (value) => checkHome(value, words), amount: (value) => checkCostAmount(value, words), on: (value) => checkCostDate(value, today, words), note: (value) => checkCostNote(value, words) });
   const units = homes.find(({ id }) => id === draft.homeId)?.units ?? [];
 
   const set = (news: Partial<typeof draft>) => setDraft((old) => ({ ...old, ...news }));
@@ -93,9 +91,9 @@ export function CostForm({ homes, today, start, id }: CostFormProps) {
     <form method="post" onSubmit={save} noValidate className="grid items-start gap-4 sm:grid-cols-2">
       <Card className="flex flex-col gap-5 pb-5">
         <SelectField
-          label="Property"
+          label={say.property}
           {...home}
-          empty={start.homeId ? undefined : "Choose the property"}
+          empty={start.homeId ? undefined : say.chooseProperty}
           options={homes.map(({ id, name }) => ({ value: id, label: name }))}
           value={draft.homeId}
           onChange={(event) => {
@@ -105,19 +103,19 @@ export function CostForm({ homes, today, start, id }: CostFormProps) {
         />
         {units.length > 1 && (
           <SelectField
-            label="Room"
+            label={say.room}
             name="unitId"
-            empty="The whole property"
-            options={units.map(({ id, name }) => ({ value: id, label: name }))}
+            empty={say.whole}
+            options={units.map(({ id, name }) => ({ value: id, label: roomName(name, words) }))}
             value={draft.unitId}
             onChange={(event) => set({ unitId: event.target.value })}
           />
         )}
-        <Choices label="Type" name="type" wrap value={draft.type} options={costTypes.map((type) => ({ value: type, label: typeName[type] }))} onChange={(type) => set({ type })} />
+        <Choices label={say.type} name="type" wrap value={draft.type} options={costTypes.map((type) => ({ value: type, label: costType[type] }))} onChange={(type) => set({ type })} />
       </Card>
       <Card className="flex flex-col gap-5 pb-5">
         <TextField
-          label="Amount in TZS"
+          label={say.amount}
           inputMode="numeric"
           autoComplete="off"
           {...amount}
@@ -126,20 +124,20 @@ export function CostForm({ homes, today, start, id }: CostFormProps) {
             if (!Number.isNaN(readAmount(event.target.value))) set({ amount: money(readAmount(event.target.value)) });
           }}
         />
-        <TextField label="Date" type="date" max={today} {...bind("on")} />
-        <TextField label="What was it for?" hint="You can leave this empty" autoComplete="off" maxLength={200} {...bind("note")} />
+        <TextField label={say.date} type="date" max={today} {...bind("on")} />
+        <TextField label={say.what} hint={say.canBeEmpty} autoComplete="off" maxLength={200} {...bind("note")} />
       </Card>
       <div className="flex flex-col gap-4 sm:col-start-2">
-        {problem && <ErrorMessage>{problems[problem]}</ErrorMessage>}
-        <SendButton state={busy && doing === "saving" ? "sending" : "ready"} label={id ? "Save the changes" : "Save cost"} sendingLabel="Saving" sentLabel="Saved" />
+        {problem && <ErrorMessage>{say.problems[problem]}</ErrorMessage>}
+        <SendButton state={busy && doing === "saving" ? "sending" : "ready"} label={id ? say.saveChanges : say.save} sendingLabel={details.saving} sentLabel={details.saved} />
         {id && (
           <Button look="second" aria-haspopup="dialog" aria-disabled={busy} onClick={() => !busy && sure.current?.showModal()}>
-            {busy && doing === "deleting" ? "Deleting" : "Delete this cost"}
+            {busy && doing === "deleting" ? say.deleting : say.deleteThis}
           </Button>
         )}
-        <p className="px-1 text-balance text-[15px] leading-5 text-soft">{id ? "Your profit changes at once. Your tenants never see it." : "You can correct or delete a cost later. Your tenants never see it."}</p>
+        <p className="px-1 text-balance text-[15px] leading-5 text-soft">{id ? say.noteSaved : say.noteNew}</p>
       </div>
-      {id && <SureBox careful ref={sure} question="This cost will be deleted, and your profit goes up by its amount. You cannot undo this." yes="Delete" onYes={() => send("deleting", () => deleteCost(id, start.homeId))} />}
+      {id && <SureBox careful ref={sure} question={say.sure} yes={say.delete} onYes={() => send("deleting", () => deleteCost(id, start.homeId))} />}
     </form>
   );
 }

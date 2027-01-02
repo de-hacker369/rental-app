@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Card } from "@/components/cards";
@@ -10,16 +9,18 @@ import { PageTitle } from "@/components/page-title";
 import { heading, Message, two } from "@/components/visit-pieces";
 import { endWords, listWords, sortContracts } from "@/lib/contract-words";
 import { getContracts, type Contract } from "@/lib/contracts";
+import { getWords } from "@/lib/get-words";
 import { homePlace } from "@/lib/payment-words";
 import { only } from "@/lib/person";
 import { isLost, lostWords, signWords } from "@/lib/signing";
+import type { Words } from "@/lib/speak";
 import { today } from "@/lib/today";
-import { firstName, fullDate } from "@/lib/words";
+import { firstName } from "@/lib/words";
 
-export const metadata: Metadata = { title: "Contracts" };
+export const generateMetadata = async () => ({ title: (await getWords()).t.papers.page });
 
 /** One line in a list: who, which home, and the day. */
-function Line({ contract, label, day }: { contract: Contract; label?: string; day?: string }) {
+function Line({ contract, label, day, words }: { contract: Contract; label?: string; day?: string; words: Words }) {
   const { state, applicationId, cancelledOn, movedOutOn } = contract;
   const waits = state !== "signed" && !cancelledOn && !movedOutOn;
   // To sign, the contract itself. When the other side is next, the page with the message to send.
@@ -31,7 +32,7 @@ function Line({ contract, label, day }: { contract: Contract; label?: string; da
           <LetterCircle name={contract.tenant} />
           <span className="min-w-0">
             <span className="block text-[17px] leading-[23px] font-semibold wrap-anywhere">{contract.tenant}</span>
-            <span className="block text-pretty text-[15px] leading-5 text-soft">{waits ? `${homePlace(contract)}. ${signWords(state, contract.tenant)}` : homePlace(contract)}</span>
+            <span className="block text-pretty text-[15px] leading-5 text-soft">{waits ? `${homePlace(contract, words)}. ${signWords(state, contract.tenant, words)}` : homePlace(contract, words)}</span>
           </span>
         </span>
         {day ? (
@@ -49,18 +50,15 @@ function Line({ contract, label, day }: { contract: Contract; label?: string; da
   );
 }
 
-/** 30 Nov 2027 */
-const shortDay = (day: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(day)).replace("Sept", "Sep");
-
 /** A contract that ends within 60 days, or has ended while the tenant still lives there. */
-function EndsSoon({ contract, now }: { contract: Contract; now: string }) {
+function EndsSoon({ contract, now, words }: { contract: Contract; now: string; words: Words }) {
   return (
     <Link href={`/owner/contracts/${contract.id}`} className="press flex items-center gap-4 rounded-[22px] bg-card p-3.5">
       <span className="relative size-[84px] shrink-0 overflow-hidden rounded-[15px] bg-bar">{contract.photo && <Image src={contract.photo} alt="" fill sizes="100px" className="object-cover" />}</span>
       <span className="min-w-0">
-        <span className="block text-[17px] leading-[23px] font-semibold text-accent">{endWords(contract.end, now)}</span>
-        <span className="block text-[19px] leading-[26px] font-semibold wrap-anywhere">{`${firstName(contract.tenant)}, ${homePlace(contract)}`}</span>
-        <span className="block text-[15px] leading-5 text-soft">On {fullDate(contract.end)}</span>
+        <span className="block text-[17px] leading-[23px] font-semibold text-accent">{endWords(contract.end, now, words)}</span>
+        <span className="block text-[19px] leading-[26px] font-semibold wrap-anywhere">{`${firstName(contract.tenant)}, ${homePlace(contract, words)}`}</span>
+        <span className="block text-[15px] leading-5 text-soft">{words.t.papers.on(words.fullDate(contract.end))}</span>
       </span>
     </Link>
   );
@@ -74,13 +72,16 @@ export default async function Contracts({ searchParams }: { searchParams: Promis
   // Older versions are on the page of the newest one.
   const contracts = (await getContracts()).filter(({ newest }) => newest);
   const now = await today();
+  const words = await getWords();
+  const { t, shortDay } = words;
+  const say = t.papers;
   const { waiting, soon, signed, old } = sortContracts(contracts, now);
 
   const oldOnes = old.length > 0 && (
-    <Fold words={old.length === 1 ? "1 old contract" : `${old.length} old contracts`} className="-mx-1 pb-2">
+    <Fold words={say.old(old.length)} className="-mx-1 pb-2">
       <ul className="divide-y divide-line">
         {old.map((contract) => (
-          <Line key={contract.id} contract={contract} label={contract.cancelledOn ? "Cancelled" : "Moved out"} day={shortDay(contract.cancelledOn ?? contract.movedOutOn!)} />
+          <Line key={contract.id} words={words} contract={contract} label={contract.cancelledOn ? say.cancelled : say.movedOut} day={shortDay(contract.cancelledOn ?? contract.movedOutOn!)} />
         ))}
       </ul>
     </Fold>
@@ -88,21 +89,21 @@ export default async function Contracts({ searchParams }: { searchParams: Promis
   const nothing = contracts.length === 0;
   return (
     <>
-      <PageTitle top title="Your contracts">{listWords(soon.length + signed.length, waiting.length)}</PageTitle>
-      {isLost(not) && <ErrorMessage>{lostWords(not, "owner", "The tenant")}</ErrorMessage>}
+      <PageTitle top title={say.title}>{listWords(soon.length + signed.length, waiting.length, words)}</PageTitle>
+      {isLost(not) && <ErrorMessage>{lostWords(not, "owner", say.theTenant, words)}</ErrorMessage>}
       {nothing && (
-        <Message icon="doc" title="No contracts yet">
-          <p className="max-w-[320px] pb-1 text-balance text-[17px] leading-[23px] text-soft">You find the contract of each tenant here.</p>
+        <Message icon="doc" title={say.none}>
+          <p className="max-w-[320px] pb-1 text-balance text-[17px] leading-[23px] text-soft">{say.noneWords}</p>
         </Message>
       )}
       <div className={two}>
         {(signed.length > 0 || old.length > 0) && (
           <Card className="pb-2">
-            <h2 className={`pb-2 ${heading}`}>{signed.length ? "Signed by both" : "Old contracts"}</h2>
+            <h2 className={`pb-2 ${heading}`}>{signed.length ? t.contract.signedByBoth : t.contract.old}</h2>
             {signed.length > 0 && (
               <ul className={list}>
                 {signed.map((contract) => (
-                  <Line key={contract.id} contract={contract} label="Ends" day={shortDay(contract.end)} />
+                  <Line key={contract.id} words={words} contract={contract} label={say.ends} day={shortDay(contract.end)} />
                 ))}
               </ul>
             )}
@@ -112,16 +113,16 @@ export default async function Contracts({ searchParams }: { searchParams: Promis
         <div className="flex flex-col gap-4 empty:hidden max-sm:order-first">
           {waiting.length > 0 && (
             <Card className="pb-2">
-              <h2 className={`pb-2 ${heading}`}>Waiting for a signature</h2>
+              <h2 className={`pb-2 ${heading}`}>{t.boxes.signing}</h2>
               <ul className={list}>
                 {waiting.map((contract) => (
-                  <Line key={contract.id} contract={contract} />
+                  <Line key={contract.id} words={words} contract={contract} />
                 ))}
               </ul>
             </Card>
           )}
           {soon.map((contract) => (
-            <EndsSoon key={contract.id} contract={contract} now={now} />
+            <EndsSoon key={contract.id} contract={contract} now={now} words={words} />
           ))}
         </div>
       </div>

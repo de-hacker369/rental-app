@@ -24,11 +24,11 @@ export const homePlace = ({ homeName, unitName }: Place, words: Words = english)
 export const methodWords = ({ method, reference }: Pick<PaymentEntry, "method" | "reference">, { t }: Words = english) => [method && (t.methods[method as Method] ?? method), reference].filter(Boolean).join(", ");
 
 /** What a correction to a higher amount gives the tenant. "owed" is the unpaid rent before the correction. */
-export function extraWords(name: string, extra: number, { owed, movedOutOn }: { owed: number; movedOutOn: string | null }) {
-  const start = `${name} will have TZS\u00a0${money(extra)} extra. It counts towards`;
-  if (owed >= extra) return `${start} the rent that is still owed.`;
-  if (movedOutOn) return owed ? `${start} the rent that is still owed. The rest is not needed for rent, so settle it outside the app.` : `${name} will have TZS\u00a0${money(extra)} extra. ${name} has moved out, so settle it outside the app.`;
-  return owed ? `${start} the rent that is still owed, then the next rent.` : `${start} the next rent.`;
+export function extraWords(name: string, extra: number, { owed, movedOutOn }: { owed: number; movedOutOn: string | null }, { t: { correctPay: say } }: Words = english) {
+  const amount = `TZS\u00a0${money(extra)}`;
+  if (owed >= extra) return say.extraOwed(name, amount);
+  if (movedOutOn) return owed ? say.extraOwedLeft(name, amount) : say.extraLeft(name, amount);
+  return owed ? say.extraOwedNext(name, amount) : say.extraNext(name, amount);
 }
 
 /** The receipt as plain words, to share. */
@@ -52,7 +52,7 @@ export function receiptText(entry: PaymentEntry, tenancy: TenancyView, today: st
 /** Room 2, or Tegeta House. For short sentences. */
 export const roomWords = ({ homeName, unitName }: Place, words: Words = english) => (/^Whole /.test(unitName) ? homeName : roomName(unitName, words));
 /** Room 2 in Sinza Rooms. For messages to the tenant. */
-export const rentPlace = ({ homeName, unitName }: Place) => (/^Whole /.test(unitName) ? homeName : `${unitName} in ${homeName}`);
+export const rentPlace = ({ homeName, unitName }: Place, words: Words = english) => (/^Whole /.test(unitName) ? homeName : words.t.ownerMenu.roomIn(roomName(unitName, words), homeName));
 
 export const paymentRows = (entry: PaymentEntry, today: string, words: Words = english): [label: string, value: string | null][] => {
   const { payment: say } = words.t;

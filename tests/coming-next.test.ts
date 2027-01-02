@@ -7,6 +7,7 @@ import { scale } from "../lib/graph";
 import { callLink, whatsAppNumber } from "../lib/phone";
 import { stayOf } from "../lib/staying";
 import { greeting } from "../lib/clock";
+import { english, speak } from "../lib/speak";
 
 const today = "2026-12-29";
 
@@ -78,9 +79,9 @@ test("a scale always holds zero", () => {
 });
 
 test("the greeting follows the clock in Dar es Salaam", () => {
-  expect(greeting(new Date("2026-12-29T03:00:00Z"))).toBe("Good morning");
-  expect(greeting(new Date("2026-12-29T10:00:00Z"))).toBe("Good afternoon");
-  expect(greeting(new Date("2026-12-29T17:00:00Z"))).toBe("Good evening");
+  expect(greeting("Amina", english, new Date("2026-12-29T03:00:00Z"))).toBe("Good morning, Amina");
+  expect(greeting("Amina", english, new Date("2026-12-29T10:00:00Z"))).toBe("Good afternoon, Amina");
+  expect(greeting("Amina", speak("sw"), new Date("2026-12-29T17:00:00Z"))).toBe("Habari za jioni, Amina");
 });
 
 describe("the contract year of a tenant", () => {

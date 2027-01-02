@@ -1,12 +1,12 @@
 import Link from "next/link";
 import type { NextItem } from "@/lib/coming-next";
-import { shortDate } from "@/lib/words";
+import type { Words } from "@/lib/speak";
 import { Fold } from "./fold";
 
 const FIRST = 4;
 
 /** One card with rows on a phone. From a tablet, a card for each. */
-function Items({ items }: { items: NextItem[] }) {
+function Items({ items, words: { shortDate } }: { items: NextItem[]; words: Words }) {
   return (
     <ul className="divide-y divide-line rounded-[22px] bg-card px-5 sm:grid sm:grid-cols-2 sm:gap-4 sm:divide-y-0 sm:rounded-none sm:bg-transparent sm:px-0 xl:grid-cols-4">
       {items.map(({ id, on, title, words, href }) => (
@@ -23,17 +23,18 @@ function Items({ items }: { items: NextItem[] }) {
 }
 
 /** The next rents and the contracts that end soon. */
-export function ComingNext({ items }: { items: NextItem[] }) {
+export function ComingNext({ items, words }: { items: NextItem[]; words: Words }) {
   if (!items.length) return null;
+  const { rentTable: say } = words.t;
   const more = items.length - FIRST;
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="px-1 pt-2 text-[19px] leading-[26px] font-semibold">Coming next</h2>
-      <Items items={items.slice(0, FIRST)} />
+      <h2 className="px-1 pt-2 text-[19px] leading-[26px] font-semibold">{say.next}</h2>
+      <Items items={items.slice(0, FIRST)} words={words} />
       {more > 0 && (
         <div className="[&>div>button]:bg-card [&>div>div]:px-0 [&>div>div]:pt-4">
-          <Fold words={`${more} more after these`}>
-            <Items items={items.slice(FIRST)} />
+          <Fold words={say.moreNext(more)}>
+            <Items items={items.slice(FIRST)} words={words} />
           </Fold>
         </div>
       )}

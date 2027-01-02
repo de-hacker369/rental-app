@@ -1,4 +1,5 @@
 import { signed } from "@/lib/money-words";
+import type { Words } from "@/lib/speak";
 
 type EarnBarProps = {
   profit: number;
@@ -8,10 +9,11 @@ type EarnBarProps = {
   highest: number;
   lowest: number;
   period: number;
+  words: Words;
 };
 
 /** What one home earned. A loss goes to the left of zero, in amber. The amounts are in words next to it. */
-export function EarnBar({ profit, before, highest, lowest, period }: EarnBarProps) {
+export function EarnBar({ profit, before, highest, lowest, period, words }: EarnBarProps) {
   const size = highest - lowest || 1;
   const x = (amount: number) => ((amount - lowest) / size) * 100;
   const zero = x(0);
@@ -23,7 +25,7 @@ export function EarnBar({ profit, before, highest, lowest, period }: EarnBarProp
       {before !== null && (
         <span data-before className="absolute -inset-y-1 -ml-[1.5px] w-[3px] rounded-[2px] bg-ink ring-1 ring-card" style={{ left: `${x(before)}%` }}>
           <span className="sr-only">
-            {signed(before)} in the {period} months before
+            {words.t.moneyPage.inBefore(signed(before), period)}
           </span>
         </span>
       )}

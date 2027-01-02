@@ -26,6 +26,22 @@ const pages: [heading: string, ...parts: string[]][] = [
   ["Privacy policy and Terms of use", "sample", "privacy", "terms"],
 ];
 
+/** Round 2. The numbers of round 1 stay as they are, so these come after it. */
+const ownerPages: typeof pages = [
+  ["Owner: menu and first page", "ownerMenu", "dashboard", "nextUp", "waitingCard", "newOwner"],
+  ["Owner: short words about a home, a room or a contract", "homeNews", "boxes", "signs", "stayNews", "movedOutAsk"],
+  ["Owner: Rent", "rentPage", "rentRow", "monthKey", "monthLegend", "rentTable"],
+  ["Owner: one tenant", "ownerTenant", "talk", "tell", "outForm", "oldRent", "lostOut", "youUndid", "cancelMove"],
+  ["Owner: a payment", "ownerPayment", "answerPay", "refusePay", "correctPay"],
+  ["Owner: visits and applications", "requests", "answerAsk", "oneVisit", "oneAsk"],
+  ["Owner: the ready messages for WhatsApp, and the invite link", "messages", "inviteCard"],
+  ["Owner: homes", "ownerHome", "listed"],
+  ["Owner: add a property", "propertyForm", "propertyChecks", "photoTiles"],
+  ["Owner: edit a property", "editHome"],
+  ["Owner: Money and costs", "moneyPage", "moneyWhy", "homeCosts", "costType", "costWord", "costForm"],
+  ["Owner: contracts", "papers", "onePaper", "changePaper", "lostOwner"],
+];
+
 /** The words that we are least sure about, with our question. */
 const unsure: [path: string, question: string][] = [
   ["link.yourLink", 'Is "kiungo cha siri" clear for a private link? "Link" is another way.'],
@@ -60,11 +76,44 @@ const unsure: [path: string, question: string][] = [
   ["contract.notRight", "Above the phone number of the owner, before signing."],
 ];
 
+const ownerUnsure: typeof unsure = [
+  ["moneyPage.page", 'In the menu, for profit and costs. "Pesa", or "Mapato"?'],
+  ["moneyPage.netProfit", '"Faida halisi", or only "Faida"?'],
+  ["moneyPage.title", "The title of the Money page."],
+  ["moneyPage.made", "The first line of the Money page."],
+  ["moneyPage.lookNow", '"Iangalie Tegeta" for a home that needs a look.'],
+  ["moneyPage.slowed", '"Imeshuka" for a home that earned less than before.'],
+  ["moneyWhy.areNotPaid", 'Such as "Chumba 2 bado kodi". Or "Chumba 2 hajalipa"?'],
+  ["costType.tax", '"Kodi" alone is the rent here, so we wrote "Kodi ya serikali". Or "Ushuru"?'],
+  ["homeNews.empty", '"Wazi" for a home without a tenant. It can also mean "open". Or "Haina mpangaji"?'],
+  ["homeNews.toConfirm", '"150,000 ya kuthibitisha" for money that you still confirm.'],
+  ["homeNews.manyDue", "For rent in the first 3 days, before it is late."],
+  ["homeNews.owesFor", "Which month is not paid."],
+  ["ownerMenu.new", 'The button at the top on a computer. "Ongeza", or "Mpya"?'],
+  ["dashboard.comingNext", '"Yanayofuata" for what happens in the next weeks.'],
+  ["rentPage.needs", '"Anakuhitaji" for a tenant who waits for you.'],
+  ["monthKey.later", "Under the boxes of the months, for a month that comes later."],
+  ["boxes.signing", "A home between an accepted application and the last signature."],
+  ["ownerTenant.undo", '"Tengua" for taking a mistake back.'],
+  ["talk.agree", "Above the ideas for a talk about late rent."],
+  ["oneAsk.meet", "The title above a new application."],
+  ["oneAsk.notThisTime", "A kind title after you said no."],
+  ["oneAsk.ready", "After you accepted someone."],
+  ["answerAsk.acceptVisit", 'The button for a visit. "Kubali aje kuona"?'],
+  ["ownerHome.findTenant", "The title of an empty home."],
+  ["ownerHome.asGuest", '"Mgeni" for someone without an account.'],
+  ["propertyForm.titleTwo", "The title above the photos of a new home."],
+  ["propertyForm.every", "For a rent that is paid every 3, 6 or 12 months."],
+  ["propertyForm.house", 'To choose between a house, an apartment and rooms. "Nyumba", or "Nyumba nzima"?'],
+  ["photoTiles.makeFirst", "The button that moves a photo to the first place."],
+  ["papers.signed", "How many contracts both sides have signed."],
+];
+
 const line = (number: number, { swahili, english }: Pick<Sentence, "swahili" | "english">, more = "") => `**${number}.** ${swahili}<br>${english}${more && `<br>_${more}_`}\n`;
 
 export function wordList() {
   const { list } = allSentences();
-  const known = new Set(pages.flatMap(([, ...parts]) => parts));
+  const known = new Set([...pages, ...ownerPages].flatMap(([, ...parts]) => parts));
   const forgotten = [...new Set(list.map(({ page }) => page))].filter((page) => !known.has(page));
   const same = ({ swahili, english }: Sentence) => `${english}|${swahili}`;
   // A month count of 1 never happens in the app, and long sentences read the same with 1.
@@ -80,7 +129,7 @@ export function wordList() {
   };
 
   text.push("## We are not sure about these\n");
-  const missing = unsure.filter(([path]) => !list.some((one) => one.path === path)).map(([path]) => path);
+  const missing = [...unsure, ...ownerUnsure].filter(([path]) => !list.some((one) => one.path === path)).map(([path]) => path);
   for (const [path, question] of unsure) for (const one of list.filter((each) => each.path === path)) add(one, question);
 
   text.push("## Days, months and times\n");
@@ -97,11 +146,19 @@ export function wordList() {
   ];
   for (const one of dates) text.push(line(++number, one));
 
-  for (const [heading, ...parts] of pages) {
-    text.push(`## ${heading}\n`);
-    for (const part of parts) for (const one of useful.filter(({ page }) => page === part)) add(one);
-  }
-  const intro = `# The Swahili words, round 1
+  const addPages = (some: typeof pages) => {
+    for (const [heading, ...parts] of some) {
+      text.push(`## ${heading}\n`);
+      for (const part of parts) for (const one of useful.filter(({ page }) => page === part)) add(one);
+    }
+  };
+  addPages(pages);
+  const roundOne = number;
+  text.push("# Round 2: the owner's pages\n", "## New: we are not sure about these\n");
+  for (const [path, question] of ownerUnsure) for (const one of list.filter((each) => each.path === path)) add(one, question);
+  const roundTwoUnsure = number - roundOne;
+  addPages(ownerPages);
+  const intro = `# The Swahili words
 
 Each number has the Swahili sentence first, and the English one below it. Write only the number and your words, such as: **12. Maneno mapya**. Skip what is good.
 
@@ -109,9 +166,13 @@ Each number has the Swahili sentence first, and the English one below it. Write 
 - {} is a piece that looks different on the page, such as an email address.
 - [words](place) is a link. Only the words in the brackets change.
 - A sentence that stands on more pages is here once. Your correction counts for all of them.
-- The owner's pages come in round 2. The contract keeps its own text.
+- The contract keeps its own text.
 
-There are ${number} sentences. Start with the first ${unsure.length}.
+Numbers 1 to ${roundOne} are round 1: the pages for guests and tenants. Belmont approved them on 2 January 2027, without corrections.
+
+**Numbers ${roundOne + 1} to ${number} are round 2: the owner's pages.** They are at the end, under "Round 2". Start there with the first ${roundTwoUnsure}.
+
+In round 2, a sentence that was already in round 1 is not here again.
 `;
   return { text: [intro, ...text].join("\n"), missing, forgotten };
 }

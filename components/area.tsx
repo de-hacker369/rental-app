@@ -128,14 +128,14 @@ export function TenantArea({ name, owner, hasHome, children }: { name: string; o
   );
 }
 
-/** Which button lights up. Tenants and payments belong to Rent. On a phone, Money and Requests open from Homes. */
-function ownerSection(path: string) {
+/** Which button lights up, by its name in the menu words. Tenants and payments belong to Rent. On a phone, Money and Requests open from Homes. */
+function ownerSection(path: string, { menu, ownerMenu }: Words["t"]) {
   const [, , part] = path.split("/");
-  if (part === "rent" || part === "tenants" || part === "payments") return "Rent";
-  if (part === "money") return "Money";
-  if (part === "requests") return "Requests";
-  if (part === "contracts") return "Contracts";
-  return part === "account" ? "Account" : "Homes";
+  if (part === "rent" || part === "tenants" || part === "payments") return ownerMenu.rent;
+  if (part === "money") return ownerMenu.money;
+  if (part === "requests") return ownerMenu.requests;
+  if (part === "contracts") return ownerMenu.contracts;
+  return part === "account" ? menu.account : menu.homes;
 }
 
 type FactsProps = { facts: Promise<MenuFacts | null>; newest: MenuFacts | null; children: (facts: MenuFacts | null) => ReactNode };
@@ -148,7 +148,9 @@ const WithFacts = ({ children, ...both }: FactsProps) => (
 );
 
 export function OwnerArea({ name, facts, children }: { name: string; facts: Promise<MenuFacts | null>; children: ReactNode }) {
-  const active = ownerSection(usePathname());
+  const { t } = useWords();
+  const say = t.ownerMenu;
+  const active = ownerSection(usePathname(), t);
   useBallLanded();
   // The page gives newer numbers than the menu had. After a change on the server, the menu gets new ones itself.
   const [newest, setNewest] = useState<{ after: typeof facts; facts: MenuFacts } | null>(null);
@@ -162,12 +164,12 @@ export function OwnerArea({ name, facts, children }: { name: string; facts: Prom
   );
 
   const items: MenuItem[] = [
-    { label: "Homes", icon: "home", href: "/owner", group: "Every day" },
-    { label: "Rent", icon: "rent", href: "/owner/rent", badge: show((facts) => facts && <LateNumber count={facts.owing} />) },
-    { label: "Requests", icon: "calendar", href: "/owner/requests", only: "side", badge: show((facts) => facts && <WaitingNumber count={facts.asks} />) },
-    { label: "Money", icon: "money", href: "/owner/money", group: "Records", only: "side" },
-    { label: "Contracts", icon: "doc", href: "/owner/contracts" },
-    { label: "Account", icon: "user", href: "/owner/account", only: "bottom" },
+    { label: t.menu.homes, icon: "home", href: "/owner", group: say.everyDay },
+    { label: say.rent, icon: "rent", href: "/owner/rent", badge: show((facts) => facts && <LateNumber count={facts.owing} />) },
+    { label: say.requests, icon: "calendar", href: "/owner/requests", only: "side", badge: show((facts) => facts && <WaitingNumber count={facts.asks} />) },
+    { label: say.money, icon: "money", href: "/owner/money", group: say.records, only: "side" },
+    { label: say.contracts, icon: "doc", href: "/owner/contracts" },
+    { label: t.menu.account, icon: "user", href: "/owner/account", only: "bottom" },
   ];
 
   return (
@@ -178,12 +180,12 @@ export function OwnerArea({ name, facts, children }: { name: string; facts: Prom
           look="side"
           items={items}
           active={active}
-          activeAtBottom={active === "Money" || active === "Requests" ? "Homes" : active}
+          activeAtBottom={active === say.money || active === say.requests ? t.menu.homes : active}
           top={<MenuLogo />}
           end={
             <>
               {show((facts) => facts && <RentedCard {...facts} />)}
-              <AccountLink name={name} on={active === "Account"} href="/owner/account" words="Owner account" />
+              <AccountLink name={name} on={active === t.menu.account} href="/owner/account" words={say.ownerAccount} />
             </>
           }
         />
