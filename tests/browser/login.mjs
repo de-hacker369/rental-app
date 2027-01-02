@@ -232,7 +232,9 @@ async function resetLink(browser) {
     !asked.some((parts) => parts.some((part) => part.includes(tokens.access_token) || part.includes(tokens.refresh_token))),
   );
   await gmail.page.reload();
-  ok("it survives a reload", await gmail.page.getByLabel("New password", { exact: true }).isVisible());
+  // The form comes a moment after the page, as above.
+  const back = await gmail.page.getByLabel("New password", { exact: true }).waitFor({ timeout: 5000 }).then(() => true, () => false);
+  ok("it survives a reload", back);
 
   const first = gmail.page.getByLabel("New password", { exact: true });
   const again = gmail.page.getByLabel("Type it again", { exact: true });
