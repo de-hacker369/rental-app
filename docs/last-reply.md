@@ -1,52 +1,72 @@
-# The movement preview is ready
+# The movement is built on the guest pages
 
-Nothing is built in the app. I only made one preview page, on the branch `claude/movement`. Your real database is not touched.
+All 4 effects work on the real guest pages, with the times and strengths of the preview. Everything is pushed to `claude/movement`. Nothing is merged, and your real database is not touched.
 
-**[Open the preview](https://rental-app-git-claude-movement-noob-f6e0.vercel.app/movement)** (log in to Vercel first)
+**[Open the preview](https://rental-app-git-claude-movement-noob-f6e0.vercel.app)** (log in to Vercel first)
 
-Each effect has a "Play again" button, its time, and a video of the same effect on a computer. After a tap, the page also says how smoothly your own phone drew it. The homes are samples, and no page links to this page. On the live address it does not exist.
+## Your phone test
 
-## My advice
+| | Do this | You should see |
+|---|---|---|
+| 1 | Open the first page. Tap "Find a home" | The list of homes |
+| 2 | Scroll down slowly | New cards come up softly, one time each |
+| 3 | Hold your thumb on a card for a moment, and slide away | The card presses in softly |
+| 4 | Scroll to the middle of the list, wait 2 seconds and tap a card | Its photo grows into the house page |
+| 5 | Scroll the house page down and up | The big photo moves slower than the page. No empty edge, and the words are easy to read |
+| 6 | Tap the Back button at the top | The photo shrinks, and the list stands at the same place. The cards do not appear again |
+| 7 | Tap a card again. Use your phone's own back | The same place in the list, without the shrinking |
+| 8 | Load the list again and tap a card at once | The house page opens, maybe with grey shapes first and without the movement. That is right |
+| 9 | Log in as Baraka and look at "My rent" | No movement there |
 
-| Effect | Time | Phone | Tablet | Computer |
-|---|---|---|---|---|
-| 1. A photo grows into the house page | 350 ms | Yes | Yes | Yes |
-| 2. Cards appear softly | 350 ms each | Yes | Yes | Yes |
-| 3. A card presses in on a tap, or lifts under the mouse | 150 ms, 250 ms with a mouse | Yes | Yes | Yes |
-| 4. The big photo moves slower | Follows your thumb | **No** | Yes | Yes, but you hardly see it |
+## Do pages open as fast as before?
 
-ms means milliseconds. 1,000 ms is one second.
+Yes. I measured the old and the new version by turns, as a phone with a processor 4 times slower. This is the time until the biggest thing on the page shows:
 
-**Why not effect 4 on phones:** it did not stutter. But our first page fits on a phone screen and does not scroll, so nothing would move. On a computer the page scrolls only a little, so the photo moves about 28 px. On a tablet you really see it.
+| Page | Before | After |
+|---|---|---|
+| First page | 420 ms | 416 ms |
+| List | 488 ms | 488 ms |
+| House page | 912 ms | 908 ms |
 
-## What I measured
+- On a computer the differences were 20 ms or less.
+- **The phone works a little longer at the start,** about 40 ms in the last measurement. In an earlier one, the first page was faster. So it may be chance, and I cannot say that one effect causes it.
+- **After a tap, a house page opens sooner:** 307 ms instead of 578 ms, on a processor 6 times slower with 3G internet. The browser already gets the page while people look at the list.
+- **The price:** about 14 KB more internet for each visit to the list. That is small next to the 660 KB of the whole list.
 
-I made the processor of my test browser 4 and 6 times slower, to act like a cheap Android phone. A screen shows about 60 pictures a second. "Missed" means pictures that came too late. Each number is the middle one of 5 tries.
+## Is it smooth?
 
-| Effect | Missed, 4 times slower | Missed, 6 times slower | The same without the effect, 6 times slower |
-|---|---|---|---|
-| 1. Photo grows | 4% | 15% | Cannot be compared |
-| 2. Cards appear | 0% | 1% | 3% |
-| 3. Card presses in | 2% | 8% | 13% |
-| 4. Slow photo, phone size | 0% | 3% | 3% |
-| 4. Slow photo, whole tablet screen | 0% | 3% | 3% |
+With a processor 6 times slower, like a cheap Android phone. "Missed" means pictures that the screen drew too late.
 
-- **Effects 2, 3 and 4 add no stutter.** Small differences are chance.
-- **Effect 1 is the heaviest.** On the slowest setting it misses about 1 picture in 7, but never waits longer than 34 ms. It also starts about 0.1 to 0.2 seconds after the tap, because the browser first takes a picture of both pages. The movement itself took 469 ms there, so still under half a second.
-- **A slowed-down computer is not a real cheap phone.** Your own phone is the better test.
+| Effect | Missed with it | Missed without it |
+|---|---|---|
+| 1. Photo grows | 20% | Cannot be compared |
+| 2. Cards appear | 2% | 4% |
+| 3. Card presses in | 5% | Nothing moves then |
+| 4. House page on a phone | 6% | 6% |
+| 4. First page on a tablet | 5% | 5% |
+
+- **The house photo does not stutter, so it stays on phones.**
+- **Effect 1 is still the heaviest,** but it never stops for longer than 35 ms. With a processor 4 times slower it missed nothing.
+
+## Slow internet
+
+I made the house page come 3 seconds late. The grey shapes came after 26 ms, and nothing moved. My first version was wrong here: after a tap nothing showed for 1.6 seconds. The test found it, and it is fixed.
 
 ## Good to know
 
-- **Do pages open as fast as now?** I cannot measure that yet, because the guest pages have not changed. The rules for the movement are about 1 KB, and there is no package. I measure it when it is built, before you say yes to the merge.
-- **Reduce motion:** nothing moves, and no card waits. The videos play only when you tap them.
-- **Effect 2 needs a long list.** On a computer, all sample homes are already on the screen, so no card appears later. I made the list longer in that video.
-- **The videos** were made picture by picture on the practice copy, so they show how it looks, not how smooth it is.
-- **Tests:** the preview page passes at all 8 widths, in light and dark. I did not run the browser checks of the other pages, because nothing in them changed.
+- **A house page can be up to 5 minutes old,** because the browser gets it in the background. So someone can still see a home that was just taken. The database checks every visit request, so nobody can ask to visit a home that is gone.
+- **The first page does not scroll on a phone,** so there you see effect 4 only on the house page.
+- **Older phones** may show less movement. Every page still works there.
+- **The preview page and its videos are gone.** Its useful checks are now part of the normal browser checks.
 
-## What I need from you
+## Videos and pictures
 
-1. Which effects do you want: 1, 2, 3 and 4?
-2. Is effect 4 only for tablets and computers fine?
-3. Is anything too fast, too slow or too strong?
+Computer videos, at real speed: [the photo grows and shrinks](https://github.com/de-hacker369/rental-app/blob/claude/movement/docs/pictures/1-photo-grows.mp4), [cards appear](https://github.com/de-hacker369/rental-app/blob/claude/movement/docs/pictures/2-cards-appear.mp4), [a card lifts](https://github.com/de-hacker369/rental-app/blob/claude/movement/docs/pictures/3-card-lifts.mp4), [the first page](https://github.com/de-hacker369/rental-app/blob/claude/movement/docs/pictures/4-first-page.mp4), [a house page](https://github.com/de-hacker369/rental-app/blob/claude/movement/docs/pictures/5-house-page.mp4). In the second video the list is longer than it is now, so there is something to scroll. I made them picture by picture, so they show the look and not how smooth it is.
 
-I build it in the app only after your yes.
+[All pictures and videos](https://github.com/de-hacker369/rental-app/tree/claude/movement/docs/pictures)
+
+## Tests
+
+All browser checks passed at the first full run, in both languages, at all 8 widths, in light and dark. The new part checks Back, slow internet, a broken script, an old browser, paper, the empty edge and "reduce motion".
+
+I have stopped here. Tell me what you see in each step. I merge only after your yes.
