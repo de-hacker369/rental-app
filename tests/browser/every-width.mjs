@@ -29,6 +29,8 @@ export async function every(browser, who, paths, theme, address, names = {}, pre
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(U + path, { waitUntil: "networkidle" });
     if (path === "/not-a-page") page.errors = page.errors.filter((words) => !words.includes("404")); // the browser reports the page itself
+    // Without this, a log in that ended would test the log in page again and again, and pass.
+    if (who !== "visitor") ok(`${path}, ${theme}: ${who} is still logged in`, new URL(page.url()).pathname !== "/log-in", page.url());
     // In the app on the home screen there is no address bar: a page is in the menu, or it has its own way on.
     const way = await page.evaluate(() => {
       const shown = (e) => e.getClientRects().length > 0;

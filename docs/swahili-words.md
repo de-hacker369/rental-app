@@ -660,7 +660,7 @@ There are 878 sentences. Start with the first 30.
 
 **314.** Karibu tena<br>Welcome back
 
-**315.** Ingia uone nyumba zako au kodi yako ya nyumba<br>Log in to see your homes or your rent
+**315.** Ona nyumba zako au kodi ya nyumba<br>Log in to see your homes or your rent
 
 **316.** au<br>or
 

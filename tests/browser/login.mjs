@@ -487,7 +487,10 @@ async function account(browser) {
   await page.getByRole("button", { name: "Save changes" }).click();
   await page.getByRole("button", { name: "Saved" }).waitFor();
 
-  sql("delete from auth.sessions where user_id = (select id from auth.users where email = 'neema@example.com')");
+  // Only the log in of this browser: another check uses Neema at the same time.
+  const kept = (await context.cookies()).filter(({ name }) => /auth-token/.test(name)).sort((a, b) => a.name.localeCompare(b.name)).map(({ value }) => value).join("");
+  const { access_token: token } = JSON.parse(Buffer.from(kept.replace(/^base64-/, ""), "base64url").toString());
+  sql(`delete from auth.sessions where id = '${JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString()).session_id}'`);
   await phone.fill("0700 000 099");
   await page.getByRole("button", { name: "Save changes" }).click();
   await page.waitForURL("**/log-in");

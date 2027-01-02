@@ -4,7 +4,7 @@ export const login: typeof english = {
   login: {
     page: "Ingia",
     title: "Karibu tena",
-    about: "Ingia uone nyumba zako au kodi yako ya nyumba",
+    about: "Ona nyumba zako au kodi ya nyumba",
     or: "au",
     guest: "Endelea kama mgeni",
     email: "Barua pepe",

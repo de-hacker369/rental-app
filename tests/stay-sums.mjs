@@ -1,10 +1,12 @@
 // The database decides which last day a tenant can choose. This compares it with lib/staying.ts and lib/rent.ts, which every page uses.
 // 800 made-up stays with up to 12 things that happen on different days, on the practice copy only. Nothing is kept.
 import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { registerHooks } from "node:module";
 
-// The app's files import each other without ".ts".
-registerHooks({ resolve: (name, context, next) => next(/^\.\.?\//.test(name) && !/\.\w+$/.test(name) ? `${name}.ts` : name, context) });
+// The app's files import each other without ".ts", and the sentences are a folder with an index.
+const full = (name, from) => (existsSync(new URL(`${name}.ts`, from)) ? `${name}.ts` : `${name}/index.ts`);
+registerHooks({ resolve: (name, context, next) => next(/^\.\.?\//.test(name) && !/\.\w+$/.test(name) ? full(name, context.parentURL) : name, context) });
 const { rentDetails, toDate, toDayNumber } = await import("../lib/rent.ts");
 const { checkLastDay, leavingOf, stayOf } = await import("../lib/staying.ts");
 

@@ -41,7 +41,7 @@ export default async function LogInPage() {
         <ButtonLink look="second" href="/where" className="border-accent!">
           {t.login.guest}
         </ButtonLink>
-        <p className="-my-2 text-center text-base leading-[22px] text-soft short:-my-1.5 tiny:-mt-2.5 tiny:mb-0">
+        <p className="-my-2 max-sm:-mx-5 text-center text-base leading-[22px] text-soft short:-my-1.5 tiny:-mt-2.5 tiny:mb-0">
           <WithLinks words={t.bottom.logIn} className="inline-flex min-h-11 items-center pt-0.5" />
         </p>
       </div>
