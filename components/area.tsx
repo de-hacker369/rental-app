@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, use, useState, type ReactNode } from "react";
+import { appName } from "@/lib/app-name";
 import type { MenuFacts } from "@/lib/menu-facts";
 import type { Words } from "@/lib/speak";
 import { useBallLanded } from "./ball-waits";
@@ -45,7 +46,7 @@ export function VisitorArea({ who, children }: { who: Looker; children: ReactNod
           top={
             <Link href="/" className="press flex h-14 items-center gap-2.5 rounded-[13px] px-2 font-title text-[20px] leading-6 font-bold">
               <Logo part="mark" width={44} alt="" />
-              Prime Rentals
+              {appName}
             </Link>
           }
           end={

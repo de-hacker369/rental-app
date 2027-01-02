@@ -1,6 +1,6 @@
 // The widths Belmont asked for, and what every page must do at each of them.
 import { cutOff, englishOn, language, locale } from "./swahili.mjs";
-import { OUT, U, fromOutside, look, ok, sampleDraft } from "./tools.mjs";
+import { OUT, U, appName, fromOutside, look, ok, oldName, sampleDraft } from "./tools.mjs";
 
 const widths = [390, 600, 768, 900, 980, 1024, 1280, 1440];
 
@@ -34,16 +34,19 @@ export async function every(browser, who, paths, theme, address, names = {}, pre
     // Without this, a log in that ended would test the log in page again and again, and pass.
     if (who !== "visitor") ok(`${path}, ${theme}: ${who} is still logged in`, new URL(page.url()).pathname !== "/log-in", page.url());
     // In the app on the home screen there is no address bar: a page is in the menu, or it has its own way on.
-    const way = await page.evaluate(() => {
+    const way = await page.evaluate((appName) => {
       const shown = (e) => e.getClientRects().length > 0;
       const menu = [...document.querySelectorAll("nav:is([aria-label='Main menu'],[aria-label='Menyu kuu']) a")].filter(shown).some((a) => a.pathname === location.pathname);
       // A private link comes from a message. "Homes" in the menu goes on to the list, where this phone remembers the visit.
       const homes = /^\/(visit|join)\/[^/]+$/.test(location.pathname) && [...document.querySelectorAll("nav:is([aria-label='Main menu'],[aria-label='Menyu kuu']) a")].filter(shown).some((a) => a.pathname === "/homes");
       // The Privacy policy and the Terms of use open in a new tab, where the phone's own back button closes them. For a phone without one, the logo opens the first page.
-      const logo = /^\/(privacy|terms)$/.test(location.pathname) && [...document.querySelectorAll("main a")].filter(shown).some((a) => a.pathname === "/" && a.textContent.trim() === "Prime Rentals");
+      const logo = /^\/(privacy|terms)$/.test(location.pathname) && [...document.querySelectorAll("main a")].filter(shown).some((a) => a.pathname === "/" && a.textContent.trim() === appName);
       return menu || homes || logo || [...document.querySelectorAll("a, button")].filter(shown).some((e) => /^(Back|Close|Go to the start|Log in$|Rudi|Funga$|Nenda mwanzo|Ingia$)/.test((e.getAttribute("aria-label") ?? e.textContent).trim()));
-    });
+    }, appName);
     if (!path.startsWith("/pieces")) ok(`${path}, ${theme}: a way back without the address bar`, way);
+    const all = await page.content();
+    ok(`${path}, ${theme}: the old name is nowhere on the page`, !oldName.test(all), all.match(oldName)?.[0]);
+    ok(`${path}, ${theme}: the title of the tab has the name`, (await page.title()).endsWith(appName), await page.title());
     const steps = await page.evaluate(() => document.body.innerText.match(/\bstep ([3-9]|1\d)\b/gi));
     ok(`${path}, ${theme}: no numbers of our plan`, !steps, steps);
     if (language === "sw") {

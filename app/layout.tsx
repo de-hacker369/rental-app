@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cinzel, Josefin_Sans } from "next/font/google";
 import { headers } from "next/headers";
 import { LanguageProvider } from "@/components/language";
+import { appName } from "@/lib/app-name";
 import { getWords } from "@/lib/get-words";
 import { resetLinkScript } from "@/lib/reset-link";
 import { themeScript } from "@/lib/theme";
@@ -17,11 +18,11 @@ const josefin = Josefin_Sans({
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getWords();
   return {
-    title: { default: "Prime Rentals", template: "%s | Prime Rentals" },
+    title: { default: appName, template: `%s | ${appName}` },
     description: t.app.about,
     icons: { icon: { url: "/brand/app-icon-small.svg", type: "image/svg+xml" }, apple: "/brand/app-icon-180.png" },
     // Full screen from the home screen of an iPhone. Android reads app/manifest.ts.
-    appleWebApp: { capable: true, title: "Prime Rentals", statusBarStyle: "default" },
+    appleWebApp: { capable: true, title: appName, statusBarStyle: "default" },
     // Keep the demo out of search engines until it is made public in step 12.
     robots: { index: false, follow: false },
   };

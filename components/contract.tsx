@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { appName } from "@/lib/app-name";
 import { swahiliDate, swahiliFacts, type Rule } from "@/lib/contract-words";
 import type { Contract } from "@/lib/contracts";
 import { firstName } from "@/lib/words";
@@ -66,7 +67,7 @@ function ContractPaper({ contract }: { contract: Contract }) {
           <Signed name={firstName(contract.owner)} on={contract.ownerSigned} />
           <Signed name={firstName(contract.tenant)} on={contract.tenantSigned} />
         </div>
-        <p className="hidden pt-6 text-base leading-[22px] text-soft print:block">Prime Rentals</p>
+        <p className="hidden pt-6 text-base leading-[22px] text-soft print:block">{appName}</p>
       </Paper>
     </article>
   );

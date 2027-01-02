@@ -26,7 +26,7 @@ export const login: typeof english = {
     sending: "Inatuma",
     sent: "Imetumwa",
     internet: "Haijatumwa. Angalia intaneti yako, kisha ujaribu tena.",
-    shared: "Je, kuna mtu aliyekupa akaunti ya majaribio? Nenosiri lake haliwezi kubadilishwa hapa. Muombe mtu huyo akusaidie.",
+    shared: "Je, kuna mtu aliyekupa akaunti ya majaribio? Nenosiri lake haliwezi kubadilishwa hapa. Mwombe mtu huyo akusaidie.",
     sentTitle: "Angalia barua pepe yako",
     sentAbout: "Kiungo kiko njiani",
     ifExists: "Tumetuma kiungo kama akaunti ipo",

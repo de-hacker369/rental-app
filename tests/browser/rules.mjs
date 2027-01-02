@@ -1,7 +1,7 @@
 // The Privacy policy and the Terms of use, the tick for a new account, and the list of what a page may load.
 // That every page loads nothing from another website is checked in every-width.mjs, on each page of the app.
 import { go, has, open, phone, text } from "./people.mjs";
-import { U, freshData, fromOutside, ok, run, sql } from "./tools.mjs";
+import { U, appName, freshData, fromOutside, ok, run, sql } from "./tools.mjs";
 
 const token = (letter) => letter.repeat(43);
 const unit = (number) => `b0000000-0000-4000-8000-0000000000${number}`;
@@ -94,7 +94,7 @@ async function texts(browser) {
       const name = `${path}, ${who ?? "a guest"}`;
       ok(`${name}: no menu and no Back button`, (await page.locator("nav[aria-label='Main menu']").count()) === 0 && (await page.getByRole("link", { name: /^Back/ }).count()) === 0 && (await page.getByRole("button", { name: /^Back/ }).count()) === 0);
       ok(`${name}: the other text opens from it`, await page.getByRole("link", { name: other }).isVisible());
-      await page.getByRole("link", { name: "Prime Rentals" }).tap();
+      await page.getByRole("link", { name: appName }).tap();
       await page.waitForURL(who ? /\/(owner|tenant)$/ : `${U}/`);
       ok(`${name}: the logo opens the first page`, true);
     }

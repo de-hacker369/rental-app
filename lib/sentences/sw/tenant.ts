@@ -106,7 +106,7 @@ export const tenant: typeof english = {
     late: (owner) => `Mkataba huu hauwezi kusainiwa tena. ${owner} anaweza kutengeneza mpya wenye siku ya kuanza ya baadaye.`,
     changingTitle: (owner) => `${owner} anabadilisha mkataba`,
     changing: (owner) => `Utaweza kusoma na kusaini mpya hapa, mara ${owner} atakapousaini. Wa zamani hauwezi kusainiwa tena.`,
-    oweNothing: "Hudaiwi chochote hadi nyote wawili mmesaini.",
+    oweNothing: "Hudaiwi chochote hadi nyote wawili mtakaposaini.",
     readOld: "Soma wa zamani",
     steps: "Kabla ya kuhamia",
     button: "Soma na usaini",
@@ -115,7 +115,7 @@ export const tenant: typeof english = {
 
   applied: {
     youCancelled: (home) => `Ulighairi kuhamia ${home}. Hudaiwi chochote.`,
-    ownerCancelled: (home) => `Mwenye nyumba ameghairi wewe kuhamia ${home}. Hudaiwi chochote.`,
+    ownerCancelled: (home) => `Mwenye nyumba ameghairi mpango wako wa kuhamia ${home}. Hudaiwi chochote.`,
     waiting: (day) => `Mwenye nyumba bado hajajibu. Siku ya kuhamia: ${day}.`,
     accepted: "Limekubaliwa.",
     someoneElse: (home) => `${home} imepata mtu mwingine.`,

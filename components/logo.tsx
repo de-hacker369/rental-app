@@ -9,7 +9,7 @@ type LogoProps = {
 
 const shapes = { whole: { file: "logo", height: 420 / 520 }, mark: { file: "mark", height: 1 } };
 
-/** The Prime Rentals logo from Figma: the light one in the light theme, the dark one in the dark theme. */
+/** Our logo from Figma: the light one in the light theme, the dark one in the dark theme. */
 export function Logo({ part, width, alt, className = "" }: LogoProps) {
   const { file, height } = shapes[part];
   // "lazy": the browser gets only the one that shows.

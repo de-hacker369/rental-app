@@ -1,6 +1,6 @@
 # Rules for this project
 
-Prime Rentals ("Where Comfort Meets Home"), a rental app for a property owner and his tenants. Read PROJECT.md for what it does and PLAN.md for the next step. Belmont is learning, so explain each step in simple words and define a technical term the first time it appears. He has only a phone, so never ask him to use a PC. Give him a link he can open on his phone after each step.
+Prime Haven ("Where Comfort Meets Home"), a rental app for a property owner and his tenants. Read PROJECT.md for what it does and PLAN.md for the next step. Belmont is learning, so explain each step in simple words and define a technical term the first time it appears. He has only a phone, so never ask him to use a PC. Give him a link he can open on his phone after each step.
 
 At the end of each step, update HANDOFF.md (what is done, what is next, known problems) and LESSONS.md (what went wrong and how it was fixed). Read both at the start of a new session.
 
@@ -27,6 +27,7 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (login, Postgres, file 
 - public/photos: sample house photos
 - docs/computer-design: Belmont's pictures of the computer pages and the new phone pages. Their figures are examples
 - docs/last-reply.md and docs/pictures: the last final reply and its pictures. At the end of every step, replace both and push them. Sample data only, no keys, passwords or email addresses, because this repository is public
+- lib/app-name.ts: the name of the app, the only place in the code where it stands. Never write the name anywhere else: pages and sentences use appName. The two logo files have it too
 - lib/sentences: every sentence, in English (en) and Swahili (sw)
 - docs/swahili-words.md: every Swahili sentence next to the English one, with a number, for Belmont's corrections. Never change it by hand
 - docs/account-page: the 5 pictures of the account page and the two texts, approved by Belmont, with the changes in PROJECT.md ("Account page, privacy and help")

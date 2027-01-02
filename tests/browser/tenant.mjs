@@ -1,5 +1,5 @@
 // The tenant's pages: My rent, My home, and what someone who moved out must not get. It changes nothing.
-import { OUT, U, look, ok, run, sql } from "./tools.mjs";
+import { appName, OUT, U, look, ok, run, sql } from "./tools.mjs";
 
 const theme = process.env.THEME ?? "light";
 let address = 0;
@@ -118,6 +118,7 @@ async function homeScreen(browser) {
   await page.goto(`${U}/log-in`);
   const manifest = await (await context.request.get(U + (await page.locator("link[rel=manifest]").getAttribute("href")))).json();
   ok("home screen: full screen, and it starts at the guest page", manifest.display === "standalone" && manifest.start_url === "/" && manifest.scope === "/", manifest);
+  ok("home screen: the name under the icon", manifest.name === appName && manifest.short_name === appName, manifest);
   ok("home screen: iPhone too", (await page.locator("meta[name='apple-mobile-web-app-capable'], meta[name='mobile-web-app-capable']").count()) > 0);
   const lost = await page.goto(`${U}/not-a-page`);
   ok("a page that does not exist has a way on", lost.status() === 404 && (await page.getByRole("link", { name: "Go to the start" }).isVisible()));

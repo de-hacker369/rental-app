@@ -55,7 +55,7 @@ export const account = {
     ],
     owner: [
       { question: "How do I confirm a payment?", answer: "First check that you have the money. Then open the payment and hold \"Confirm\" for 1 second, or tap it once." },
-      { question: "How do I correct a mistake?", answer: "Open the payment and tap \"Correct this payment\". You can do it once, with a reason. Your tenant sees both." },
+      { question: "How do I correct a mistake?", answer: "Open the payment and tap \"Correct this payment\". You must write a reason. The old record stays, and your tenant sees both." },
       { question: "What do I do when a tenant moves out?", answer: "Open Rent, then the tenant. Tap the button that says \"moved out\" and choose the day. You can undo it for 7 days." },
       { question: "How do I invite a tenant?", answer: "Open an empty home and tap \"Make an invite link\". Send the link to one person." },
     ],

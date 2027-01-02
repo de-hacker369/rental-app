@@ -1,7 +1,7 @@
 // Reading and printing contracts: the owner's list, both sides, other people, and what comes out of the printer.
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { OUT, U, freshData, look, ok, run, sql } from "./tools.mjs";
+import { OUT, U, appName, freshData, look, ok, run, sql } from "./tools.mjs";
 
 let address = 0;
 const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
@@ -97,7 +97,7 @@ async function printing(browser) {
     ok(`${name}: one A4 page`, pages === 1, pages);
     if (words) {
       const line = words.replace(/\s+/g, " ");
-      has(`${name}: the contract is on it, and nothing else`, line, ["haujakaguliwa kisheria", "Malipo ya kwanza", "kwa kutoa sababu.", "amesaini", "Prime Rentals"], ["In English", "Print or save", "Both sides", "Account", "Rent is paid", "http"]);
+      has(`${name}: the contract is on it, and nothing else`, line, ["haujakaguliwa kisheria", "Malipo ya kwanza", "kwa kutoa sababu.", "amesaini", appName], ["In English", "Print or save", "Both sides", "Account", "Rent is paid", "http"]);
     }
     await page.emulateMedia({ media: "print" });
     const shown = await page.evaluate(() => [...document.querySelectorAll("nav, header, button, a")].filter((e) => e.getClientRects().length).map((e) => e.outerHTML.slice(0, 80)));

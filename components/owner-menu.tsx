@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { appName } from "@/lib/app-name";
 import type { MenuFacts } from "@/lib/menu-facts";
 import { callLink, whatsAppLink } from "@/lib/phone";
 import { firstName } from "@/lib/words";
@@ -14,9 +15,11 @@ export function MenuLogo() {
     <div className="flex items-center gap-3 border-b border-white/20 px-2 pb-4">
       <img src="/brand/mark-dark.svg" width={52} height={52} alt="" />
       <p className="pt-1 font-title text-[18px] leading-[23px] font-bold text-white">
-        Prime
-        <br />
-        Rentals
+        {appName.split(" ").map((word) => (
+          <span key={word} className="block">
+            {word}{" "}
+          </span>
+        ))}
       </p>
     </div>
   );

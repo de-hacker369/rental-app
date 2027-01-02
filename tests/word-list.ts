@@ -68,7 +68,7 @@ const unsure: [path: string, question: string][] = [
   ["methods.Cash", '"Taslimu", or "Keshi"?'],
   ["myRent.askUndo", '"Kutengua" for taking a mistake back.'],
   ["myHome.share", '"Shiriki" for sending something to others. Or "Tuma"?'],
-  ["leave.onlyEarlier", '"Kurudisha mapema" and "kusogeza mbele" for a day that moves. Is it clear which way?'],
+  ["leave.onlyEarlier", "For a day that moves. Belmont's words."],
   ["before.move", "A short step in a list: the day to move in."],
   ["payProblems.loggedOut", '"Umetoka kwenye akaunti" for "you are logged out".'],
   ["myRent.dueNow", "For rent in the first 3 days, before it is late."],

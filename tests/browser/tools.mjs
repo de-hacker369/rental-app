@@ -7,6 +7,10 @@ import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 
 export const U = "http://localhost:3100";
+/** The name of the app, from the one place where it stands. */
+export const appName = readFileSync("lib/app-name.ts", "utf8").match(/appName = "(.+)"/)[1];
+/** The old name, also in a link, and over two lines as in the side menu. */
+export const oldName = /prime(\s|%20|\+|&nbsp;|<[^>]*>)*rentals/i;
 export const OUT = process.argv[2] ?? "test-results";
 mkdirSync(OUT, { recursive: true });
 

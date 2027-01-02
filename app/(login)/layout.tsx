@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { LanguageButton } from "@/components/language";
 import { ThemeButton } from "@/components/theme-switch";
+import { appName } from "@/lib/app-name";
 
 /**
  * One column on a phone. On a wide screen the photo fills it, with the form in a card on the left.
@@ -14,7 +15,7 @@ export default function LogInLayout({ children }: { children: ReactNode }) {
         <Image src="/photos/tegeta-house-wide.jpg" alt="" fill quality={90} loading="eager" sizes="(min-width: 600px) max(100vw, 178vh), 1px" className="object-cover object-[72%_50%]" />
         <div aria-hidden="true" className="absolute inset-0 dark:bg-[#08242c]/35 wide:bg-linear-to-r wide:from-[#08242c]/80 wide:via-[#08242c]/15 wide:via-55% wide:to-transparent" />
         <p className="absolute right-10 bottom-10 hidden text-right text-white [text-shadow:0_1px_8px_rgb(8_36_44/90%)] wide:block">
-          <span className="block font-title text-[26px] leading-8 font-bold">Prime Rentals</span>
+          <span className="block font-title text-[26px] leading-8 font-bold">{appName}</span>
           <span className="block text-[17px] leading-6">Where Comfort Meets Home</span>
         </p>
       </div>

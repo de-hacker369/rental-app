@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
+import { appName } from "../lib/app-name";
 
 /** The name and icon when someone adds the app to the home screen of a phone. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Prime Rentals",
-    short_name: "Prime Rentals",
+    name: appName,
+    short_name: appName,
     description: "Where Comfort Meets Home",
     id: "/",
     // The guest page. Someone who is logged in goes straight on to their own pages.
