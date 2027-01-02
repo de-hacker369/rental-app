@@ -530,3 +530,5 @@ function secrets() {
 }
 
 await run([areas, wrongPassword, limits, resetLink, resetProblems, forms, account], secrets);
+// The reset link gave Rehema another password. The parts after this one need the normal one again.
+sql(`update auth.users set encrypted_password = extensions.crypt('${password}', extensions.gen_salt('bf', 10)) where email = 'rehema@example.com'`);
